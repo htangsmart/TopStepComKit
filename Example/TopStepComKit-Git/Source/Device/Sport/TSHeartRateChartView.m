@@ -9,7 +9,6 @@
 // 导入头文件 | Import header file
 #import "TSHeartRateChartView.h"
 // 导入SDK框架，用于访问心率数据模型 | Import SDK framework for heart rate data models
-#import <TopStepComKit/TopStepComKit.h>
 // 导入基础视图控制器，用于访问主题颜色和样式常量 | Import base view controller for theme colors and style constants
 #import "TSBaseVC.h"
 

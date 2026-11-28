@@ -8,7 +8,6 @@
 
 #import "TSAIConversationTranslationUI.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIInterpreterTheme.h"
 #import "TSRootVC.h"

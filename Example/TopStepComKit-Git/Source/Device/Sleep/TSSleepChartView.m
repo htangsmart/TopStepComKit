@@ -7,7 +7,6 @@
 //
 
 #import "TSSleepChartView.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSBaseVC.h"
 
 // 内边距

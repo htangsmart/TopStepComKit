@@ -1,0 +1,2013 @@
+{
+  "ABIRoot": {
+    "kind": "Root",
+    "name": "AIBudsCrashReporter",
+    "printedName": "AIBudsCrashReporter",
+    "children": [
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "os",
+        "printedName": "os",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "AccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "AIBudsLog",
+        "printedName": "AIBudsLog",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "AccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Darwin",
+        "printedName": "Darwin",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "AccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "AIBudsLog",
+        "printedName": "AIBudsLog",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "AccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "AIBudsKSCrash",
+        "printedName": "AIBudsKSCrash",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "AccessControl"
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "CrashReporterSDK",
+        "printedName": "CrashReporterSDK",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "sdkVersion",
+            "printedName": "sdkVersion",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cpy)sdkVersion",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC10sdkVersionSSvpZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)sdkVersion",
+                "mangledName": "$s19AIBudsCrashReporter0bC3SDKC10sdkVersionSSvgZ",
+                "moduleName": "AIBudsCrashReporter",
+                "static": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "sdkBuild",
+            "printedName": "sdkBuild",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cpy)sdkBuild",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC8sdkBuildSSvpZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)sdkBuild",
+                "mangledName": "$s19AIBudsCrashReporter0bC3SDKC8sdkBuildSSvgZ",
+                "moduleName": "AIBudsCrashReporter",
+                "static": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "sdkReleaseDate",
+            "printedName": "sdkReleaseDate",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cpy)sdkReleaseDate",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC14sdkReleaseDateSSvpZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)sdkReleaseDate",
+                "mangledName": "$s19AIBudsCrashReporter0bC3SDKC14sdkReleaseDateSSvgZ",
+                "moduleName": "AIBudsCrashReporter",
+                "static": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "sdkVersionDescription",
+            "printedName": "sdkVersionDescription",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cpy)sdkVersionDescription",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC21sdkVersionDescriptionSSvpZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)sdkVersionDescription",
+                "mangledName": "$s19AIBudsCrashReporter0bC3SDKC21sdkVersionDescriptionSSvgZ",
+                "moduleName": "AIBudsCrashReporter",
+                "static": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "install",
+            "printedName": "install(withLastCrashReportCallback:reportListUpdateCallback:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "((Swift.String?) -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Swift.String?) -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Swift.String?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ]
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "(() -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "() -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      }
+                    ]
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)installWithLastCrashReportCallback:reportListUpdateCallback:",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC7install08withLastB14ReportCallback016reportListUpdateI0yySSSgcSg_yycSgtFZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "objc_name": "installWithLastCrashReportCallback:reportListUpdateCallback:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "install",
+            "printedName": "install(withRootPath:lastCrashReportCallback:reportListUpdateCallback:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "((Swift.String?) -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Swift.String?) -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Swift.String?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ]
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "(() -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "() -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      }
+                    ]
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)installWithRootPath:lastCrashReportCallback:reportListUpdateCallback:",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC7install12withRootPath04lastB14ReportCallback016reportListUpdateK0ySSSg_yAHcSgyycSgtFZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "objc_name": "installWithRootPath:lastCrashReportCallback:reportListUpdateCallback:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "allCrashReportPaths",
+            "printedName": "allCrashReportPaths()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[Swift.String]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)allCrashReportPaths",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC03allB11ReportPathsSaySSGyFZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "deleteCrashReport",
+            "printedName": "deleteCrashReport(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)deleteCrashReport:",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC06deleteB6ReportyySSFZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setUserInfo",
+            "printedName": "setUserInfo(_:forKey:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Any?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ProtocolComposition",
+                    "printedName": "Any"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)setUserInfo:forKey:",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC11setUserInfo_6forKeyyypSg_SStFZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "removeUserInfoValue",
+            "printedName": "removeUserInfoValue(forKey:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK(cm)removeUserInfoValueForKey:",
+            "mangledName": "$s19AIBudsCrashReporter0bC3SDKC19removeUserInfoValue6forKeyySS_tFZ",
+            "moduleName": "AIBudsCrashReporter",
+            "static": true,
+            "objc_name": "removeUserInfoValueForKey:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "c:@M@AIBudsCrashReporter@objc(cs)AIBudsCrashReporterSDK",
+        "mangledName": "$s19AIBudsCrashReporter0bC3SDKC",
+        "moduleName": "AIBudsCrashReporter",
+        "objc_name": "AIBudsCrashReporterSDK",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "superclassUsr": "c:objc(cs)NSObject",
+        "hasMissingDesignatedInitializers": true,
+        "inheritsConvenienceInitializers": true,
+        "superclassNames": [
+          "ObjectiveC.NSObject"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObservingPublishing",
+            "printedName": "_KeyValueCodingAndObservingPublishing",
+            "usr": "s:10Foundation37_KeyValueCodingAndObservingPublishingP",
+            "mangledName": "$s10Foundation37_KeyValueCodingAndObservingPublishingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsCrashReporter",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      }
+    ],
+    "json_format_version": 8
+  },
+  "ConstValues": [
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 2592,
+      "length": 30,
+      "value": "\"active_time_since_last_crash\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 2660,
+      "length": 26,
+      "value": "\"active_time_since_launch\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 2720,
+      "length": 20,
+      "value": "\"application_active\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 2780,
+      "length": 27,
+      "value": "\"application_in_foreground\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 2852,
+      "length": 34,
+      "value": "\"background_time_since_last_crash\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 2928,
+      "length": 30,
+      "value": "\"background_time_since_launch\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 2997,
+      "length": 27,
+      "value": "\"launches_since_last_crash\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 3063,
+      "length": 27,
+      "value": "\"sessions_since_last_crash\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 3126,
+      "length": 23,
+      "value": "\"sessions_since_launch\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 3184,
+      "length": 22,
+      "value": "\"app_transition_state\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 3238,
+      "length": 18,
+      "value": "\"user_perceptible\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ApplicationStats.swift",
+      "kind": "StringLiteral",
+      "offset": 3281,
+      "length": 11,
+      "value": "\"task_role\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/AppMemoryInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 1867,
+      "length": 18,
+      "value": "\"memory_footprint\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/AppMemoryInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 1917,
+      "length": 18,
+      "value": "\"memory_remaining\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/AppMemoryInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 1966,
+      "length": 17,
+      "value": "\"memory_pressure\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/AppMemoryInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2011,
+      "length": 14,
+      "value": "\"memory_level\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/AppMemoryInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2053,
+      "length": 14,
+      "value": "\"memory_limit\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/AppMemoryInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2102,
+      "length": 22,
+      "value": "\"app_transition_state\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/Backtrace.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1499,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2443,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2469,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2563,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3543,
+      "length": 13,
+      "value": "\"cpu_subtype\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3580,
+      "length": 10,
+      "value": "\"cpu_type\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3616,
+      "length": 12,
+      "value": "\"image_addr\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3656,
+      "length": 14,
+      "value": "\"image_vmaddr\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3696,
+      "length": 12,
+      "value": "\"image_size\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3773,
+      "length": 15,
+      "value": "\"major_version\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3817,
+      "length": 15,
+      "value": "\"minor_version\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3864,
+      "length": 18,
+      "value": "\"revision_version\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3915,
+      "length": 20,
+      "value": "\"crash_info_message\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 3969,
+      "length": 21,
+      "value": "\"crash_info_message2\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 4025,
+      "length": 22,
+      "value": "\"crash_info_backtrace\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/BinaryImage.swift",
+      "kind": "StringLiteral",
+      "offset": 4082,
+      "length": 22,
+      "value": "\"crash_info_signature\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/Crash.swift",
+      "kind": "StringLiteral",
+      "offset": 2540,
+      "length": 16,
+      "value": "\"crashed_thread\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/Crash.swift",
+      "kind": "StringLiteral",
+      "offset": 2599,
+      "length": 26,
+      "value": "\"last_exception_backtrace\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/CrashError.swift",
+      "kind": "StringLiteral",
+      "offset": 5313,
+      "length": 15,
+      "value": "\"cpp_exception\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/CrashError.swift",
+      "kind": "StringLiteral",
+      "offset": 5357,
+      "length": 15,
+      "value": "\"user_reported\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/CrashError.swift",
+      "kind": "StringLiteral",
+      "offset": 5417,
+      "length": 13,
+      "value": "\"exit_reason\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/CrashError.swift",
+      "kind": "StringLiteral",
+      "offset": 5495,
+      "length": 10,
+      "value": "\"is_fatal\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/CrashError.swift",
+      "kind": "StringLiteral",
+      "offset": 5533,
+      "length": 15,
+      "value": "\"is_clean_exit\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/CrashError.swift",
+      "kind": "StringLiteral",
+      "offset": 5582,
+      "length": 20,
+      "value": "\"termination_reason\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/DebugInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 1467,
+      "length": 13,
+      "value": "\"console_log\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ExceptionInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2166,
+      "length": 19,
+      "value": "\"referenced_object\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/HangInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2136,
+      "length": 18,
+      "value": "\"hang_start_nanos\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/HangInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2184,
+      "length": 17,
+      "value": "\"hang_start_role\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/HangInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2242,
+      "length": 29,
+      "value": "\"hang_start_transition_state\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/HangInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2300,
+      "length": 16,
+      "value": "\"hang_end_nanos\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/HangInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2344,
+      "length": 15,
+      "value": "\"hang_end_role\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/HangInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2398,
+      "length": 27,
+      "value": "\"hang_end_transition_state\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/HangInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2455,
+      "length": 16,
+      "value": "\"hang_recovered\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/MachError.swift",
+      "kind": "StringLiteral",
+      "offset": 2069,
+      "length": 11,
+      "value": "\"code_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/MachError.swift",
+      "kind": "StringLiteral",
+      "offset": 2133,
+      "length": 16,
+      "value": "\"exception_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProcessState.swift",
+      "kind": "StringLiteral",
+      "offset": 1561,
+      "length": 28,
+      "value": "\"last_dealloced_nsexception\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProcessState.swift",
+      "kind": "StringLiteral",
+      "offset": 2151,
+      "length": 19,
+      "value": "\"referenced_object\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProfileInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2508,
+      "length": 18,
+      "value": "\"time_start_epoch\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProfileInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2558,
+      "length": 19,
+      "value": "\"time_start_uptime\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProfileInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2607,
+      "length": 17,
+      "value": "\"time_end_uptime\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProfileInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2663,
+      "length": 26,
+      "value": "\"expected_sample_interval\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProfileInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 2737,
+      "length": 12,
+      "value": "\"time_units\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProfileInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 3457,
+      "length": 19,
+      "value": "\"time_start_uptime\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ProfileInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 3506,
+      "length": 17,
+      "value": "\"time_end_uptime\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ReportInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 3252,
+      "length": 14,
+      "value": "\"process_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ReportInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 3350,
+      "length": 8,
+      "value": "\"run_id\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/ReportInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 3384,
+      "length": 12,
+      "value": "\"monitor_id\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SignalError.swift",
+      "kind": "StringLiteral",
+      "offset": 1919,
+      "length": 11,
+      "value": "\"code_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackDump.swift",
+      "kind": "StringLiteral",
+      "offset": 1936,
+      "length": 10,
+      "value": "\"dump_end\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackDump.swift",
+      "kind": "StringLiteral",
+      "offset": 1972,
+      "length": 12,
+      "value": "\"dump_start\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackDump.swift",
+      "kind": "StringLiteral",
+      "offset": 2014,
+      "length": 16,
+      "value": "\"grow_direction\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackDump.swift",
+      "kind": "StringLiteral",
+      "offset": 2081,
+      "length": 15,
+      "value": "\"stack_pointer\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackFrame.swift",
+      "kind": "StringLiteral",
+      "offset": 2324,
+      "length": 18,
+      "value": "\"instruction_addr\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackFrame.swift",
+      "kind": "StringLiteral",
+      "offset": 2369,
+      "length": 13,
+      "value": "\"object_addr\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackFrame.swift",
+      "kind": "StringLiteral",
+      "offset": 2409,
+      "length": 13,
+      "value": "\"object_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackFrame.swift",
+      "kind": "StringLiteral",
+      "offset": 2449,
+      "length": 13,
+      "value": "\"object_uuid\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackFrame.swift",
+      "kind": "StringLiteral",
+      "offset": 2489,
+      "length": 13,
+      "value": "\"symbol_addr\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/StackFrame.swift",
+      "kind": "StringLiteral",
+      "offset": 2529,
+      "length": 13,
+      "value": "\"symbol_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2174,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2197,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2219,
+      "length": 1,
+      "value": "2"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2237,
+      "length": 1,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2351,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2369,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2390,
+      "length": 1,
+      "value": "2"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2412,
+      "length": 1,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 10647,
+      "length": 20,
+      "value": "\"CFBundleExecutable\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 10706,
+      "length": 24,
+      "value": "\"CFBundleExecutablePath\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 10765,
+      "length": 20,
+      "value": "\"CFBundleIdentifier\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 10814,
+      "length": 14,
+      "value": "\"CFBundleName\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 10871,
+      "length": 28,
+      "value": "\"CFBundleShortVersionString\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 10931,
+      "length": 17,
+      "value": "\"CFBundleVersion\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 10977,
+      "length": 16,
+      "value": "\"app_start_time\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11017,
+      "length": 10,
+      "value": "\"app_uuid\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11060,
+      "length": 19,
+      "value": "\"application_stats\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11104,
+      "length": 11,
+      "value": "\"boot_time\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11139,
+      "length": 10,
+      "value": "\"cpu_arch\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11173,
+      "length": 10,
+      "value": "\"cpu_type\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11210,
+      "length": 13,
+      "value": "\"cpu_subtype\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11250,
+      "length": 13,
+      "value": "\"binary_arch\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11293,
+      "length": 17,
+      "value": "\"binary_cpu_type\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11343,
+      "length": 20,
+      "value": "\"binary_cpu_subtype\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11393,
+      "length": 17,
+      "value": "\"device_app_hash\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11465,
+      "length": 17,
+      "value": "\"proc_translated\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11512,
+      "length": 16,
+      "value": "\"kernel_version\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11614,
+      "length": 12,
+      "value": "\"os_version\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11658,
+      "length": 19,
+      "value": "\"parent_process_id\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11711,
+      "length": 21,
+      "value": "\"parent_process_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11758,
+      "length": 12,
+      "value": "\"process_id\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11798,
+      "length": 14,
+      "value": "\"process_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11839,
+      "length": 13,
+      "value": "\"system_name\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11882,
+      "length": 16,
+      "value": "\"system_version\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 11923,
+      "length": 11,
+      "value": "\"time_zone\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12006,
+      "length": 12,
+      "value": "\"build_type\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12047,
+      "length": 15,
+      "value": "\"clang_version\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12088,
+      "length": 12,
+      "value": "\"app_memory\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12136,
+      "length": 24,
+      "value": "\"low_power_mode_enabled\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12189,
+      "length": 15,
+      "value": "\"battery_level\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12233,
+      "length": 15,
+      "value": "\"battery_state\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12277,
+      "length": 16,
+      "value": "\"cpu_core_count\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12322,
+      "length": 16,
+      "value": "\"cpu_usage_user\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12369,
+      "length": 18,
+      "value": "\"cpu_usage_system\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12412,
+      "length": 11,
+      "value": "\"cpu_state\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12461,
+      "length": 26,
+      "value": "\"cpu_average_usage_permil\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12519,
+      "length": 20,
+      "value": "\"cpu_time_in_window\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12575,
+      "length": 25,
+      "value": "\"cpu_wall_time_in_window\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12629,
+      "length": 15,
+      "value": "\"thermal_state\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12672,
+      "length": 14,
+      "value": "\"thread_count\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/SystemInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 12723,
+      "length": 24,
+      "value": "\"data_protection_active\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/Thread.swift",
+      "kind": "StringLiteral",
+      "offset": 3139,
+      "length": 16,
+      "value": "\"current_thread\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/Thread.swift",
+      "kind": "StringLiteral",
+      "offset": 3189,
+      "length": 16,
+      "value": "\"dispatch_queue\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/Thread.swift",
+      "kind": "StringLiteral",
+      "offset": 3287,
+      "length": 19,
+      "value": "\"notable_addresses\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/Models\/UserReportedInfo.swift",
+      "kind": "StringLiteral",
+      "offset": 1743,
+      "length": 14,
+      "value": "\"line_of_code\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/CrashReport.swift",
+      "kind": "StringLiteral",
+      "offset": 4656,
+      "length": 15,
+      "value": "\"binary_images\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/KSCrash\/Report\/CrashReport.swift",
+      "kind": "StringLiteral",
+      "offset": 4780,
+      "length": 16,
+      "value": "\"recrash_report\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporter.swift",
+      "kind": "StringLiteral",
+      "offset": 297,
+      "length": 6,
+      "value": "\"👒\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporter.swift",
+      "kind": "StringLiteral",
+      "offset": 389,
+      "length": 24,
+      "value": "\"AIBudsCrashReporterSDK\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporter.swift",
+      "kind": "StringLiteral",
+      "offset": 494,
+      "length": 40,
+      "value": "\"com.topstep.sdks.aibuds.crash-reporter\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporterSDK.swift",
+      "kind": "StringLiteral",
+      "offset": 1815,
+      "length": 100,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporterSDK.swift",
+      "kind": "StringLiteral",
+      "offset": 1833,
+      "length": 1,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporterSDK.swift",
+      "kind": "StringLiteral",
+      "offset": 1844,
+      "length": 1,
+      "value": "\" V\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporterSDK.swift",
+      "kind": "StringLiteral",
+      "offset": 1860,
+      "length": 1,
+      "value": "\" (Build\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporterSDK.swift",
+      "kind": "StringLiteral",
+      "offset": 1879,
+      "length": 1,
+      "value": "\") Release Date: \""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/AIBudsCrashReporterSDK.swift",
+      "kind": "StringLiteral",
+      "offset": 1914,
+      "length": 1,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsCrashReporter\/HardwareModel.swift",
+      "kind": "Dictionary",
+      "offset": 257,
+      "length": 10299,
+      "value": "[(\"iPod5,1\", \"iPod touch (5th generation)\"), (\"iPod7,1\", \"iPod touch (6th generation)\"), (\"iPod9,1\", \"iPod touch (7th generation)\"), (\"iPhone3,1\", \"iPhone 4\"), (\"iPhone3,2\", \"iPhone 4\"), (\"iPhone3,3\", \"iPhone 4\"), (\"iPhone4,1\", \"iPhone 4s\"), (\"iPhone5,1\", \"iPhone 5\"), (\"iPhone5,2\", \"iPhone 5\"), (\"iPhone5,3\", \"iPhone 5c\"), (\"iPhone5,4\", \"iPhone 5c\"), (\"iPhone6,1\", \"iPhone 5s\"), (\"iPhone6,2\", \"iPhone 5s\"), (\"iPhone7,2\", \"iPhone 6\"), (\"iPhone7,1\", \"iPhone 6 Plus\"), (\"iPhone8,1\", \"iPhone 6s\"), (\"iPhone8,2\", \"iPhone 6s Plus\"), (\"iPhone9,1\", \"iPhone 7\"), (\"iPhone9,3\", \"iPhone 7\"), (\"iPhone9,2\", \"iPhone 7 Plus\"), (\"iPhone9,4\", \"iPhone 7 Plus\"), (\"iPhone8,4\", \"iPhone SE\"), (\"iPhone10,1\", \"iPhone 8\"), (\"iPhone10,4\", \"iPhone 8\"), (\"iPhone10,2\", \"iPhone 8 Plus\"), (\"iPhone10,5\", \"iPhone 8 Plus\"), (\"iPhone10,3\", \"iPhone X\"), (\"iPhone10,6\", \"iPhone X\"), (\"iPhone11,2\", \"iPhone Xs\"), (\"iPhone11,4\", \"iPhone Xs Max\"), (\"iPhone11,6\", \"iPhone Xs Max\"), (\"iPhone11,8\", \"iPhone XR\"), (\"iPhone12,1\", \"iPhone 11\"), (\"iPhone12,3\", \"iPhone 11 Pro\"), (\"iPhone12,5\", \"iPhone 11 Pro Max\"), (\"iPhone12,8\", \"iPhone SE (2nd generation)\"), (\"iPhone13,2\", \"iPhone 12\"), (\"iPhone13,1\", \"iPhone 12 mini\"), (\"iPhone13,3\", \"iPhone 12 Pro\"), (\"iPhone13,4\", \"iPhone 12 Pro Max\"), (\"iPhone14,5\", \"iPhone 13\"), (\"iPhone14,4\", \"iPhone 13 mini\"), (\"iPhone14,2\", \"iPhone 13 Pro\"), (\"iPhone14,3\", \"iPhone 13 Pro Max\"), (\"iPhone14,6\", \"iPhone SE (3rd generation)\"), (\"iPhone14,7\", \"iPhone 14\"), (\"iPhone14,8\", \"iPhone 14 Plus\"), (\"iPhone15,2\", \"iPhone 14 Pro\"), (\"iPhone15,3\", \"iPhone 14 Pro Max\"), (\"iPhone15,4\", \"iPhone 15\"), (\"iPhone15,5\", \"iPhone 15 Plus\"), (\"iPhone16,1\", \"iPhone 15 Pro\"), (\"iPhone16,2\", \"iPhone 15 Pro Max\"), (\"iPhone17,3\", \"iPhone 16\"), (\"iPhone17,4\", \"iPhone 16 Plus\"), (\"iPhone17,1\", \"iPhone 16 Pro\"), (\"iPhone17,2\", \"iPhone 16 Pro Max\"), (\"iPhone17,5\", \"iPhone 16e\"), (\"iPhone18,3\", \"iPhone 17\"), (\"iPhone18,1\", \"iPhone 17 Pro\"), (\"iPhone18,2\", \"iPhone 17 Pro Max\"), (\"iPhone18,4\", \"iPhone Air\"), (\"iPhone18,5\", \"iPhone 17e\"), (\"iPad2,1\", \"iPad 2\"), (\"iPad2,2\", \"iPad 2\"), (\"iPad2,3\", \"iPad 2\"), (\"iPad2,4\", \"iPad 2\"), (\"iPad3,1\", \"iPad (3rd generation)\"), (\"iPad3,2\", \"iPad (3rd generation)\"), (\"iPad3,3\", \"iPad (3rd generation)\"), (\"iPad3,4\", \"iPad (4th generation)\"), (\"iPad3,5\", \"iPad (4th generation)\"), (\"iPad3,6\", \"iPad (4th generation)\"), (\"iPad4,1\", \"iPad Air\"), (\"iPad4,2\", \"iPad Air\"), (\"iPad4,3\", \"iPad Air\"), (\"iPad5,3\", \"iPad Air 2\"), (\"iPad5,4\", \"iPad Air 2\"), (\"iPad6,11\", \"iPad (5th generation)\"), (\"iPad6,12\", \"iPad (5th generation)\"), (\"iPad7,5\", \"iPad (6th generation)\"), (\"iPad7,6\", \"iPad (6th generation)\"), (\"iPad11,3\", \"iPad Air (3rd generation)\"), (\"iPad11,4\", \"iPad Air (3rd generation)\"), (\"iPad7,11\", \"iPad (7th generation)\"), (\"iPad7,12\", \"iPad (7th generation)\"), (\"iPad11,6\", \"iPad (8th generation)\"), (\"iPad11,7\", \"iPad (8th generation)\"), (\"iPad12,1\", \"iPad (9th generation)\"), (\"iPad12,2\", \"iPad (9th generation)\"), (\"iPad13,18\", \"iPad (10th generation)\"), (\"iPad13,19\", \"iPad (10th generation)\"), (\"iPad15,7\", \"iPad (A16)\"), (\"iPad15,8\", \"iPad (A16)\"), (\"iPad13,1\", \"iPad Air (4th generation)\"), (\"iPad13,2\", \"iPad Air (4th generation)\"), (\"iPad13,16\", \"iPad Air (5th generation)\"), (\"iPad13,17\", \"iPad Air (5th generation)\"), (\"iPad14,8\", \"iPad Air (11-inch) (M2)\"), (\"iPad14,9\", \"iPad Air (11-inch) (M2)\"), (\"iPad14,10\", \"iPad Air (13-inch) (M2)\"), (\"iPad14,11\", \"iPad Air (13-inch) (M2)\"), (\"iPad15,3\", \"iPad Air (11-inch) (M3)\"), (\"iPad15,4\", \"iPad Air (11-inch) (M3)\"), (\"iPad15,5\", \"iPad Air (13-inch) (M3)\"), (\"iPad15,6\", \"iPad Air (13-inch) (M3)\"), (\"iPad16,8\", \"iPad Air (11-inch) (M4)\"), (\"iPad16,9\", \"iPad Air (11-inch) (M4)\"), (\"iPad16,10\", \"iPad Air (13-inch) (M4)\"), (\"iPad16,11\", \"iPad Air (13-inch) (M4)\"), (\"iPad2,5\", \"iPad mini\"), (\"iPad2,6\", \"iPad mini\"), (\"iPad2,7\", \"iPad mini\"), (\"iPad4,4\", \"iPad mini 2\"), (\"iPad4,5\", \"iPad mini 2\"), (\"iPad4,6\", \"iPad mini 2\"), (\"iPad4,7\", \"iPad mini 3\"), (\"iPad4,8\", \"iPad mini 3\"), (\"iPad4,9\", \"iPad mini 3\"), (\"iPad5,1\", \"iPad mini 4\"), (\"iPad5,2\", \"iPad mini 4\"), (\"iPad11,1\", \"iPad mini (5th generation)\"), (\"iPad11,2\", \"iPad mini (5th generation)\"), (\"iPad14,1\", \"iPad mini (6th generation)\"), (\"iPad14,2\", \"iPad mini (6th generation)\"), (\"iPad16,1\", \"iPad mini (A17 Pro)\"), (\"iPad16,2\", \"iPad mini (A17 Pro)\"), (\"iPad6,3\", \"iPad Pro (9.7-inch)\"), (\"iPad6,4\", \"iPad Pro (9.7-inch)\"), (\"iPad6,7\", \"iPad Pro (12.9-inch)\"), (\"iPad6,8\", \"iPad Pro (12.9-inch)\"), (\"iPad7,1\", \"iPad Pro (12.9-inch) (2nd generation)\"), (\"iPad7,2\", \"iPad Pro (12.9-inch) (2nd generation)\"), (\"iPad7,3\", \"iPad Pro (10.5-inch)\"), (\"iPad7,4\", \"iPad Pro (10.5-inch)\"), (\"iPad8,1\", \"iPad Pro (11-inch)\"), (\"iPad8,2\", \"iPad Pro (11-inch)\"), (\"iPad8,3\", \"iPad Pro (11-inch)\"), (\"iPad8,4\", \"iPad Pro (11-inch)\"), (\"iPad8,5\", \"iPad Pro (12.9-inch) (3rd generation)\"), (\"iPad8,6\", \"iPad Pro (12.9-inch) (3rd generation)\"), (\"iPad8,7\", \"iPad Pro (12.9-inch) (3rd generation)\"), (\"iPad8,8\", \"iPad Pro (12.9-inch) (3rd generation)\"), (\"iPad8,9\", \"iPad Pro (11-inch) (2nd generation)\"), (\"iPad8,10\", \"iPad Pro (11-inch) (2nd generation)\"), (\"iPad8,11\", \"iPad Pro (12.9-inch) (4th generation)\"), (\"iPad8,12\", \"iPad Pro (12.9-inch) (4th generation)\"), (\"iPad13,4\", \"iPad Pro (11-inch) (3rd generation)\"), (\"iPad13,5\", \"iPad Pro (11-inch) (3rd generation)\"), (\"iPad13,6\", \"iPad Pro (11-inch) (3rd generation)\"), (\"iPad13,7\", \"iPad Pro (11-inch) (3rd generation)\"), (\"iPad13,8\", \"iPad Pro (12.9-inch) (5th generation)\"), (\"iPad13,9\", \"iPad Pro (12.9-inch) (5th generation)\"), (\"iPad13,10\", \"iPad Pro (12.9-inch) (5th generation)\"), (\"iPad13,11\", \"iPad Pro (12.9-inch) (5th generation)\"), (\"iPad14,3\", \"iPad Pro (11-inch) (4th generation)\"), (\"iPad14,4\", \"iPad Pro (11-inch) (4th generation)\"), (\"iPad14,5\", \"iPad Pro (12.9-inch) (6th generation)\"), (\"iPad14,6\", \"iPad Pro (12.9-inch) (6th generation)\"), (\"iPad16,3\", \"iPad Pro (11-inch) (M4)\"), (\"iPad16,4\", \"iPad Pro (11-inch) (M4)\"), (\"iPad16,5\", \"iPad Pro (13-inch) (M4)\"), (\"iPad16,6\", \"iPad Pro (13-inch) (M4)\"), (\"iPad17,1\", \"iPad Pro (11-inch) (M5)\"), (\"iPad17,2\", \"iPad Pro (11-inch) (M5)\"), (\"iPad17,3\", \"iPad Pro (13-inch) (M5)\"), (\"iPad17,4\", \"iPad Pro (13-inch) (M5)\"), (\"AudioAccessory1,1\", \"HomePod\"), (\"AppleTV5,3\", \"Apple TV HD\"), (\"AppleTV6,2\", \"Apple TV 4K\"), (\"AppleTV11,1\", \"Apple TV 4K (2nd generation)\"), (\"AppleTV14,1\", \"Apple TV 4K (3rd generation)\"), (\"Watch1,1\", \"Apple Watch (1st generation) 38mm\"), (\"Watch1,2\", \"Apple Watch (1st generation) 42mm\"), (\"Watch2,6\", \"Apple Watch Series 1 38mm\"), (\"Watch2,7\", \"Apple Watch Series 1 42mm\"), (\"Watch2,3\", \"Apple Watch Series 2 38mm\"), (\"Watch2,4\", \"Apple Watch Series 2 42mm\"), (\"Watch3,1\", \"Apple Watch Series 3 38mm\"), (\"Watch3,3\", \"Apple Watch Series 3 38mm\"), (\"Watch3,2\", \"Apple Watch Series 3 42mm\"), (\"Watch3,4\", \"Apple Watch Series 3 42mm\"), (\"Watch4,1\", \"Apple Watch Series 4 40mm\"), (\"Watch4,3\", \"Apple Watch Series 4 40mm\"), (\"Watch4,2\", \"Apple Watch Series 4 44mm\"), (\"Watch4,4\", \"Apple Watch Series 4 44mm\"), (\"Watch5,1\", \"Apple Watch Series 5 40mm\"), (\"Watch5,3\", \"Apple Watch Series 5 40mm\"), (\"Watch5,2\", \"Apple Watch Series 5 44mm\"), (\"Watch5,4\", \"Apple Watch Series 5 44mm\"), (\"Watch6,1\", \"Apple Watch Series 6 40mm\"), (\"Watch6,3\", \"Apple Watch Series 6 40mm\"), (\"Watch6,2\", \"Apple Watch Series 6 44mm\"), (\"Watch6,4\", \"Apple Watch Series 6 44mm\"), (\"Watch5,9\", \"Apple Watch SE 40mm\"), (\"Watch5,11\", \"Apple Watch SE 40mm\"), (\"Watch5,10\", \"Apple Watch SE 44mm\"), (\"Watch5,12\", \"Apple Watch SE 44mm\"), (\"Watch6,6\", \"Apple Watch Series 7 41mm\"), (\"Watch6,8\", \"Apple Watch Series 7 41mm\"), (\"Watch6,7\", \"Apple Watch Series 7 45mm\"), (\"Watch6,9\", \"Apple Watch Series 7 45mm\"), (\"Watch6,14\", \"Apple Watch Series 8 41mm\"), (\"Watch6,16\", \"Apple Watch Series 8 41mm\"), (\"Watch6,15\", \"Apple Watch Series 8 45mm\"), (\"Watch6,17\", \"Apple Watch Series 8 45mm\"), (\"Watch6,10\", \"Apple Watch SE (2nd generation) 40mm\"), (\"Watch6,12\", \"Apple Watch SE (2nd generation) 40mm\"), (\"Watch6,11\", \"Apple Watch SE (2nd generation) 44mm\"), (\"Watch6,13\", \"Apple Watch SE (2nd generation) 44mm\"), (\"Watch6,18\", \"Apple Watch Ultra\"), (\"Watch7,1\", \"Apple Watch Series 9 41mm\"), (\"Watch7,3\", \"Apple Watch Series 9 41mm\"), (\"Watch7,2\", \"Apple Watch Series 9 45mm\"), (\"Watch7,4\", \"Apple Watch Series 9 45mm\"), (\"Watch7,5\", \"Apple Watch Ultra2\"), (\"Watch7,13\", \"Apple Watch SE (3rd generation) 40mm\"), (\"Watch7,14\", \"Apple Watch SE (3rd generation) 40mm\"), (\"Watch7,15\", \"Apple Watch SE (3rd generation) 44mm\"), (\"Watch7,16\", \"Apple Watch SE (3rd generation) 44mm\"), (\"Watch7,8\", \"Apple Watch Series 10 42mm\"), (\"Watch7,10\", \"Apple Watch Series 10 42mm\"), (\"Watch7,9\", \"Apple Watch Series 10 46mm\"), (\"Watch7,11\", \"Apple Watch Series 10 46mm\"), (\"Watch7,12\", \"Apple Watch Ultra 3\"), (\"Watch7,17\", \"Apple Watch Series 11 42mm\"), (\"Watch7,19\", \"Apple Watch Series 11 42mm\"), (\"Watch7,18\", \"Apple Watch Series 11 46mm\"), (\"Watch7,20\", \"Apple Watch Series 11 46mm\")]"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
+      "kind": "StringLiteral",
+      "offset": 257,
+      "length": 15,
+      "value": "\"1.0.1-beta.19\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
+      "kind": "StringLiteral",
+      "offset": 388,
+      "length": 13,
+      "value": "\"20261118001\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
+      "kind": "StringLiteral",
+      "offset": 503,
+      "length": 12,
+      "value": "\"2026-11-18\""
+    }
+  ]
+}

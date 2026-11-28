@@ -9,7 +9,6 @@
 #import "TSPeripheralLockVC.h"
 #import "TSLockEditorVC.h"
 #import "TSLockEditorSaveService.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 typedef NS_ENUM(NSInteger, TSLockSection) {
     TSLockSectionScreen = 0,

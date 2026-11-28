@@ -48,8 +48,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) TSAIInterpretationPickup pickup;
 
 /**
- * @brief Whether translated text is also synthesized to audio; default YES
- * @chinese 是否合成译文音频；默认 YES
+ * @brief Whether translated text is also synthesized to audio. Device pickup requires NO.
+ * @chinese 是否合成译文音频。Device 拾音须设为 NO，便捷构造会自动设置。
  */
 @property (nonatomic, assign) BOOL enableVoiceOutput;
 
@@ -91,8 +91,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 拾音设备
  *
  * @return
- * EN: A request with `enableVoiceOutput = YES` and `voiceOutputChannel = Automatic`
- * CN: `enableVoiceOutput = YES`、`voiceOutputChannel = Automatic` 的请求
+ * EN: Device pickup defaults to text output. Other pickups enable voice output with automatic routing.
+ * CN: Device 拾音默认返回文本，其余拾音设备默认启用语音输出并自动选择出口。
  */
 + (instancetype)requestWithSourceLanguage:(TSAILanguage)sourceLanguage
                            targetLanguage:(TSAILanguage)targetLanguage

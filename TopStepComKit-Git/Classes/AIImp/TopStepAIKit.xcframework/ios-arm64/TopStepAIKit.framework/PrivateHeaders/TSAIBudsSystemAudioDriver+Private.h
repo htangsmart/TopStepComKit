@@ -182,6 +182,16 @@ typedef NS_ENUM(NSInteger, TSAIBudsVoiceResumeResult) {
 @property (nonatomic, assign) BOOL activeVoiceSealed;
 /** 当前活动语音是否已有数据交给播放器（被误杀待续播时为 NO） */
 @property (nonatomic, assign) BOOL activeVoiceOnPlayer;
+/**
+ * @brief Identifier of the most recently stopped voice.
+ * @chinese 最近停止播放的语音标识，用于核对所属对话。
+ */
+@property (nonatomic, copy, nullable) NSString *lastStoppedVoiceId;
+/**
+ * @brief Monotonic time at which that voice stopped.
+ * @chinese 该语音停止播放时的单调时钟时间，用于计算对话空闲时长。
+ */
+@property (nonatomic, assign) NSTimeInterval lastVoiceEndUptime;
 /** 每段语音已分配的播放器别名序号：单调递增，别名不复用 */
 @property (nonatomic, strong) NSMutableDictionary<NSString *, NSNumber *> *voiceAliasSequences;
 /** 每段语音被误杀（播放器里仍有未播数据却报 1001）的累计次数，用于续播上限；正常播完后清零 */

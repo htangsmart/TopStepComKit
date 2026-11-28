@@ -6,6 +6,7 @@
 //
 
 #import "TSFitAIWatchFaceCoordinator.h"
+#import <TopStepInterfaceKit/TSFileTransferBatteryConfig.h>
 
 #import <TopStepAIKit/TopStepAIKitCore.h>
 #import <TopStepInterfaceKit/TopStepInterfaceKit.h>
@@ -42,6 +43,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)isBusinessScopeCurrent;
 
+/** @brief Session rules. @chinese 预览和确认安装共用同一份电量配置。 */
+@property (nonatomic, copy, nullable) TSFileTransferBatteryConfig *batteryConfig;
+/** @brief Link captured at admission. @chinese 绑定预览与确认安装的原始连接代次。 */
+@property (nonatomic, assign) NSUInteger batteryConnectionGeneration;
 /** @brief Mutable session-state snapshot @chinese 可写会话状态快照 */
 @property (atomic, assign, readwrite) TSFitAIWatchFaceSessionState sessionState;
 /** @brief Serial state queue @chinese 状态串行队列 */

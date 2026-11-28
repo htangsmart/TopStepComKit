@@ -7,7 +7,6 @@
 //
 
 #import "TSHRDayChartView.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSBaseVC.h"
 
 // 图表内边距

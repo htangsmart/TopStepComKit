@@ -31,38 +31,21 @@ TopStepComKit 是 TopStep 智能穿戴设备的 iOS SDK，为 App 与手表设�
 
 ## 安装
 
-在 Podfile 中添加：
+在 App target 的 Podfile 配置中按设备选择子模块。以 Fit 手表为例：
 
 ```ruby
-source 'https://github.com/CocoaPods/Specs.git'
+platform :ios, '15.0'
+use_frameworks!
 
-# 四个底层 Pod 从官方 Git 获取
-pod 'FitCloudKit', :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git'
-pod 'FitCloudDFUKit', :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git'
-pod 'FitCloudWFKit', :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git'
-pod 'FitCloudNWFKit', :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git'
-
-# 基础模块（必需）
-pod 'TopStepComKit-Git/Foundation'
-
-# 通信模块（必需）
-pod 'TopStepComKit-Git/ComKit'
-
-# 纯 Fit（与 FitAIImp 二选一）
-pod 'TopStepComKit-Git/FitCoreImp'
-
-# Fit + AI（与 FitCoreImp 二选一，会自动安装 AIImp，要求 iOS 13+）
-# pod 'TopStepComKit-Git/FitAIImp'
-
-# 纯 NPK（与 NpkAIImp 二选一）
-# pod 'TopStepComKit-Git/NpkCoreImp'
-
-# NPK + AI（与 NpkCoreImp 二选一，会自动安装 AIImp）
-# pod 'TopStepComKit-Git/NpkAIImp'
-
-# 其他设备实现模块（按需选择）
-# pod 'TopStepComKit-Git/FwImp'  # 仅支持 arm64 真机
+target 'YourApp' do
+  pod 'TopStepComKit-Git',
+      :git => 'https://github.com/htangsmart/TopStepComKit.git',
+      :tag => '1.0.0-beta23',
+      :subspecs => %w[ComKit FitCoreImp]
+end
 ```
+
+`ComKit` 自动引入接口和工具。Fit 手表需要 AI 功能时，将 `FitCoreImp` 换为 `FitAIImp`。NPK 手表按需选择 `NpkCoreImp` 或 `NpkAIImp`。
 
 `FitCoreImp` 和 `FitAIImp` 都包含 `TopStepFitKit.framework`，不能同时安装；
 `NpkCoreImp` 和 `NpkAIImp` 同理，都包含 `TopStepNewPlatformKit.framework`，不能同时安装。
@@ -70,23 +53,11 @@ pod 'TopStepComKit-Git/FitCoreImp'
 和 `FwImp`，其中 `AIImp` 由 `FitAIImp` / `NpkAIImp` 自动引入。
 旧的 `NpkImp` 仍可用，但只是 `NpkCoreImp` 的兼容别名（已弃用），需要 NPK AI 能力请显式改用 `NpkAIImp`。
 
-`FitCoreImp` 和 `FitAIImp` 均通过四个官方 Pod 获取底层框架和资源，不再引用 `FitBase`。
-Podfile 仅指定官方 Git 地址，podspec 仅声明依赖名称，不额外固定提交或版本。
-宿主 App 与 TopStepComKit 通过同名 Pod 共用依赖，实际安装版本及提交由 `Podfile.lock` 记录。
+集成 Buds 耳机时，使用动态 framework，并在两个设备模块中选择一个。两者都提供蓝牙连接、降噪和 EQ。`BudsAIImp` 会自动安装 `AIImp`，并向 TopStepAIKit 注册耳机设备桥。`BudsImp` 支持真机与模拟器。`BudsAIImp` 随附的 MagicHelper 仅支持 arm64 真机。两个耳机模块均按需安装。
 
-| Pod | 配套依赖 |
-| --- | --- |
-| FitCloudKit | 核心框架及资源 |
-| FitCloudDFUKit | RTKLEFoundation、RTKOTASDK、RTKLocalPlaybackSDK、iOSDFULibrary |
-| FitCloudWFKit | ABParTool |
-| FitCloudNWFKit | zipzap |
+仅集成耳机时，上例的 `:subspecs` 填 `%w[ComKit BudsImp]`。需要耳机 AI 桥接时，填 `%w[ComKit BudsAIImp]`。
 
-已有这些 Pod 的项目沿用同一 Git 地址的声明即可，不要重复添加，也不要将 SDK Git 仓库添加为 Specs 源。
-初始化、回调和蓝牙连接逻辑不变。
-
-`iOSDFULibrary` 和 `zipzap` 由官方 Pod 管理。如果旧项目的 `iOSDFULibrary` 版本约束
-与官方 Pod 冲突，需移除多余约束，并执行 `pod update iOSDFULibrary`
-更新锁文件及 CocoaPods 生成的工程、资源脚本。
+本仓库的 Example 通过 `:path => '..'` 加载同一份二进制 SDK。Fit 模块已随 SDK 提供 FitCloud、RTK 框架和配套资源，`iOSDFULibrary`、`zipzap` 等依赖由 CocoaPods 自动安装。从旧版升级时，请移除之前为 SDK 单独添加的四个 FitCloud Pod 声明，以免重复链接。
 
 然后执行：
 
@@ -197,10 +168,12 @@ if ([hrInterface isFuncSupported]) {
 
 | 模块 | 组件 | 说明 |
 |------|------|------|
-| Foundation | TopStepInterfaceKit.xcframework<br>TopStepToolKit.xcframework | 接口定义与基础工具，所有模块必需 |
-| ComKit | TopStepComKit.xcframework | 设备通信核心，依赖 Foundation |
+| Interface / ToolsCore | TopStepInterfaceKit.xcframework<br>TopStepToolKit.xcframework | 接口定义与基础工具，ToolsAll 是 ToolsCore 的兼容别名 |
+| ComKit | TopStepComKit.xcframework | 设备通信核心，自动引入 Interface 和 ToolsCore |
 | FitCoreImp | Core 版 TopStepFitKit.xcframework | 纯 Fit 实现 |
 | FitAIImp | AI 版 TopStepFitKit.xcframework | 完整 Fit AI 实现，依赖 AIImp |
+| BudsImp | Core 版 TopStepBudsKit.xcframework | 耳机设备能力，与 BudsAIImp 二选一 |
+| BudsAIImp | AI 版 TopStepBudsKit.xcframework | 耳机设备能力与 TopStepAIKit 设备桥，依赖 AIImp |
 | AIImp | TopStepAIKit.xcframework<br>AIBuds SDK | AI 运行时、Provider 与资源 |
 | NpkCoreImp | Core 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | 纯 NPK 实现 |
 | NpkAIImp | AI 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | NPK + AI DeviceBridge，依赖 AIImp |

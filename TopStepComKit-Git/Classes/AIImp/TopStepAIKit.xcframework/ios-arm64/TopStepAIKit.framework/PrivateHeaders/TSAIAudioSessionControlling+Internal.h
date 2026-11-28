@@ -139,6 +139,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (nullable NSString *)bluetoothAddressFromPortUID:(nullable NSString *)UID;
 
+/** @brief Check that the sole active output is A2DP on the specified device.
+ *  @chinese 核对唯一活动输出端口的 A2DP 类型和设备地址。
+ *  @param outputs Current output ports / 当前输出端口
+ *  @param address Bluetooth device address / 蓝牙设备地址
+ *  @return Whether the output matches / 是否匹配 */
++ (BOOL)a2dpOutputs:(NSArray<id<TSAIAudioSessionPort>> *)outputs matchDeviceAddress:(NSString *)address;
+
 /**
  * @brief Address of the Bluetooth headset currently in the route
  * @chinese 当前路由中蓝牙耳机的地址
@@ -157,8 +164,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (BOOL)isHFPPort:(nullable id<TSAIAudioSessionPort>)port;
 
 /**
- * @brief Short description of ports for logs: type(name|UID),...
- * @chinese 端口的简短描述（日志用）：类型(名称|UID),...
+ * @brief Port types to include in diagnostic logs
+ * @chinese 用于诊断日志的端口类型列表
  */
 + (NSString *)descriptionOfPorts:(NSArray<id<TSAIAudioSessionPort>> *)ports;
 

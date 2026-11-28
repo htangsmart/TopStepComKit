@@ -9,7 +9,6 @@
 #import "TSAIChatLocationService.h"
 
 #import <UIKit/UIKit.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 NSErrorDomain const TSAIChatLocationErrorDomain = @"TSAIChatLocationErrorDomain";
 

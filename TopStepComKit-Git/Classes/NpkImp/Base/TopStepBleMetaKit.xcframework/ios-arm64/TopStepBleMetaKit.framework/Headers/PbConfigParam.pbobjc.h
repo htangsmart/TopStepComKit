@@ -79,6 +79,7 @@ GPB_FINAL @interface TSMetaFunctionModel : GPBMessage
 
 typedef GPB_ENUM(TSMetaUnitModel_FieldNumber) {
   TSMetaUnitModel_FieldNumber_Flags = 1,
+  TSMetaUnitModel_FieldNumber_UpdateTime = 2,
 };
 
 /**
@@ -93,8 +94,13 @@ GPB_FINAL @interface TSMetaUnitModel : GPBMessage
  * 从低到高，依次为：
  * 0: 是否是公制单位。
  * 1: 是否是摄氏度。
+ * 2: 长度是否是公制单位（设备 ability bit41 为 true 时生效）。
+ * 3: 重量是否是公制单位（设备 ability bit41 为 true 时生效）。
  **/
 @property(nonatomic, readwrite, copy, null_resettable) NSData *flags;
+
+/** 更新时间，距离2000年起点的秒数 */
+@property(nonatomic, readwrite) int32_t updateTime;
 
 @end
 
@@ -494,6 +500,26 @@ GPB_FINAL @interface TSMetaNotificationModel : GPBMessage
 
 /** 电话通知配置：0关闭，1开启 */
 @property(nonatomic, readwrite) int32_t telephony;
+
+@end
+
+#pragma mark - TSMetaHRVConfig
+
+typedef GPB_ENUM(TSMetaHRVConfig_FieldNumber) {
+  TSMetaHRVConfig_FieldNumber_Monitor = 1,
+  TSMetaHRVConfig_FieldNumber_IsVisible = 2,
+};
+
+/**
+ * 独立 HRV 监测配置
+ **/
+GPB_FINAL @interface TSMetaHRVConfig : GPBMessage
+
+@property(nonatomic, readwrite, strong, null_resettable) TSMetaBaseMonitor *monitor;
+/** Test to see if @c monitor has been set. */
+@property(nonatomic, readwrite) BOOL hasMonitor;
+
+@property(nonatomic, readwrite) BOOL isVisible;
 
 @end
 

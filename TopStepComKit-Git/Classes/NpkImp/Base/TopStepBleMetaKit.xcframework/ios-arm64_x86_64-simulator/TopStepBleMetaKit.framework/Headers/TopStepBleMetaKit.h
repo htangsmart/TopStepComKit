@@ -24,6 +24,7 @@
 #import "TSMetaReminder.h"
 #import "TSMetaPeripheralFind.h"
 #import "TSMetaCamera.h"
+#import "TSMetaMusic.h"
 #import "TSMetaNotification.h"
 #import "TSMetaWeather.h"
 #import "TSMetaMeasure.h"
@@ -32,6 +33,7 @@
 #import "TSMetaWatchFace.h"
 #import "TSMetaGamePush.h"
 #import "TSMetaFileTransfer.h"
+#import "TSMetaRealtimeLog.h"
 #import "TSMetaFileUploadRequest.h"
 #import "TSMetaFileUploader.h"
 #import "TSMetaFileManager.h"
@@ -45,7 +47,9 @@
 #import "TSMetaHRDataSync.h"
 #import "TSMetaSleepDataSync.h"
 #import "TSMetaSportDataSync.h"
+#import "TSMetaGameDataSync.h"
 #import "TSMetaStressDataSync.h"
+#import "TSMetaHRVDataSync.h"
 #import "TSMetaTempDataSync.h"
 
 

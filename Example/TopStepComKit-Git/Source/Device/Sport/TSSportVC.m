@@ -9,7 +9,6 @@
 #import "TSSportVC.h"
 #import "TSSportCell.h"
 #import "TSSportDetailVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 static const CGFloat kDateBarHeight = 50.f;
 static const CGFloat kCellHeight = 124.f;  // 增加高度以容纳所有内容

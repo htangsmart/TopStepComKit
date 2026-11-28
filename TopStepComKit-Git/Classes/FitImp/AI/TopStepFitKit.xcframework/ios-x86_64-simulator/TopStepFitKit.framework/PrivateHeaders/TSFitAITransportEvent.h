@@ -68,12 +68,12 @@ FOUNDATION_EXPORT void TSFitPostAIChatSessionDidOpenNotification(
 FOUNDATION_EXPORT void TSFitPostAIChatSessionDidCloseNotification(void);
 
 /**
- * @brief Close a matching App-origin AI-chat session boundary
- * @chinese 关闭匹配的 App 发起 AIChat 会话边界
+ * @brief Close the AI chat session that matches the request
+ * @chinese 关闭请求匹配的 AI 对话会话
  *
  * @param requestIdentifier
- * EN: Stable identifier of the App-origin request
- * CN: App 发起请求的稳定标识
+ * EN: Identifier of the App or device request
+ * CN: App 或设备的请求标识
  */
 FOUNDATION_EXPORT void TSFitPostAIChatSessionDidCloseNotificationForRequestIdentifier(
     NSString *requestIdentifier);

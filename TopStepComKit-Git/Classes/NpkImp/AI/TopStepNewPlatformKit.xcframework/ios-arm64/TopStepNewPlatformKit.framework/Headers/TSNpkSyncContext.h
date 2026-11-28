@@ -12,11 +12,26 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class TSGameRecordHistory;
+
 /**
  * @brief Shared context for one data-sync run passed through the handler chain
  * @chinese 一次数据同步的共享上下文，贯穿整条责任链
  */
 @interface TSNpkSyncContext : NSObject
+
+/** @brief Account captured at sync start. @chinese 同步开始时的用户。 */
+@property (nonatomic, copy, readonly) NSString *userID;
+/** @brief Device address captured at sync start. @chinese 同步开始时的设备 MAC。 */
+@property (nonatomic, copy, readonly) NSString *macAddress;
+/** @brief Verify the original authenticated connection and account. @chinese 检查原认证连接和用户。 @return YES while current / 仍有效。 */
+- (BOOL)isCurrentConnection;
+/** @brief Game history scope captured at request start. @chinese 本次请求的游戏历史身份和窗口。 */
+@property (nonatomic, strong, nullable) TSGameRecordHistory *gameHistory;
+/** @brief Connection epoch for game history. @chinese 开始请求时的设备连接代次。 */
+@property (nonatomic, assign) NSUInteger gameConnectionGeneration;
+/** @brief Transport failure that ends the session. @chinese 终止本轮的传输错误。 */
+@property (nonatomic, strong, nullable) NSError *sessionError;
 
 /**
  * @brief Sync configuration

@@ -18,9 +18,8 @@
  * @chinese 华盛达定制能力的协议约束
  *
  * @discussion
- * [EN]: Values come from pb_b2b_hsd.options in "新平台指令协议". Exceeding them makes the
- *      SDK complete with a parameter error before anything is sent to the device.
- * [CN]: 取值来自《新平台指令协议》pb_b2b_hsd.options。超出约束时 SDK 在发送前直接回调参数错误。
+ * [EN]: Values exceeding these limits produce a parameter error before the request is sent.
+ * [CN]: 超出限制时，在发送请求前返回参数错误。
  */
 
 /// ICE 标签最大条数 （Maximum number of ICE labels）
@@ -98,9 +97,7 @@ typedef NS_ENUM(NSInteger, TSHsdParentalControlMode) {
  *
  * @discussion
  * [EN]: Used as TSHsdUsageItem.type in the result of fetchAppUsage:.
- *      Values 0–32 match FitCloudKit HuashengdaWatchApp; 33–47 are extensions of the new platform protocol.
  * [CN]: 作为 fetchAppUsage: 返回结果中 TSHsdUsageItem.type 的取值。
- *      0–32 与 FitCloudKit HuashengdaWatchApp 一致；33–47 为新平台协议扩展。
  */
 typedef NS_ENUM(NSInteger, TSHsdWatchApp) {
     /// 无 （None）
@@ -209,8 +206,7 @@ typedef NS_ENUM(NSInteger, TSHsdWatchApp) {
  *
  * @discussion
  * [EN]: Used by game-usage statistics (TSHsdUsageItem.type), game records and ranking trends.
- *      Values match the FitCloud protocol.
- * [CN]: 用于游戏使用统计（TSHsdUsageItem.type）、游戏记录与排名趋势，取值与 fitcloud 协议一致。
+ * [CN]: 用于游戏使用统计（TSHsdUsageItem.type）、游戏记录与排名趋势。
  */
 typedef NS_ENUM(NSInteger, TSHsdGameType) {
     /// 宠物养成 （Pet raising）
@@ -273,10 +269,9 @@ typedef NS_ENUM(NSInteger, TSHsdGameType) {
  *
  * @discussion
  * [EN]: Alias of the public TSAlarmType table (TSAlarmClockModel.h), values 0–22; use the TSAlarmTypeXxx
- *      constants. Values are inferred from FitCloud FcTaskInfo and are pending firmware confirmation;
- *      the SDK passes the value through without whitelist validation.
+ *      constants. The SDK passes the supplied value through.
  * [CN]: 公版闹钟类型表 TSAlarmType（TSAlarmClockModel.h）的别名，取值 0–22，请使用 TSAlarmTypeXxx 常量。
- *      取值由 FitCloud FcTaskInfo 推断、待固件确认；SDK 原值透传，不做白名单校验。
+ *      SDK 原样传递所设置的值。
  */
 typedef TSAlarmType TSHsdTaskType;
 
@@ -304,10 +299,8 @@ typedef NS_ENUM(NSInteger, TSHsdTaskState) {
  * @chinese 习惯类型
  *
  * @discussion
- * [EN]: Matches Android WearKit HsdHabit.kt / FitCloud FcHabit.kt.
- *      When the type is Custom, TSHsdHabitModel.label is meaningful.
- * [CN]: 与 Android WearKit HsdHabit.kt / FitCloud FcHabit.kt 一致。
- *      类型为自定义时 TSHsdHabitModel.label 有效。
+ * [EN]: Set TSHsdHabitModel.label for a custom habit.
+ * [CN]: 自定义习惯可通过 TSHsdHabitModel.label 设置名称。
  */
 typedef NS_ENUM(NSInteger, TSHsdHabitType) {
     /// 自定义 （Custom）
@@ -323,10 +316,6 @@ typedef NS_ENUM(NSInteger, TSHsdHabitType) {
 /**
  * @brief Habit state
  * @chinese 习惯状态
- *
- * @discussion
- * [EN]: Matches Android WearKit HsdHabit.kt / FitCloud FcHabit.kt.
- * [CN]: 与 Android WearKit HsdHabit.kt / FitCloud FcHabit.kt 一致。
  */
 typedef NS_ENUM(NSInteger, TSHsdHabitState) {
     /// 初始 （Init）
@@ -346,10 +335,6 @@ typedef NS_ENUM(NSInteger, TSHsdHabitState) {
 /**
  * @brief Function associated with a habit
  * @chinese 习惯关联的功能
- *
- * @discussion
- * [EN]: Matches Android WearKit HsdHabit.kt / FitCloud FcHabit.kt.
- * [CN]: 与 Android WearKit HsdHabit.kt / FitCloud FcHabit.kt 一致。
  */
 typedef NS_ENUM(NSInteger, TSHsdHabitAssociatedFunction) {
     /// 无 （None）

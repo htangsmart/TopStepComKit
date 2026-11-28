@@ -13,7 +13,6 @@
 #import "TSDeviceCoordinator.h"
 #import "TSViewController.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSHearRateVC.h"
 #import "TSBloodPressureVC.h"
@@ -21,6 +20,7 @@
 #import "TSStressVC.h"
 #import "TSSleepVC.h"
 #import "TSSportVC.h"
+#import "TSDataSyncVC.h"
 #import "TSDailyActivityVC.h"
 #import "TSTemperatureVC.h"
 #import "TSElectrocardioVC.h"
@@ -590,6 +590,7 @@ static const NSInteger kSportMaxDisplayCount = 3;
             if (!sameSession) {
                 return;
             }
+            [TSDataSyncVC logGameHistoryFromResults:results];
             if (error) {
                 TSLog(@"[TSHomeVC] 首页健康数据同步失败：%@", error.localizedDescription);
                 return;

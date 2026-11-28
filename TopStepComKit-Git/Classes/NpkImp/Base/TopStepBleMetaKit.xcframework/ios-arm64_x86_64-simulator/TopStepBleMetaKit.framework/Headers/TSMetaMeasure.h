@@ -128,7 +128,7 @@ typedef NS_ENUM(NSInteger, TSMetaMeasureAction) {
  *     4. 必须先开始测量才能接收到数据
  *     5. 观察者将接收所有测量类型的数据
  */
-+ (void)registerMeasurementDataDidChanged:(void(^)(TSMetaRealtimeData * _Nullable realtimeData, NSError * _Nullable error))observer;
++ (void)registerMeasurementDataDidChanged:(void (^ _Nullable)(TSMetaRealtimeData * _Nullable realtimeData, NSError * _Nullable error))observer;
 
 /**
  * @brief Register measurement end notification
@@ -173,7 +173,7 @@ typedef NS_ENUM(NSInteger, TSMetaMeasureAction) {
  *     4. 观察者将接收所有测量类型的结束事件
  *     5. 即使没有活跃的测量，观察者也会被调用
  */
-+ (void)registerActivityMeasureDidFinished:(void(^)(BOOL success, NSError * _Nullable error))didFinished;
++ (void)registerActivityMeasureDidFinished:(void (^ _Nullable)(BOOL success, NSError * _Nullable error))didFinished;
 
 @end
 

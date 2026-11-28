@@ -8,6 +8,7 @@
 
 #import "TSBloodPressureVC.h"
 
+
 @interface TSBloodPressureVC ()
 
 @end
@@ -110,7 +111,7 @@
     [[[TopStepComKit sharedInstance] bloodPressure] startMeasureWithParam:measureParam startHandler:^(BOOL success, NSError * _Nullable error) {
         
     } dataHandler:^(TSBPValueItem * _Nullable data, NSError * _Nullable error) {
-        TSLog(@"startActivityMeasure vale is %d",data.debugDescription);
+        TSLog(@"startActivityMeasure received data: %d", data != nil);
     } endHandler:^(BOOL isSuccess, NSError * _Nullable error) {
         __strong typeof(weakSelf)strongSelf = weakSelf;
         //[TSToast dismissLoadingOnView:strongSelf.view];

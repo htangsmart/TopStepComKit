@@ -8,9 +8,7 @@
 
 #import "TSAppDelegate.h"
 
-#import <TopStepComKit/TopStepComKit.h>
-#import <TopStepAIKit/TopStepAIKitAdapter.h>
-@import AIBudsFoundation;
+#import <TopStepAIKit/TopStepAIKit.h>
 @import Network;
 
 #import "TSMainTabBarController.h"
@@ -71,7 +69,7 @@ static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪�
 // AI 鉴权请求是否正在执行
 @property (nonatomic, assign) BOOL isAIAuthenticationInProgress;
 // 当前激活 Context 对应的 AI 厂商
-@property (nonatomic, assign) TSAIBudsVendorType activeAIVendor;
+@property (nonatomic, assign) TSAIDeviceServiceVendor activeAIVendor;
 // 当前激活 Context 的唯一标识
 @property (nonatomic, copy) NSString *activeAIContextIdentifier;
 // 当前连接流程的 AI 鉴权代次，用于废弃旧设备的延迟任务
@@ -419,8 +417,8 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
     
     TSSDKType sdkType = snapshot.activeSDKType;
     NSString *platformIdentifier = [self ts_aiPlatformIdentifierForSDKType:sdkType];
-    TSAIBudsVendorType vendor = [self ts_aiVendorForPeripheral:peripheral];
-    if (vendor == TSAIBudsVendorTypeNone) {
+    TSAIDeviceServiceVendor vendor = [self ts_aiVendorForPeripheral:peripheral];
+    if (vendor == TSAIDeviceServiceVendorUnknown) {
         TSLog(@"[TSAppDelegate] AI 初始化跳过：设备未上报有效 AI 方案");
         return;
     }
@@ -473,13 +471,13 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
  */
 - (void)ts_activateAIContextForPeripheral:(TSPeripheral *)peripheral
                        platformIdentifier:(NSString *)platformIdentifier
-                                   vendor:(TSAIBudsVendorType)vendor {
-    TSAIBudsConfiguration *budsConfiguration =
-    [TSAIBudsConfiguration configurationWithPreferredVendor:vendor];
+                                   vendor:(TSAIDeviceServiceVendor)vendor {
     TSAIContextConfiguration *contextConfiguration =
-    [TSAIContextConfiguration configurationWithPlatformIdentifier:platformIdentifier
-                                                     providerType:TSAIProviderTypeAIBuds
-                                            providerConfiguration:budsConfiguration];
+    [[TSAIProviderRegistry sharedRegistry] configurationForPlatformIdentifier:platformIdentifier serviceVendor:vendor];
+    if (!contextConfiguration) {
+        TSLog(@"[TSAppDelegate] AI 初始化跳过：当前集成未提供设备选择的 AI 服务");
+        return;
+    }
     self.isAIContextActivating = YES;
     
     __weak typeof(self) weakSelf = self;
@@ -645,13 +643,16 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
         return;
     }
     
-    AIBudsAIDeviceInfoModel *deviceInfo = [self ts_aiDeviceInfoWithPeripheral:connectedPeripheral];
+    TSAIDeviceProductKind productKind = [context.platformIdentifier isEqualToString:TSAIPlatformIdentifierBuds]
+        ? context.deviceIdentity.productKind : TSAIDeviceProductKindWatch;
+    TSAIDeviceAuthenticationInfo *deviceInfo = [self ts_aiDeviceInfoWithPeripheral:connectedPeripheral
+                                                                      productKind:productKind];
     NSString *contextIdentifier = context.contextIdentifier;
     self.aiAuthenticationRequestedMacAddress = requestedMac;
     self.isAIAuthenticationInProgress = YES;
     
     __weak typeof(self) weakSelf = self;
-    [context authenticateWithDeviceInfo:deviceInfo completion:^(BOOL success, NSError *error) {
+    [context authenticateDeviceWithInfo:deviceInfo completion:^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
             if (!strongSelf) return;
@@ -754,22 +755,24 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
             return TSAIPlatformIdentifierPersimwear;
         case eTSSDKTypeTPB:
             return TSAIPlatformIdentifierNewPlatform;
+        case eTSSDKTypeBuds:
+            return TSAIPlatformIdentifierBuds;
         default:
             return nil;
     }
 }
 
 /**
- * 将设备上报的首选 AI 厂商转换为 AIBuds Context 厂商，未知方案不使用兜底
+ * 将通信 SDK 上报的首选方案转换为 AI SDK 的服务类型
  */
-- (TSAIBudsVendorType)ts_aiVendorForPeripheral:(TSPeripheral *)peripheral {
+- (TSAIDeviceServiceVendor)ts_aiVendorForPeripheral:(TSPeripheral *)peripheral {
     switch (peripheral.capability.aiAbility.preferredAIVendor) {
         case TSAIVendorStarBurst:
-            return TSAIBudsVendorTypeStarBurst;
+            return TSAIDeviceServiceVendorStarBurst;
         case TSAIVendorMltCloud:
-            return TSAIBudsVendorTypeMltCloud;
+            return TSAIDeviceServiceVendorMltCloud;
         default:
-            return TSAIBudsVendorTypeNone;
+            return TSAIDeviceServiceVendorUnknown;
     }
 }
 
@@ -798,9 +801,10 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
 }
 
 /**
- * 使用当前外设信息构建 AIBuds 鉴权设备模型
+ * 使用当前外设信息构建 AI 服务鉴权所需的设备信息
  */
-- (AIBudsAIDeviceInfoModel *)ts_aiDeviceInfoWithPeripheral:(TSPeripheral *)peripheral {
+- (TSAIDeviceAuthenticationInfo *)ts_aiDeviceInfoWithPeripheral:(TSPeripheral *)peripheral
+                                                   productKind:(TSAIDeviceProductKind)productKind {
     NSString *macAddress = peripheral.systemInfo.mac;
     if (macAddress.length == 0) {
         macAddress = [[NSUserDefaults standardUserDefaults] objectForKey:@"kCurrentMac"];
@@ -818,15 +822,14 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
     if (deviceName.length == 0) {
         deviceName = @"TopStep Device";
     }
-    return [[AIBudsAIDeviceInfoModel alloc] initWithProduct:AIBudsDeviceProductWatch
-                                                       name:deviceName
-                                              bluetoothName:peripheral.systemInfo.bleName
-                                                 macAddress:macAddress
-                                                      model:peripheral.projectInfo.model
-                                         formatedProjNumber:peripheral.projectInfo.projectId
-                                    formatedFirmwareVersion:peripheral.projectInfo.firmVersion
-                                                     userID:TSDemoDefaultUserIdentifier
-                                             additionalInfo:nil];
+    return [[TSAIDeviceAuthenticationInfo alloc] initWithProductKind:productKind
+                                                               name:deviceName
+                                                      bluetoothName:peripheral.systemInfo.bleName
+                                                         MACAddress:macAddress
+                                                              model:peripheral.projectInfo.model
+                                                      projectNumber:peripheral.projectInfo.projectId
+                                                    firmwareVersion:peripheral.projectInfo.firmVersion
+                                                             userID:TSDemoDefaultUserIdentifier];
 }
 
 /** 处理统一设备连接快照 */

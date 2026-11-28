@@ -8,7 +8,6 @@
 
 #import "TSDeviceStatusCardView.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSRootVC.h"
 

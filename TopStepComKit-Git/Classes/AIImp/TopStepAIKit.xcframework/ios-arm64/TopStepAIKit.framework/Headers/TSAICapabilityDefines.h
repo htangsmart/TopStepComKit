@@ -55,6 +55,14 @@ typedef NS_OPTIONS(NSUInteger, TSAIServiceCapabilityOptions) {
     TSAIServiceCapabilityImageGeneration = (1UL << 10),
     /// @brief Local capture independent of cloud authorization @chinese 不依赖云端鉴权的本地收音
     TSAIServiceCapabilityLocalAudioRecording = (1UL << 11),
+    /// @brief Provider-owned native speech playback @chinese Provider持有的原生语音播报
+    TSAIServiceCapabilityNativeSpeechPlayback = (1UL << 12),
+    /// @brief Structured cloud history management @chinese 结构化云历史管理
+    TSAIServiceCapabilityCloudHistory = (1UL << 13),
+    /// @brief Meeting creation without completed summary @chinese 不冒充纪要完成的会议创建
+    TSAIServiceCapabilityMeetingCreation = (1UL << 14),
+    /// @brief Text and image message understanding @chinese 文本与图片消息理解
+    TSAIServiceCapabilityMultimodalUnderstanding = (1UL << 15),
 };
 
 /**
@@ -98,6 +106,14 @@ typedef NS_ENUM(NSUInteger, TSAIUseCase) {
     TSAIUseCaseWatchFace = 16,
     /// @brief Voice ride hailing @chinese 语音打车
     TSAIUseCaseRideHailing = 17,
+    /// @brief Native speech playback @chinese 原生语音播报
+    TSAIUseCaseNativeSpeechPlayback = 18,
+    /// @brief Cloud history queries and mutations @chinese 云历史查询与管理
+    TSAIUseCaseCloudHistory = 19,
+    /// @brief File or transcript meeting creation @chinese 文件或转写会议创建
+    TSAIUseCaseMeetingCreation = 20,
+    /// @brief Multimodal message understanding @chinese 多模态消息理解
+    TSAIUseCaseMultimodalUnderstanding = 21,
 };
 
 /**

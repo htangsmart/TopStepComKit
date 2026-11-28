@@ -22,9 +22,18 @@
 #import "TSAISpeechInterface.h"
 #import "TSAITranslateInterface.h"
 #import "TSAudioRecordInterface.h"
+#import "TSAIVoiceTranslationInterface.h"
+#import "TSAIHistoryInterface.h"
+#import "TSAIMeetingMinutesInterface.h"
+#import "TSAICloudHistoryInterface.h"
+#import "TSAIMeetingCreationInterface.h"
+#import "TSAINativeSpeechPlaybackInterface.h"
+#import "TSAIMultimodalInterface.h"
+#import "TSAIDeviceIdentitySnapshot.h"
 
 @protocol TSAIDeviceVoiceTranslationOutputSink;
 @protocol TSAIDeviceQuestionAnswerOutputSink;
+@class TSAIDeviceCommandResult;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -47,6 +56,14 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 当前 Context 配置的平台标识
  */
 @property (nonatomic, copy, readonly) NSString *platformIdentifier;
+
+/**
+ * @brief Verified physical identity when exposed by the active device bridge
+ * @chinese 活动设备桥提供的已校验物理身份
+ * @discussion EN: Nil when unavailable or disconnected; no product type is inferred.
+ *             CN: 不可用或断连时为 nil，不推断产品类型。
+ */
+@property (nonatomic, copy, readonly, nullable) TSAIDeviceIdentitySnapshot *deviceIdentity;
 
 /**
  * @brief Current Context lifecycle state
@@ -114,8 +131,7 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: App 发起同传时优先使用本能力而非 task 级 `interpreter`。同传能力绑定后即可用；
  *       充电仓拾音还需要设备会话 Bridge，`availablePickups` 会反映这一点。
  */
-@property (atomic, strong, readonly, nullable)
-    id<TSAIInterpretationInterface> interpretation;
+@property (atomic, strong, readonly, nullable) id<TSAIInterpretationInterface> interpretation;
 
 /**
  * @brief Audio recording capability bound to this Context
@@ -127,14 +143,104 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Image generation capability bound to this Context
  * @chinese 绑定到当前 Context 的图片生成能力
  */
-@property (atomic, strong, readonly, nullable)
-    id<TSAIImageGenerationInterface> imageGeneration;
+@property (atomic, strong, readonly, nullable) id<TSAIImageGenerationInterface> imageGeneration;
 
 /**
  * @brief Read-only audio-route discovery for this Context
  * @chinese 当前 Context 的只读音频路由发现接口
  */
 @property (atomic, strong, readonly, nullable) id<TSAIAudioRoutingInterface> audioRouting;
+
+/**
+ * @brief Phone-microphone two-language translation
+ * @chinese 手机麦克风双语翻译
+ * @discussion
+ * [EN]: Independent from device conversation translation.
+ * [CN]: 独立于设备多端点对话翻译。
+ * @note
+ * [EN]: Nil when the selected Provider does not implement this capability.
+ * [CN]: 所选 Provider 未实现时为 nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIVoiceTranslationInterface> voiceTranslation;
+/**
+ * @brief Historical records and external file playback
+ * @chinese 历史记录与外部文件回放
+ * @discussion
+ * [EN]: Query scope explicitly distinguishes observed records from all local history.
+ * [CN]: 查询范围明确区分已观察的记录和全部本地历史。
+ * @note
+ * [EN]: Changing device or account does not implicitly delete records.
+ * [CN]: 切换设备或账号不会隐式删除记录。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIHistoryInterface> history;
+/**
+ * @brief Meeting audio upload and summary generation
+ * @chinese 会议音频上传与纪要生成
+ * @discussion
+ * [EN]: Uses completed local audio files, not a recording interface.
+ * [CN]: 使用已经完成的本地音频文件，不提供录音接口。
+ * @note
+ * [EN]: Nil when the Provider does not implement it.
+ * [CN]: Provider 未实现时为 nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIMeetingMinutesInterface> meetingMinutes;
+
+/**
+ * @brief Structured cloud history bound to this Context
+ * @chinese 绑定到当前Context的结构化云历史
+ * @discussion
+ * [EN]: Separate from local history and local audio files.
+ * [CN]: 与本地历史和本地音频文件分开。
+ * @note
+ * [EN]: Nil when the selected product does not install it.
+ * [CN]: 所选产品未安装时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAICloudHistoryInterface> cloudHistory;
+
+/**
+ * @brief Meeting creation bound to this Context
+ * @chinese 绑定到当前Context的会议创建
+ * @discussion
+ * [EN]: A created identifier is not a completed summary.
+ * [CN]: 创建标识不表示摘要已经完成。
+ * @note
+ * [EN]: Nil when the selected product does not install it.
+ * [CN]: 所选产品未安装时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIMeetingCreationInterface> meetingCreation;
+
+/**
+ * @brief Provider-owned speech playback bound to this Context
+ * @chinese 绑定到当前Context的Provider原生播报
+ * @discussion
+ * [EN]: Does not promise PCM data, chunks or a synthesized file.
+ * [CN]: 不承诺PCM数据、分片或合成文件。
+ * @note
+ * [EN]: Nil when native playback is not installed.
+ * [CN]: 未安装原生播报时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAINativeSpeechPlaybackInterface> nativeSpeechPlayback;
+
+/**
+ * @brief Explicit multimodal messages bound to this Context
+ * @chinese 绑定到当前Context的显式多模态消息
+ * @discussion
+ * [EN]: Supports message understanding, never image generation.
+ * [CN]: 提供消息理解，不表示图片生成。
+ * @note
+ * [EN]: Nil when this product does not install the capability.
+ * [CN]: 产品未安装该能力时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIMultimodalInterface> multimodal;
+
+/**
+ * @brief Observe actual device command execution results
+ * @chinese 观察设备指令的真实执行结果
+ * @param handler
+ * EN: Main-thread result callback; nil removes the observer. Cloud text is not an execution result.
+ * CN: 主线程结果回调，nil 移除观察；云端回复文本不作为执行结果。
+ */
+- (void)registerDeviceCommandResultHandler:(nullable void (^)(TSAIDeviceCommandResult *result))handler;
 
 /**
  * @brief Create an inactive Context from configuration

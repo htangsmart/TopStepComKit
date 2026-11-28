@@ -22,7 +22,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Danmaku owner type. @chinese 弹幕归属类型。 */
 @property (nonatomic, assign) TSDanMuType type;
-/** @brief UTF-8 text, limited to 128 bytes by the FitCloud protocol. @chinese UTF-8 文本，FitCloud 协议限制为 128 字节。 */
+/** @brief Text of up to 128 UTF-8 bytes. @chinese 弹幕文本，按 UTF-8 编码最多 128 字节。 */
 @property (nonatomic, copy) NSString *text;
 /** @brief Text color. @chinese 文本颜色。 */
 @property (nonatomic, strong) UIColor *color;

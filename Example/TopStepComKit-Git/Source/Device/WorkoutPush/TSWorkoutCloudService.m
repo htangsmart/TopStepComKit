@@ -5,7 +5,6 @@
 
 #import "TSWorkoutCloudService.h"
 
-#import <TopStepToolKit/TopStepToolKit.h>
 
 static NSString *const kTSWorkoutCloudListURL = @"https://fitcloud.hetangsmart.com/public/sportbin/list";
 static NSString *const kTSWorkoutCloudErrorDomain = @"com.topstep.example.workoutCloud";

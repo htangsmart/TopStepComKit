@@ -7,7 +7,6 @@
 //
 
 #import "TSRemoteControlVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 static const CGFloat kCardCornerR   = 12.f;
 static const CGFloat kCardPad       = 16.f;

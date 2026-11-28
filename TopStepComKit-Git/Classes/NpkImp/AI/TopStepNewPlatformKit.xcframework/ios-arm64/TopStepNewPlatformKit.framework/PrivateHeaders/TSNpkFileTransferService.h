@@ -17,6 +17,24 @@ typedef NS_ENUM(uint8_t, TSNpkFileTransferType) {
  * @chinese 捕获文件传输路由并适配一次 NPK 上传，仅供平台内部使用。
  */
 @interface TSNpkFileTransferService : NSObject
+/** @brief Task rules. @chinese 任务受理时捕获的规则，复合任务传递原快照。 */
+@property (nonatomic, copy, nullable) TSFileTransferBatteryConfig *batteryConfig;
+/** @brief Resolves the PB/TP minimum by purpose. @chinese 两种协议按用途从同一份配置取门槛。
+ * @param purpose Transfer purpose. 用途。
+ * @return Inclusive minimum. 包含边界的最低电量。
+ */
+- (NSInteger)minimumBatteryPercentForPurpose:(TSFileTransferPurpose)purpose;
+/** @brief Checks battery for independent preflight. @chinese 独立预检绑定当前连接，设备切换后旧读数失效。
+ * @param purpose Business purpose. 文件用途。
+ * @param completion Read and comparison result. 本次读取和比较结果。
+ */
++ (void)checkBatteryForPurpose:(TSFileTransferPurpose)purpose completion:(void (^)(BOOL, NSError * _Nullable))completion;
+/** @brief Annotates a verified low reading. @chinese 只为实际低电错误补充用途与平台，读取失败保留原错。
+ * @param error Transport failure. 传输错误。
+ * @param purpose Business purpose. 文件用途。
+ * @return Original or annotated failure. 原错或含诊断字段的错误。
+ */
++ (nullable NSError *)batteryError:(nullable NSError *)error forPurpose:(TSFileTransferPurpose)purpose;
 
 /**
  * @brief Whether the captured route uses TP
@@ -136,6 +154,15 @@ typedef NS_ENUM(uint8_t, TSNpkFileTransferType) {
  * @return EN: An operation, or nil when not ready. CN: 操作对象；未就绪返回 nil。
  */
 + (nullable instancetype)serviceWithError:(NSError * _Nullable * _Nullable)error;
+
+/**
+ * @brief Reserve a realtime-handoff file operation for the next upload
+ * @chinese 为下一次上传绑定实时通道交接返回的文件事务
+ * @param operationIdentifier
+ * EN: File operation returned by the realtime handoff. CN: 实时交接返回的文件事务。
+ */
+- (void)setPreacquiredOperationIdentifier:(nullable NSUUID *)operationIdentifier;
+
 /**
  * @brief Sets callbacks for this new-protocol operation.
  * @chinese 设置本次新协议操作的回调。
@@ -160,12 +187,17 @@ typedef NS_ENUM(uint8_t, TSNpkFileTransferType) {
  * @param fileName EN: Device-side name. CN: 设备端文件名。
  */
 - (void)uploadRawFileAtPath:(NSString *)path fileType:(TSNpkFileTransferType)fileType fileName:(NSString *)fileName;
+
 /**
- * @brief Uploads an existing container without changing its metadata.
- * @chinese 上传已有容器，不覆盖其元数据。
- * @param path EN: Container path. CN: 容器路径。
+ * @brief Upload an existing firmware container with device-side CRC verification
+ * @chinese 上传由设备校验容器 CRC 的已有固件包
+ *
+ * @param path
+ * EN: Local TOPSTEP firmware container path.
+ * CN: 本地 TOPSTEP 固件容器路径。
  */
-- (void)uploadContainerAtPath:(NSString *)path;
+- (void)uploadFirmwareContainerAtPath:(NSString *)path;
+
 /** @brief Upload a WATCHFACE container with an in-memory target slot.
  * @chinese 上传 WATCHFACE 容器，仅在内存中指定目标槽位。
  * @param path EN: Complete container. CN: 完整容器。

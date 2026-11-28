@@ -9,7 +9,6 @@
 #import "TSAIAudioSessionIdleWaiter.h"
 
 #import <TopStepAIKit/TopStepAIKit.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 /// 等待 SDK 空闲的最长时间（秒）：SDK 拆除通常不超过约 1.1 秒
 static const NSTimeInterval kTSAIAudioSessionIdleWaitTimeout = 3.0;

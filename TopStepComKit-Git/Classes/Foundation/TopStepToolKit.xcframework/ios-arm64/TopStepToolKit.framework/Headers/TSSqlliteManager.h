@@ -102,7 +102,22 @@ typedef NS_ENUM(NSInteger, TSDatabaseErrorCode) {
     TSDatabaseErrorNotInitialized = 1106,
 };
 
+@class TSDatabase;
+
 @interface TSSqlliteManager : NSObject
+
+/**
+ * @brief Run synchronous database work atomically on the shared queue.
+ * @chinese 在共享数据库队列上同步执行事务。
+ *
+ * @param work
+ * EN: Return YES to commit. Use this connection for all statements within the block.
+ * CN: 返回 YES 提交，块内所有语句均使用传入的连接。
+ * @return
+ * EN: An error if the transaction could not be committed, otherwise nil.
+ * CN: 事务未能提交时返回错误，成功时返回 nil。
+ */
+- (nullable NSError *)performTransaction:(BOOL (^)(TSDatabase *database, NSError **error))work;
 
 /**
  * @brief Get singleton instance
@@ -238,6 +253,29 @@ typedef NS_ENUM(NSInteger, TSDatabaseErrorCode) {
                           async:(BOOL)isAsync
                      completion:(void (^)(BOOL, NSError *_Nonnull))completion;
 
+/** @brief Commit one batch of game records atomically.
+ * @chinese 原子保存一批游戏数据。
+ * @param rows Records including scope and source keys.
+ * @return Database error on failure.
+ */
+- (nullable NSError *)saveGameRecordRows:(NSArray<NSDictionary *> *)rows;
+
+/** @brief Read all columns in an inclusive session-start window.
+ * @chinese 按用户、设备、平台和开局时间闭区间读取全部列。
+ * @param userID User identifier.
+ * @param macAddress Device address.
+ * @param platform Provider identifier.
+ * @param startTime First included start time.
+ * @param endTime Last included start time.
+ * @param error Database failure.
+ * @return Ordered rows.
+ */
+- (nullable NSArray<NSDictionary *> *)gameRecordsForUser:(NSString *)userID
+                                              macAddress:(NSString *)macAddress
+                                                platform:(NSString *)platform
+                                                   start:(NSTimeInterval)startTime
+                                                     end:(NSTimeInterval)endTime
+                                                   error:(NSError **)error;
 @end
 
 NS_ASSUME_NONNULL_END

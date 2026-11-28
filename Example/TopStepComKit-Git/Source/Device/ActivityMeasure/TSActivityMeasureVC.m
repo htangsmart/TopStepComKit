@@ -7,7 +7,6 @@
 //
 
 #import "TSActivityMeasureVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 // ─── Design System ─────────────────────────────────────────────────────────
 #define TSColor_Background      [UIColor colorWithRed:242/255.f green:242/255.f blue:247/255.f alpha:1.f]
@@ -917,7 +916,7 @@ typedef NS_ENUM(NSInteger, TSLocalMeasureType) {
 #pragma mark - Measure Handlers
 
 - (void)handleMeasureStart:(BOOL)success error:(NSError *)error {
-    NSLog(@"[TSActivityMeasure] 测量启动回调 - success:%d, error:%@, type:%ld", success, error, (long)_selectedType);
+    TSLog(@"[TSActivityMeasure] 测量启动回调 - success:%d, error:%@, type:%ld", success, error, (long)_selectedType);
 
     if (success) {
         _currentState = TSMeasureStateMeasuring;
@@ -927,15 +926,15 @@ typedef NS_ENUM(NSInteger, TSLocalMeasureType) {
         [self startMeasureAnimations];
         [self startMeasureTimer];
 
-        NSLog(@"[TSActivityMeasure] 测量已启动，动画已开始");
+        TSLogInfo(@"[TSActivityMeasure] 测量已启动，动画已开始");
     } else {
-        NSLog(@"[TSActivityMeasure] 测量启动失败: %@", error.localizedDescription);
+        TSLogError(@"[TSActivityMeasure] 测量启动失败: %@", error.localizedDescription);
         [self showToast:[NSString stringWithFormat:TSLocalizedString(@"measure.start_failed_format"), error.localizedDescription ?: TSLocalizedString(@"general.unknown_error")]];
     }
 }
 
 - (void)handleHeartRateData:(TSHRValueItem *)data error:(NSError *)error {
-    NSLog(@"[TSActivityMeasure] 心率数据回调 - value:%d, error:%@", data.hrValue, error);
+    TSLog(@"[TSActivityMeasure] 心率数据回调 - value:%d, error:%@", data.hrValue, error);
 
     if (data && !error) {
         NSInteger newValue = data.hrValue;
@@ -948,7 +947,7 @@ typedef NS_ENUM(NSInteger, TSLocalMeasureType) {
 }
 
 - (void)handleBloodOxygenData:(TSBOValueItem *)data error:(NSError *)error {
-    NSLog(@"[TSActivityMeasure] 血氧数据回调 - value:%d, error:%@", data.oxyValue, error);
+    TSLog(@"[TSActivityMeasure] 血氧数据回调 - value:%d, error:%@", data.oxyValue, error);
 
     if (data && !error) {
         NSInteger newValue = data.oxyValue;
@@ -961,7 +960,7 @@ typedef NS_ENUM(NSInteger, TSLocalMeasureType) {
 }
 
 - (void)handleStressData:(TSStressValueItem *)data error:(NSError *)error {
-    NSLog(@"[TSActivityMeasure] 压力数据回调 - value:%d, error:%@", data.stressValue, error);
+    TSLog(@"[TSActivityMeasure] 压力数据回调 - value:%d, error:%@", data.stressValue, error);
 
     if (data && !error) {
         NSInteger newValue = data.stressValue;
@@ -974,7 +973,7 @@ typedef NS_ENUM(NSInteger, TSLocalMeasureType) {
 }
 
 - (void)handleMeasureEnd:(BOOL)success error:(NSError *)error {
-    NSLog(@"[TSActivityMeasure] 测量结束回调 - success:%d, error:%@, elapsedTime:%ld", success, error, (long)_elapsedTime);
+    TSLog(@"[TSActivityMeasure] 测量结束回调 - success:%d, error:%@, elapsedTime:%ld", success, error, (long)_elapsedTime);
 
     [self stopMeasureTimer];
     [self stopMeasureAnimations];

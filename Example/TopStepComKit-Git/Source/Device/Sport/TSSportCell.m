@@ -7,7 +7,6 @@
 //
 
 #import "TSSportCell.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSBaseVC.h"
 
 static const CGFloat kCellPadding = 16.f;

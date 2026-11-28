@@ -16,12 +16,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @discussion
  * [EN]: Huashengda customer-specific feature. Fixed switches plus a game time window.
  *      Read with TSHuashengdaInterface.fetchParentalMode: and written with setParentalMode:completion:,
- *      available when isSupportParentalMode is YES (FitCloud firmware withParentalControl).
- *      NPK devices expose the advanced TSHsdParentalControlModel instead; see isSupportParentalControl.
+ *      available when isSupportParentalMode is YES. For advanced controls, check isSupportParentalControl.
  * [CN]: 华盛达定制能力。固定开关 + 游戏时段。
  *      通过 TSHuashengdaInterface.fetchParentalMode: 读取，setParentalMode:completion: 设置，
- *      isSupportParentalMode 为 YES 时可用（FitCloud 固件 withParentalControl）。
- *      NPK 设备使用进阶版 TSHsdParentalControlModel，见 isSupportParentalControl。
+ *      isSupportParentalMode 为 YES 时可用。进阶控制请查询 isSupportParentalControl。
  */
 @interface TSHsdParentalModeModel : TSKitBaseModel <NSCopying>
 

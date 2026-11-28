@@ -7,7 +7,6 @@
 
 #import "TSDeviceMenuBuilder.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSDeviceCoordinator.h"
 #import "TSRootVC.h"
@@ -109,6 +108,12 @@ static TSValueModel *TSDeviceMenuItem(NSString *title,
     ];
 
     NSArray<TSValueModel *> *settingsItems = @[
+        TSDeviceMenuItem(@"Buds 配置", eTSKitDefault,
+                         @"TSBudsConfigVC", @"slider.horizontal.3", TSColor_Teal,
+                         @"按键映射及相机设置能力",
+                         ready && NSClassFromString(@"TSBudsConfigVC") != Nil &&
+                         [sdk respondsToSelector:NSSelectorFromString(@"budsConfig")] &&
+                         [sdk valueForKey:@"budsConfig"] != nil),
         TSDeviceMenuItem(TSLocalizedString(@"device.menu.user_info"), eTSKitUserInfo,
                          @"TSUserInfoVC", @"person.fill", TSColor_Primary,
                          TSLocalizedString(@"device.menu.user_info.sub"), ready && ability.isSupportUserInfoSettings),

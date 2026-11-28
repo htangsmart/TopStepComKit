@@ -139,6 +139,10 @@
 @property (nonatomic, strong) TSMessageHeaderView  *headerView;
 @property (nonatomic, strong) UIActivityIndicatorView *loadingView;
 @property (nonatomic, strong) NSArray<TSMessageSection *> *sections;
+// 最近一次设备回读或写入成功时开启的通知类型。
+@property (nonatomic, copy) NSSet<NSNumber *> *confirmedEnabledTypes;
+// 自上一次下发后，用户重新操作过的类型；最新选择保存在行模型中。
+@property (nonatomic, strong) NSMutableSet<NSNumber *> *editedTypes;
 @property (nonatomic, assign) BOOL                 isSyncing;
 
 @end
@@ -276,9 +280,17 @@
 }
 
 /**
- * 根据 SDK 返回的模型列表动态构建分组
+ * 按设备支持的类型分组，并按已开启的类型设置开关。
  */
-- (void)ts_buildSectionsFromModels:(NSArray<TSMessageModel *> *)models {
+- (void)ts_buildSectionsFromSupportedMessages:(NSArray<TSMessageModel *> *)supportedMessages
+                              enabledMessages:(NSArray<TSMessageModel *> *)enabledMessages {
+    NSMutableSet<NSNumber *> *enabledTypes = [NSMutableSet setWithCapacity:enabledMessages.count];
+    for (TSMessageModel *message in enabledMessages) {
+        if (message.isEnable) {
+            [enabledTypes addObject:@(message.type)];
+        }
+    }
+
     NSDictionary *metaMap    = [TSMessageVC ts_metaMap];
     NSArray      *order      = [TSMessageVC ts_sectionOrder];
 
@@ -288,7 +300,7 @@
         buckets[title] = [NSMutableArray array];
     }
 
-    for (TSMessageModel *model in models) {
+    for (TSMessageModel *model in supportedMessages) {
         if (model.type == TSMessage_Total) continue;
 
         NSDictionary *meta    = metaMap[@(model.type)];
@@ -303,7 +315,7 @@
         }
 
         TSMessageItem *item = [[TSMessageItem alloc] init];
-        item.model     = model;
+        item.model     = [TSMessageModel modelWithType:model.type enable:[enabledTypes containsObject:@(model.type)]];
         item.name      = name;
         item.iconName  = iconName;
         item.iconColor = iconColor;
@@ -325,6 +337,8 @@
         }
     }
     self.sections = [sections copy];
+    self.confirmedEnabledTypes = enabledTypes;
+    self.editedTypes = [NSMutableSet set];
 }
 
 // 阻止 TSBaseVC 的 sourceTableview 被创建和添加到视图（否则两个 tableView 共享同一 dataSource，Cell 未注册会崩溃）
@@ -369,20 +383,39 @@
 
 - (void)ts_fetchFromDevice {
     [self ts_setLoadingState:YES];
-    __weak typeof(self) weakSelf = self;
+    id<TSMessageInterface> message = [TopStepComKit sharedInstance].message;
+    if (![message respondsToSelector:@selector(getSupportMessageList:)] ||
+        ![message respondsToSelector:@selector(getEnabledMessageList:)]) {
+        [self ts_finishFetchingSupportedMessages:nil enabledMessages:nil];
+        return;
+    }
 
-    [[[TopStepComKit sharedInstance] message] getEnabledMessageList:^(NSArray<TSMessageModel *> *notifications, NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [weakSelf ts_setLoadingState:NO];
-            if (error || notifications.count == 0) {
-                [weakSelf ts_showToast:@"获取失败，请重试" success:NO];
-                return;
-            }
-            [weakSelf ts_buildSectionsFromModels:notifications];
-            [weakSelf.tableView reloadData];
-            [weakSelf ts_refreshMasterSwitch];
-        });
+    __weak typeof(self) weakSelf = self;
+    [message getSupportMessageList:^(NSArray<TSMessageModel *> *supportedMessages, NSError *supportError) {
+        if (supportError || supportedMessages.count == 0) {
+            [weakSelf ts_finishFetchingSupportedMessages:supportError ? nil : supportedMessages enabledMessages:@[]];
+            return;
+        }
+        [message getEnabledMessageList:^(NSArray<TSMessageModel *> *enabledMessages, NSError *enabledError) {
+            [weakSelf ts_finishFetchingSupportedMessages:supportedMessages
+                                         enabledMessages:enabledError ? nil : enabledMessages];
+        }];
     }];
+}
+
+// 两份列表读取成功后再刷新页面，空的启用列表表示所有开关均关闭。
+- (void)ts_finishFetchingSupportedMessages:(NSArray<TSMessageModel *> *)supportedMessages
+                           enabledMessages:(NSArray<TSMessageModel *> *)enabledMessages {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (supportedMessages && enabledMessages) {
+            [self ts_buildSectionsFromSupportedMessages:supportedMessages enabledMessages:enabledMessages];
+            [self.tableView reloadData];
+            [self ts_refreshMasterSwitch];
+        } else {
+            [self ts_showToast:@"获取失败，请重试" success:NO];
+        }
+        [self ts_setLoadingState:NO];
+    });
 }
 
 #pragma mark - Master Switch
@@ -391,6 +424,7 @@
     for (TSMessageSection *section in self.sections) {
         for (TSMessageItem *item in section.items) {
             item.model.enable = isOn;
+            [self.editedTypes addObject:@(item.model.type)];
         }
     }
     [self.tableView reloadData];
@@ -398,7 +432,7 @@
 }
 
 - (void)ts_refreshMasterSwitch {
-    BOOL allOn = YES;
+    BOOL allOn = self.sections.count > 0;
     for (TSMessageSection *section in self.sections) {
         for (TSMessageItem *item in section.items) {
             if (!item.model.isEnable) { allOn = NO; break; }
@@ -412,35 +446,74 @@
 
 #pragma mark - Sync
 
+// 同时只下发一份完整配置，等待确认期间继续接受用户修改。
 - (void)ts_syncToDevice {
-    self.isSyncing = YES;
-    [_headerView setMasterEnabled:NO];
-
-    NSMutableArray<TSMessageModel *> *list = [NSMutableArray array];
+    if (self.isSyncing || self.editedTypes.count == 0) {
+        return;
+    }
+    NSMutableArray<TSMessageModel *> *messages = [NSMutableArray array];
+    NSMutableSet<NSNumber *> *enabledTypes = [NSMutableSet set];
+    BOOL needsWrite = NO;
     for (TSMessageSection *section in self.sections) {
         for (TSMessageItem *item in section.items) {
-            [list addObject:item.model];
+            TSMessageModel *model = item.model;
+            NSNumber *type = @(model.type);
+            [messages addObject:[TSMessageModel modelWithType:model.type enable:model.isEnable]];
+            if (model.isEnable) {
+                [enabledTypes addObject:type];
+            }
+            if (model.isEnable != [self.confirmedEnabledTypes containsObject:type]) {
+                needsWrite = YES;
+            }
         }
     }
+    [self.editedTypes removeAllObjects];
+    if (!needsWrite) {
+        return;
+    }
 
-    __weak typeof(self) weakSelf = self;
-    [[[TopStepComKit sharedInstance] message] setEnabledMessageList:list
-                                                       completion:^(BOOL success, NSError *error) {
+    self.isSyncing = YES;
+    TSCompletionBlock completion = ^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            weakSelf.isSyncing = NO;
-            [weakSelf.headerView setMasterEnabled:YES];
-            if (success) {
-                [weakSelf ts_showToast:@"同步成功" success:YES];
-            } else {
-                [weakSelf ts_showToast:@"同步失败，请重试" success:NO];
-            }
+            [self ts_finishWritingEnabledTypes:enabledTypes success:success && !error];
         });
-    }];
+    };
+    id<TSMessageInterface> message = [TopStepComKit sharedInstance].message;
+    if ([message respondsToSelector:@selector(setEnabledMessageList:completion:)]) {
+        [message setEnabledMessageList:messages completion:completion];
+    } else {
+        completion(NO, nil);
+    }
+}
+
+// 失败时回滚本次写入，保留等待确认期间用户再次编辑的项。
+- (void)ts_finishWritingEnabledTypes:(NSSet<NSNumber *> *)enabledTypes success:(BOOL)success {
+    self.isSyncing = NO;
+    if (success) {
+        self.confirmedEnabledTypes = enabledTypes;
+    } else {
+        for (TSMessageSection *section in self.sections) {
+            for (TSMessageItem *item in section.items) {
+                NSNumber *type = @(item.model.type);
+                if (![self.editedTypes containsObject:type]) {
+                    item.model.enable = [self.confirmedEnabledTypes containsObject:type];
+                }
+            }
+        }
+        [self.tableView reloadData];
+        [self ts_refreshMasterSwitch];
+        [self ts_showToast:@"同步失败，请重试" success:NO];
+    }
+    [self ts_syncToDevice];
+    if (success && !self.isSyncing) {
+        [self ts_showToast:@"同步成功" success:YES];
+    }
 }
 
 #pragma mark - Loading State
 
 - (void)ts_setLoadingState:(BOOL)loading {
+    [self.headerView setMasterEnabled:!loading && self.sections.count > 0];
     if (loading) {
         [_loadingView startAnimating];
         _tableView.alpha = 0.4;
@@ -513,12 +586,11 @@
                     iconName:item.iconName
                    iconColor:item.iconColor
                         name:item.name];
-    [cell setEnabled:!self.isSyncing];
-
     __weak typeof(self) weakSelf = self;
     __weak TSMessageItem *weakItem = item;
     cell.onSwitchChanged = ^(BOOL isOn) {
         weakItem.model.enable = isOn;
+        [weakSelf.editedTypes addObject:@(weakItem.model.type)];
         [weakSelf ts_refreshMasterSwitch];
         [weakSelf ts_syncToDevice];
     };

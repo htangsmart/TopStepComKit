@@ -1,6 +1,6 @@
 //
 //  TSWristWakeUpModel.h
-//  TopStepFitKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/2/20.
 //

@@ -25,19 +25,12 @@
 typedef NS_ENUM(NSUInteger, TSSDKType) {
     /// 未知类型 （Unknown type）
     eTSSDKTypeUnknow = 0,
-    /// 瑞昱SDK （Realtek SDK）
     eTSSDKTypeFIT,
-    /// 恒玄SDK （BES SDK）
     eTSSDKTypeFW,
-    /// 伸聚SDK （SJ SDK）
     eTSSDKTypeSJ,
-    /// 魔样SDK （CRP SDK）
     eTSSDKTypeCRP,
-    /// 优创意SDK （UTE SDK）
     eTSSDKTypeUTE,
-    /// 拓步SDK （TPB SDK）
     eTSSDKTypeTPB,
-    /// 拓步SDK （Buds SDK）
     eTSSDKTypeBuds
 
 };
@@ -81,7 +74,12 @@ typedef NS_ENUM(NSInteger, TSUnitSystem) {
      * @brief Imperial unit system
      * @chinese 英制单位系统
      */
-    TSUnitSystemImperial
+    TSUnitSystemImperial = 1,
+    /**
+     * @brief Mixed length and weight systems, valid only as a query result
+     * @chinese 长度和重量采用不同单位制，仅作为查询结果
+     */
+    TSUnitSystemMixed = 2
 };
 
 /**

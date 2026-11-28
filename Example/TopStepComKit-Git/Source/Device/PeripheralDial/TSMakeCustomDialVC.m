@@ -4,7 +4,6 @@
 //
 
 #import "TSMakeCustomDialVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSDialEditorVC.h"
 #import "TSDialEditorState.h"
 #import "TSDialEditorAppearance.h"

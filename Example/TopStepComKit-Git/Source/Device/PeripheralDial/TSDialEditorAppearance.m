@@ -5,7 +5,6 @@
 
 #import "TSDialEditorAppearance.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 @implementation TSDialEditorAppearance
 

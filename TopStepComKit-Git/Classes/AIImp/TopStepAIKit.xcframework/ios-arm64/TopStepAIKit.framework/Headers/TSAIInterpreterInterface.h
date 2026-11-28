@@ -145,6 +145,27 @@ NS_ASSUME_NONNULL_BEGIN
                                  completion:(TSAIInterpreterCompletionBlock _Nullable)completion;
 
 /**
+ * @brief Append host-owned PCM to an explicit external-input native session
+ * @chinese 向显式外部输入的原生同传会话提交宿主持有的PCM
+ * @param pcmData
+ * EN: Ordered 16 kHz mono Int16LE data; nil is allowed for an EOF-only call.
+ * CN: 有序16kHz单声道Int16LE数据；仅发送EOF时允许nil。
+ * @param taskId
+ * EN: Identifier returned by this facade for the same active Context.
+ * CN: 同一活动Context下由本门面返回的任务标识。
+ * @param isFinal
+ * EN: YES closes input exactly once; it does not assert output or whole-session completion.
+ * CN: YES精确一次关闭输入，不表示输出或整会话已经完成。
+ * @discussion
+ * [EN]: Start with ProviderManaged mode and the explicit ExternalPCM input channel.
+ *       The SDK never opens a microphone for this route. Unknown tasks, retired Contexts,
+ *       non-external sessions and calls after EOF are ignored. Supply PCM in order from one caller.
+ * [CN]: 先以ProviderManaged模式及显式ExternalPCM输入通道启动；该路线SDK不打开麦克风。
+ *       未知任务、失活Context、非外部输入会话及EOF后的调用均忽略。调用方须串行提供有序PCM。
+ */
+- (void)appendExternalPCMData:(nullable NSData *)pcmData taskId:(NSString *)taskId isFinal:(BOOL)isFinal;
+
+/**
  * @brief Stop a running interpretation session and deliver the final report
  * @chinese 结束进行中的同声传译会话并下发最终报告
  *
@@ -183,7 +204,14 @@ NS_ASSUME_NONNULL_BEGIN
  *       同传只对外暴露 `stop`，不提供单独的 `cancel`：
  *       用户结束翻译会话时总希望进行中的最后一段 utterance 被正常下发，
  *       而非丢弃——不存在 AI 对话那种"扔掉这一轮"的合理场景。
- *       因此唯一的结束行为就是"冲刷下发"。
+ *       因此 PCMStream 模式的结束行为为"冲刷下发"。
+ *
+ * @note
+ * [EN]: ProviderManaged follows the vendor stop contract. When final or drain
+ *       acknowledgements are unavailable, completion carries only the latest
+ *       provisional snapshots and does not promise the final in-flight sentence.
+ * [CN]: ProviderManaged 遵循厂商停止契约；缺少定稿或排空回执时，completion
+ *       仅携带最新未定稿快照，不承诺最后一句已经完整返回。
  */
 - (void)stopInterpretationWithTaskId:(NSString *)taskId;
 
@@ -215,6 +243,58 @@ NS_ASSUME_NONNULL_BEGIN
  * @param taskId EN: Identifier returned by start. CN: start 返回的会话标识。
  */
 - (void)stopDeviceVoiceTranslationWithTaskId:(NSString *)taskId;
+
+@optional
+
+/**
+ * @brief Query the interpretation audio mode offered by the active Context
+ * @chinese 查询当前 Context 支持的同传音频模式
+ * @param mode EN: PCM delivery or Provider-managed playback. CN: 译音 PCM 回传或厂商托管播放。
+ * @return EN: YES if the mode is supported. Route availability is checked at start.
+ *         CN: 支持该模式时返回 YES。具体音频路由在启动时校验。
+ */
+- (BOOL)supportsInterpretationAudioMode:(TSAIInterpreterAudioMode)mode;
+
+/**
+ * @brief Pause Provider-managed interpretation while retaining its task
+ * @chinese 暂停 Provider 托管同传并保留当前任务
+ * @param taskId
+ * EN: Exact active task identifier.
+ * CN: 精确的活动任务标识。
+ * @param completion
+ * EN: Main-thread acceptance result; no playback-drain guarantee is implied.
+ * CN: 主线程返回操作接受结果，不隐含播放排空保证。
+ */
+- (void)pauseInterpretationWithTaskId:(NSString *)taskId completion:(nullable TSAICompletionBlock)completion;
+
+/**
+ * @brief Resume a paused Provider-managed interpretation task
+ * @chinese 恢复暂停的 Provider 托管同传任务
+ * @param taskId
+ * EN: Exact paused task identifier.
+ * CN: 精确的暂停任务标识。
+ * @param completion
+ * EN: Main-thread resume result.
+ * CN: 主线程返回恢复结果。
+ */
+- (void)resumeInterpretationWithTaskId:(NSString *)taskId completion:(nullable TSAICompletionBlock)completion;
+
+/**
+ * @brief Languages actually enabled by a Provider-managed interpretation vendor
+ * @chinese Provider 托管同传的厂商实际开通语种
+ * @return
+ * EN: Vendor list in vendor order. Each item has `code` (NSString, vendor language code such as "zh-CN"),
+ *     `name` (NSString, vendor display name) and `index` (NSNumber, vendor selection index; codes may repeat).
+ *     Empty when the Context is inactive, the service is not enabled, or the Provider is not native.
+ * CN: 按厂商顺序返回。每项包含 `code`（NSString，厂商语种码，如 "zh-CN"）、`name`（NSString，厂商展示名）、
+ *     `index`（NSNumber，厂商选择序号；语种码可能重复）。Context 未激活、未开通或非原生 Provider 时返回空数组。
+ * @discussion
+ * [EN]: Only Provider-managed (native) interpretation vendors implement this. Starting a session still maps
+ *       `TSAILanguage` to these codes, so a code missing from `TSAILanguageMapper` cannot be started.
+ * [CN]: 仅 Provider 托管（原生）同传厂商实现。启动会话时仍按 `TSAILanguage` 映射到这些语种码，
+ *       `TSAILanguageMapper` 中没有的语种码无法启动。
+ */
+- (NSArray<NSDictionary<NSString *, id> *> *)supportedInterpreterLanguages;
 
 @end
 

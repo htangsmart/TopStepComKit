@@ -22,7 +22,7 @@
 		</data>
 		<key>Headers/FitCloudAllConfigObject.h</key>
 		<data>
-		sT07/5eoqFa/+dMLYs3dq2T2qxA=
+		IZOSdAWB5TLqQk/Ki6FPUJR9m38=
 		</data>
 		<key>Headers/FitCloudAppSidePermissionStatusModel.h</key>
 		<data>
@@ -134,7 +134,7 @@
 		</data>
 		<key>Headers/FitCloudDataModels.h</key>
 		<data>
-		UbCBnJ4BVvOvpwWOZ9sNFxkDb9k=
+		eKddxmxn8Tzr9QH6WJg1xZqkwps=
 		</data>
 		<key>Headers/FitCloudECGMeasurementV2EventObject.h</key>
 		<data>
@@ -174,7 +174,7 @@
 		</data>
 		<key>Headers/FitCloudEvent.h</key>
 		<data>
-		x70ggFeBfVpk0UtT4n5O9dpTAHA=
+		Cu9sls2Q+hdSICQzBzteC9oV9Xc=
 		</data>
 		<key>Headers/FitCloudFestivalWishTimeModel.h</key>
 		<data>
@@ -194,7 +194,7 @@
 		</data>
 		<key>Headers/FitCloudFirmwareVersionObject.h</key>
 		<data>
-		SR8EKOEPLNe9VD/51jXe/xXH/2g=
+		dFHfInjvTUgR9tbjdQJaxFzqGfQ=
 		</data>
 		<key>Headers/FitCloudGPSFileExpireTimeModel.h</key>
 		<data>
@@ -268,6 +268,10 @@
 		<data>
 		TSQz9OYs32BWdUDtGZW+ezfQEWY=
 		</data>
+		<key>Headers/FitCloudHuashengdaVibrationIntensitySetting.h</key>
+		<data>
+		ieTv4oD6erNVJKnpimJSCMLiP0I=
+		</data>
 		<key>Headers/FitCloudIncomingCallPhotoSlotModel.h</key>
 		<data>
 		ENn8QIXkttfw5KVqUO9hYgxG3wQ=
@@ -294,7 +298,7 @@
 		</data>
 		<key>Headers/FitCloudKit+Huashengda.h</key>
 		<data>
-		DGY9Hs9Cv9l/TMuZtmmDaTzJ3tg=
+		r5EjEYsiT0ThIqp5nzxokKb8AD4=
 		</data>
 		<key>Headers/FitCloudKit+SingleDataSync.h</key>
 		<data>
@@ -318,7 +322,7 @@
 		</data>
 		<key>Headers/FitCloudKit.h</key>
 		<data>
-		lxk7M935yFJ1m9+go4F6LGBnhjo=
+		IRReOpGoI7XopPX/gZej0ge5aFM=
 		</data>
 		<key>Headers/FitCloudKitConnectRecord.h</key>
 		<data>
@@ -326,7 +330,7 @@
 		</data>
 		<key>Headers/FitCloudKitDefines.h</key>
 		<data>
-		DSjpl8WRiwUOQ1nxCrkDijFtuCk=
+		Y+oL2XZ3yYaBkerMV52aw0WBjUA=
 		</data>
 		<key>Headers/FitCloudLSRObject.h</key>
 		<data>
@@ -538,7 +542,7 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		hHXm8n9ZjbV3GHblyUFNK7hqH44=
+		LYVklGgVazpNtX5APREP/dHViLE=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -579,7 +583,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			iiP+i54E++jqQyMTRO0BRODcJgWpHuUd29OcSiBN4q4=
+			WdXhon5IWPp67CC+mOLCZ9iJXaxDx7xbcjQMSMAd00c=
 			</data>
 		</dict>
 		<key>Headers/FitCloudAppSidePermissionStatusModel.h</key>
@@ -775,7 +779,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			IT8ShwOOQIKoJw4gb2lmSwyRs9DV51Ml+WBqErY9TKI=
+			9OgJk/Qs98/DNg8F1nh/2hmAHdKE2PkB4dpFpqmRVTg=
 			</data>
 		</dict>
 		<key>Headers/FitCloudECGMeasurementV2EventObject.h</key>
@@ -845,7 +849,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			U1yXxwcnG04/pSDiGuSuAONEDLy0C/SRBtrsRN0lLKs=
+			aYhA8bN2euopYiRn17ivrbO9J1dDaJjgr42f+k+/SR0=
 			</data>
 		</dict>
 		<key>Headers/FitCloudFestivalWishTimeModel.h</key>
@@ -880,7 +884,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			t5NW2krSYR12dLxtimyHnPpxALHyAlN7Uq01lLyxWrY=
+			xHrIh6uMTyzYjdwYqzNC6P2HUHOQiwUg789wQ1D75EM=
 			</data>
 		</dict>
 		<key>Headers/FitCloudGPSFileExpireTimeModel.h</key>
@@ -1009,6 +1013,13 @@
 			ypVZkHT8u7S52fvZLK4x2cB5C4NgKyfywWpk/nijfnQ=
 			</data>
 		</dict>
+		<key>Headers/FitCloudHuashengdaVibrationIntensitySetting.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			c8dipb9B6TEtuer15F1npuJDq+nYWrlC2sFtdCJd7tU=
+			</data>
+		</dict>
 		<key>Headers/FitCloudIncomingCallPhotoSlotModel.h</key>
 		<dict>
 			<key>hash2</key>
@@ -1055,7 +1066,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			ExxqU2LePjBk3fPYXubgGTaDjeIUQsjTjoaZXarSioI=
+			2SM+c34tNC1Q5N/jYXAwcu2hKOex7iYxlogbtiQpFlY=
 			</data>
 		</dict>
 		<key>Headers/FitCloudKit+SingleDataSync.h</key>
@@ -1097,7 +1108,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			Xy+XT33bvGOoMpnipfTVfTubm82U2k6cDIHVbu9s0bM=
+			osDjXq8yp9z+EOkFKEB/T0YTGDTTvZanziE95H3ZAdg=
 			</data>
 		</dict>
 		<key>Headers/FitCloudKitConnectRecord.h</key>
@@ -1111,7 +1122,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			0Uk09KkeTVmoQvVi4ZLM9pIIcP5AsZgvRMhIV2K41cU=
+			e196Kn6oueHE48Q6whG2l7p7+kri8c8sbOKX0u8HmEo=
 			</data>
 		</dict>
 		<key>Headers/FitCloudLSRObject.h</key>

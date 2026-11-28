@@ -41,13 +41,13 @@ NS_ASSUME_NONNULL_BEGIN
  *       该标识符对于设备兼容性和功能支持验证至关重要。
  *
  * @note
- * [EN]: - This value can be nil
+ * [EN]: - Nil when the device has not reported it; this is a normal state
  *       - Format: Usually a string of numbers and letters
  * 
- * [CN]: - 该值可以为nil
+ * [CN]: - 设备未上报时为nil，属正常情况
  *       - 格式：通常为数字和字母组成的字符串
  */
-@property (nonatomic, copy) NSString *projectId;
+@property (nonatomic, copy, nullable) NSString *projectId;
 
 /**
  * @brief Company identifier
@@ -61,17 +61,17 @@ NS_ASSUME_NONNULL_BEGIN
  *       用于识别设备制造商和设备过滤。
  *
  * @note
- * [EN]: - This value can be nil
+ * [EN]: - Nil when the device has not reported it; this is a normal state
  *       - Format: Usually a 4-character hexadecimal string (e.g., "6A6A")
  *       - Extracted from the first 2 bytes of manufacturer data
  *       - Used for device compatibility and manufacturer identification
  * 
- * [CN]: - 该值可以为nil
+ * [CN]: - 设备未上报时为nil，属正常情况
  *       - 格式：通常为4位十六进制字符串（如"6A6A"）
  *       - 从制造商数据的前2字节提取
  *       - 用于设备兼容性和制造商识别
  */
-@property (nonatomic, copy) NSString *companyId;
+@property (nonatomic, copy, nullable) NSString *companyId;
 
 /**
  * @brief Device brand
@@ -85,17 +85,17 @@ NS_ASSUME_NONNULL_BEGIN
  *       用于设备识别和用户界面显示。
  *
  * @note
- * [EN]: - This value can be nil
+ * [EN]: - Nil when the device has not reported it; this is a normal state
  *       - Format: Usually a string of letters (e.g., "Apple", "Samsung")
  *       - Maximum length: 16 characters
  *       - Used for device categorization and filtering
  * 
- * [CN]: - 该值可以为nil
+ * [CN]: - 设备未上报时为nil，属正常情况
  *       - 格式：通常为字母字符串（如"Apple"、"Samsung"）
  *       - 最大长度：16个字符
  *       - 用于设备分类和过滤
  */
-@property (nonatomic, copy) NSString *brand;
+@property (nonatomic, copy, nullable) NSString *brand;
 
 /**
  * @brief Device model
@@ -109,17 +109,17 @@ NS_ASSUME_NONNULL_BEGIN
  *       用于设备特定功能支持和兼容性检查。
  *
  * @note
- * [EN]: - This value can be nil
+ * [EN]: - Nil when the device has not reported it; this is a normal state
  *       - Format: Usually a combination of letters and numbers (e.g., "iPhone 15 Pro", "SM-G9910")
  *       - Maximum length: 16 characters
  *       - Used for model-specific functionality and compatibility
  * 
- * [CN]: - 该值可以为nil
+ * [CN]: - 设备未上报时为nil，属正常情况
  *       - 格式：通常为字母和数字的组合（如"iPhone 15 Pro"、"SM-G9910"）
  *       - 最大长度：16个字符
  *       - 用于型号特定功能和兼容性
  */
-@property (nonatomic, copy) NSString *model;
+@property (nonatomic, copy, nullable) NSString *model;
 
 /**
  * @brief Firmware version number
@@ -133,15 +133,29 @@ NS_ASSUME_NONNULL_BEGIN
  *       用于版本兼容性检查和更新管理。
  *
  * @note
- * [EN]: - This value can be nil
+ * [EN]: - Nil when the device has not reported it; this is a normal state
  *       - Format: Usually follows semantic versioning (e.g., "1.0.0")
  *       - Used for OTA updates and feature compatibility checks
  * 
- * [CN]: - 该值可以为nil
+ * [CN]: - 设备未上报时为nil，属正常情况
  *       - 格式：通常遵循语义化版本（如"1.0.0"）
  *       - 用于OTA更新和功能兼容性检查
  */
-@property (nonatomic, copy) NSString *firmVersion;
+@property (nonatomic, copy, nullable) NSString *firmVersion;
+
+/**
+ * @brief Cached co-processor firmware version
+ * @chinese 协处理器固件版本缓存
+ *
+ * @discussion
+ * [EN]: Supplied by the Provider from ready information or version events, separately from the main firmware.
+ * [CN]: 由 Provider 从就绪信息或版本事件填充，与主固件版本分别保存。
+ *
+ * @note
+ * [EN]: Defaults to nil when unknown or unavailable. Reading this property does not refresh device information.
+ * [CN]: 默认 nil 表示未知或不可用；读取该属性不会主动刷新设备信息。
+ */
+@property (nonatomic, copy, nullable) NSString *coprocessorFirmwareVersion;
 
 
 /**
@@ -156,59 +170,43 @@ NS_ASSUME_NONNULL_BEGIN
  *       用于设备跟踪、保修管理和用户识别。
  *
  * @note
- * [EN]: - This value can be nil
+ * [EN]: - Nil when the device has not reported it; this is a normal state
  *       - Format: Usually a combination of letters and numbers
  *       - Should be unique for each device
  * 
- * [CN]: - 该值可以为nil
+ * [CN]: - 设备未上报时为nil，属正常情况
  *       - 格式：通常为字母和数字的组合
  *       - 每个设备应该是唯一的
  */
-@property (nonatomic, copy) NSString *serialNumber;
+@property (nonatomic, copy, nullable) NSString *serialNumber;
 
 /**
  * @brief Main project number
  * @chinese 主项目号
  *
  * @discussion
- * [EN]: Primary project identifier used in FitCloudKit.
- *       Represents the main category or series of the device.
- * 
- * [CN]: FitCloudKit中使用的主项目标识符。
- *       表示设备的主类别或系列。
+ * [EN]: The format of the main project identifier depends on the device. Use the string as returned, including any leading zeros.
+ * [CN]: 主项目号的格式取决于设备，请按原字符串使用并保留前导零。
  *
  * @note
- * [EN]: - This value can be nil
- *       - Only used in FitCloudKit context
- *       - Usually represents a product line or series
- * 
- * [CN]: - 该值可以为nil
- *       - 仅在FitCloudKit上下文中使用
- *       - 通常表示产品线或系列
+ * [EN]: Nil when the identifier is unavailable.
+ * [CN]: 无法获取主项目号时为 nil。
  */
-@property (nonatomic, copy) NSString *mainProjNum;
+@property (nonatomic, copy, nullable) NSString *mainProjNum;
 
 /**
  * @brief Sub project number
  * @chinese 子项目号
  *
  * @discussion
- * [EN]: Secondary project identifier used in FitCloudKit.
- *       Represents specific variants or models within the main project.
- * 
- * [CN]: FitCloudKit中使用的次项目标识符。
- *       表示主项目中的特定变体或型号。
+ * [EN]: The format of the subproject identifier depends on the device. Use the string as returned, including any leading zeros.
+ * [CN]: 子项目号的格式取决于设备，请按原字符串使用并保留前导零。
  *
  * @note
- * [EN]: - This value can be nil
- *       - Only used in FitCloudKit context
- *       - Used to distinguish between different models in the same series
- * 
- * [CN]: - 该值可以为nil
- *       - 仅在FitCloudKit上下文中使用
- *       - 用于区分同一系列中的不同型号
+ * [EN]: Nil when the identifier is unavailable.
+ * [CN]: 无法获取子项目号时为 nil。
  */
-@property (nonatomic, copy) NSString *subProjNum;
+@property (nonatomic, copy, nullable) NSString *subProjNum;
 
 @end
 

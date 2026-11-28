@@ -8,7 +8,6 @@
 
 #import "TSUgreenDisplay.h"
 
-#import <TopStepToolKit/TopStepToolKit.h>
 
 #import "TSRootVC.h"
 #import "TSDeviceCoordinator.h"

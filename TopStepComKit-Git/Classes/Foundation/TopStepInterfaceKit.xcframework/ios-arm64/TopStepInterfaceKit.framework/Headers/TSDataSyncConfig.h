@@ -38,6 +38,8 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 指定要同步的健康数据类型。
  *       可以使用按位或操作组合进行批量同步。
  *       示例：TSDataSyncOptionHeartRate | TSDataSyncOptionBloodOxygen
+ * @note All includes game history. HealthData selects only health options (legacy 0x03FF).
+ * @chinese All 包含游戏历史；仅需原有健康数据时使用 HealthData。
  */
 @property (nonatomic, assign) TSDataSyncOption options;
 

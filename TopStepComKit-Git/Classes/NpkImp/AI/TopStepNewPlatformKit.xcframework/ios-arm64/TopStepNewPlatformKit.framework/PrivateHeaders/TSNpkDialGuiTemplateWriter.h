@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 @class TSDialGuiHeader, TSDialTime, TSNpkDialBuildContext, TSNpkDialDeviceProfile, TSNpkDialStyleResource;
+@class TSNpkDialVideoResult;
 NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Validated GUI template snapshot shared by preview and package writing
@@ -20,6 +21,32 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 格式兼容性不能代替真机验收。
  */
 @property (nonatomic, assign, readonly) BOOL supportsTimeCustomization;
+/**
+ * @brief Whether the time component accepts a custom RGB color
+ * @chinese 时间组件是否接受自定义 RGB 颜色
+ *
+ * @discussion
+ * [EN]: Derived from the validated time component format.
+ * [CN]: 根据已校验的时间组件格式判定。
+ *
+ * @note
+ * [EN]: Style-only templates expose styles and positions with tinting disabled.
+ * [CN]: 仅样式模板开放样式和位置选择，关闭自定义颜色。
+ */
+@property (nonatomic, assign, readonly) BOOL supportsColorTint;
+/**
+ * @brief Default style index stored in the template
+ * @chinese 模板内记录的默认样式序号
+ *
+ * @discussion
+ * [EN]: Zero-based index used to select the template's preview asset.
+ * [CN]: 用于选择模板预览素材的零基序号。
+ *
+ * @note
+ * [EN]: Nil if the component has no recognized indexed setting.
+ * [CN]: 组件没有可识别的带序号设置时为 nil。
+ */
+@property (nonatomic, strong, readonly, nullable) NSNumber *defaultStyleIndex;
 /**
  * @brief Number of verified component styles
  * @chinese 已核验的组件样式数量
@@ -166,6 +193,27 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (nullable NSData *)packageFromPreparedTemplate:(TSNpkDialGuiTemplateSnapshot *)snapshot
     context:(TSNpkDialBuildContext *)context preview:(UIImage *)preview error:(NSError **)error;
+/** @brief Write the prepared background and preview into the original template.
+ * @chinese 将准备好的背景和预览写入原模板副本。
+ * @param snapshot EN: Validated template. CN: 已校验模板。
+ * @param context EN: Owning task. CN: 所属任务。
+ * @param preview EN: Final preview. CN: 成品预览。
+ * @param video EN: Encoded AVI for video drafts. CN: 视频草稿的 AVI 转码结果。
+ * @param error EN: Write error. CN: 写入错误。
+ * @return EN: Completed package bytes. CN: 完整包数据。
+ */
++ (nullable NSData *)packageFromPreparedTemplate:(TSNpkDialGuiTemplateSnapshot *)snapshot
+    context:(TSNpkDialBuildContext *)context preview:(UIImage *)preview
+    video:(nullable TSNpkDialVideoResult *)video error:(NSError **)error;
+/** @brief Validate a rewritten package and its prepared video slot.
+ * @chinese 校验成品包及模板指定的视频槽。
+ * @param data EN: Completed package. CN: 成品包数据。
+ * @param snapshot EN: Source template snapshot. CN: 源模板快照。
+ * @param error EN: Validation error. CN: 校验错误。
+ * @return EN: Validated header. CN: 已校验包头。
+ */
++ (nullable TSDialGuiHeader *)validatedHeaderInPackageData:(NSData *)data
+    templateSnapshot:(TSNpkDialGuiTemplateSnapshot *)snapshot error:(NSError **)error;
 /**
  * @brief Validate the complete TOPSTEP and TBUI structure
  * @chinese 校验完整 TOPSTEP 与 TBUI 结构

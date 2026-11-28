@@ -1,6 +1,6 @@
 //
 //  TSPeripheralCapability.h
-//  TopStepPersimwearKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/3/17.
 //
@@ -134,6 +134,10 @@ NS_ASSUME_NONNULL_BEGIN
  *       默认值为 0。
  */
 @property (nonatomic, assign) NSInteger sleepAlgorithm;
+
+/// 设备明确允许充电中录音、录像和文件传输；未上报或 Provider 未实现时默认 NO。
+/// 仅属于本次就绪连接，不持久化，也不改变电量和充电状态。
+@property (nonatomic, assign) BOOL allowsMediaOperationsWhileCharging;
 
 #pragma mark - Initialization
 

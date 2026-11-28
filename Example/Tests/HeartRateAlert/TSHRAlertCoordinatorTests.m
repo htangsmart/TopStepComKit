@@ -4,7 +4,6 @@
 //
 
 #import <XCTest/XCTest.h>
-#import <TopStepInterfaceKit/TopStepInterfaceKit.h>
 
 #import "../../TopStepComKit-Git/Source/AppDelegate/TSHRAlertCoordinator.h"
 

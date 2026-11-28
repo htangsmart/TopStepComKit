@@ -45,7 +45,7 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 /** @brief Request completion and identity. @chinese 本次请求回调，兼作独立请求身份。 */
 @property (nonatomic, copy, nullable) TSCompletionBlock connectCompletionBlock;
 /** @brief Persistent state listener. @chinese 持续连接状态监听。 */
-@property (nonatomic, copy, nullable) TSBleConnectionStateBlock connectionStateDidChangedBlock;
+@property (atomic, copy, nullable) TSBleConnectionStateBlock connectionStateDidChangedBlock;
 /** @brief Last reported state. @chinese 最近一次对外上报的状态。 */
 @property (nonatomic, assign) TSBleConnectionState currentConnectionState;
 /** @brief Diagnostic start time. @chinese 仅用于诊断耗时的开始时间。 */

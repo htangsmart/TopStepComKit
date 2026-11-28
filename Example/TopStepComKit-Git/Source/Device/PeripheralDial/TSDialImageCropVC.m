@@ -4,7 +4,6 @@
 //
 
 #import "TSDialImageCropVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSDialEditorAppearance.h"
 
 @interface TSDialImageCropVC () <UIScrollViewDelegate>

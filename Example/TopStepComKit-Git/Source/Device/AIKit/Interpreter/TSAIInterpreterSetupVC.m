@@ -9,7 +9,6 @@
 #import "TSAIInterpreterSetupVC.h"
 
 #import <TopStepAIKit/TopStepAIKit.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIEarbudsMicrophoneUI.h"
 #import "TSAIInterpreterDeviceCell.h"

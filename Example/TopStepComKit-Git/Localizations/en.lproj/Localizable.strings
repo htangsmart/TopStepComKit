@@ -425,6 +425,11 @@
 "data_sync.title"          = "Sync Data";
 "data_sync.resting_hr"     = "Get Resting Heart Rate";
 "data_sync.today_activity" = "Get Today's Activity";
+"data_sync.game_history" = "Game history";
+"data_sync.game_raw" = "Game history (Raw)";
+"data_sync.game_day" = "Game history (Day)";
+"data_sync.health_only" = "Health data only";
+"data_sync.heart_game" = "Heart rate and game history";
 
 /* ── Auto Monitor ── */
 "monitor.title"        = "Auto Monitor Settings";

@@ -8,6 +8,7 @@
 #import "TSAIBudsAssistantProvider.h"
 #import "TSAIBudsChatAudioIngress+Internal.h"
 #import "TSAIBudsSessionStore.h"
+#import "TSAIBudsChatErrorRecovery+Internal.h"
 
 @import AIBudsAI;
 @import AIBudsAIFoundation;
@@ -47,6 +48,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSDate *currentChatStartTime;
 /** @brief Last chat runtime error @chinese 最近一次对话运行错误 */
 @property (nonatomic, strong, nullable) NSError *currentChatLastError;
+/// 仅设备发起的 Continuous 使用；不跨公开 task 保留单句错误恢复证据。
+@property (nonatomic, strong, nullable) TSAIBudsChatErrorRecovery *currentChatErrorRecovery;
 /** @brief Pending chat end reason @chinese 待写入报告的对话结束原因 */
 @property (nonatomic, assign) TSAIChatEndReason currentChatPendingEndReason;
 /** @brief Whether the caller requested chat stop @chinese 调用方是否请求停止对话 */
@@ -68,6 +71,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL currentChatAudioGated;
 /// 厂商 VAD 判定用户正在说话
 @property (nonatomic, assign) BOOL currentChatUserSpeaking;
+/** @brief Round awaiting its first playable reply before listening can time out.
+ *  @chinese 本轮已提问、尚未收到可播放回复时暂停无输入计时。 */
+@property (nonatomic, strong, nullable) NSNumber *currentChatAwaitedReplyRound;
+/** @brief Monotonic time of the reply's first playable chunk.
+ *  @chinese 本轮首个可播放分片的单调时钟时间，用于识别对应的播放结束记录。 */
+@property (nonatomic, assign) NSTimeInterval currentChatReplyAudioReceivedUptime;
 /// 本轮是否已有输入真正到达厂商（VAD 开始说话 / 文本提交）；为 NO 时厂商侧没有任何 dialog，
 /// 输入结束后只需短暂等待即可按「没听到声音」收口，且收口时可直接转入保活而非 interrupt
 @property (nonatomic, assign) BOOL currentChatVendorInputSubmitted;
@@ -157,13 +166,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) NSTimeInterval warmChatIdleTimeout;
 /// 当前任务是否复用了保活会话（复用后、新一轮 questionId 出现前的厂商音频属于旧轮次，需丢弃）
 @property (nonatomic, assign) BOOL currentChatAdoptedWarmSession;
-/// 当前任务按「复用已打开的厂商 socket」启动：StarBurst 在 socket 已打开时 start 不会再回报
-/// AiServiceConnected（30001），启动成功后由 AIKit 直接放开出站闸门，不等 30001、不挂连接看门狗
-@property (nonatomic, assign) BOOL currentChatAssumesOpenVendorLink;
-/// 最近一次在云端链路仍连通时调用 stopAIChat 的时刻（systemUptime，0 表示无记录）。
-/// StarBurst 的 stop 不关闭 socket（厂商确认为设计行为），服务端约 60s 无消息才关闭；
-/// 窗口内的下一次 start 会复用这条 socket。每次新建厂商会话时读取并清零（只用一次）
-@property (nonatomic, assign) NSTimeInterval vendorLinkAliveStopUptime;
 /// 诊断：本轮送往厂商的输入 PCM 电平统计（Chat 队列访问，只用于日志）
 @property (nonatomic, strong, nullable) TSAIBudsMicLevelStats *currentChatMicLevelStats;
 /// 诊断：当前厂商会话（含保活复用）已结束的轮数
@@ -218,13 +220,6 @@ NS_ASSUME_NONNULL_BEGIN
                                    linkAlive:(BOOL)linkAlive;
 /** @brief Whether the current task's cloud link is connected and error-free @chinese 当前任务的云端链路是否连通且无错误 */
 - (BOOL)tsai_currentChatVendorLinkAlive;
-/**
- * @brief Read and clear the open-socket record before a new vendor start
- * @chinese 新建厂商会话前读取并清除「stop 后 socket 仍打开」记录
- * @param taskId EN: Public task identifier (log only). CN: 公开任务标识（仅日志）。
- * @return EN: YES when the last stop left a live socket within the reuse window. CN: 上一次停止留下的 socket 仍在复用窗口内返回 YES。
- */
-- (BOOL)tsai_consumeOpenVendorLinkForTaskId:(NSString *)taskId;
 /**
  * @brief Note that a vendor session has finished; runs a deferred vendor start when it was waiting on it
  * @chinese 记录厂商会话已结束；若有新会话在等待它结束，则执行被推迟的厂商启动
@@ -567,8 +562,10 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Vendor text data hook; NO means drop @chinese 厂商文本数据钩子，返回 NO 表示丢弃 */
 - (BOOL)tsai_singleRoundShouldForwardChatData:(AIBudsAIChatDataModel *)data
                                     roundIndex:(NSInteger)roundIndex;
-/** @brief Vendor voice data hook @chinese 厂商音频数据钩子 */
-- (void)tsai_singleRoundDidReceiveVoiceDataFinal:(BOOL)isFinal;
+/** @brief Track audio delivery for the given round.
+ *  @chinese 按轮次跟踪回复音频的交付。
+ *  @param content The audio chunk and its final flag. 本次音频分片及结束标记。 */
+- (void)tsai_didReceiveChatAudioContent:(TSAIChatContent *)content;
 /** @brief Vendor error hook: aborts an unfinished single round at once @chinese 厂商报错钩子：单轮未完成时立即收口 */
 - (void)tsai_singleRoundDidReceiveError:(NSError *)error;
 /** @brief Forward outbound PCM, buffering while the cloud link is not ready @chinese 转发出站 PCM；云端未就绪时缓冲 */

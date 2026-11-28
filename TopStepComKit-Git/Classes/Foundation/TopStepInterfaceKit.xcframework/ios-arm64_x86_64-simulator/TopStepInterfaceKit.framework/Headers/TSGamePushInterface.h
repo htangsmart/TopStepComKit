@@ -117,13 +117,12 @@ NS_ASSUME_NONNULL_BEGIN
  *       Another push fails busy without replacing it. Progress
  *       is monotonic, stays below 100 until success, and stops after completion.
  *       Failures, including cancellation, return NO with a game-domain error.
- *       NPK completes on a valid successful END_ACK. Refreshing the game list is
- *       independent and cannot revoke an accepted success.
+ *       Refreshing the game list is independent of the transfer result.
  *       An unconfirmed result after submission does not mean the device did not
  *       install the game; it must not trigger an automatic retry or imply rollback.
  * [CN]: 准备和传输共占一个操作；后到请求报忙，不覆盖原任务。
  *       进度单调且成功前不达 100，终态后停止。失败及取消均返回 NO 和游戏错误域错误。
- *       NPK 在收到有效成功 END_ACK 后完成；游戏列表刷新独立于推送，不能撤销已接受的成功。
+ *       游戏列表刷新独立于推送结果。
  *       提交后结果未确认不等于设备未安装，调用方不能据此自动重推或认定回滚。
  */
 - (void)pushGame:(TSGamePushRequest *)request

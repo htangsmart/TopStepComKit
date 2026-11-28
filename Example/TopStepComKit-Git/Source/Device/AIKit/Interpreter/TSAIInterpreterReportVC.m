@@ -10,7 +10,6 @@
 
 #import <AVFoundation/AVFoundation.h>
 #import <TopStepAIKit/TopStepAIKit.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIAudioSessionIdleWaiter.h"
 #import "TSAIInterpreterFormatter.h"

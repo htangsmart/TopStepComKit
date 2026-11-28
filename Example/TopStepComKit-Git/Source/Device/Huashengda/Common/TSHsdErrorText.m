@@ -8,8 +8,6 @@
 
 #import "TSHsdErrorText.h"
 #import "TSRootVC.h"
-#import <TopStepComKit/TopStepComKit.h>
-#import <TopStepToolKit/TopStepToolKit.h>
 
 @implementation TSHsdErrorText
 

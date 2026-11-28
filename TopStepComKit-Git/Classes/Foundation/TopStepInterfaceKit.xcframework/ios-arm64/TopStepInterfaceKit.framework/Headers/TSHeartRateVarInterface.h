@@ -6,7 +6,7 @@
 //
 
 #import "TSHealthBaseInterface.h"
-#import "TSAutoMonitorConfigs.h"
+#import "TSAutoMonitorHRVConfigs.h"
 #import "TSHRVValueItem.h"
 #import "TSHRVDailyModel.h"
 
@@ -79,12 +79,15 @@ NS_ASSUME_NONNULL_BEGIN
  * @param configuration
  * [EN]: Configuration parameters for automatic HRV monitoring.
  *       - `schedule`: standard usage — enable / start / end / interval.
- *       - `alert`: only the `enabled` flag toggles HRV reminders.
+ *       - Devices with a display setting accept TSAutoMonitorHRVConfigs.visible.
+ *         A base config or nil visibility preserves the current display setting.
+ *       - For devices supporting reminders, the `alert.enabled` flag toggles HRV reminders.
  *         `upperLimit` / `lowerLimit` are NOT used — HRV alerting is an
  *         on/off switch, not threshold-based. Pass nil to disable reminders.
  * [CN]: 自动 HRV 监测的配置参数。
  *       - `schedule`：标准用法——开关 / 起止时间 / 间隔。
- *       - `alert`：仅 `enabled` 字段控制 HRV 提醒开关。`upperLimit` /
+ *       - 支持表端显隐的设备使用 TSAutoMonitorHRVConfigs.visible；传基类或 nil 显隐可保留当前值。
+ *       - 支持提醒的设备通过 `alert.enabled` 控制 HRV 提醒开关。`upperLimit` /
  *         `lowerLimit` 不生效——HRV 提醒是开关式，不基于阈值。如需关闭
  *         提醒，传 nil 即可。
  *
@@ -210,6 +213,17 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)syncDailyDataFromStartTime:(NSTimeInterval)startTime
                         completion:(nonnull void (^)(NSArray<TSHRVDailyModel *> *_Nullable dailyModels,
                                                      NSError *_Nullable error))completion;
+
+@optional
+/**
+ * @brief Observe HRV settings changed on the device.
+ * @chinese 监听设备端 HRV 配置变更。
+ * @param completion Main-thread callback; nil unregisters. 主线程回调，nil 表示注销。
+ */
+- (void)registerHRVConfigDidChangedBlock:(void (^ _Nullable)(TSAutoMonitorHRVConfigs * _Nullable, NSError * _Nullable))completion;
+
+/** @brief Remove the configuration observer. @chinese 注销配置监听。 */
+- (void)unregisterHRVConfigDidChangedBlock;
 
 @end
 

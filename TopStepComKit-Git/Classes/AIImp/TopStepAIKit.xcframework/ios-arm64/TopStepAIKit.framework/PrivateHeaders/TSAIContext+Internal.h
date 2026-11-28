@@ -99,6 +99,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)tsai_unbindVoiceTranslationTaskIdentifier:(NSString *)taskIdentifier;
 
+/** @brief Finish the original interpreter task input after the device microphone closes
+ * @chinese 设备关麦后，按 Context 队列顺序结束原同传任务的输入
+ * @param request EN: Original App request. CN: 原始 App 请求。
+ * @return EN: Whether the original input was sealed after its queued PCM. CN: 原任务输入是否已在尾包交付后关闭。
+ */
+- (BOOL)tsai_finishAppInterpretationInputForRequest:(TSAIStartRequest *)request;
+
 /**
  * @brief Internal conversation-translation coordinator owned by this Context
  * @chinese 当前 Context 持有的内部对话翻译编排器

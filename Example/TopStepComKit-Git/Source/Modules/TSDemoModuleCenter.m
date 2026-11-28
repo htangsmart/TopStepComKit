@@ -8,7 +8,6 @@
 
 #import "TSDemoModuleCenter.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 /**
  * 已知的可选模块入口类。新增模块在这里加一行（同时在 Scripts/ts_demo_modules.rb 定义 entry_class）。

@@ -424,6 +424,11 @@
 "data_sync.title"          = "同步数据";
 "data_sync.resting_hr"     = "获取静息心率";
 "data_sync.today_activity" = "获取当日活动数据";
+"data_sync.game_history" = "游戏历史";
+"data_sync.game_raw" = "逐局游戏历史（Raw）";
+"data_sync.game_day" = "逐局游戏历史（Day）";
+"data_sync.health_only" = "仅健康数据";
+"data_sync.heart_game" = "心率和游戏历史";
 
 /* ── 自动监测 ── */
 "monitor.title"        = "自动监测设置";

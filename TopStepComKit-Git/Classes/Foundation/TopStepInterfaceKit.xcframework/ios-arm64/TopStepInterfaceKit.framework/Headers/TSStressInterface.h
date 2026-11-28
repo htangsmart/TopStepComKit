@@ -1,6 +1,6 @@
 //
 //  TSStressInterface.h
-//  TopStepCRPKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/4/16.
 //
@@ -62,6 +62,8 @@ NS_ASSUME_NONNULL_BEGIN
  *       - error: 数据接收失败时的错误信息，成功时为nil
  *
  * @param endHandler
+ * [EN]: A device may confirm a stop request or end the measurement on its own. The end callback reports the final result.
+ * [CN]: 设备可能确认停止请求，也可能自行结束测量。最终结果通过结束回调交付。
  * [EN]: Block called when measurement ends (normally or abnormally)
  *       - success: Whether the measurement ended normally (YES) or was interrupted (NO)
  *       - error: Error information if measurement ended abnormally, nil if normal end
@@ -123,6 +125,19 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)isSupportMonitorScheduleInterval;
 
+/**
+ * @brief Check whether the connected device supports stress alerts.
+ * @chinese 查询当前连接的设备是否支持压力预警。
+ *
+ * @discussion
+ * [EN]: Check respondsToSelector: before calling on providers that may not implement this method.
+ * [CN]: 调用前可用 respondsToSelector: 确认当前平台实现了该方法。
+ *
+ * @return
+ * EN: YES if stress alerts are supported, or NO if support is absent or unavailable.
+ * CN: 支持压力预警时返回 YES，设备不支持或能力信息不可用时返回 NO。
+ */
+- (BOOL)isSupportStressAlert;
 
 /**
  * @brief Configure automatic stress monitoring

@@ -290,10 +290,8 @@ NS_ASSUME_NONNULL_BEGIN
  *       如果连接在此时间内未成功，将取消连接并触发重连逻辑（如果启用了自动重连）。
  *
  * @note
- * [EN]: Default is 10.0 seconds. Valid range: 5.0 - 60.0 seconds.
- *       Recommended value: 10.0 seconds for faster reconnection when device is powered off.
- * [CN]: 默认10.0秒。有效范围：5.0 - 60.0秒。
- *       推荐值：10.0秒，以便在设备关机时更快地重连。
+ * [EN]: Defaults to 45 seconds for active connection attempts. Pending reconnects have no timer.
+ * [CN]: 主动建连默认 45 秒，系统守候重连不启动计时器。
  */
 @property (nonatomic, assign) NSTimeInterval connectionTimeout;
 

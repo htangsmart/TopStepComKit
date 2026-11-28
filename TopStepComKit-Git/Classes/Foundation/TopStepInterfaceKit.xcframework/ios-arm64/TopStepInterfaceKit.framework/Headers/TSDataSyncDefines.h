@@ -62,8 +62,10 @@ typedef NS_OPTIONS(NSInteger, TSDataSyncOption) {
     TSDataSyncOptionDailyActivity = 1 << 8,
     /// 心率变异性数据 (Heart rate variability data)
     TSDataSyncOptionHeartRateVar  = 1 << 9,
-    /// 所有数据选项的组合 (All data options combined)
-    TSDataSyncOptionAll           = (TSDataSyncOptionHeartRate |
+    /// 逐局游戏历史 (Individual game sessions)
+    TSDataSyncOptionGame = 1 << 10,
+    /// 全部健康数据 (All health data)
+    TSDataSyncOptionHealthData           = (TSDataSyncOptionHeartRate |
                                      TSDataSyncOptionBloodOxygen |
                                      TSDataSyncOptionBloodPressure |
                                      TSDataSyncOptionStress |
@@ -72,7 +74,9 @@ typedef NS_OPTIONS(NSInteger, TSDataSyncOption) {
                                      TSDataSyncOptionECG |
                                      TSDataSyncOptionSport |
                                      TSDataSyncOptionDailyActivity |
-                                     TSDataSyncOptionHeartRateVar)
+                                     TSDataSyncOptionHeartRateVar),
+    /// 全部同步类型 (All sync types)
+    TSDataSyncOptionAll = TSDataSyncOptionHealthData | TSDataSyncOptionGame
 };
 
 

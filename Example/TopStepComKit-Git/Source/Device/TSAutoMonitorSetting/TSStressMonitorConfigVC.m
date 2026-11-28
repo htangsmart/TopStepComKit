@@ -8,6 +8,7 @@
 
 #import "TSStressMonitorConfigVC.h"
 
+
 // ─── 压力预警 section 行定义 ──────────────────────────────────────────────
 //   Row 0 → 启用预警 (switch)
 //   Row 1 → 压力过高 (upperLimit，压力值通常 0-100)

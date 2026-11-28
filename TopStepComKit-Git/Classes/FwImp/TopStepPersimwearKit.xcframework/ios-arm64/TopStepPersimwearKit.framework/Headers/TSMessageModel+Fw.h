@@ -25,6 +25,15 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (BOOL)isSupportMessageType:(TSMessageType)messageType;
 
+/**
+ * @brief List notification types with a Persimwear configuration key.
+ * @chinese 获取有 Persimwear 配置键的通知类型。
+ * @return
+ * EN: Message types sorted by their numeric value.
+ * CN: 按枚举值升序排列的通知类型。
+ */
++ (NSArray<NSNumber *> *)fwSupportedMessageTypes;
+
 + (NSDictionary *)messageValuesFromModels:(NSArray<TSMessageModel *> *)messageModels;
 
 + (NSArray<TSMessageModel *> *)messageModelsFromFwDicts:(NSDictionary *)messageDicts;

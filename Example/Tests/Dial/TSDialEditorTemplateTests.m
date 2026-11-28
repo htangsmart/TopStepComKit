@@ -4,7 +4,6 @@
 //
 
 #import <XCTest/XCTest.h>
-#import <TopStepInterfaceKit/TopStepInterfaceKit.h>
 #import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialEditorVC.h"
 #import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialEditorState.h"
 #import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialEditorSheet.h"

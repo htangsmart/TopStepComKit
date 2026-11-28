@@ -424,6 +424,11 @@
 "data_sync.title"          = "डेटा सिंक करें";
 "data_sync.resting_hr"     = "विश्राम हृदय गति प्राप्त करें";
 "data_sync.today_activity" = "आज की गतिविधि प्राप्त करें";
+"data_sync.game_history" = "गेम इतिहास";
+"data_sync.game_raw" = "गेम इतिहास (Raw)";
+"data_sync.game_day" = "गेम इतिहास (Day)";
+"data_sync.health_only" = "केवल स्वास्थ्य डेटा";
+"data_sync.heart_game" = "हृदय गति और गेम इतिहास";
 
 /* ── Auto Monitor ── */
 "monitor.title"        = "ऑटो मॉनिटर सेटिंग्स";

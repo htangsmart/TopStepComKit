@@ -10,7 +10,6 @@
 
 #import <TopStepAIKit/TSAIDeviceCoordination.h>
 #import <TopStepAIKit/TSAIStartEligibility.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIQADeviceRound.h"
 

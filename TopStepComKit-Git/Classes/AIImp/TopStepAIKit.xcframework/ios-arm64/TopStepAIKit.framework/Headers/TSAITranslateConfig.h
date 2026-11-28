@@ -21,14 +21,14 @@ NS_ASSUME_NONNULL_BEGIN
  *       later without breaking the API.
  *
  *       `sourceLanguage` may be `TSAILanguageAuto` to let the backend
- *       detect the source language. `targetLanguage` must always be a
+ *       detect the source language. Providers that do not report the detected language return TSAILanguageUnknown. `targetLanguage` must always be a
  *       concrete language.
  *
  * [CN]: 单次翻译请求的配置。当前仅暴露源语言 / 目标语言；
  *       后续可在不破坏接口的前提下扩展正式度、领域、术语表、
  *       模型选择、格式保留等选项。
  *
- *       `sourceLanguage` 可设为 `TSAILanguageAuto`，由后端自动检测；
+ *       `sourceLanguage` 可设为 `TSAILanguageAuto`，由后端自动检测。服务未提供检测语种时，结果返回 TSAILanguageUnknown；
  *       `targetLanguage` 必须为具体语言。
  */
 @interface TSAITranslateConfig : NSObject

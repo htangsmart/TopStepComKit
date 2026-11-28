@@ -8,7 +8,6 @@
 
 #import "TSMusicVC.h"
 #import "TSMusicVC+Table.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import <MobileCoreServices/MobileCoreServices.h>
 
 static const CGFloat kPad             = 16.f;

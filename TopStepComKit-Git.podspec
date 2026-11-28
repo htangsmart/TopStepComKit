@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-beta15'
+    s.version          = '1.0.0-beta23'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -33,9 +33,11 @@ Pod::Spec.new do |s|
     s.swift_versions = ['5.0']
     
     # 基础配置
-    s.pod_target_xcconfig = {
+    device_only_architectures = {
         'VALID_ARCHS' => 'arm64',
-        'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'arm64 x86_64',
+        'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'arm64 x86_64'
+    }
+    s.pod_target_xcconfig = {
         'BUILD_LIBRARY_FOR_DISTRIBUTION' => 'YES',
         'HEADER_SEARCH_PATHS' => '$(inherited) ${PODS_ROOT}/TopStepComKit-Git/TopStepComKit-Git/Classes/**',
         'OTHER_LDFLAGS' => '$(inherited) -ObjC',
@@ -46,7 +48,7 @@ Pod::Spec.new do |s|
     # 添加静态库支持
     s.static_framework = true
     
-    # 默认安装全部当前可用能力。FitCoreImp 与 FitAIImp 包含同名的
+    # Buds 按需安装。FitCoreImp 与 FitAIImp 包含同名的
     # TopStepFitKit.framework、NpkCoreImp 与 NpkAIImp 包含同名的
     # TopStepNewPlatformKit.framework，各自必须互斥；默认选择支持 AI 的完整变体。
     s.default_subspecs = [
@@ -70,8 +72,8 @@ Pod::Spec.new do |s|
     # 源码 subspec 的可选边界不适用于这一完整二进制，所有入口都必须携带其运行时依赖。
     tool_frameworks = [
         'TopStepComKit-Git/Classes/Foundation/TopStepToolKit.xcframework',
-        'TopStepComKit-Git/Classes/Foundation/PAR/ABParTool.xcframework',
-        'TopStepComKit-Git/Classes/Foundation/FFmpeg/*.xcframework'
+        'TopStepComKit-Git/Classes/Foundation/PAR/TSParTool.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TS*.xcframework'
     ]
 
     # ToolsCore subspec - the complete ToolKit binary and its runtime dependencies.
@@ -96,7 +98,7 @@ Pod::Spec.new do |s|
     
     # FitImp/Base 共用本地二进制。
     # FitCloud 系列与 RTK 系列全部以 xcframework 交付，不再通过 CocoaPods 引入同名 Pod。
-    # ABParTool 已归入 Foundation/PAR，由 ToolsCore 统一引入。
+    # FitCloudWFKit 通过 ToolsAll 复用提供同一 ParTool 类的 TSParTool。
     fit_base_frameworks = [
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudDFUKit.xcframework',
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudGPSAccelerate.xcframework',
@@ -118,6 +120,7 @@ Pod::Spec.new do |s|
 
     # FitCoreImp subspec - Core 变体 + FitImp/Base 共用二进制。
     s.subspec 'FitCoreImp' do |fitcore|
+        fitcore.pod_target_xcconfig = device_only_architectures
         fitcore.vendored_frameworks = fit_base_frameworks + [
             'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
         ]
@@ -140,6 +143,7 @@ Pod::Spec.new do |s|
     # FitAIImp subspec - AI 变体 + FitImp/Base 共用二进制。
     # 不可与 FitCoreImp 同时安装：两者都提供 TopStepFitKit.framework。
     s.subspec 'FitAIImp' do |fitai|
+        fitai.pod_target_xcconfig = device_only_architectures
         fitai.ios.deployment_target = '15.0'
         fitai.vendored_frameworks = fit_base_frameworks + [
             'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
@@ -159,21 +163,39 @@ Pod::Spec.new do |s|
         fitai.dependency 'MJExtension'
     end
     
+    # 耳机设备和 AI 服务共用一份 AIBuds 动态运行库。
+    s.subspec 'AIBudsCore' do |core|
+        core.vendored_frameworks = 'TopStepComKit-Git/Classes/Foundation/AIBudsCore/*.xcframework'
+        core.dependency 'zipzap'
+    end
+
+    # 两个变体均提供 TopStepBudsKit.framework，按需选择其中一个。
+    { 'BudsImp' => 'Core', 'BudsAIImp' => 'AI' }.each do |name, variant|
+        s.subspec name do |buds|
+            buds.vendored_frameworks = [
+                "TopStepComKit-Git/Classes/BudsImp/#{variant}/TopStepBudsKit.xcframework",
+                'TopStepComKit-Git/Classes/BudsImp/Base/*.xcframework'
+            ]
+            buds.frameworks = ['Foundation', 'CoreBluetooth', 'CoreGraphics', 'UIKit', 'AVFoundation']
+            buds.dependency 'TopStepComKit-Git/Interface'
+            buds.dependency 'TopStepComKit-Git/ToolsCore'
+            buds.dependency 'TopStepComKit-Git/AIBudsCore'
+            buds.dependency 'TopStepComKit-Git/AIImp' if variant == 'AI'
+            buds.dependency 'GCDWebServer'
+            buds.dependency 'libopus', '1.1'
+        end
+    end
+
     # AIImp subspec - contains TopStepAIKit, AIBuds provider binaries and resources.
     s.subspec 'AIImp' do |ai|
+        ai.pod_target_xcconfig = device_only_architectures
         ai.ios.deployment_target = '15.0'
         ai.vendored_frameworks = [
         'TopStepComKit-Git/Classes/AIImp/TopStepAIKit.xcframework',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/Base/*.xcframework',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/AI/*.xcframework',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/Extensions/*.xcframework',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/*.{framework,xcframework}',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/*.{framework,xcframework}',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Security/*.framework'
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/*.{framework,xcframework}'
         ]
-        ai.vendored_libraries = [
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/libQPlayAutoSDK.a'
-        ]
+        ai.preserve_paths = 'TopStepComKit-Git/Classes/AIImp/*.framework'
         
         ai.frameworks = [
         'Foundation', 'CoreBluetooth', 'CoreGraphics', 'CoreAudio', 'CoreMedia',
@@ -184,16 +206,15 @@ Pod::Spec.new do |s|
         ai.resources = [
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/AI/AIBudsAudio.bundle',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/Extensions/AIBudsAIDashboard.bundle',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/MGBundle.bundle'
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/MGBundle.bundle',
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Log/iOSLogBrowserSDK.bundle'
         ]
         
         ai.dependency 'TopStepComKit-Git/Interface'
         ai.dependency 'TopStepComKit-Git/ToolsCore'
-        ai.dependency 'zipzap'
-        ai.dependency 'iOSLogBrowserSDK'
+        ai.dependency 'TopStepComKit-Git/AIBudsCore'
         ai.dependency 'SocketRocket'
         ai.dependency 'AFNetworking', '~> 4.0'
-        ai.dependency 'onnxruntime-objc', '1.18.0'
         ai.dependency 'WCDB.swift', '2.1.16'
         ai.dependency 'libogg', '1.3.5'
         ai.dependency 'libopus', '1.1'
@@ -207,6 +228,7 @@ Pod::Spec.new do |s|
     # EN: FwImp only supports arm64 (real device), does NOT support simulator (x86_64/arm64-simulator).
     # CN: FwImp仅支持arm64真机，不支持模拟器（x86_64/arm64-simulator）。
     s.subspec 'FwImp' do |fwimp|
+        fwimp.pod_target_xcconfig = device_only_architectures
         fwimp.vendored_frameworks = [
         'TopStepComKit-Git/Classes/FwImp/TopStepPersimwearKit.xcframework',
         'TopStepComKit-Git/Classes/FwImp/persimwearSDK.framework'
@@ -241,6 +263,7 @@ Pod::Spec.new do |s|
     # NpkCoreImp subspec - Core 变体 + NpkImp/Base 共用二进制。
     # 不可与 NpkAIImp 同时安装：两者都提供 TopStepNewPlatformKit.framework。
     s.subspec 'NpkCoreImp' do |npkcore|
+        npkcore.pod_target_xcconfig = device_only_architectures
         npkcore.vendored_frameworks = npk_base_frameworks + [
             'TopStepComKit-Git/Classes/NpkImp/Core/TopStepNewPlatformKit.xcframework'
         ]
@@ -258,6 +281,7 @@ Pod::Spec.new do |s|
     # NpkAIImp subspec - AI 变体（Core + NPK AI DeviceBridge）+ NpkImp/Base 共用二进制，依赖 AIImp。
     # 不可与 NpkCoreImp 同时安装：两者都提供 TopStepNewPlatformKit.framework。
     s.subspec 'NpkAIImp' do |npkai|
+        npkai.pod_target_xcconfig = device_only_architectures
         npkai.ios.deployment_target = '15.0'
         npkai.vendored_frameworks = npk_base_frameworks + [
             'TopStepComKit-Git/Classes/NpkImp/AI/TopStepNewPlatformKit.xcframework'

@@ -38,6 +38,16 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (TSAICapabilitySupport)supportForAIServiceCapabilities:(TSAIServiceCapabilityOptions)capabilities;
 
+@optional
+/**
+ * @brief Report service support for a specific recording workflow
+ * @chinese 分别声明现场、通话和独立普通录音的服务能力
+ * @param useCase EN: AIRecording, CallRecording or NormalRecording. CN: 现场、通话或普通录音用例。
+ * @return EN: YES for an implemented workflow. Device and route checks are performed separately.
+ *         CN: 已实现该流程时返回 YES，设备和路由条件另行校验。
+ */
+- (BOOL)supportsRecordingUseCase:(TSAIUseCase)useCase;
+
 @end
 
 NS_ASSUME_NONNULL_END

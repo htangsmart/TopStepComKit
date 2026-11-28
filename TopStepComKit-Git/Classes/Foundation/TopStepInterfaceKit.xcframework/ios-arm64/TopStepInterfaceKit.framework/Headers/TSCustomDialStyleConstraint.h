@@ -190,13 +190,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 是否允许调用方修改时间样式颜色
  *
  * @discussion
- * [EN]: Provider capability for setting TSDialTime.timeColor, not the background
- *       color. Current NPK constraints with style resources enable it; Fit and
- *       NPK background-only constraints disable it. The initializer stores the
- *       supplied value without deriving a capability from the style images.
- * [CN]: 表示是否允许设置 TSDialTime.timeColor，与背景颜色无关。当前 NPK 有样式
- *       资源的约束允许着色；Fit 及 NPK 纯背景约束不允许。构造器原样保存此值，
- *       不会根据样式图片自行推导能力。
+ * [EN]: Check this value before setting TSDialTime.timeColor. The background color is independent of this capability.
+ * [CN]: 设置 TSDialTime.timeColor 前先检查此值。背景颜色不受该能力影响。
  */
 @property (nonatomic, assign, readonly) BOOL allowColorTint;
 

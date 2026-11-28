@@ -24,6 +24,21 @@ NS_ASSUME_NONNULL_BEGIN
 typedef void(^TSCameraMaxVideoRecordDurationBlock)(NSUInteger maximumDuration, NSError * _Nullable error);
 
 /**
+ * @brief Result of transferring an instant photo from the glasses over BLE.
+ * @chinese 眼镜通过蓝牙回传即时照片的结果。
+ *
+ * @param photoData
+ * EN: Complete JPEG data on success, or nil if the transfer fails.
+ * CN: 回传成功时为完整 JPEG 数据，失败时为 nil。
+ *
+ * @param error
+ * EN: Transfer error on failure, or nil on success.
+ * CN: 回传失败时的错误，成功时为 nil。
+ */
+typedef void(^TSCameraInstantPhotoResultHandler)(NSData * _Nullable photoData,
+                                                 NSError * _Nullable error);
+
+/**
  * @brief AI photo result callback
  * @chinese AI 拍照结果回调
  *
@@ -88,6 +103,58 @@ typedef void(^TSCameraAIPhotoResultHandler)(NSData * _Nullable photoData,
  * CN: 拍照命令完成时回调
  */
 - (void)takeNormalPhotoWithCompletion:(TSCompletionBlock)completion;
+
+@optional
+
+/**
+ * @brief Take a normal photo on glasses that push the JPEG to the phone over BLE.
+ * @chinese 在支持蓝牙即时回图的眼镜上拍摄普通照片，并接收完整 JPEG。
+ *
+ * @discussion
+ * [EN]: Use this method with glasses whose firmware supports instant photo transfer (0xBD).
+ *       Check that the provider implements this optional selector before calling it.
+ *       The caller is responsible for saving the JPEG to the photo library.
+ * [CN]: 适用于固件支持即时照片回传（0xBD）的眼镜。调用前请确认当前 Provider 实现了此可选方法。
+ *       收到 JPEG 后，由调用方负责写入系统相册。
+ *
+ * @param completion
+ * EN: Called once on the main queue. YES means the glasses accepted the command.
+ *     Any command failure, including a rejection or timeout, ends the request
+ *     with NO and an error. Only an accepted command proceeds to resultHandler.
+ * CN: 在主队列回调一次。YES 表示眼镜已接受命令，随后通过 resultHandler 交付回图结果。
+ *     命令阶段失败（如设备拒绝或回执超时）时返回 NO 和错误，本次请求到此结束。
+ *
+ * @param resultHandler
+ * EN: Called once on the main queue after a successful completion. Delivers the
+ *     complete JPEG, or an error if transfer fails, times out or is interrupted by disconnection.
+ * CN: 仅在 completion 成功后于主队列回调一次。回传成功时交付完整 JPEG；
+ *     传输失败、等待照片超时或传输期间断连时交付错误。
+ */
+- (void)takeInstantPhotoWithCompletion:(TSCompletionBlock)completion
+                         resultHandler:(TSCameraInstantPhotoResultHandler)resultHandler;
+
+/**
+ * @brief Start a BLE JPEG preview on the connected glasses. Callbacks run on the main queue.
+ * @chinese 启动已连接眼镜的蓝牙 JPEG 预览。回调在主队列执行。
+ * @param completion Reports whether the SDK accepted the start. 报告 SDK 是否成功启动。
+ * @param frameHandler Receives complete JPEG frames after startup. 启动成功后交付完整 JPEG 帧。
+ * @param finishHandler Called once after a successful start, with nil on requested stop.
+ * 启动成功后结束时回调一次，主动停止成功时错误为 nil。
+ */
+- (void)startJPEGPreviewWithCompletion:(TSCompletionBlock)completion
+                          frameHandler:(void (^)(NSData *jpeg))frameHandler
+                         finishHandler:(void (^)(NSError * _Nullable error))finishHandler
+    NS_SWIFT_NAME(startJPEGPreview(completion:frameHandler:finishHandler:));
+
+/**
+ * @brief Stop the owned JPEG preview. An idle session completes successfully.
+ * @chinese 停止本服务启动的 JPEG 预览。空闲时直接返回成功。
+ * @param completion Called on the main queue when the session ends. 会话结束时在主队列回调。
+ */
+- (void)stopJPEGPreviewWithCompletion:(TSCompletionBlock)completion
+    NS_SWIFT_NAME(stopJPEGPreview(completion:));
+
+@required
 
 /**
  * @brief Take an AI photo

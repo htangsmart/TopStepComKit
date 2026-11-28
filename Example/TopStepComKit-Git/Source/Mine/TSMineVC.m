@@ -9,8 +9,6 @@
 #import "TSMineVC.h"
 
 #import <UIKit/UIKit.h>
-#import <TopStepToolKit/NSFileManager+Tool.h>
-#import <TopStepToolKit/TSLibArchive.h>
 
 #import "TSUserInfoVC.h"
 #import "TSMineItemModel.h"
@@ -342,10 +340,10 @@
         return;
     }
 
-    NSString *documentsPath = [NSFileManager documentsDirectory];
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    NSURL *documentsURL = [fileManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
     BOOL isDirectory = NO;
-    BOOL documentsExist = documentsPath.length > 0 &&
-        [[NSFileManager defaultManager] fileExistsAtPath:documentsPath isDirectory:&isDirectory];
+    BOOL documentsExist = documentsURL && [fileManager fileExistsAtPath:documentsURL.path isDirectory:&isDirectory];
     if (!documentsExist || !isDirectory) {
         [self showAlertWithMsg:TSLocalizedString(@"mine.log_share_failed")];
         return;
@@ -363,11 +361,16 @@
 
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-        NSError *archiveError = nil;
-        BOOL isSuccess = [TSLibArchive compressPath:documentsPath
-                                      toArchivePath:archivePath
-                                             format:TSArchiveFormatZip
-                                              error:&archiveError];
+        NSError *coordinationError = nil;
+        __block NSError *copyError = nil;
+        NSFileCoordinator *coordinator = [[NSFileCoordinator alloc] initWithFilePresenter:nil];
+        [coordinator coordinateReadingItemAtURL:documentsURL
+                                        options:NSFileCoordinatorReadingForUploading
+                                          error:&coordinationError
+                                     byAccessor:^(NSURL *zipURL) {
+            [fileManager copyItemAtURL:zipURL toURL:[NSURL fileURLWithPath:archivePath] error:&copyError];
+        }];
+        NSError *archiveError = coordinationError ?: copyError;
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
             if (!strongSelf) {
@@ -377,7 +380,7 @@
 
             strongSelf.isArchivingDocuments = NO;
             [strongSelf hideLoading];
-            if (!isSuccess) {
+            if (archiveError) {
                 TSLogError(@"[TSMineVC] 压缩 Documents 目录失败: %@", archiveError.localizedDescription);
                 [[NSFileManager defaultManager] removeItemAtPath:archivePath error:nil];
                 [strongSelf showAlertWithMsg:TSLocalizedString(@"mine.log_share_failed")];

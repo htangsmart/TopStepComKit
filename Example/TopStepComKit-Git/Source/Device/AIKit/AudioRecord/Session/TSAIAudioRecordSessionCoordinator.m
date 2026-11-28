@@ -10,7 +10,6 @@
 #import <TopStepAIKit/TopStepAIKit.h>
 #import <TopStepAIKit/TSAIAudioRouteConfiguration.h>
 #import <TopStepAIKit/TSAIAudioRecordConfig.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIAudioRecordAppCapture.h"
 #import "TSAIAudioRecordDraft.h"

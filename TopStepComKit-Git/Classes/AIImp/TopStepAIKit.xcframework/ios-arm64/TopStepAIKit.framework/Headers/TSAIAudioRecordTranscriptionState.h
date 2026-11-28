@@ -4,6 +4,9 @@
 typedef NS_ENUM(NSUInteger, TSAIAudioRecordTranscriptionRecoveryPolicy) {
     TSAIAudioRecordTranscriptionRecoveryPolicyDisabled = 0, ///< Disabled / 不自动重建
     TSAIAudioRecordTranscriptionRecoveryPolicyRestartOnRecoverableFailure, ///< Restart / 可恢复故障后重建
+    /// @brief Recover on-site device Opus transcription with up to eight seconds of queued PCM.
+    /// @chinese 设备现场 Opus 转写等待资源时暂存最多八秒音频；其他路由使用默认策略。
+    TSAIAudioRecordTranscriptionRecoveryPolicyRestartWithBufferedStart,
 };
 
 /** @brief Transcription lifecycle, independent of capture @chinese 独立于本地录音的转写生命周期 */

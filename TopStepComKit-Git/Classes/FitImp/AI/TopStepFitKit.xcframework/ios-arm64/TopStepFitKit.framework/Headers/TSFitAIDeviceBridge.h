@@ -26,6 +26,8 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSFitAIDeviceBridge : NSObject <
     TSAIDeviceBridge,
+    TSAIDeviceIdentityBridge,
+    TSAIDeviceChatPlaybackRouting,
     TSAIAssistantDeviceBridge,
     TSAIInterpreterDeviceBridge,
     TSAIDeviceQuestionAnswerBridge,
@@ -56,16 +58,18 @@ NS_ASSUME_NONNULL_BEGIN
     NS_SWIFT_NAME(init(questionAnswerAudioOutputChannel:));
 
 /**
- * @brief Output channel used when creating device chat requests
- * @chinese 创建设备对话请求时使用的输出通道；Unknown 沿用设备音源映射
+ * @brief Chat output override. For SDK-managed device Opus input, Unknown prefers device playback
+ *        and otherwise requires a current A2DP output matching the device.
+ * @chinese 设备对话输出配置。SDK 管理播放且设备 Opus 拾音时，Unknown 优先设备回播，
+ *          其次使用与该设备匹配的当前 A2DP 输出。
  */
 @property (nonatomic, assign, readonly) TSAIAudioOutputChannel chatAudioOutputChannel;
 
 /**
  * @brief Create a bridge with fixed chat and question-answer output channels
  * @chinese 创建固定对话与问答输出的桥接器；输入仍由设备请求决定，不自动回退
- * @param chatOutputChannel EN: Chat output, or Unknown for the legacy mapping.
- * CN: 对话输出；Unknown 保留原映射，SystemDefault 跟随系统媒体输出。
+ * @param chatOutputChannel EN: Chat output, or Unknown for the default chat routing policy.
+ * CN: 对话输出；Unknown 使用默认对话路由策略，SystemDefault 跟随系统媒体输出。
  * @param questionAnswerOutputChannel EN: Question-answer output, or Unknown for the legacy mapping.
  * CN: 问答输出；Unknown 保留原映射，SystemDefault 跟随系统媒体输出。
  * @return EN: A bridge with immutable output configuration. CN: 输出配置不可变的桥接器。
@@ -83,8 +87,8 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Create a bridge with fixed chat, question-answer and translation outputs
  * @chinese 创建固定对话、问答和设备翻译输出的桥接器；输入仍由设备请求决定
- * @param chatOutputChannel EN: Chat output, or Unknown for the legacy mapping.
- * CN: 对话输出；Unknown 保留原映射。
+ * @param chatOutputChannel EN: Chat output, or Unknown for the default chat routing policy.
+ * CN: 对话输出；Unknown 使用默认对话路由策略。
  * @param questionAnswerOutputChannel EN: Question-answer output, or Unknown for the legacy mapping.
  * CN: 问答输出；Unknown 保留原映射。
  * @param translationOutputChannel EN: Translation output, or Unknown for the legacy mapping.

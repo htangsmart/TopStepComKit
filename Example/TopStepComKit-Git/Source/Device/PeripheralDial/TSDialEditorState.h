@@ -4,7 +4,7 @@
 //
 
 #import <UIKit/UIKit.h>
-#import <TopStepInterfaceKit/TSDialDefines.h>
+#import <TopStepComKit/TopStepComKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

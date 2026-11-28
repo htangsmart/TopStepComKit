@@ -90,6 +90,35 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)publishChatSessionEvent:(TSFitAIChatSessionEvent)event;
 
 /**
+ * @brief Publish a chat event with its request association
+ * @chinese 发布对话事件及其请求归属
+ *
+ * @param event
+ * EN: Normalized Fit AI chat event
+ * CN: 归一化后的 Fit AI 对话事件
+ *
+ * @param bindRequest
+ * EN: Request binder for a device start event
+ * CN: 设备启动事件的请求绑定回调
+ *
+ * @param endedRequestIdentifier
+ * EN: Identifier captured for the terminal event, if available.
+ * CN: 终态事件捕获的请求标识，可为空。
+ *
+ * @return
+ * EN: YES when at least one listener received the event
+ * CN: 至少一个监听者收到事件时返回 YES
+ */
+- (BOOL)publishChatSessionEvent:(TSFitAIChatSessionEvent)event
+                   bindRequest:(nullable TSFitAIChatRequestBinder)bindRequest
+        endedRequestIdentifier:(nullable NSString *)endedRequestIdentifier;
+
+/// 在真实终态接收时只读捕获，调用者仅在 Gate 未接受事件时执行凭据。
+- (NSArray<dispatch_block_t> *)captureRejectedChatTerminationForEvent:(TSFitAIChatSessionEvent)event
+                                                            reason:(FitCloudAIDeviceInterruptionReason)reason;
+- (void)observeRawChatStart;
+
+/**
  * @brief Publish AI chat audio data
  * @chinese 发布 AI 聊天音频数据
  *

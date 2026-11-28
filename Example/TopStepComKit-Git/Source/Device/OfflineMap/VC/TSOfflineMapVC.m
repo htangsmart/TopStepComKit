@@ -11,7 +11,6 @@
 #import <MapKit/MapKit.h>
 #import <CoreLocation/CoreLocation.h>
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSMyMapsVC.h"
 #import "TSMapNamingModal.h"

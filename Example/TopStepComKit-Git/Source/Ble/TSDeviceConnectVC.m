@@ -9,7 +9,6 @@
 #import "TSDeviceConnectVC.h"
 
 #import <QuartzCore/QuartzCore.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSDeviceCoordinator.h"
 

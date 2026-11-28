@@ -7,8 +7,6 @@
 //
 
 #import "TSTakePhotoVC.h"
-#import <TopStepComKit/TopStepComKit.h>
-#import <TopStepToolKit/TopStepToolKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import <Photos/Photos.h>
 #import <AudioToolbox/AudioToolbox.h>
@@ -47,6 +45,8 @@ static const CGFloat kTopBarH        = 44.f;
 @property (nonatomic, assign) BOOL isVideoPreviewSupported;
 // 是否正在推流
 @property (nonatomic, assign) BOOL isStreaming;
+// 是否由设备主动退出相机（SDK 收到指令时已停止推流并结束会话，离开页面时不再回发退出指令）
+@property (nonatomic, assign) BOOL exitTriggeredByDevice;
 
 // 顶部返回按钮
 @property (nonatomic, strong) UIButton  *backButton;
@@ -264,6 +264,11 @@ static const CGFloat kTopBarH        = 44.f;
  * 退出相机模式，先停推流再发退出指令
  */
 - (void)exitCameraMode {
+    if (self.exitTriggeredByDevice) {
+        self.isStreaming = NO;
+        TSLogInfo(@"[Camera] 设备已退出相机，跳过回发退出指令");
+        return;
+    }
     __weak typeof(self) weakSelf = self;
     if (self.isStreaming) {
         [[[TopStepComKit sharedInstance] camera] stopVideoPreviewCompletion:^(BOOL isSuccess, NSError * _Nullable error) {
@@ -364,6 +369,10 @@ static const CGFloat kTopBarH        = 44.f;
  */
 - (void)handleDeviceAction:(TSCameraAction)action {
     switch (action) {
+        case TSCameraActionExitCamera:
+            TSLogInfo(@"[Camera] 设备退出相机");
+            [self handleDeviceExitCamera];
+            break;
         case TSCameraActionTakePhoto:
             TSLogInfo(@"[Camera] 设备触发拍照");
             [self takePhoto];
@@ -390,6 +399,27 @@ static const CGFloat kTopBarH        = 44.f;
             break;
         default:
             break;
+    }
+}
+
+/**
+ * 设备主动退出相机：关闭拍照页（推流已由 SDK 停止）
+ */
+- (void)handleDeviceExitCamera {
+    if (self.exitTriggeredByDevice) return;
+    self.exitTriggeredByDevice = YES;
+    self.isStreaming = NO;
+
+    UINavigationController *nav = self.navigationController;
+    if (nav.topViewController != self) return;
+    void (^pop)(void) = ^{
+        [nav popViewControllerAnimated:YES];
+    };
+    // 页面上有弹窗（权限、推流失败提示等）时先关掉，否则 pop 不生效
+    if (self.presentedViewController) {
+        [self dismissViewControllerAnimated:NO completion:pop];
+    } else {
+        pop();
     }
 }
 

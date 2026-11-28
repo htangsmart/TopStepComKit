@@ -97,6 +97,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign, readonly) CGSize videoSize;
 /**
+ * @brief Maximum video watch face duration in seconds, defaulting to 12 for missing or invalid reports
+ * @chinese 视频表盘的有效时长上限，单位秒；未上报或上报非正值时取 12 秒。
+ */
+@property (nonatomic, assign, readonly) NSInteger maxVideoDuration;
+/**
  * @brief Video corner radius in target pixels
  * @chinese 视频目标画布中的圆角半径，单位像素
  *

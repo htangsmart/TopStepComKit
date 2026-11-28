@@ -13,10 +13,6 @@
 /**
  * @brief Function entered after pressing the device button three times
  * @chinese 设备按键三击后进入的功能
- *
- * @discussion
- * [EN]: UGREEN customer-specific. Values match the device protocol (FitCloudUgreenTriplePressFunction).
- * [CN]: 绿联定制能力。取值与设备协议一致（FitCloudUgreenTriplePressFunction）。
  */
 typedef NS_ENUM(NSInteger, TSUgreenTriplePressFunction) {
     /// 现场录音 （Start on-site recording）
@@ -31,9 +27,7 @@ typedef NS_ENUM(NSInteger, TSUgreenTriplePressFunction) {
  *
  * @discussion
  * [EN]: Bit mask; several pages can be combined. TSUgreenAlwaysOnPageNone means no page stays always on.
- *       Values match the device protocol (FitCloudUgreenAlwaysOnPage).
  * [CN]: 位掩码，可组合多个页面；TSUgreenAlwaysOnPageNone 表示没有常亮页面。
- *       取值与设备协议一致（FitCloudUgreenAlwaysOnPage）。
  */
 typedef NS_OPTIONS(NSUInteger, TSUgreenAlwaysOnPage) {
     /// 无常亮页面 （No always-on page）
@@ -53,9 +47,7 @@ static const TSUgreenAlwaysOnPage TSUgreenAlwaysOnPageAll = TSUgreenAlwaysOnPage
  *
  * @discussion
  * [EN]: Only TSUgreenLyricsThemeCustom uses TSUgreenConfigModel.lyricsColor; the preset themes use device colors.
- *       Values match the device protocol (FitCloudUgreenLyricsTheme).
  * [CN]: 仅 TSUgreenLyricsThemeCustom 使用 TSUgreenConfigModel.lyricsColor，预设主题使用设备内置配色。
- *       取值与设备协议一致（FitCloudUgreenLyricsTheme）。
  */
 typedef NS_ENUM(NSInteger, TSUgreenLyricsTheme) {
     /// 自定义颜色 （Custom color, see lyricsColor）

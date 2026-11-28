@@ -8,7 +8,6 @@
 
 #import "TSMessageSwitchCell.h"
 #import "TSBaseVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 @interface TSMessageSwitchCell ()
 @property (nonatomic, strong) UIView       *iconBg;

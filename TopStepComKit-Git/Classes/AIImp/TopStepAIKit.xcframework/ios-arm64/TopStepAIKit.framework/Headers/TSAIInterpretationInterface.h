@@ -33,7 +33,7 @@ NS_ASSUME_NONNULL_BEGIN
  *
  *       Compared with the task-level interface:
  *         - `startWithRequest:` reserves the device session when the pickup is
- *           the charging case, and skips it for phone / earbuds;
+ *           ChargingCase or Device. Device streams both texts to the App;
  *         - device exit, disconnect and unrecovered network errors terminate
  *           the pipeline and surface once through `completion`;
  *         - `onContent` keeps the `TSAIInterpreterContent` contract (three
@@ -48,7 +48,7 @@ NS_ASSUME_NONNULL_BEGIN
  *       不再直接使用设备会话接口或 task 级的 `TSAIInterpreterInterface`。
  *
  *       相对 task 级接口：
- *         - `startWithRequest:` 在拾音为充电仓时预留设备会话，手机 / 耳机时跳过；
+ *         - `startWithRequest:` 为 ChargingCase 和 Device 拾音预留设备会话，Device 的原文和译文回到 App；
  *         - 设备退出、断连、未恢复的网络异常都会终止管线并通过 `completion` 上报一次；
  *         - `onContent` 沿用 `TSAIInterpreterContent` 契约（三路按 `utteranceIndex` 配对）。
  *
@@ -90,11 +90,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @discussion
  * [EN]: Runs every pickup-related check `eligibilityForRequest:` runs: Context
  *       active, interpreter available, audio input route available, and for
- *       the charging case: device connected, device session transport, the
+ *       ChargingCase and Device: device connected, device session transport, the
  *       firmware's App-initiated translation scene capability and the AI
  *       service capability. The error explains the first failing check.
  * [CN]: 执行 `eligibilityForRequest:` 中全部与拾音相关的检查：Context 活跃、同传
- *       能力可用、音频输入路由可用；充电仓还包括设备已连接、设备会话传输、固件的
+ *       能力可用、音频输入路由可用；ChargingCase 和 Device 还包括设备已连接、设备会话传输、固件的
  *       App 发起翻译场景能力以及 AI 服务能力。错误说明第一个失败的检查。
  *
  * @param pickup

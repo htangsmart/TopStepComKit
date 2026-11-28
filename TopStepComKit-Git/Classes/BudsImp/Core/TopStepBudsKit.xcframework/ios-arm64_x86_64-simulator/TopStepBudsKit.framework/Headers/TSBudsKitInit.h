@@ -1,0 +1,217 @@
+//
+//  TSBudsKitInit.h
+//  TopStepBudsKit
+//
+//  Created by 磐石 on 2026/4/24.
+//
+
+#import "TSBudsKitBase.h"
+
+NS_ASSUME_NONNULL_BEGIN
+
+@class TSBudsBleConnect;
+@class TSBudsAITransport;
+
+/**
+ * @brief Core-owned AI events, independent of AIKit
+ * @chinese Core 持有的 AI 事件，不依赖 AIKit
+ */
+typedef NS_ENUM(NSInteger, TSBudsAIEventKind) {
+    TSBudsAIEventKindServiceAuthorization,
+    TSBudsAIEventKindChatSession,
+    TSBudsAIEventKindAudio,
+    TSBudsAIEventKindAudioOverflow,
+    TSBudsAIEventKindChatAudioChannel,
+};
+
+/**
+ * @brief Receive one event on the main queue
+ * @chinese 在主队列接收一次事件
+ *
+ * @param kind
+ * EN: Typed event kind.
+ * CN: 事件类型。
+ *
+ * @param payload
+ * EN: Immutable payload with ingressSequence; channel events use audioChannel.
+ * CN: 不可变载荷带 ingressSequence；通道事件使用 audioChannel。
+ * EN: Audio uses opusAudioData, decodedPCMAudioData and purpose.
+ * CN: 音频字段为 opusAudioData、decodedPCMAudioData 和 purpose。
+ */
+typedef void (^TSBudsAIEventHandler)(TSBudsAIEventKind kind, NSDictionary<NSString *, id> *payload);
+
+/**
+ * @brief Observe chat audio at Core ingress for local diagnostics
+ * @chinese 在 Core 入口旁路观察对话音频，用于本地诊断
+ * @param opusData
+ * EN: Unmodified vendor Opus payload; packet boundaries are preserved by each callback.
+ * CN: 未修改的厂商 Opus 载荷，每次回调保留原始包边界。
+ * @param pcmData
+ * EN: Unmodified vendor-decoded PCM; its format must be verified by the host.
+ * CN: 未修改的厂商解码 PCM，格式须由宿主核实。
+ * @param connectionIdentifier
+ * EN: Local connection generation, not a firmware session identifier.
+ * CN: 本地连接代次，不是固件会话标识。
+ */
+typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcmData, NSString *connectionIdentifier);
+
+@interface TSBudsKitInit : TSBudsKitBase<TSKitInitInterface>
+
+/**
+ * @brief Set the optional process-wide chat audio diagnostic observer
+ * @chinese 设置可选的进程级对话音频诊断观察者
+ * @param handler
+ * EN: Nil disables observation (the default). Copy and enqueue data without blocking the callback.
+ * CN: nil 关闭观察（默认关闭）。回调内仅复制并入队，不得阻塞。
+ * @discussion
+ * [EN]: Called on the ingress thread before AI subscription/admission/overflow filtering.
+ *       Does not start recording, change the device delegate, or consume audio for AI.
+ * [CN]: 在音频入口线程、AI 订阅/准入/溢出筛选之前调用；不启动采音、不接管设备代理、不消费 AI 音频。
+ */
++ (void)setChatAudioDiagnosticHandler:(nullable TSBudsAIChatAudioDiagnosticHandler)handler;
+
+/**
+ * @brief Connection event receiver owned by the Buds provider.
+ * @chinese 由 Buds Provider 持有的连接事件接收者。
+ * @discussion
+ * [EN]: Assigned before initializing the vendor SDK.
+ * [CN]: 必须在初始化厂商 SDK 前设置。
+ * @note
+ * [EN]: Weak reference; the provider keeps the receiver alive.
+ * [CN]: 弱引用，生命周期由 Provider 保证。
+ */
+@property (nonatomic, weak) TSBudsBleConnect *bleConnector;
+
+/**
+ * @brief Return the bootstrapped Core event owner
+ * @chinese 返回已启动的 Core 事件所有者
+ *
+ * @return
+ * EN: Existing runtime or nil; never initializes Bluetooth.
+ * CN: 已有运行时或 nil，不触发蓝牙初始化。
+ */
++ (nullable instancetype)activeInstance;
+
+/**
+ * @brief Return the current ready device
+ * @chinese 返回当前就绪设备
+ *
+ * @return
+ * EN: The current ready device, or nil.
+ * CN: 当前就绪设备；未就绪时为 nil。
+ */
+- (nullable id<AIBudsDeviceConvertible>)currentAIReadyDevice;
+
+/**
+ * @brief Return the current connection observation generation
+ * @chinese 返回当前连接观测代次
+ *
+ * @return
+ * EN: Core connection epoch, not a firmware sequence number.
+ * CN: Core 连接代次，不是固件序号。
+ */
+- (NSUInteger)currentAIConnectionEpoch;
+
+/**
+ * @brief Carry initialization state into the immediately following ready epoch.
+ * @chinese 将本次初始化状态交接到紧邻的就绪代次。
+ *
+ * @param device
+ * EN: Exact device accepted by the current connection session.
+ * CN: 当前连接会话接纳的精确设备对象。
+ *
+ * @param initializationEpoch
+ * EN: Epoch captured immediately before the connector increments it for ready.
+ * CN: 连接器为 ready 递增代次前立即捕获的初始化代次。
+ *
+ * @discussion
+ * [EN]: Main queue only, before publishing connected. Transfers state, never commands or audio.
+ * [CN]: 仅主队列调用，且须先于连接成功发布；只交接状态，不迁移动作或音频。
+ */
+- (void)prepareAIStateForReadyDevice:(id<AIBudsDeviceConvertible>)device
+               initializationEpoch:(NSUInteger)initializationEpoch;
+
+/**
+ * @brief Read the latest software ingress sequence
+ * @chinese 读取最新的软件事件入口序号
+ * @return EN: Monotonic Core sequence, not a firmware request ID.
+ * CN: Core 单调序号，不是固件请求 ID。
+ */
+- (NSUInteger)currentAIEventSequence;
+
+/**
+ * @brief Read the current connection's reported chat channel
+ * @chinese 读取当前连接已报告的聊天通道
+ * @param device EN: Exact ready device. CN: 精确的就绪设备。
+ * @return EN: Native channel number, or nil until reported for this epoch.
+ * CN: 原生通道数值；本代次尚未报告时为 nil。
+ */
+- (nullable NSNumber *)currentAIChatAudioChannelForDevice:(id<AIBudsDeviceConvertible>)device;
+
+/**
+ * @brief Acquire exclusive chat transport ownership on the main queue
+ * @chinese 在主队列获取聊天传输独占权
+ * @param device EN: Exact ready device. CN: 精确就绪设备。
+ * @param owner EN: Unique request lease identifier. CN: 唯一请求占用标识。
+ * @return EN: YES only for the current owner or a free connection epoch.
+ * CN: 仅当前持有者或空闲连接代次返回 YES。
+ */
+- (BOOL)acquireAIChatForDevice:(id<AIBudsDeviceConvertible>)device owner:(NSUUID *)owner;
+
+/**
+ * @brief Release a lease only after confirmed transport termination
+ * @chinese 仅在确认传输终止后释放占用
+ * @param owner EN: Original owner; mismatches are ignored. Main queue only.
+ * CN: 原始持有者；不匹配则忽略。仅主队列调用。
+ */
+- (void)releaseAIChatForOwner:(NSUUID *)owner;
+
+/**
+ * @brief Reuse the native authentication owner for this connection
+ * @chinese 复用本连接的原生认证所有者
+ * @param device EN: Exact ready device. CN: 精确就绪设备。
+ * @return EN: Connection-owned transport or nil; main queue only.
+ *         CN: 连接持有的传输对象或 nil；仅在主队列调用。
+ */
+- (nullable TSBudsAITransport *)authenticationTransportForDevice:(id<AIBudsDeviceConvertible>)device;
+
+/**
+ * @brief Subscribe to AI events for the current ready device
+ * @chinese 订阅当前就绪设备的 AI 事件
+ *
+ * @param device
+ * EN: Exact current device object.
+ * CN: 精确的当前设备对象。
+ *
+ * @param handler
+ * EN: Main-queue callback; authorization is replayed for the same epoch only.
+ * CN: 主队列回调；授权快照仅在同一代次补发。
+ *
+ * @return
+ * EN: Cancellation token, or nil when not ready. Call on the main queue.
+ * CN: 取消令牌；未就绪时为 nil。须在主队列调用。
+ *
+ * @discussion
+ * [EN]: Audio ingress is bounded to 64 queued chunks and 512 KiB; overflow is an explicit event.
+ * [CN]: 待交付音频最多 64 块、512 KiB；溢出会发送明确事件。
+ */
+- (nullable NSUUID *)subscribeAIEventsForDevice:(id<AIBudsDeviceConvertible>)device
+                                       handler:(TSBudsAIEventHandler)handler;
+
+/**
+ * @brief Cancel the exact event subscription
+ * @chinese 取消精确的事件订阅
+ *
+ * @param token
+ * EN: Token returned by subscribe; nil is ignored. Call on the main queue.
+ * CN: 订阅返回的令牌；nil 不处理。须在主队列调用。
+ *
+ * @discussion
+ * [EN]: After return, queued events cannot call this subscription; callbacks are serialized on main.
+ * [CN]: 返回后排队事件不能再调用该订阅；回调在主队列串行执行。
+ */
+- (void)unsubscribeAIEventsWithToken:(nullable NSUUID *)token;
+
+@end
+
+NS_ASSUME_NONNULL_END

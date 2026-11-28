@@ -8,6 +8,7 @@
 #import "TSHealthValueModel.h"
 #import "TSHRValueItem.h"
 #import "TSSportItemModel.h"
+#import "TSSportGPSItem.h"
 #import "TSSportSummaryModel.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -97,6 +98,20 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) NSArray<TSHRValueItem *> *heartRateItems;
 
 /**
+ * @brief Ordered GPS samples of this workout.
+ * @chinese 按时间排列的运动轨迹点。
+ *
+ * @discussion
+ * [EN]: Each element describes a device sample. Use its segment flag when drawing a track.
+ * [CN]: 每个元素表示一个设备采样点，绘制轨迹时按点的分段标记断开。
+ *
+ * @note
+ * [EN]: Defaults to an empty array, including for providers without a track.
+ * [CN]: 默认返回空数组，适用于无轨迹的运动及未提供轨迹的设备。
+ */
+@property (nonatomic, copy) NSArray<TSSportGPSItem *> *gpsItems;
+
+/**
  * @brief Designated-style initializer with summary only
  * @chinese 仅绑定运动会话汇总数据的初始化方法
  *
@@ -111,8 +126,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithSummary:(TSSportSummaryModel *)summary;
 
 /**
- * @brief Multi-line debug string including summary, items, and heart rate samples
- * @chinese 多行调试输出（汇总、明细点、心率序列等）
+ * @brief Describe the workout summary, detail items, heart rate samples and ordered GPS track.
+ * @chinese 输出运动摘要、运动明细、心率、轨迹点数及按顺序排列的 GPS 采样点。
  *
  * @return
  * EN: Human-readable description for logging.

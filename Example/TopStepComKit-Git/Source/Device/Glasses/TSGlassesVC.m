@@ -8,6 +8,7 @@
 
 #import "TSGlassesVC.h"
 
+
 @interface TSGlassesVC ()
 
 @end
@@ -24,7 +25,7 @@
 - (void)registerStatusChanged{
     // 视频预览
     [[[TopStepComKit sharedInstance] glasses] registerVideoPreviewStatusChangedBlock:^(TSVideoPreviewStatus status) {
-        TSLog(@"VideoPreviewStatusChanged :%ld",status);
+        TSLog(@"VideoPreviewStatusChanged: %u", (unsigned int)status);
     }];
     
     // 语音录制

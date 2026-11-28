@@ -95,6 +95,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 设备能力信息，仅当支持查询设备能力的手表有效
 @property(nonatomic, strong, nullable) NSArray<FitCloudCapacity *> *deviceCapacities;
 
+/// 建立 HRV 基准区间所需的佩戴天数，默认为 14 天。
+@property(nonatomic, readonly) NSInteger hrvBaselineDays;
+
 /// 每分钟运动动态心率的数量
 @property(nonatomic, strong, nullable) NSNumber *exerciseBPMDataPerMinute;
 
@@ -105,14 +108,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, strong, nullable) NSNumber *lockScreenPasswordLength;
 
 /// 设备支持的 AI 解决方案供应商位掩码，可同时包含多个供应商。
-/// 未上报能力项 0x26 时，功能位 77 开启则默认支持火山，否则返回 None。
-/// 明确上报 0 表示无支持的供应商，不触发默认回退。
+/// 返回 FitCloudAISolutionVendorNone 表示无可用供应商。
 /// 使用 `supportedAISolutionVendors & FitCloudAISolutionVendorStarBurst` 判断是否支持火山。
 @property(nonatomic, readonly) FitCloudAISolutionVendor supportedAISolutionVendors;
 
-/// Supported exercise/resting heart rate alerts.
-/// Capability 0x2A takes precedence, including an explicit zero (no supported alerts).
-/// If absent, falls back to firmware.allowHRAlarm and firmware.withHRLowAlarm.
+/// Supported exercise and resting heart rate alert types, which may be combined.
+/// Returns FitCloudHeartRateAlertCapabilitiesNone when no alert types are available.
+/// Use bitwise AND with a capability constant to check support for an individual alert type.
 @property(nonatomic, readonly) FitCloudHeartRateAlertCapabilities supportedHeartRateAlerts;
 
 /// 表盘扩展能力。

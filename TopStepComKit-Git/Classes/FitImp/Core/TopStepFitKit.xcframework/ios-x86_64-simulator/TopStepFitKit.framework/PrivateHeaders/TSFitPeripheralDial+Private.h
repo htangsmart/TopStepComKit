@@ -266,6 +266,11 @@ NS_ASSUME_NONNULL_BEGIN
        requestedSlotIndex:(NSInteger)requestedSlotIndex
             progressBlock:(nullable TSDialInstallProgressBlock)progressBlock
                completion:(TSDialInstallCompletionBlock)completion;
+/** @brief Installs with captured rules. @chinese 使用会话受理时的快照安装，供 AI 确认调用。 */
+- (void)tsfit_installDial:(TSDialArtifact *)artifact
+       requestedSlotIndex:(NSInteger)requestedSlotIndex
+            batteryConfig:(nullable TSFileTransferBatteryConfig *)config progressBlock:(nullable TSDialInstallProgressBlock)progressBlock
+               completion:(TSDialInstallCompletionBlock)completion;
 
 /**
  * @brief Cancel the active Fit dial installation

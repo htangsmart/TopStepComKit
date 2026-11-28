@@ -8,6 +8,7 @@
 
 #import "TSElectrocardioVC.h"
 
+
 @interface TSElectrocardioVC ()
 
 @end
@@ -111,7 +112,7 @@
     [[[TopStepComKit sharedInstance] electrocardio] startMeasureWithParam:measureParam startHandler:^(BOOL success, NSError * _Nullable error) {
         
     } dataHandler:^(TSECGValueItem * _Nullable data, NSError * _Nullable error) {
-        TSLog(@"startActivityMeasure vale is %d",data.debugDescription);
+        TSLog(@"startActivityMeasure received data: %d", data != nil);
     } endHandler:^(BOOL isSuccess, NSError * _Nullable error) {
         __strong typeof(weakSelf)strongSelf = weakSelf;
         //[TSToast dismissLoadingOnView:strongSelf.view];
