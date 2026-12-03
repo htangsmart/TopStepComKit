@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-beta23'
+    s.version          = '1.0.0-beta24'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -117,6 +117,11 @@ Pod::Spec.new do |s|
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNWFKit.bundle',
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudWFKit.bundle'
     ]
+    # 两个 TopStepFitKit 变体均已静态链接 NetSockets 和 OfflineMaps。
+    fit_base_paths = fit_base_frameworks + fit_base_resources + [
+        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNetSockets.xcframework',
+        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudOfflineMaps.xcframework'
+    ]
 
     # FitCoreImp subspec - Core 变体 + FitImp/Base 共用二进制。
     s.subspec 'FitCoreImp' do |fitcore|
@@ -124,7 +129,7 @@ Pod::Spec.new do |s|
         fitcore.vendored_frameworks = fit_base_frameworks + [
             'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
         ]
-        fitcore.preserve_paths = fit_base_frameworks + fit_base_resources + [
+        fitcore.preserve_paths = fit_base_paths + [
             'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
         ]
         fitcore.resources = fit_base_resources
@@ -148,7 +153,7 @@ Pod::Spec.new do |s|
         fitai.vendored_frameworks = fit_base_frameworks + [
             'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
         ]
-        fitai.preserve_paths = fit_base_frameworks + fit_base_resources + [
+        fitai.preserve_paths = fit_base_paths + [
             'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
         ]
         fitai.resources = fit_base_resources
@@ -161,6 +166,14 @@ Pod::Spec.new do |s|
         fitai.dependency 'zipzap', '~> 8.1.1'
         fitai.dependency 'ReactiveObjC'
         fitai.dependency 'MJExtension'
+    end
+
+    # FitCloudKit 在运行时发现 WhatsApp 插件，宿主可搭配任一 Fit 变体。
+    s.subspec 'FitWhatsApp' do |whatsapp|
+        whatsapp.vendored_frameworks = [
+            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework',
+            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework'
+        ]
     end
     
     # 耳机设备和 AI 服务共用一份 AIBuds 动态运行库。
@@ -206,7 +219,6 @@ Pod::Spec.new do |s|
         ai.resources = [
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/AI/AIBudsAudio.bundle',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/Extensions/AIBudsAIDashboard.bundle',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/MGBundle.bundle',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Log/iOSLogBrowserSDK.bundle'
         ]
         

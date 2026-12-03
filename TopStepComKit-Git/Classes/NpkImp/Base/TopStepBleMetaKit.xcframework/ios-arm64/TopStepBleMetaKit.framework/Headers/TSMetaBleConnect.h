@@ -191,6 +191,20 @@ typedef BOOL (^TSMetaBleConnectionValidator)(void);
 + (void)beginAuthWithParam:(TSMetaAuthParam *)param
      connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
               completion:(TSMetaCompletionBlock)completion;
+
+/**
+ * @brief Authenticate with a binding confirmation wait scoped to this request.
+ * @chinese 认证时为首次绑定和登录回退绑定指定本次确认时限。
+ * @param param Authentication parameters. 认证参数。
+ * @param pairingConfirmationTimeout Binding response seconds, or zero for the binding preset. 绑定响应秒数，零使用绑定预设。
+ * @param connectionValidator Optional owner check. 可选的请求归属校验。
+ * @param completion Authentication result on the main queue. 主队列返回认证结果。
+ */
++ (void)beginAuthWithParam:(TSMetaAuthParam *)param
+pairingConfirmationTimeout:(NSInteger)pairingConfirmationTimeout
+       connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+                completion:(TSMetaCompletionBlock)completion;
+
 /**
  * @brief Login to BLE device
  * @chinese 登录蓝牙设备
@@ -282,6 +296,22 @@ typedef BOOL (^TSMetaBleConnectionValidator)(void);
                connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
                         completion:(void (^)(TSMetaScanPeripheral * _Nullable peripheral,
                                              NSError * _Nullable error))completion;
+
+/**
+ * @brief Resolve the target for binding or login by advertisement MAC or a stored MAC-to-UUID mapping.
+ * @chinese 绑定和登录均按广播 MAC 或已保存的 MAC 与 UUID 映射确认外设，项目号可缺省。
+ * @param seed Selected peripheral, MAC and advertisement / 已选外设、MAC 和广播
+ * @param userId User whose binding record is checked / 用于校验绑定记录的用户
+ * @param purpose Purpose of this connection attempt / 本次连接目的
+ * @param connectionValidator Original connection owner predicate / 原连接归属校验
+ * @param completion Discovery result or error on the main queue / 主队列返回查找结果或错误
+ */
++ (void)searchScanPeripheralWithSeed:(TSMetaScanPeripheral *)seed
+                             userId:(NSString *)userId
+                            purpose:(TSMetaBleConnectPurpose)purpose
+                connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+                         completion:(void (^)(TSMetaScanPeripheral * _Nullable peripheral,
+                                              NSError * _Nullable error))completion;
 
 /**
  * @brief Search only while the original connection attempt still owns discovery

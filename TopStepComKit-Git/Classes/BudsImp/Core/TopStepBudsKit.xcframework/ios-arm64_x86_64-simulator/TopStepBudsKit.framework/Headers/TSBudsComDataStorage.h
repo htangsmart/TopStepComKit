@@ -18,6 +18,12 @@ FOUNDATION_EXPORT NSNotificationName const TSBudsReadyDeviceDidChangeNotificatio
 
 @interface TSBudsComDataStorage : NSObject<TSComDataStorageInterface>
 
+/**
+ * @brief Connection request wait from the last successful initialization, in seconds.
+ * @chinese 最近一次成功初始化采用的连接请求等待秒数。
+ */
+@property (atomic, assign) NSInteger defaultConnectTimeout;
+
 @property (atomic, assign) BOOL isBtConnected;
 
 @property (atomic, strong, nullable) id<AIBudsDeviceConvertible> curDevice;

@@ -9,6 +9,25 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/** @brief Device-reported offline speech authorization. @chinese 设备端离线语音授权状态。 */
+typedef NS_ENUM(NSInteger, TSBudsOfflineSpeechAuthorizationState) {
+    TSBudsOfflineSpeechAuthorizationStateUnknown = 0,
+    TSBudsOfflineSpeechAuthorizationStateUnauthorized,
+    TSBudsOfflineSpeechAuthorizationStateAuthorized,
+};
+
+/** @brief Offline speech authorization error domain. @chinese 离线语音鉴权错误域。 */
+FOUNDATION_EXPORT NSErrorDomain const TSBudsOfflineSpeechAuthorizationErrorDomain;
+
+/**
+ * @brief Observe the device's current authorization state.
+ * @chinese 读取当前设备的端侧授权状态。
+ * @param state EN: Confirmed state, or Unknown on error. CN: 已确认状态，出错时为未知。
+ * @param error EN: Failure, if any. CN: 失败原因，成功时为空。
+ */
+typedef void (^TSBudsOfflineSpeechAuthorizationStateBlock)(TSBudsOfflineSpeechAuthorizationState state,
+                                                          NSError * _Nullable error);
+
 /**
  * @brief Physical operation mapping callback
  * @chinese 物理操作映射回调
@@ -102,6 +121,26 @@ typedef void (^TSBudsVideoDirectionResultBlock)(TSBudsVideoRecordDirection direc
  * CN: 须在主队列读取。整体 isSupport 为 YES 不代表每组配置均受支持。
  */
 @property (nonatomic, strong, readonly) TSBudsConfigCapabilities *capabilities;
+
+/**
+ * @brief Read offline speech authorization without starting a handshake.
+ * @chinese 查询端侧语音授权，等待当前连接的有效状态。
+ * @param completion
+ * EN: Called once on main with the confirmed state or an error if unavailable.
+ * CN: 主队列单次返回已确认的状态，未取得有效状态时返回错误。
+ */
+- (void)getOfflineSpeechAuthorizationState:(TSBudsOfflineSpeechAuthorizationStateBlock)completion
+    NS_SWIFT_NAME(getOfflineSpeechAuthorizationState(_:));
+
+/**
+ * @brief Ensure the current device has offline speech authorization.
+ * @chinese 确保当前设备的端侧语音已授权；同一连接上的并发请求共用握手。
+ * @param completion
+ * EN: Called once on main after the authorization bit is confirmed, or on failure.
+ * CN: 确认授权位置位或失败后在主队列回调一次。
+ */
+- (void)authorizeOfflineSpeechWithCompletion:(TSCompletionBlock)completion
+    NS_SWIFT_NAME(authorizeOfflineSpeech(_:));
 
 /**
  * @brief Enable or disable on-device voice wake-up

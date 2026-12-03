@@ -440,8 +440,8 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  * @chinese 设置任务信息
  *
  * @param model
- * EN: Task info model to set; at most TSHsdTaskMaxCount (5) tasks, label ≤ 32 and description ≤ 100 UTF-8 bytes
- * CN: 要设置的任务信息模型；最多 TSHsdTaskMaxCount（5）条任务，label ≤ 32 字节、description ≤ 100 字节（UTF-8）
+ * EN: Task info model to set; at most TSHsdTaskMaxCount (10) tasks, label ≤ 32 and description ≤ 100 UTF-8 bytes
+ * CN: 要设置的任务信息模型；最多 TSHsdTaskMaxCount（10）条任务，label ≤ 32 字节、description ≤ 100 字节（UTF-8）
  *
  * @param completion
  * EN: Completion callback

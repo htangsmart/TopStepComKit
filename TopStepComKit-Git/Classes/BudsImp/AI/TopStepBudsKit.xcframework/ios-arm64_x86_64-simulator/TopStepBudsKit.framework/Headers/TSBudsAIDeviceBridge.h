@@ -28,13 +28,14 @@ typedef NS_ENUM(NSInteger, TSBudsAIChatPCMFormat) {
  *       Chat admission uses the reported channel, initiator and verified PCM format.
  *       App-initiated on-site recording uses device PCM and delivers transcripts through AIKit.
  *       App-initiated interpretation uses the same microphone and delivers original and translated text.
- *       A current device-origin Opus request may prove input for Provider-managed playback;
+ *       A current device-origin Opus request may prove input for glasses or Provider-managed playback;
+ *       glasses use the current system output for Opus chat.
  *       App-origin chat still uses the reported device channel.
  * [CN]: 持有订阅与原生设备服务认证，不选择 AI 厂商、不接管蓝牙 delegate。
  *       按已报告通道、发起方和已验证 PCM 格式判断对话准入。
  *       App 发起的现场录音使用设备 PCM，转写结果由 AIKit 回调到 App。
  *       App 发起的同传复用现场麦克风，原文和译文由 AIKit 回调到 App。
- *       Provider 管理播放时，当前设备 Opus 请求可证明本次输入；
+ *       眼镜或 Provider 管理播放时，当前设备 Opus 请求可证明本次输入；眼镜使用系统当前输出播放。
  *       App 发起聊天仍使用设备上报的通道。
  *
  * @note

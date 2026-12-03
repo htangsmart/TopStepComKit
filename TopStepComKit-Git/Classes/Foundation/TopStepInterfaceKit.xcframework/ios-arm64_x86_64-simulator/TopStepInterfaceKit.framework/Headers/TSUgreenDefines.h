@@ -42,24 +42,16 @@ typedef NS_OPTIONS(NSUInteger, TSUgreenAlwaysOnPage) {
 static const TSUgreenAlwaysOnPage TSUgreenAlwaysOnPageAll = TSUgreenAlwaysOnPageMusicControl | TSUgreenAlwaysOnPageStatus;
 
 /**
- * @brief Lyrics theme
- * @chinese 歌词主题
- *
- * @discussion
- * [EN]: Only TSUgreenLyricsThemeCustom uses TSUgreenConfigModel.lyricsColor; the preset themes use device colors.
- * [CN]: 仅 TSUgreenLyricsThemeCustom 使用 TSUgreenConfigModel.lyricsColor，预设主题使用设备内置配色。
+ * @brief Player theme
+ * @chinese 播放器主题
  */
-typedef NS_ENUM(NSInteger, TSUgreenLyricsTheme) {
-    /// 自定义颜色 （Custom color, see lyricsColor）
-    TSUgreenLyricsThemeCustom    = 0,
+typedef NS_ENUM(NSInteger, TSUgreenPlayerTheme) {
+    /// 自定义 （Custom）
+    TSUgreenPlayerThemeCustom    = 0,
     /// 深海 （Deep sea）
-    TSUgreenLyricsThemeDeepSea   = 1,
+    TSUgreenPlayerThemeDeepSea   = 1,
     /// 极光 （Aurora）
-    TSUgreenLyricsThemeAurora    = 2,
-    /// 星空 （Starry sky）
-    TSUgreenLyricsThemeStarrySky = 3,
-    /// 活力 （Vitality）
-    TSUgreenLyricsThemeVitality  = 4,
+    TSUgreenPlayerThemeAurora    = 2,
 };
 
 #endif /* TSUgreenDefines_h */

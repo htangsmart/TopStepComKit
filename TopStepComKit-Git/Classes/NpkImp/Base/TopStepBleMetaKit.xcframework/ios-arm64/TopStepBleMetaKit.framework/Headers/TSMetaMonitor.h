@@ -8,6 +8,8 @@
 #import "TSBusinessBase.h"
 #import "PbConfigParam.pbobjc.h"
 
+@class TSMetaHeartRateAlarm;
+
 NS_ASSUME_NONNULL_BEGIN
 
 typedef void(^TSMetaHeartRateConfigCompletion)(TSMetaHeartRateConfig * _Nullable config, NSError * _Nullable error);
@@ -75,6 +77,21 @@ typedef void(^TSMetaHRVConfigCompletion)(TSMetaHRVConfig * _Nullable config, NSE
  * [CN]: 完成回调，返回变更后的心率监测配置与错误信息。
  */
 + (void)registerHeartRateConfigDidChanged:(void(^)(TSMetaHeartRateConfig * _Nullable config, NSError * _Nullable error))completion;
+
+/**
+ * @brief Observe heart rate alarms reported by the device on the main queue.
+ * @chinese 在主队列接收设备主动上报的心率报警。
+ * @param completion Parsed alarm or receive error / 解析后的报警或接收错误。
+ * @return Identifier for removing this observation / 用于移除此监听的标识。
+ */
++ (NSString *)observeHeartRateAlarms:(void (^)(TSMetaHeartRateAlarm * _Nullable alarm, NSError * _Nullable error))completion;
+
+/**
+ * @brief Remove one heart rate alarm observer.
+ * @chinese 移除指定的心率报警监听。
+ * @param identifier Identifier returned by observeHeartRateAlarms: / 注册时返回的监听标识。
+ */
++ (void)removeHeartRateAlarmObserver:(NSString *)identifier;
 
 /**
  * @brief 获取血压监测配置信息

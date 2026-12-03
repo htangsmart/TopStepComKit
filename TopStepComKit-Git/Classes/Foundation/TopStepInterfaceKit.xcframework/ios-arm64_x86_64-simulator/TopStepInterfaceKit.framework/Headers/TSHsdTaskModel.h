@@ -143,8 +143,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 任务列表
  *
  * @discussion
- * [EN]: At most TSHsdTaskMaxCount (5) tasks; more tasks fail validation.
- * [CN]: 最多 TSHsdTaskMaxCount（5）条任务，超出时校验失败。
+ * [EN]: At most TSHsdTaskMaxCount (10) tasks; more tasks fail validation.
+ * [CN]: 最多 TSHsdTaskMaxCount（10）条任务，超出时校验失败。
  */
 @property (nonatomic, copy) NSArray<TSHsdTaskModel *> *tasks;
 

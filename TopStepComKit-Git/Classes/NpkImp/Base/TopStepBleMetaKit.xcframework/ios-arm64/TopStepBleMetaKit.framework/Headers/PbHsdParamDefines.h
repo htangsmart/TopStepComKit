@@ -26,8 +26,10 @@
 #define kHsdTaskLabelMaxLength 32
 /** 任务描述 UTF-8 最大字节数 */
 #define kHsdTaskDescriptionMaxLength 100
-/** 任务最大条数（_HsdTaskInfo.items max_count:5，2026-09-21 确认以 5 为准） */
-#define kHsdTaskMaxCount 5
+/** 整张任务列表的最大条数 */
+#define kHsdTaskMaxCount 10
+/** 每个任务分包的最大条数 */
+#define kHsdTaskItemsPerFragment 5
 
 // MARK: - 习惯
 /** 习惯标签 UTF-8 最大字节数 */

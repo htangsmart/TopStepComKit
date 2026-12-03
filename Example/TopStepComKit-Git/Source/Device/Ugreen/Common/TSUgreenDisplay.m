@@ -86,10 +86,10 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
 
 #pragma mark - 字段
 
-/** 5 个字段 */
+/** 4 个字段 */
 + (NSArray<NSNumber *> *)allFields {
     return @[@(TSUgreenFieldDesktopMode), @(TSUgreenFieldTriplePress), @(TSUgreenFieldAlwaysOnPages),
-             @(TSUgreenFieldLyricsTheme), @(TSUgreenFieldLyricsColor)];
+             @(TSUgreenFieldPlayerTheme)];
 }
 
 /** 字段中文名 */
@@ -98,8 +98,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldDesktopMode:   return TSLocalizedString(@"ugreen.field.desk");
         case TSUgreenFieldTriplePress:   return TSLocalizedString(@"ugreen.field.triple");
         case TSUgreenFieldAlwaysOnPages: return TSLocalizedString(@"ugreen.field.aon");
-        case TSUgreenFieldLyricsTheme:   return TSLocalizedString(@"ugreen.field.theme");
-        case TSUgreenFieldLyricsColor:   return TSLocalizedString(@"ugreen.field.color");
+        case TSUgreenFieldPlayerTheme:   return TSLocalizedString(@"ugreen.field.theme");
     }
     return @"";
 }
@@ -110,8 +109,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldDesktopMode:   return @"desktopModeEnabled";
         case TSUgreenFieldTriplePress:   return @"triplePressFunction";
         case TSUgreenFieldAlwaysOnPages: return @"alwaysOnPages";
-        case TSUgreenFieldLyricsTheme:   return @"lyricsTheme";
-        case TSUgreenFieldLyricsColor:   return @"lyricsColor";
+        case TSUgreenFieldPlayerTheme:   return @"playerTheme";
     }
     return @"";
 }
@@ -122,8 +120,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldDesktopMode:   return model.isDesktopModeEnabled ? @"1" : @"0";
         case TSUgreenFieldTriplePress:   return [NSString stringWithFormat:@"%ld", (long)model.triplePressFunction];
         case TSUgreenFieldAlwaysOnPages: return [NSString stringWithFormat:@"%lu", (unsigned long)model.alwaysOnPages];
-        case TSUgreenFieldLyricsTheme:   return [NSString stringWithFormat:@"%ld", (long)model.lyricsTheme];
-        case TSUgreenFieldLyricsColor:   return [self hexRGBAOfColor:model.lyricsColor];
+        case TSUgreenFieldPlayerTheme:   return [NSString stringWithFormat:@"%ld", (long)model.playerTheme];
     }
     return @"";
 }
@@ -135,8 +132,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
             return model.isDesktopModeEnabled ? TSLocalizedString(@"ugreen.value.on") : TSLocalizedString(@"ugreen.value.off");
         case TSUgreenFieldTriplePress:   return [self tripleName:model.triplePressFunction];
         case TSUgreenFieldAlwaysOnPages: return [self alwaysOnPagesText:model.alwaysOnPages];
-        case TSUgreenFieldLyricsTheme:   return [self themeName:model.lyricsTheme];
-        case TSUgreenFieldLyricsColor:   return [self hexRGBAOfColor:model.lyricsColor];
+        case TSUgreenFieldPlayerTheme:   return [self themeName:model.playerTheme];
     }
     return @"";
 }
@@ -148,9 +144,8 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldTriplePress:
             return [NSString stringWithFormat:@"%ld (%@)", (long)model.triplePressFunction, [self tripleEnumName:model.triplePressFunction]];
         case TSUgreenFieldAlwaysOnPages: return [NSString stringWithFormat:@"0x%02lX", (unsigned long)model.alwaysOnPages];
-        case TSUgreenFieldLyricsTheme:
-            return [NSString stringWithFormat:@"%ld (%@)", (long)model.lyricsTheme, [self themeEnumName:model.lyricsTheme]];
-        case TSUgreenFieldLyricsColor:   return [self hexRGBAOfColor:model.lyricsColor];
+        case TSUgreenFieldPlayerTheme:
+            return [NSString stringWithFormat:@"%ld (%@)", (long)model.playerTheme, [self themeEnumName:model.playerTheme]];
     }
     return @"";
 }
@@ -173,8 +168,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldDesktopMode:   target.desktopModeEnabled = source.isDesktopModeEnabled; break;
         case TSUgreenFieldTriplePress:   target.triplePressFunction = source.triplePressFunction; break;
         case TSUgreenFieldAlwaysOnPages: target.alwaysOnPages = source.alwaysOnPages; break;
-        case TSUgreenFieldLyricsTheme:   target.lyricsTheme = source.lyricsTheme; break;
-        case TSUgreenFieldLyricsColor:   target.lyricsColor = source.lyricsColor ?: [UIColor whiteColor]; break;
+        case TSUgreenFieldPlayerTheme:   target.playerTheme = source.playerTheme; break;
     }
 }
 
@@ -217,34 +211,29 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     return @[@(TSUgreenTriplePressFunctionOnSiteRecording), @(TSUgreenTriplePressFunctionVoiceAssistant)];
 }
 
-/** 歌词主题名 */
-+ (NSString *)themeName:(TSUgreenLyricsTheme)theme {
+/** 播放器主题名 */
++ (NSString *)themeName:(TSUgreenPlayerTheme)theme {
     switch (theme) {
-        case TSUgreenLyricsThemeCustom:    return TSLocalizedString(@"ugreen.theme.custom");
-        case TSUgreenLyricsThemeDeepSea:   return TSLocalizedString(@"ugreen.theme.deep_sea");
-        case TSUgreenLyricsThemeAurora:    return TSLocalizedString(@"ugreen.theme.aurora");
-        case TSUgreenLyricsThemeStarrySky: return TSLocalizedString(@"ugreen.theme.starry_sky");
-        case TSUgreenLyricsThemeVitality:  return TSLocalizedString(@"ugreen.theme.vitality");
+        case TSUgreenPlayerThemeCustom:    return TSLocalizedString(@"ugreen.theme.custom");
+        case TSUgreenPlayerThemeDeepSea:   return TSLocalizedString(@"ugreen.theme.deep_sea");
+        case TSUgreenPlayerThemeAurora:    return TSLocalizedString(@"ugreen.theme.aurora");
     }
     return [NSString stringWithFormat:TSLocalizedString(@"ugreen.unknown_format"), (long)theme];
 }
 
-/** 歌词主题枚举名 */
-+ (NSString *)themeEnumName:(TSUgreenLyricsTheme)theme {
+/** 播放器主题枚举名 */
++ (NSString *)themeEnumName:(TSUgreenPlayerTheme)theme {
     switch (theme) {
-        case TSUgreenLyricsThemeCustom:    return @"Custom";
-        case TSUgreenLyricsThemeDeepSea:   return @"DeepSea";
-        case TSUgreenLyricsThemeAurora:    return @"Aurora";
-        case TSUgreenLyricsThemeStarrySky: return @"StarrySky";
-        case TSUgreenLyricsThemeVitality:  return @"Vitality";
+        case TSUgreenPlayerThemeCustom:    return @"Custom";
+        case TSUgreenPlayerThemeDeepSea:   return @"DeepSea";
+        case TSUgreenPlayerThemeAurora:    return @"Aurora";
     }
     return @"Unknown";
 }
 
-/** 全部歌词主题 */
+/** 全部播放器主题 */
 + (NSArray<NSNumber *> *)allThemes {
-    return @[@(TSUgreenLyricsThemeCustom), @(TSUgreenLyricsThemeDeepSea), @(TSUgreenLyricsThemeAurora),
-             @(TSUgreenLyricsThemeStarrySky), @(TSUgreenLyricsThemeVitality)];
+    return @[@(TSUgreenPlayerThemeCustom), @(TSUgreenPlayerThemeDeepSea), @(TSUgreenPlayerThemeAurora)];
 }
 
 /** 常亮页面文案 */
@@ -258,50 +247,33 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
 #pragma mark - 主题配色
 
 /** 主题当前行颜色 */
-+ (UIColor *)themeAccent:(TSUgreenLyricsTheme)theme customColor:(UIColor *)customColor {
++ (UIColor *)themeAccent:(TSUgreenPlayerTheme)theme {
     switch (theme) {
-        case TSUgreenLyricsThemeDeepSea:   return TSUgreenRGB(0x8FE3FF);
-        case TSUgreenLyricsThemeAurora:    return TSUgreenRGB(0xB8FFE2);
-        case TSUgreenLyricsThemeStarrySky: return TSUgreenRGB(0xFFE7A3);
-        case TSUgreenLyricsThemeVitality:  return TSUgreenRGB(0xFFF6C8);
-        case TSUgreenLyricsThemeCustom:
-        default:                           return customColor ?: [UIColor whiteColor];
+        case TSUgreenPlayerThemeDeepSea:   return TSUgreenRGB(0x8FE3FF);
+        case TSUgreenPlayerThemeAurora:    return TSUgreenRGB(0xB8FFE2);
+        case TSUgreenPlayerThemeCustom:
+        default:                           return [UIColor whiteColor];
     }
 }
 
-/** 主题非当前行颜色 */
-+ (UIColor *)themeDimText:(TSUgreenLyricsTheme)theme {
-    return [[UIColor whiteColor] colorWithAlphaComponent:theme == TSUgreenLyricsThemeVitality ? 0.65f : 0.36f];
-}
-
-/** 套主题底色：渐变 + 星点 */
-+ (void)applyTheme:(TSUgreenLyricsTheme)theme toLayer:(CALayer *)layer starScale:(CGFloat)starScale {
+/** 套主题底色：渐变 */
++ (void)applyTheme:(TSUgreenPlayerTheme)theme toLayer:(CALayer *)layer {
     layer.backgroundColor = [UIColor blackColor].CGColor;
     NSArray<UIColor *> *colors = nil;
     NSArray<NSNumber *> *locations = nil;
     CGFloat angle = 180.f;
     switch (theme) {
-        case TSUgreenLyricsThemeDeepSea:
+        case TSUgreenPlayerThemeDeepSea:
             colors = @[TSUgreenRGB(0x051A3D), TSUgreenRGB(0x0A4F86), TSUgreenRGB(0x0D78AD)];
             locations = @[@0, @0.65, @1];
             angle = 165.f;
             break;
-        case TSUgreenLyricsThemeAurora:
+        case TSUgreenPlayerThemeAurora:
             colors = @[TSUgreenRGB(0x052523), TSUgreenRGB(0x11735A), TSUgreenRGB(0x5A3FB5)];
             locations = @[@0, @0.48, @1];
             angle = 160.f;
             break;
-        case TSUgreenLyricsThemeStarrySky:
-            colors = @[TSUgreenRGB(0x090C2B), TSUgreenRGB(0x2B1C5F)];
-            locations = @[@0, @1];
-            angle = 170.f;
-            break;
-        case TSUgreenLyricsThemeVitality:
-            colors = @[TSUgreenRGB(0xFF8A3D), TSUgreenRGB(0xFF4F7B), TSUgreenRGB(0xB23FD0)];
-            locations = @[@0, @0.58, @1];
-            angle = 150.f;
-            break;
-        case TSUgreenLyricsThemeCustom:
+        case TSUgreenPlayerThemeCustom:
         default:
             return;
     }
@@ -313,21 +285,6 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     gradient.locations = locations;
     [self applyCSSAngle:angle toGradient:gradient];
     [layer insertSublayer:gradient atIndex:0];
-    if (theme != TSUgreenLyricsThemeStarrySky) { return; }
-    // 星空：几颗不同大小、不同亮度的星点（位置为比例，半径乘 starScale）
-    static const CGFloat stars[6][4] = {
-        {0.18f, 0.28f, 1.4f, 0.80f}, {0.72f, 0.18f, 1.2f, 0.73f}, {0.86f, 0.66f, 1.6f, 0.87f},
-        {0.32f, 0.82f, 1.1f, 0.60f}, {0.56f, 0.22f, 1.2f, 0.53f}, {0.12f, 0.60f, 1.0f, 0.60f},
-    };
-    CGSize size = layer.bounds.size;
-    for (NSUInteger i = 0; i < 6; i++) {
-        CGFloat r = stars[i][2] * starScale;
-        CALayer *star = [CALayer layer];
-        star.frame = CGRectMake(stars[i][0] * size.width - r, stars[i][1] * size.height - r, r * 2, r * 2);
-        star.cornerRadius = r;
-        star.backgroundColor = [[UIColor whiteColor] colorWithAlphaComponent:stars[i][3]].CGColor;
-        [gradient addSublayer:star];
-    }
 }
 
 /** CSS 线性渐变角度 → 起止点 */
@@ -336,81 +293,6 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     CGFloat dx = 0.5f * sin(rad), dy = 0.5f * cos(rad);
     gradient.startPoint = CGPointMake(0.5f - dx, 0.5f + dy);
     gradient.endPoint = CGPointMake(0.5f + dx, 0.5f - dy);
-}
-
-#pragma mark - 颜色换算
-
-/** 取 sRGB 分量（0–1） */
-+ (void)ts_components:(UIColor *)color r:(CGFloat *)r g:(CGFloat *)g b:(CGFloat *)b a:(CGFloat *)a {
-    CGFloat rr = 1, gg = 1, bb = 1, aa = 1;
-    if (![color getRed:&rr green:&gg blue:&bb alpha:&aa]) {
-        CGFloat white = 1;
-        if ([color getWhite:&white alpha:&aa]) { rr = gg = bb = white; }
-    }
-    *r = MIN(MAX(rr, 0), 1); *g = MIN(MAX(gg, 0), 1); *b = MIN(MAX(bb, 0), 1); *a = MIN(MAX(aa, 0), 1);
-}
-
-+ (NSString *)hexRGBAOfColor:(UIColor *)color {
-    CGFloat r, g, b, a;
-    [self ts_components:color ?: [UIColor whiteColor] r:&r g:&g b:&b a:&a];
-    return [NSString stringWithFormat:@"#%02lX%02lX%02lX%02lX", lround(r * 255), lround(g * 255), lround(b * 255), lround(a * 255)];
-}
-
-+ (NSString *)hexRGBOfColor:(UIColor *)color {
-    return [[self hexRGBAOfColor:color] substringToIndex:7];
-}
-
-+ (nullable UIColor *)colorFromHex:(NSString *)hex {
-    NSString *text = [[hex stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] uppercaseString];
-    if ([text hasPrefix:@"#"]) { text = [text substringFromIndex:1]; }
-    if (text.length != 6 && text.length != 8) { return nil; }
-    NSCharacterSet *invalid = [[NSCharacterSet characterSetWithCharactersInString:@"0123456789ABCDEF"] invertedSet];
-    if ([text rangeOfCharacterFromSet:invalid].location != NSNotFound) { return nil; }
-    unsigned long long value = 0;
-    [[NSScanner scannerWithString:text] scanHexLongLong:&value];
-    if (text.length == 6) { value = (value << 8) | 0xFF; }
-    return [UIColor colorWithRed:((value >> 24) & 0xFF) / 255.f green:((value >> 16) & 0xFF) / 255.f
-                            blue:((value >> 8) & 0xFF) / 255.f alpha:(value & 0xFF) / 255.f];
-}
-
-+ (NSArray<NSString *> *)paletteHexes {
-    return @[@"#FFFFFF", @"#7CF2B0", @"#4AD8FF", @"#8C9BFF", @"#FF8AD8", @"#FF6B6B", @"#FFB547", @"#FFE45C"];
-}
-
-+ (NSArray<NSString *> *)gridHexes {
-    return @[@"#FFFFFF", @"#FFE45C", @"#FFB547", @"#FF8A5B", @"#FF6B6B", @"#FF8AD8",
-             @"#C58CFF", @"#8C9BFF", @"#4AD8FF", @"#4FE3C1", @"#7CF2B0", @"#B9F25A"];
-}
-
-/** hsl(hue, 90%, 66%)，分量取整到 0–255，保证 HEX 往返一致 */
-+ (UIColor *)colorWithHueDegrees:(CGFloat)degrees {
-    CGFloat s = 0.9f, l = 0.66f;
-    CGFloat a = s * MIN(l, 1 - l);
-    CGFloat channel[3];
-    const CGFloat ns[3] = {0, 8, 4};
-    for (NSUInteger i = 0; i < 3; i++) {
-        CGFloat k = fmod(ns[i] + degrees / 30.f, 12.f);
-        CGFloat value = l - a * MAX(-1.f, MIN(MIN(k - 3.f, 9.f - k), 1.f));
-        channel[i] = round(value * 255.f) / 255.f;
-    }
-    return [UIColor colorWithRed:channel[0] green:channel[1] blue:channel[2] alpha:1.f];
-}
-
-+ (CGFloat)hueDegreesOfColor:(UIColor *)color {
-    CGFloat r, g, b, a;
-    [self ts_components:color r:&r g:&g b:&b a:&a];
-    CGFloat mx = MAX(r, MAX(g, b)), mn = MIN(r, MIN(g, b)), d = mx - mn;
-    if (d <= 0) { return 0; }
-    CGFloat h;
-    if (mx == r) {
-        h = fmod((g - b) / d, 6.f);
-    } else if (mx == g) {
-        h = (b - r) / d + 2.f;
-    } else {
-        h = (r - g) / d + 4.f;
-    }
-    h = round(h * 60.f);
-    return h < 0 ? h + 360.f : h;
 }
 
 #pragma mark - 文案与错误

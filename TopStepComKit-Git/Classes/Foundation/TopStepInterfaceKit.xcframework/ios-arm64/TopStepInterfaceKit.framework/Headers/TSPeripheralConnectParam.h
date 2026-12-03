@@ -12,8 +12,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief Default connection timeout in seconds. Current value: 30 seconds.
- * @chinese 默认连接超时时间，单位秒。当前值：30秒。
+ * @brief Default connection timeout in seconds. Current value: 10 seconds.
+ * @chinese 默认连接超时时间，单位秒。当前值为 10 秒。
  */
 FOUNDATION_EXPORT NSTimeInterval const TSDefaultPeripheralConnectTimeout;
 
@@ -247,15 +247,25 @@ FOUNDATION_EXPORT NSInteger const TSDefaultPeripheralMaxReconnectCount;
  * @chinese 连接超时时间（秒）
  *
  * @discussion
- * [EN]: Sets the timeout for an active Bluetooth connection attempt. Leave unset to use the device's default.
- *       Explicitly setting zero or a negative value selects 30 seconds.
- * [CN]: 设置单次主动蓝牙建连的超时时间。未设置时使用设备适用的默认时限；显式设置为零或负数时使用 30 秒。
- *
+ * [EN]: Overrides defaultConnectTimeout for devices supporting per-request timeouts.
+ * [CN]: 对支持单次配置的设备，本次连接使用指定秒数。
  * @note
- * [EN]: Reading this property before assignment returns TSDefaultPeripheralConnectTimeout (30 seconds).
- * [CN]: 未赋值时读取本属性返回 TSDefaultPeripheralConnectTimeout（30 秒）。
+ * [EN]: An unset or nonpositive value reads as zero and inherits the initialization value.
+ * [CN]: 未设置或设为非正数时读取为 0，继承初始化配置。
  */
-@property (nonatomic,assign) NSInteger connectTimeout;
+@property (nonatomic, assign) NSInteger connectTimeout;
+
+/**
+ * @brief Device binding confirmation timeout for this request, in whole seconds.
+ * @chinese 本次请求等待设备确认绑定的秒数。
+ * @discussion
+ * [EN]: Overrides defaultPairingConfirmationTimeout when per-request confirmation is supported.
+ * [CN]: 对支持单次配对配置的设备，本次绑定使用指定秒数。
+ * @note
+ * [EN]: An unset or nonpositive value reads as zero and inherits the initialization value.
+ * [CN]: 未设置或设为非正数时读取为 0，继承初始化配置。
+ */
+@property (nonatomic, assign) NSInteger pairingConfirmationTimeout;
 
 /**
  * @brief Maximum auto-reconnect attempts after an unexpected disconnection

@@ -65,7 +65,8 @@ typedef NS_ENUM(NSInteger, TSFitDialVideoErrorCode) {
 @property (nonatomic, assign) int64_t offsetMillis;
 /** @brief Requested duration; nonpositive uses maximumDurationMillis. @chinese 期望时长，非正数使用最大时长。 */
 @property (nonatomic, assign) int64_t durationMillis;
-/** @brief Device maximum duration in milliseconds; default 5000. @chinese 设备最大时长毫秒数，默认 5000。 */
+/** @brief Clip limit in milliseconds, defaulting to the FitCloud video watch face limit.
+ *  @chinese 截取上限，单位为毫秒，默认使用 FitCloud 视频表盘时长上限。 */
 @property (nonatomic, assign) int64_t maximumDurationMillis;
 @end
 

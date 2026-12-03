@@ -2251,7 +2251,7 @@
 "realtime_danmu.shape.circle"       = "वृत्त";
 
 "realtime_danmu.preview.date"       = "रवि, 20 सित";
-"realtime_danmu.preview.note"       = "स्थानीय अनुमान, डिवाइस का वास्तविक रेंडर नहीं";
+"realtime_danmu.preview.note"       = "टेक्स्ट और गति का स्थानीय प्रीव्यू। रंग घड़ी की रंग सूची के अनुसार दिखते हैं।";
 "realtime_danmu.backdrop.default"   = "नमूना";
 "realtime_danmu.backdrop.black"     = "काला";
 "realtime_danmu.backdrop.white"     = "सफ़ेद";
@@ -2276,7 +2276,7 @@
 "realtime_danmu.owner.mine"          = "मेरी";
 "realtime_danmu.owner.friend"        = "मित्र की";
 
-"realtime_danmu.appearance.color"     = "रंग";
+"realtime_danmu.appearance.color"     = "रंग क्रमांक";
 "realtime_danmu.appearance.font_size" = "आकार";
 "realtime_danmu.appearance.speed"     = "गति";
 "realtime_danmu.color.subtitle"       = "दनमाकू क्र.%ld का रंग";
@@ -2663,7 +2663,7 @@
 "hsd.tools.case_format" = "केस %@";
 "hsd.tools.run" = "चलाएं";
 "hsd.tools.running" = "चल रहा है…";
-"hsd.tools.six_tasks" = "6 कार्य भेजें";
+"hsd.tools.send_tasks_format" = "%lu कार्य भेजें";
 "hsd.tools.eleven_habits" = "11 आदतें भेजें";
 "hsd.tools.label33" = "33 बाइट का कार्य लेबल";
 "hsd.tools.four_ice" = "4 ICE लेबल भेजें";
@@ -2925,14 +2925,14 @@
 "ugreen.sec.display" = "डिस्प्ले";
 "ugreen.sec.aon" = "ऑलवेज़-ऑन पेज";
 "ugreen.sec.triple" = "केस ट्रिपल प्रेस";
-"ugreen.sec.lyrics" = "लिरिक्स";
+"ugreen.sec.lyrics" = "प्लेयर थीम";
 "ugreen.sec.readback" = "डिवाइस से पढ़ा गया मान";
 "ugreen.readback.time_format" = "पिछली बार पढ़ा %@";
 "ugreen.synced_format" = "डिवाइस के साथ सिंक · %@";
 "ugreen.field.desk" = "डेस्क मोड";
 "ugreen.field.triple" = "ट्रिपल प्रेस";
 "ugreen.field.aon" = "ऑलवेज़-ऑन पेज";
-"ugreen.field.theme" = "लिरिक्स थीम";
+"ugreen.field.theme" = "प्लेयर थीम";
 "ugreen.field.color" = "लिरिक्स रंग";
 "ugreen.desk.sub" = "स्टैंड खड़ा होने पर स्टेटस पेज दिखे और स्क्रीन चालू रहे; बैटरी ज़्यादा खर्च हो सकती है";
 "ugreen.desk.foot" = "प्रवेश/निकास डिवाइस स्टैंड पहचानकर तय करता है; ऐप सिर्फ़ स्विच बदलता है। डिवाइस स्टैंड की स्थिति नहीं बताता।";
@@ -2957,7 +2957,7 @@
 "ugreen.color.custom_only" = "केवल कस्टम थीम में उपयोग";
 "ugreen.color.unused" = "इस थीम में उपयोग नहीं; फिर भी पूरे कॉन्फ़िग के साथ भेजा जाता है";
 "ugreen.color.more" = "और रंग";
-"ugreen.lyrics.foot" = "प्रीसेट थीम डिवाइस के अंतर्निहित रंग उपयोग करती हैं; प्रीव्यू केवल उदाहरण है। रंग RGBA में भेजा जाता है, Alpha हमेशा FF।";
+"ugreen.lyrics.foot" = "घड़ी की प्लेयर थीम चुनें। प्रीव्यू उदाहरण के लिए है।";
 "ugreen.was_switch_format" = " · डिवाइस पर: %@";
 "ugreen.was_format" = " · डिवाइस पर: %@";
 "ugreen.value.on" = "चालू";
@@ -2997,7 +2997,7 @@
 "ugreen.shape.transverse" = "आड़ा आयत";
 "ugreen.shape.unknown" = "नहीं बताया गया";
 "ugreen.dock.dirty_format" = "%lu बदलाव सेव नहीं हुए";
-"ugreen.dock.small" = "सेव करने पर सभी 5 फ़ील्ड एक साथ लिखे जाते हैं";
+"ugreen.dock.small" = "सेव करने पर सभी चार फ़ील्ड एक साथ लिखे जाते हैं।";
 "ugreen.dock.offline" = "डिवाइस डिस्कनेक्ट";
 "ugreen.dock.offline_small" = "बदलाव सुरक्षित; दोबारा कनेक्ट होने पर सेव करें";
 "ugreen.dock.revert" = "वापस करें";

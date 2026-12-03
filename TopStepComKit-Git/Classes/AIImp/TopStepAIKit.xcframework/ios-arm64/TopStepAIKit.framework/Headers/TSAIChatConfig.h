@@ -388,6 +388,20 @@ typedef NS_ENUM(NSInteger, TSAIChatVoiceOutputMode) {
 @property (nonatomic, assign) TSAIUsagePlan usagePlan;
 
 /**
+ * @brief Whether the host captures and submits images for photo understanding.
+ * @chinese 宿主是否接管识图意图并向原会话提交图片。
+ *
+ * @discussion
+ * [EN]: StarBurst requires the Pro plan. MltCloud uses the active session's image input.
+ * [CN]: 火山需要 Pro 套餐；骆云使用当前会话的图片输入能力。
+ *
+ * @note
+ * [EN]: Disabled by default.
+ * [CN]: 默认关闭。
+ */
+@property (nonatomic, assign) BOOL handlesPhotoUnderstandingIntents;
+
+/**
  * @brief Create a config with sensible defaults
  * @chinese 创建带合理默认值的配置
  *

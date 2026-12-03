@@ -23,6 +23,9 @@ typedef NS_ENUM(NSInteger, TSAIDeviceCommandType) {
     TSAIDeviceCommandTypeIncreaseVolume,
     TSAIDeviceCommandTypeAnswerCall,
     TSAIDeviceCommandTypeEndCall,
+    TSAIDeviceCommandTypeSetVolume,
+    TSAIDeviceCommandTypeQueryBattery,
+    TSAIDeviceCommandTypeShutdown,
 };
 
 /**
@@ -35,8 +38,8 @@ typedef NS_ENUM(NSInteger, TSAIDeviceCommandType) {
  * @brief Client receipt identifier
  * @chinese 客户端本次接收标识
  * @discussion
- * [EN]: Generated once per received callback.
- * [CN]: 每次收到回调时生成。
+ * [EN]: Automatic sources issue one receipt per delivery. For delegated commands, repeated recognition of the same intent in the same round shares a receipt.
+ * [CN]: 自动来源按回调签发；委托宿主处理时，同轮同意图的重复识别共用收据。
  * @note
  * [EN]: Not a vendor idempotency key.
  * [CN]: 不等于厂商幂等标识。
@@ -54,6 +57,13 @@ typedef NS_ENUM(NSInteger, TSAIDeviceCommandType) {
  * [CN]: 空标识不能授权执行。
  */
 @property (nonatomic, copy) NSString *sourceTaskIdentifier;
+
+/** @brief Source question identifier, empty when the provider authorizes this action without one.
+ *  @chinese 来源题号。来源允许该动作按任务与轮次授权时可为空。
+ */
+@property (nonatomic, copy) NSString *sourceQuestionIdentifier;
+/** @brief Zero-based source round, or -1 for an unscoped command. @chinese 原轮次，从零开始，无轮次为 -1。 */
+@property (nonatomic, assign) NSInteger sourceRoundIndex;
 
 /**
  * @brief Source provider identifier

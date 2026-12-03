@@ -9,7 +9,7 @@
 #import "TSHsdBoundaryToolsVC.h"
 
 typedef NS_ENUM(NSInteger, TSHsdToolKind) {
-    TSHsdToolSixTasks = 0,       ///< D-21
+    TSHsdToolTaskCountOverLimit = 0, ///< D-21
     TSHsdToolElevenHabits,       ///< D-25
     TSHsdToolLabel33,            ///< N-06
     TSHsdToolFourIce,            ///< N-12
@@ -81,7 +81,7 @@ typedef NS_ENUM(NSInteger, TSHsdToolKind) {
     self.showsReloadButton = NO;
     self.chips = @[@"P1", TSLocalizedString(@"hsd.tools.chip")];
     NSArray<NSArray *> *defs = @[
-        @[@(TSHsdToolSixTasks), TSLocalizedString(@"hsd.tools.six_tasks"), @"D-21"],
+        @[@(TSHsdToolTaskCountOverLimit), [NSString stringWithFormat:TSLocalizedString(@"hsd.tools.send_tasks_format"), (unsigned long)(TSHsdTaskMaxCount + 1)], @"D-21"],
         @[@(TSHsdToolElevenHabits), TSLocalizedString(@"hsd.tools.eleven_habits"), @"D-25"],
         @[@(TSHsdToolLabel33), TSLocalizedString(@"hsd.tools.label33"), @"N-06"],
         @[@(TSHsdToolFourIce), TSLocalizedString(@"hsd.tools.four_ice"), @"N-12"],
@@ -152,7 +152,7 @@ typedef NS_ENUM(NSInteger, TSHsdToolKind) {
     tool.resultText = nil;
     [self render];
     switch (tool.kind) {
-        case TSHsdToolSixTasks: [self ts_runTaskTool:tool count:6 labelBytes:5]; break;
+        case TSHsdToolTaskCountOverLimit: [self ts_runTaskTool:tool count:TSHsdTaskMaxCount + 1 labelBytes:5]; break;
         case TSHsdToolLabel33: [self ts_runTaskTool:tool count:1 labelBytes:33]; break;
         case TSHsdToolElevenHabits: [self ts_runHabitTool:tool]; break;
         case TSHsdToolFourIce: [self ts_runIceTool:tool labels:@[@"A", @"B", @"C", @"D"]]; break;

@@ -114,6 +114,7 @@ typedef GPB_ENUM(TSMetaDailyConfig_FieldNumber) {
   TSMetaDailyConfig_FieldNumber_Number = 5,
   TSMetaDailyConfig_FieldNumber_SportDuration = 6,
   TSMetaDailyConfig_FieldNumber_Flags = 7,
+  TSMetaDailyConfig_FieldNumber_UpdateTime = 8,
 };
 
 /**
@@ -147,6 +148,9 @@ GPB_FINAL @interface TSMetaDailyConfig : GPBMessage
  * 步数 / 距离 / 卡路里 / 活动时长 / 活动次数 / 运动时长
  **/
 @property(nonatomic, readwrite) int32_t flags;
+
+/** 目标值最近修改时间，距 2000-01-01 UTC 的秒数 */
+@property(nonatomic, readwrite) int32_t updateTime;
 
 @end
 
@@ -520,6 +524,26 @@ GPB_FINAL @interface TSMetaHRVConfig : GPBMessage
 @property(nonatomic, readwrite) BOOL hasMonitor;
 
 @property(nonatomic, readwrite) BOOL isVisible;
+
+@end
+
+#pragma mark - TSMetaVibrationConfig
+
+typedef GPB_ENUM(TSMetaVibrationConfig_FieldNumber) {
+  TSMetaVibrationConfig_FieldNumber_Level = 1,
+  TSMetaVibrationConfig_FieldNumber_LevelCount = 2,
+};
+
+/**
+ * 设备震动配置
+ **/
+GPB_FINAL @interface TSMetaVibrationConfig : GPBMessage
+
+/** 0 为静音，其他索引按强度升序排列 */
+@property(nonatomic, readwrite) int32_t level;
+
+/** 设备只读，包含静音档 */
+@property(nonatomic, readwrite) int32_t levelCount;
 
 @end
 

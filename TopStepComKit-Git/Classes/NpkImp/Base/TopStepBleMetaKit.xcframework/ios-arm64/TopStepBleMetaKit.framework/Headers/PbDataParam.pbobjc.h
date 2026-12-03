@@ -231,6 +231,40 @@ GPB_FINAL @interface TSMetaHeartRateDay : GPBMessage
 
 @end
 
+#pragma mark - TSMetaHeartRateAlarm
+
+typedef GPB_ENUM(TSMetaHeartRateAlarm_FieldNumber) {
+  TSMetaHeartRateAlarm_FieldNumber_Type = 1,
+  TSMetaHeartRateAlarm_FieldNumber_Current = 2,
+  TSMetaHeartRateAlarm_FieldNumber_Threshold = 3,
+};
+
+/**
+ * \@brief Device-originated heart rate alarm (0x05-0x41).
+ * \@chinese 设备主动上报的心率报警，对应固件 _HeartRateAlarm。
+ **/
+GPB_FINAL @interface TSMetaHeartRateAlarm : GPBMessage
+
+/**
+ * \@brief 0 exercise low, 1 exercise high, 2 resting low, 3 resting high.
+ * \@chinese 0 运动过低，1 运动过高，2 静息过低，3 静息过高。
+ **/
+@property(nonatomic, readwrite) int32_t type;
+
+/**
+ * \@brief Heart rate at the time of the alarm in BPM.
+ * \@chinese 报警时的心率，单位 BPM。
+ **/
+@property(nonatomic, readwrite) int32_t current;
+
+/**
+ * \@brief Trigger threshold in BPM.
+ * \@chinese 触发阈值，单位 BPM。
+ **/
+@property(nonatomic, readwrite) int32_t threshold;
+
+@end
+
 #pragma mark - TSMetaStressDay
 
 typedef GPB_ENUM(TSMetaStressDay_FieldNumber) {

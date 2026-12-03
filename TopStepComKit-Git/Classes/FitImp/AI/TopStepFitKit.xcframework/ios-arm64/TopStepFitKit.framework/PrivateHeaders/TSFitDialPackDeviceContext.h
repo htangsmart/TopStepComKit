@@ -1,10 +1,11 @@
 #import <Foundation/Foundation.h>
 
-@class TSPeripheral;
-@class TSDialDraft;
-@class FitCloudWatchfaceUIInfo;
+#import <FitCloudKit/FitCloudKit.h>
+#import <TopStepInterfaceKit/TSDialDraft.h>
 #import "TSFitDialHeader.h"
 #import "TSFitDialBitmapEncoder.h"
+
+@class TSPeripheral;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -19,13 +20,18 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Current effective enhancement flags. @chinese 本次有效的增强表盘标志。 */
 @property (nonatomic, assign, readonly) uint8_t customDialFeatures;
 
+/** @brief Require a real component template for this build. @chinese 本次造包是否需要真实组件模板。 */
+@property (nonatomic, assign, readonly) BOOL requiresVideoTemplate;
+
 /**
  * @brief Check platform and component eligibility for generated dials.
  * @chinese 检查平台及组件条件是否允许全代码表盘。
- * @param peripheral EN: Current peripheral. CN: 当前设备。
+ * @param type EN: Requested draft type. CN: 草稿类型。
+ * @param platform EN: New GUI SoC series. CN: 新 GUI 的 SoC 平台。
+ * @param modular EN: Effective component support. CN: 有效组件能力。
  * @return EN: Whether the device is eligible. CN: 是否满足设备条件。
  */
-+ (BOOL)canGenerateForPeripheral:(nullable TSPeripheral *)peripheral;
++ (BOOL)canGenerateDraftType:(TSDialDraftType)type platform:(FitCloudSoCPlatformSeries)platform modular:(BOOL)modular;
 /**
  * @brief Resolve enhancement flags from the device watch-face capabilities.
  * @chinese 从设备表盘能力快照解析增强标志，未上报时为零。

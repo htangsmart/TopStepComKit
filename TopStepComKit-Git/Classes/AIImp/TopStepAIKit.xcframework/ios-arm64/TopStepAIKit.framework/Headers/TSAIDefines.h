@@ -432,6 +432,8 @@ typedef NS_ENUM(NSInteger, TSAIChatIntentType) {
     TSAIChatIntentTypeVideoStop          = 4,
     /// 开始录音 (Start recording audio)
     TSAIChatIntentTypeAudioRecord        = 5,
+    /// 停止设备录音 (Stop recording audio)
+    TSAIChatIntentTypeAudioRecordStop    = 6,
 
     // Volume
     /// 调高音量 (Increase volume)

@@ -542,7 +542,8 @@
     TSHsdGhostAddButton *add = [[TSHsdGhostAddButton alloc] init];
     add.enabled = !full;
     add.title = full ? TSLocalizedString(@"hsd.limit_reached") : TSLocalizedString(@"hsd.task.add");
-    add.small = full ? @"TSHsdTaskMaxCount = 5" : [NSString stringWithFormat:TSLocalizedString(@"hsd.remaining_format"), (unsigned long)(TSHsdTaskMaxCount - n)];
+    add.small = full ? [NSString stringWithFormat:@"TSHsdTaskMaxCount = %lu", (unsigned long)TSHsdTaskMaxCount]
+                     : [NSString stringWithFormat:TSLocalizedString(@"hsd.remaining_format"), (unsigned long)(TSHsdTaskMaxCount - n)];
     add.onTap = ^{ [weakSelf ts_editTaskAt:-1]; };
     [blocks addObject:add];
     [blocks addObject:[self foot:TSLocalizedString(@"hsd.task.foot")]];

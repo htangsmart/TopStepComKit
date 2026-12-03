@@ -32,12 +32,12 @@ typedef void (^TSUgreenConfigResultBlock)(TSUgreenConfigModel *_Nullable config,
  *
  * @discussion
  * EN: Customer-specific, not part of the public SDK features. Currently groups:
- *     1. Device configuration (desktop-stand mode, triple-press function, always-on pages, lyrics theme / color)
+ *     1. Device configuration (desktop-stand mode, triple-press function, always-on pages, player theme)
  *     Each feature has its own isSupportXxx; isSupport is YES when any feature is supported.
  *     All completions run on the main thread exactly once. Unsupported features complete with
  *     TSERROR_NOTSUPPORT(kTSErrorDomainUgreenName) without sending anything to the device.
  * CN: 客户定制能力，不属于公版能力。当前包括：
- *     1. 设备配置（桌搭模式、按键三击功能、常亮页面、歌词主题 / 颜色）
+ *     1. 设备配置（桌搭模式、按键三击功能、常亮页面、播放器主题）
  *     每个能力自带 isSupportXxx；任一能力支持时 isSupport 为YES。
  *     所有回调在主线程且恰好一次；不支持的能力直接回调 TSERROR_NOTSUPPORT(kTSErrorDomainUgreenName)，不发送蓝牙包。
  */

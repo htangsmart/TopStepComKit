@@ -3,7 +3,6 @@
 //  TopStepInterfaceKit
 //
 
-#import <UIKit/UIKit.h>
 #import "TSKitBaseModel.h"
 #import "TSRealtimeDanMuDefines.h"
 
@@ -24,8 +23,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) TSDanMuType type;
 /** @brief Text of up to 128 UTF-8 bytes. @chinese 弹幕文本，按 UTF-8 编码最多 128 字节。 */
 @property (nonatomic, copy) NSString *text;
-/** @brief Text color. @chinese 文本颜色。 */
-@property (nonatomic, strong) UIColor *color;
+/**
+ * @brief Index in the watch's built-in text color palette. Defaults to 0.
+ * @chinese 手表内置文字色表的索引，默认值为 0。可选颜色由设备决定。
+ */
+@property (nonatomic, assign) UInt8 colorIndex;
 /** @brief Font size in device pixels. @chinese 设备像素字号。 */
 @property (nonatomic, assign) UInt8 fontSize;
 /** @brief Device-defined animation. @chinese 设备定义的动画类型。 */

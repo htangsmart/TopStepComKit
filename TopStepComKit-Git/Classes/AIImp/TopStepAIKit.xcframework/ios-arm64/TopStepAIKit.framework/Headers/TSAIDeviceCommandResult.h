@@ -72,6 +72,9 @@ typedef NS_ENUM(NSInteger, TSAIDeviceCommandStatus) {
  */
 @property (nonatomic, strong, nullable) NSError *error;
 
+/** @brief Structured device acknowledgement data. @chinese 真实设备回执的结构化数据。 */
+@property (nonatomic, copy) NSDictionary<NSString *, id> *details;
+
 /**
  * @brief Create an execution result
  * @chinese 创建设备执行结果
@@ -93,5 +96,13 @@ typedef NS_ENUM(NSInteger, TSAIDeviceCommandStatus) {
                              error:(nullable NSError *)error;
 
 @end
+
+/** @brief Execute after validating immediately before each write.
+ *  @chinese 执行设备指令，每次实际写入前须复核授权，回执后完成。
+ *  @param request Frozen source identity and parameters. @param validation Check before writing.
+ *  @param completion Finish once with the actual outcome. */
+typedef void (^TSAIDeviceCommandExecution)(TSAIDeviceCommandRequest *request,
+                                           BOOL (^validation)(void),
+                                           void (^completion)(TSAIDeviceCommandResult *result));
 
 NS_ASSUME_NONNULL_END

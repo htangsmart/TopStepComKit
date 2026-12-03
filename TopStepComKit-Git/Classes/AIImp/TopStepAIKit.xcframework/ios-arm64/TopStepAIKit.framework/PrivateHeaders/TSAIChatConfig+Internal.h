@@ -16,6 +16,12 @@ NS_ASSUME_NONNULL_BEGIN
  */
 typedef BOOL (^TSAIChatPlaybackActivityBlock)(NSTimeInterval * _Nullable lastEndUptime);
 
+/** @brief Playback reported by the provider for one chat. @chinese 单次对话内由厂商回调更新的播放状态。 */
+@interface TSAIChatProviderPlaybackState : NSObject
+/** @brief Whether the provider is playing a reply. @chinese 厂商是否正在播放回复，设备收音线程可直接读取。 */
+@property (atomic, assign, getter=isPlaying) BOOL playing;
+@end
+
 @interface TSAIChatConfig ()
 
 /**
@@ -23,8 +29,8 @@ typedef BOOL (^TSAIChatPlaybackActivityBlock)(NSTimeInterval * _Nullable lastEnd
  * @chinese 检查连续对话的设备拾音是否需要随系统播报暂停。
  *
  * @return
- * EN: YES for Opus input and system media output with voice interruption disabled.
- * CN: 关闭对话打断且使用 Opus 拾音与系统媒体输出时返回 YES。
+ * EN: YES for Opus input with system-default or phone-speaker playback and interruption disabled.
+ * CN: 关闭打断且使用 Opus 拾音、系统默认或手机扬声器播放时返回 YES。
  */
 - (BOOL)requiresHalfDuplexDeviceChat;
 
@@ -41,6 +47,16 @@ typedef BOOL (^TSAIChatPlaybackActivityBlock)(NSTimeInterval * _Nullable lastEnd
  * [CN]: 连续对话的 Provider 也可用宿主 A2DP 播放时钟计算无输入期限。
  */
 @property (nonatomic, copy, nullable) TSAIChatPlaybackActivityBlock deviceChatPlaybackActive;
+
+/** @brief Provider playback state shared by this session's config copies. @chinese 本会话的配置副本共享厂商播放状态。 */
+@property (nonatomic, strong, nullable) TSAIChatProviderPlaybackState *providerPlaybackState;
+
+/**
+ * @brief Check the interrupt setting and the current playback owner's state.
+ * @chinese 根据打断设置与当前播放器状态判断是否丢弃设备语音帧。
+ * @return YES if the frame should be discarded. 应丢弃时返回 YES。
+ */
+- (BOOL)shouldDiscardDeviceChatAudio;
 
 @end
 

@@ -28,8 +28,8 @@ static const NSUInteger TSHsdIceLabelMaxCount = 3;
 static const NSUInteger TSHsdIceLabelMaxBytes = 63;
 /// 家长模式单个功能项的时段最大条数 （Maximum periods per parental-control item）
 static const NSUInteger TSHsdParentalControlPeriodMaxCount = 10;
-/// 任务最大条数，2026-09-21 固件确认以 5 为准 （Maximum number of tasks, confirmed as 5 on 2026-09-21）
-static const NSUInteger TSHsdTaskMaxCount = 5;
+/// 任务列表最大条数（Maximum number of tasks in the list）
+static const NSUInteger TSHsdTaskMaxCount = 10;
 /// 任务标签 UTF-8 最大字节数 （Maximum UTF-8 bytes of a task label）
 static const NSUInteger TSHsdTaskLabelMaxBytes = 32;
 /// 任务描述 UTF-8 最大字节数 （Maximum UTF-8 bytes of a task description）

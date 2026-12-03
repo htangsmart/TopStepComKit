@@ -7,6 +7,7 @@
 
 #import <Foundation/Foundation.h>
 #import "TSAIAssistantProvider.h"
+#import "TSAIDeviceCommandSource.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -14,7 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief AIBuds implementation of assistant capability
  * @chinese AIBuds 助手能力实现
  */
-@interface TSAIBudsAssistantProvider : NSObject <TSAIAssistantProvider>
+@interface TSAIBudsAssistantProvider : NSObject <TSAIAssistantProvider, TSAIClaimedDeviceCommandSource>
 
 /**
  * @brief Receive device-side AI chat session event

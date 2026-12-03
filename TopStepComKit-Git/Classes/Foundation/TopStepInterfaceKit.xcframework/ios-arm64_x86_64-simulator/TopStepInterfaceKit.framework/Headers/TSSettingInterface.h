@@ -298,6 +298,24 @@ typedef NS_ENUM(NSInteger, TSWearingHabit) {
  */
 - (void)getEnhancedMonitoringStatus:(void(^)(BOOL enabled, NSError * _Nullable error))completion;
 
+@optional
+/**
+ * @brief Observe vibration intensity changes reported by the current device.
+ * @chinese 监听当前设备上报的震动强度变化。
+ * @param handler
+ * EN: Receives the updated levels or an error on the main queue. Pass nil to stop.
+ * CN: 在主队列接收更新后的档位信息或错误。传 nil 取消监听。
+ * @note
+ * EN: Check selector availability and isSupportVibrationIntensity before subscribing.
+ *     If device change notifications are unsupported, registration calls the handler once
+ *     with a nil model and eTSErrorNotSupport in kTSErrorDomainSettingName.
+ *     A new handler replaces the previous one. Subscribe again after reconnecting.
+ * CN: 注册前检查方法可用性和震动强度能力。即使支持档位读写，设备也可能不支持变更通知。
+ *     此时注册只回调一次，模型为 nil，错误域为 kTSErrorDomainSettingName，错误码为 eTSErrorNotSupport。
+ *     重复注册会替换原监听，重连后需重新注册。
+ */
+- (void)registerVibrationIntensityDidChanged:(void (^ _Nullable)(TSVibrationIntensityModel * _Nullable model,
+                                                                 NSError * _Nullable error))handler;
 
 @end
 

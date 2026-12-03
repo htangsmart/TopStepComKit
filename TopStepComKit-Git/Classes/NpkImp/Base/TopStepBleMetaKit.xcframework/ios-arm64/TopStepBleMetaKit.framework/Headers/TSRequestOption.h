@@ -162,6 +162,14 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)bindOption;
 
 /**
+ * @brief Create a binding request with a confirmation window in seconds.
+ * @chinese 使用本次确认等待秒数创建独立的绑定请求配置。
+ * @param confirmationTimeout Positive response wait, or zero for the binding preset. 正数为响应时限，零沿用绑定预设。
+ * @return Binding request options. 绑定请求配置。
+ */
++ (instancetype)bindOptionWithConfirmationTimeout:(NSInteger)confirmationTimeout;
+
+/**
  * @brief 创建 BT 配对指令配置
  * @chinese 用于 eStartSendBtConnection 指令
  *          请求级不重试（重试由上层 startSendBtConnectionForBind: 控制）

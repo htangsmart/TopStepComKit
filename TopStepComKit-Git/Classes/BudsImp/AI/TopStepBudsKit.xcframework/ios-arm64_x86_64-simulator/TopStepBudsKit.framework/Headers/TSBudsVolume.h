@@ -9,7 +9,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface TSBudsVolume : TSBudsKitBase<TSVolumeInterface>
+@interface TSBudsVolume : TSBudsKitBase<TSVolumeInterface, TSDevicePhoneCallProviding>
 
 @end
 

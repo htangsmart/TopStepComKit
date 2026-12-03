@@ -9,6 +9,11 @@
 #import "TSSettingVC.h"
 #import "TSPeripheralInfoVC.h"
 
+// 旧版二进制头文件也能编译示例；注册前检查实际 Provider 的可选接口。
+@protocol TSVibrationObservingSetting <TSSettingInterface>
+- (void)registerVibrationIntensityDidChanged:(void (^ _Nullable)(TSVibrationIntensityModel * _Nullable, NSError * _Nullable))handler;
+@end
+
 // ─── Section / Row 枚举 ───────────────────────────────────────────────────────
 
 typedef NS_ENUM(NSInteger, TSSettingSection) {
@@ -59,7 +64,10 @@ static const NSInteger kTagNotifySwitch = 700; // +row
 @property (nonatomic, assign) BOOL bluetoothVibration;
 @property (nonatomic, assign) BOOL goalReminder;
 @property (nonatomic, assign) BOOL callRing;
-@property (nonatomic, copy) NSArray<NSNumber *> *vibrationIntensityLevels;
+@property (nonatomic, assign) NSInteger vibrationLevelCount;
+@property (nonatomic, assign) NSUInteger vibrationRevision; // 用于丢弃失效读取及回滚
+@property (nonatomic, strong) NSObject *vibrationPageSession; // 本次页面可见期间的回调归属
+@property (nonatomic, strong) id<TSVibrationObservingSetting> vibrationObserver; // 页面注册的设置入口
 @property (nonatomic, assign) NSInteger vibrationIntensityLevel;
 @property (nonatomic, assign) BOOL vibrationIntensitySupported;
 
@@ -96,18 +104,55 @@ static const NSInteger kTagNotifySwitch = 700; // +row
     self.dnd = [TSDoNotDisturbModel new];
     self.dnd.startTime = 1320;  // 22:00
     self.dnd.endTime   = 480;   // 08:00
-    self.vibrationIntensityLevels = @[];
     self.vibrationIntensityLevel  = 0;
 
     // 从 capability 预判断各功能支持状态
     TSFeatureAbility *fa = [TopStepComKit sharedInstance].connectedPeripheral.capability.featureAbility;
     self.callRingSupported  = fa ? fa.isSupportCallManagement : YES;
     self.wristWakeSupported = [[[TopStepComKit sharedInstance] setting] isSupportRaiseWristToWake];
-    self.vibrationIntensitySupported = [[[TopStepComKit sharedInstance] setting] isSupportVibrationIntensity];
     self.dndSupported       = YES; // 暂无对应 capability flag
 
     [self ts_setupUI];
     [self ts_fetchAll];
+}
+
+// 进入页面后注册当前设备监听并读取最新档位。
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    self.vibrationRevision++;
+    NSObject *session = [NSObject new];
+    self.vibrationPageSession = session;
+    self.vibrationLevelCount = 0;
+    id<TSVibrationObservingSetting> setting = (id)[TopStepComKit sharedInstance].setting;
+    self.vibrationIntensitySupported = [setting isSupportVibrationIntensity];
+    if (self.vibrationIntensitySupported) {
+        if ([setting respondsToSelector:@selector(registerVibrationIntensityDidChanged:)]) {
+            self.vibrationObserver = setting;
+            __weak typeof(self) weakSelf = self;
+            [setting registerVibrationIntensityDidChanged:^(TSVibrationIntensityModel *model, NSError *error) {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (weakSelf.vibrationPageSession != session) { return; }
+                    // 仅支持读写的设备继续使用页面的主动读取与设置。
+                    if (error.code == eTSErrorNotSupport && [error.domain isEqualToString:kTSErrorDomainSettingName]) { return; }
+                    if (error) { [weakSelf ts_showError:error title:TSLocalizedString(@"setting.failed")]; return; }
+                    if (!model) { return; }
+                    weakSelf.vibrationRevision++;
+                    [weakSelf ts_displayVibrationModel:model];
+                });
+            }];
+        }
+        [self ts_refreshVibrationIntensity];
+    }
+    [self.tableView reloadData];
+}
+
+// 离开设置页时解除订阅并使未完成的页面刷新失效。
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+    self.vibrationRevision++;
+    self.vibrationPageSession = nil;
+    [self.vibrationObserver registerVibrationIntensityDidChanged:nil];
+    self.vibrationObserver = nil;
 }
 
 #pragma mark - UI Setup
@@ -177,19 +222,6 @@ static const NSInteger kTagNotifySwitch = 700; // +row
             weakSelf.callRing = enabled;
         } else {
             weakSelf.callRingSupported = NO;
-        }
-        dispatch_group_leave(group);
-    }];
-
-    dispatch_group_enter(group);
-    [self ts_fetchVibrationIntensitySettingWithCompletion:^(NSArray<NSNumber *> *levels,
-                                                            NSInteger currentLevel,
-                                                            NSError *e) {
-        if (!e) {
-            weakSelf.vibrationIntensityLevels = levels ?: @[];
-            weakSelf.vibrationIntensityLevel = currentLevel;
-        } else {
-            weakSelf.vibrationIntensitySupported = NO;
         }
         dispatch_group_leave(group);
     }];
@@ -534,7 +566,7 @@ static const NSInteger kTagNotifySwitch = 700; // +row
     UILabel *levelLabel = (UILabel *)[cell.contentView viewWithTag:862];
     titleLabel.text = TSLocalizedString(@"setting.vibration_intensity");
     subtitleLabel.text = TSLocalizedString(@"setting.vibration_intensity.sub");
-    if (self.vibrationIntensitySupported && self.vibrationIntensityLevels.count > 0) {
+    if (self.vibrationIntensitySupported && self.vibrationLevelCount > 0) {
         levelLabel.text = [self ts_vibrationIntensityTextForLevel:self.vibrationIntensityLevel];
     } else {
         levelLabel.text = TSLocalizedString(@"setting.not_supported");
@@ -542,7 +574,7 @@ static const NSInteger kTagNotifySwitch = 700; // +row
 
     cell.userInteractionEnabled = self.dataLoaded
         && self.vibrationIntensitySupported
-        && self.vibrationIntensityLevels.count > 0;
+        && self.vibrationLevelCount > 0;
     titleLabel.enabled = cell.userInteractionEnabled;
     subtitleLabel.enabled = cell.userInteractionEnabled;
     levelLabel.enabled = cell.userInteractionEnabled;
@@ -1180,6 +1212,8 @@ static const NSInteger kTagNotifySwitch = 700; // +row
 }
 
 - (void)ts_saveVibrationIntensityLevel:(NSInteger)level {
+    NSUInteger revision = ++self.vibrationRevision;
+    NSObject *session = self.vibrationPageSession;
     NSInteger previousLevel = self.vibrationIntensityLevel;
     self.vibrationIntensityLevel = level;
     NSIndexSet *section = [NSIndexSet indexSetWithIndex:TSSettingSectionNotify];
@@ -1188,11 +1222,18 @@ static const NSInteger kTagNotifySwitch = 700; // +row
     __weak typeof(self) weakSelf = self;
     [self ts_setVibrationIntensityLevel:level completion:^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.vibrationPageSession != session) { return; }
             if (success) {
+                if (weakSelf.vibrationRevision != revision) { return; }
                 [weakSelf ts_showToast:[weakSelf ts_vibrationIntensityTextForLevel:level]];
+                if ([TopStepComKit sharedInstance].kitOption.sdkType == eTSSDKTypeTPB) {
+                    [weakSelf ts_refreshVibrationIntensity];
+                }
             } else {
-                weakSelf.vibrationIntensityLevel = previousLevel;
-                [weakSelf.tableView reloadSections:section withRowAnimation:UITableViewRowAnimationNone];
+                if (weakSelf.vibrationRevision == revision) {
+                    weakSelf.vibrationIntensityLevel = previousLevel;
+                    [weakSelf.tableView reloadSections:section withRowAnimation:UITableViewRowAnimationNone];
+                }
                 [weakSelf ts_showError:error title:TSLocalizedString(@"setting.failed")];
             }
         });
@@ -1238,7 +1279,29 @@ static const NSInteger kTagNotifySwitch = 700; // +row
 }
 
 - (void)ts_showVibrationIntensitySheet {
-    if (self.vibrationIntensityLevels.count == 0) {
+    if (self.vibrationLevelCount <= 0) {
+        return;
+    }
+    // 档数由设备决定。较大范围使用数字输入，避免一次创建大量按钮。
+    if (self.vibrationLevelCount > 12) {
+        NSInteger first = [TopStepComKit sharedInstance].kitOption.sdkType == eTSSDKTypeTPB ? 0 : 1;
+        NSString *range = [NSString stringWithFormat:@"%ld – %ld", (long)first, (long)(self.vibrationLevelCount - 1 + first)];
+        UIAlertController *input = [UIAlertController alertControllerWithTitle:TSLocalizedString(@"setting.vibration_intensity")
+            message:range preferredStyle:UIAlertControllerStyleAlert];
+        [input addTextFieldWithConfigurationHandler:^(UITextField *field) { field.keyboardType = UIKeyboardTypeNumberPad; }];
+        __weak UIAlertController *weakInput = input;
+        [input addAction:[UIAlertAction actionWithTitle:TSLocalizedString(@"general.confirm") style:UIAlertActionStyleDefault
+            handler:^(UIAlertAction *action) {
+                NSScanner *scanner = [NSScanner scannerWithString:weakInput.textFields.firstObject.text ?: @""];
+                NSInteger value = 0;
+                if ([scanner scanInteger:&value] && scanner.isAtEnd && value >= first && value - first < self.vibrationLevelCount) {
+                    [self ts_saveVibrationIntensityLevel:value - first];
+                } else {
+                    [self ts_showToast:range];
+                }
+            }]];
+        [input addAction:[UIAlertAction actionWithTitle:TSLocalizedString(@"general.cancel") style:UIAlertActionStyleCancel handler:nil]];
+        [self presentViewController:input animated:YES completion:nil];
         return;
     }
 
@@ -1247,8 +1310,7 @@ static const NSInteger kTagNotifySwitch = 700; // +row
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
 
     __weak typeof(self) weakSelf = self;
-    for (NSNumber *levelNumber in self.vibrationIntensityLevels) {
-        NSInteger level = levelNumber.integerValue;
+    for (NSInteger level = 0; level < self.vibrationLevelCount; level++) {
         NSString *title = [self ts_vibrationIntensityTextForLevel:level];
         if (level == self.vibrationIntensityLevel) {
             title = [title stringByAppendingString:@"  ✓"];
@@ -1273,33 +1335,23 @@ static const NSInteger kTagNotifySwitch = 700; // +row
 
 #pragma mark - SDK Helpers
 
-- (void)ts_fetchVibrationIntensitySettingWithCompletion:(void(^)(NSArray<NSNumber *> *levels,
-                                                                 NSInteger currentLevel,
-                                                                 NSError *error))completion {
-    if (!completion) {
-        return;
-    }
-
+- (void)ts_refreshVibrationIntensity {
+    NSUInteger revision = self.vibrationRevision;
+    __weak typeof(self) weakSelf = self;
     id<TSSettingInterface> setting = [[TopStepComKit sharedInstance] setting];
-    if (![setting isSupportVibrationIntensity]) {
-        completion(@[], 0, nil);
-        return;
-    }
-
     [setting getVibrationIntensityInfo:^(TSVibrationIntensityModel * _Nullable model, NSError * _Nullable error) {
-        if (error || !model || model.levelCount <= 0) {
-            completion(@[], 0, error);
-            return;
-        }
-
-        NSMutableArray<NSNumber *> *levels = [NSMutableArray arrayWithCapacity:(NSUInteger)model.levelCount];
-        for (NSInteger level = 0; level < model.levelCount; level++) {
-            [levels addObject:@(level)];
-        }
-
-        NSInteger currentLevel = MIN(MAX(model.currentLevel, 0), model.levelCount - 1);
-        completion([levels copy], currentLevel, nil);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.vibrationRevision != revision || error || !model) { return; }
+            [weakSelf ts_displayVibrationModel:model];
+        });
     }];
+}
+
+// 获取与主动通知共用同一套界面更新。
+- (void)ts_displayVibrationModel:(TSVibrationIntensityModel *)model {
+    self.vibrationLevelCount = MAX(0, model.levelCount);
+    self.vibrationIntensityLevel = self.vibrationLevelCount ? MIN(MAX(0, model.currentLevel), self.vibrationLevelCount - 1) : 0;
+    [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:TSSettingSectionNotify] withRowAnimation:UITableViewRowAnimationNone];
 }
 
 - (void)ts_setVibrationIntensityLevel:(NSInteger)level completion:(void(^)(BOOL success, NSError *error))completion {
@@ -1317,8 +1369,10 @@ static const NSInteger kTagNotifySwitch = 700; // +row
 }
 
 - (NSString *)ts_vibrationIntensityTextForLevel:(NSInteger)level {
+    BOOL zeroIsMute = [TopStepComKit sharedInstance].kitOption.sdkType == eTSSDKTypeTPB;
+    if (zeroIsMute && level == 0) { return TSLocalizedString(@"general.off"); }
     return [NSString stringWithFormat:TSLocalizedString(@"setting.vibration_intensity.level_format"),
-                                      (long)(level + 1)];
+                                      (long)(zeroIsMute ? level : level + 1)];
 }
 
 #pragma mark - Toast / Error

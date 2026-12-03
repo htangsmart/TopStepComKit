@@ -122,6 +122,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL mltAuthenticationRoundActive;
 /** @brief Whether vendor received this connection @chinese 是否已通知厂商当前连接 */
 @property (nonatomic, assign) BOOL mltConnectionNotified;
+/** @brief Pending or confirmed readiness report for this connection @chinese 当前连接已发起或已确认的就绪回告 */
+@property (nonatomic, strong, nullable) NSUUID *mltReadinessRequest;
 /** @brief Current preparation encountered an occupied Runtime @chinese 当前准备确实遇到底层请求占用 */
 @property (nonatomic, assign) BOOL mltAuthenticationBlockedByRuntime;
 /** @brief Whether the authentication callback reports DeviceNotRegistered @chinese 本次鉴权回调是否明确返回设备未注册 */

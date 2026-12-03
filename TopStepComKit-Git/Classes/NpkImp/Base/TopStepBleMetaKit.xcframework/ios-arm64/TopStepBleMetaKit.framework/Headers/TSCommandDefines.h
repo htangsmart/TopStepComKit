@@ -76,6 +76,10 @@ typedef NS_ENUM(UInt8, TSRequestSettingKey) {
     TSRequestSettingKeyGetHRV = 0x24,
     TSRequestSettingKeySetHRV = 0x25,
     TSRequestSettingKeyHRVChanged = 0x26,
+    /** 获取、设置和设备上报震动配置 */
+    TSRequestSettingKeyGetVibrationConfig = 0x27,
+    TSRequestSettingKeySetVibrationConfig = 0x28,
+    TSRequestSettingKeyVibrationConfigChanged = 0x29,
     /** APP 查找手表 */
     eAppFindWatch = 0x30,
     /** APP 停止查找手表 */
@@ -309,7 +313,12 @@ typedef NS_ENUM(UInt8, TSRequestDataSyncKey) {
     /** Device 返回测量数据 */
     eDeviceReturnMeasureData = 0x32,
     /** Device 主动上报当前活动数据（携带 _ActivityCurrent，仅 App 前台时上报） */
-    eDeviceReportCurrentActivity = 0x40
+    eDeviceReportCurrentActivity = 0x40,
+    /**
+     * @brief Device-originated heart rate alarm
+     * @chinese 设备主动上报心率报警
+     */
+    TSRequestDataSyncKeyHeartRateAlarm = 0x41
 };
 
 typedef NS_ENUM(UInt8, TSRequestFileStreamKey) {

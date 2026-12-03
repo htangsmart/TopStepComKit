@@ -35,8 +35,8 @@ FOUNDATION_EXPORT const NSInteger kTSRealtimeDanMuMaxSpeed;
 @property (nonatomic, copy) NSString *text;
 /** @brief Owner type. @chinese 归属类型。 */
 @property (nonatomic, assign) TSDanMuType type;
-/** @brief Text color. @chinese 文本颜色。 */
-@property (nonatomic, strong) UIColor *color;
+/** @brief Watch palette index. @chinese 手表内置色表索引。 */
+@property (nonatomic, assign) UInt8 colorIndex;
 /** @brief Font size in device pixels. @chinese 设备像素字号。 */
 @property (nonatomic, assign) UInt8 fontSize;
 /** @brief Scroll speed in device pixels per second. @chinese 滚动速度，设备像素/秒。 */

@@ -32,6 +32,14 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Current chat task identifier @chinese 当前对话任务标识 */
 @property (nonatomic, copy, nullable) NSString *currentChatTaskId;
+/** @brief Task whose queued final content can be delivered after a natural end.
+ *  @chinese 自然收轮后允许主线程交付排队终包的逻辑任务，换任务或主动取消时撤销。 */
+@property (atomic, copy, nullable) NSString *finalContentDeliveryTaskId;
+/** @brief Receipts for verified hardware intents in the latest question. @chinese 最近原轮各设备意图的收据。 */
+@property (nonatomic, strong, nullable) NSMutableDictionary<NSNumber *, TSAIDeviceCommandRequest *> *recognizedDeviceCommands;
+/** @brief Register a verified StarBurst recognition. @chinese 登记已核实的火山意图。
+ * @param content Original content / 原轮内容。 */
+- (void)tsai_registerDeviceCommandForContent:(TSAIChatContent *)content;
 /** @brief Current device chat session event @chinese 当前设备对话会话事件 */
 @property (nonatomic, assign) NSInteger currentSessionEvent;
 /** @brief Current device-reported chat route @chinese 当前设备上报的对话路由 */
@@ -59,6 +67,8 @@ NS_ASSUME_NONNULL_BEGIN
     NSMutableDictionary<NSString *, NSNumber *> *currentChatQuestionIdToRound;
 /** @brief Next unassigned chat round index @chinese 下一个未分配的对话轮次序号 */
 @property (nonatomic, assign) NSInteger currentChatNextRoundIndex;
+/** @brief Last question delivered by this logical task @chinese 当前逻辑任务最近一次下发提问的供应商题号 */
+@property (nonatomic, copy, nullable) NSString *currentChatObservedQuestionId;
 
 // ---- 单轮 / 输入控制状态（均在 chatQueue 上读写） ----
 /// 当前厂商会话对象（sendText / 静音注入用）
@@ -138,6 +148,24 @@ NS_ASSUME_NONNULL_BEGIN
 // ---- 需客户端补充信息的意图（如 LocationQuery）状态（均在 chatQueue 上读写） ----
 /// 云端要求客户端补充信息后才会作答的待处理意图；非空期间停用常规空闲 / 等待回复计时
 @property (nonatomic, strong, nullable) TSAIChatIntent *currentChatPendingClientIntent;
+/** @brief Awaiting the matching final answer after image submission. @chinese 交图后等待原轮最终回答。 */
+@property (nonatomic, copy, nullable) TSAIPhotoAnswerBlock currentPhotoAnswerBlock;
+/** @brief Request identifier from the most recent spoken question. @chinese 最近一次语音提问对应的厂商会话请求号。 */
+@property (nonatomic, copy, nullable) NSString *currentChatObservedRequestId;
+/** @brief Sequence of the last observed question packet. @chinese 最近语音提问的数据包序号。 */
+@property (nonatomic, assign) NSInteger currentChatObservedQuestionSequence;
+/** @brief Last accepted packet in the image response stream. @chinese 已认领识图应答流的最新包序号。 */
+@property (nonatomic, assign) NSInteger photoAnswerLastSequence;
+/** @brief Vendor input start after submitting context. @chinese 交图或定位补发后已收到厂商开始输入事件。 */
+@property (nonatomic, assign) BOOL submittedInputStarted;
+/** @brief Vendor input end after the matching start. @chinese 本次提交已收到配对的结束输入事件。 */
+@property (nonatomic, assign) BOOL submittedInputEnded;
+/** @brief Answer stream associated with the submitted image. @chinese 已绑定本次照片的回答流题号。 */
+@property (nonatomic, copy, nullable) NSString *photoAnswerQuestionId;
+/** @brief Connection with an unidentified context reply. @chinese 有未辨认的迟到识图或定位回答的厂商连接。 */
+@property (nonatomic, copy, nullable) NSString *unresolvedInputVendorTaskId;
+/** @brief Last photo request registered for this task. @chinese 本任务已登记的最近识图题号。 */
+@property (nonatomic, copy, nullable) NSString *currentChatLastPhotoQuestionId;
 /// 待处理意图所属轮次
 @property (nonatomic, assign) NSInteger currentChatPendingClientIntentRoundIndex;
 /// 等待 App 处理意图（含重发后等待云端回答）的定时器
@@ -146,6 +174,20 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) NSInteger currentChatReplayTargetRoundIndex;
 /// 最近一次重发的文本，用于抑制云端对它的 Question 回显
 @property (nonatomic, copy, nullable) NSString *currentChatReplayText;
+/** @brief Scoped replay of a location query. @chinese 按原轮归属接收定位补发回答。 */
+@property (nonatomic, assign) BOOL currentChatScopedLocationReplay;
+/** @brief Vendor request observed when sending the location replay. @chinese 发送定位补发时原问题所属的厂商请求号。 */
+@property (nonatomic, copy, nullable) NSString *locationReplayRequestId;
+/** @brief Question identifier bound by the replay acknowledgement. @chinese 由定位补发确认包绑定的题号。 */
+@property (nonatomic, copy, nullable) NSString *locationAcknowledgedQuestionId;
+/** @brief Last accepted sequence, initially the original question sequence. @chinese 起始为原问题序号，随后记录已接收的补发包序号。 */
+@property (nonatomic, assign) NSInteger locationReplayLastSequence;
+/** @brief Replay lost ownership of the input stream. @chinese 用户打断或出现竞争输入，本次补发不能再认领回答。 */
+@property (nonatomic, assign) BOOL locationReplayInterrupted;
+/** @brief Last scoped location submission in this task. @chinese 本任务最近一次已提交定位的轮次，防止重复意图重新建等待。 */
+@property (nonatomic, strong, nullable) NSNumber *currentChatLastLocationReplayRound;
+/** @brief Digests of scoped submissions on this vendor connection. @chinese 本厂商连接已发送定位文本的摘要，用于过滤迟到回显。 */
+@property (nonatomic, strong, nullable) NSMutableSet<NSData *> *currentChatLocationEchoDigests;
 /// 保活中的厂商会话（上一轮以 RoundCompleted 结束、尚未被下一轮复用或空闲回收）
 @property (nonatomic, strong, nullable) id<AIBudsAIChatSessionConvertible> warmChatSession;
 /// 保活会话绑定的厂商回调标识
@@ -562,6 +604,8 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Vendor text data hook; NO means drop @chinese 厂商文本数据钩子，返回 NO 表示丢弃 */
 - (BOOL)tsai_singleRoundShouldForwardChatData:(AIBudsAIChatDataModel *)data
                                     roundIndex:(NSInteger)roundIndex;
+/** @brief Check completion after queuing the final answer. @chinese 最终回答已入队后检查是否收轮。 */
+- (void)tsai_evaluateSingleRoundCompletion;
 /** @brief Track audio delivery for the given round.
  *  @chinese 按轮次跟踪回复音频的交付。
  *  @param content The audio chunk and its final flag. 本次音频分片及结束标记。 */
@@ -683,6 +727,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Client-action intent (e.g. LocationQuery) contract @chinese 需客户端补充信息的意图（如 LocationQuery）契约 */
 @interface TSAIBudsAssistantProvider (Intent)
+/** @brief Minimum vendor waiting window for image capture and answer. @chinese 取图及最终回答所需窗口。
+ * @param config Chat configuration / 会话配置。 @return Timeout in seconds / 超时秒数。 */
+- (NSTimeInterval)tsai_photoActionTimeoutForConfig:(TSAIChatConfig *)config;
 /**
  * @brief Start waiting for the App to act on a client-action intent
  * @chinese 开始等待 App 处理需客户端补充信息的意图
@@ -698,6 +745,15 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)tsai_clearPendingClientIntentWithReason:(NSString *)reason;
 /** @brief Whether a client-action intent is pending @chinese 是否有待处理的客户端动作意图 */
 - (BOOL)tsai_hasPendingClientIntent;
+/**
+ * @brief Verify a pending photo answer before updating the conversation round.
+ * @chinese 在更新会话轮次前校验识图回报归属。
+ * @param data Vendor chat data / 厂商对话数据。
+ * @return Whether to forward the data / 是否继续处理。
+ */
+- (BOOL)tsai_acceptPendingPhotoData:(AIBudsAIChatDataModel *)data;
+/** @brief Bind replay echoes or acknowledged answer streams. @chinese 将定位回显或已确认的回答流关联到原轮。 @param data Vendor data. @return Whether to forward. */
+- (BOOL)tsai_acceptLocationData:(AIBudsAIChatDataModel *)data;
 /**
  * @brief Inspect incoming chat data for the pending round: clears the pending state on answer,
  *        tells the caller whether the Question echo of a replay should be suppressed

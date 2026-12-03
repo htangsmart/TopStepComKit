@@ -5,7 +5,6 @@
 
 #import "TSRealtimeDanMuVC.h"
 
-#import "TSDialColorPickerVC.h"
 #import "TSDialEditorAppearance.h"
 #import "TSRealtimeDanMuDraft.h"
 #import "TSRealtimeDanMuEditorView.h"
@@ -270,10 +269,6 @@
         [strongSelf reloadAll];
     };
 
-    self.editorView.onChooseColor = ^{
-        [weakSelf chooseColor];
-    };
-
     self.editorView.onValueChanged = ^(NSString *field, id value) {
         [weakSelf applyField:field value:value];
     };
@@ -301,9 +296,8 @@
     } else if ([field isEqualToString:kTSRealtimeDanMuFieldAnimation]) {
         draft.animation = (TSDanMuAnimation)[value integerValue];
         structural = YES;
-    } else if ([field isEqualToString:kTSRealtimeDanMuFieldColor]) {
-        draft.color = value;
-        structural = YES;
+    } else if ([field isEqualToString:kTSRealtimeDanMuFieldColorIndex]) {
+        draft.colorIndex = [value unsignedCharValue];
     } else if ([field isEqualToString:kTSRealtimeDanMuFieldPositionRandom]) {
         if ([value boolValue]) {
             [draft useRandomPosition];
@@ -321,27 +315,6 @@
     }
 }
 
-/** 复用自定义表盘那套共用选色器，取消不回传、确定才写回 */
-- (void)chooseColor {
-    if (self.selectedIndex >= self.drafts.count) {
-        return;
-    }
-    NSUInteger index = self.selectedIndex;
-    NSString *subtitle = [NSString stringWithFormat:TSLocalizedString(@"realtime_danmu.color.subtitle"),
-                          (long)(index + 1)];
-    TSDialColorPickerVC *picker = [[TSDialColorPickerVC alloc] initWithColor:self.drafts[index].color
-                                                                    subtitle:subtitle];
-    __weak typeof(self) weakSelf = self;
-    picker.onConfirm = ^(UIColor *color) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
-        if (!strongSelf || index >= strongSelf.drafts.count) {
-            return;
-        }
-        strongSelf.drafts[index].color = color;
-        [strongSelf reloadAll];
-    };
-    [self presentViewController:picker animated:YES completion:nil];
-}
 
 #pragma mark - 私有方法：接口调用
 

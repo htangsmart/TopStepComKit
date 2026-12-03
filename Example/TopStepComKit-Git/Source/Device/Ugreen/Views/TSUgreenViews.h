@@ -33,17 +33,15 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) TSUgreenScreenSpec *spec;
 /// 屏幕内容
 @property (nonatomic, assign) TSUgreenScreenContent content;
-/// 歌词主题（content 为歌词时使用）
-@property (nonatomic, assign) TSUgreenLyricsTheme theme;
-/// 自定义主题的歌词颜色
-@property (nonatomic, strong) UIColor *lyricsColor;
+/// 播放器主题（content 为歌词时使用）
+@property (nonatomic, assign) TSUgreenPlayerTheme theme;
 /// 屏幕上的角标文字（nil 不显示）
 @property (nonatomic, copy, nullable) NSString *badgeText;
 /// 角标是否为「常亮」绿色
 @property (nonatomic, assign) BOOL badgeOn;
 /// 三击提示浮层（nil 不显示；值为 TSUgreenTriplePressFunction）
 @property (nonatomic, strong, nullable) NSNumber *overlayFunction;
-/// 外壳宽度（预览 9，颜色面板 6）
+/// 外壳宽度（预览 9）
 @property (nonatomic, assign) CGFloat bezel;
 /// 屏幕最大显示尺寸
 @property (nonatomic, assign) CGSize maxScreenSize;
@@ -91,25 +89,17 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)reload;
 @end
 
-#pragma mark - 歌词：主题 + 颜色行 + 色板（.themes / .row / .pal）
+#pragma mark - 播放器主题
 
 @interface TSUgreenLyricsPanel : UIView
 /// 页面上的主题
-@property (nonatomic, assign) TSUgreenLyricsTheme theme;
+@property (nonatomic, assign) TSUgreenPlayerTheme theme;
 /// 设备上的主题
-@property (nonatomic, assign) TSUgreenLyricsTheme deviceTheme;
-/// 页面上的颜色
-@property (nonatomic, strong) UIColor *color;
-/// 设备上的颜色
-@property (nonatomic, strong) UIColor *deviceColor;
+@property (nonatomic, assign) TSUgreenPlayerTheme deviceTheme;
 /// 页面色相
 @property (nonatomic, strong) UIColor *hue;
 /// 选主题
-@property (nonatomic, copy, nullable) void (^onSelectTheme)(TSUgreenLyricsTheme theme);
-/// 选色板颜色（#RRGGBB）
-@property (nonatomic, copy, nullable) void (^onSelectColor)(NSString *hex);
-/// 点颜色行或「更多颜色」
-@property (nonatomic, copy, nullable) void (^onOpenColorSheet)(void);
+@property (nonatomic, copy, nullable) void (^onSelectTheme)(TSUgreenPlayerTheme theme);
 /// 按当前属性刷新
 - (void)reload;
 @end
@@ -148,37 +138,6 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSUgreenLogRowView : UIView
 /// 用一条调用记录配置
 - (void)configureWithEntry:(TSHsdCallLogEntry *)entry;
-@end
-
-#pragma mark - 颜色面板：预览（.cprev）
-
-@interface TSUgreenColorPreviewBlock : UIView
-/// 屏幕规格
-@property (nonatomic, strong) TSUgreenScreenSpec *spec;
-/// 预览颜色
-@property (nonatomic, strong) UIColor *color;
-@end
-
-#pragma mark - 颜色面板：12 色 + 色相滑杆 + HEX（.cgrid / .hue / .field）
-
-@interface TSUgreenColorPickerBlock : UIView
-/// 当前颜色（#RRGGBB）
-@property (nonatomic, copy) NSString *hex;
-/// 颜色变化（#RRGGBB）
-@property (nonatomic, copy, nullable) void (^onChange)(NSString *hex);
-/// 打开系统取色器（UIColorPickerViewController，supportsAlpha = NO），选中后同步到本面板
-- (void)presentSystemPickerFrom:(UIViewController *)presenter;
-@end
-
-#pragma mark - 可点的页脚（.foot + 色相链接）
-
-@interface TSUgreenLinkFootView : UIControl
-/// 普通文字
-@property (nonatomic, copy) NSString *text;
-/// 色相链接文字（接在 text 后面）
-@property (nonatomic, copy) NSString *linkText;
-/// 链接颜色
-@property (nonatomic, strong) UIColor *hue;
 @end
 
 NS_ASSUME_NONNULL_END

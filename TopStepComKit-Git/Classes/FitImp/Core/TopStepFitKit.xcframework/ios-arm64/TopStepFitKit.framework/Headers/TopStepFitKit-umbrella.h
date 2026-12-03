@@ -110,6 +110,7 @@
 #import "TSFileTransferModel+Fit.h"
 #import "TSFitFirmwareUpgrade.h"
 #import "TSDialModel+Fit.h"
+#import "TSFitDialVideoLimits.h"
 #import "TSFitPeripheralDial.h"
 #import "TSFitPeripheralFind.h"
 #import "TSFitPeripheralLog.h"

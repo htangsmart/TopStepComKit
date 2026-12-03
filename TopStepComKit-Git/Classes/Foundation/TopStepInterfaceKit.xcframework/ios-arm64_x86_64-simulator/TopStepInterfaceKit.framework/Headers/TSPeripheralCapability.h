@@ -139,6 +139,16 @@ NS_ASSUME_NONNULL_BEGIN
 /// 仅属于本次就绪连接，不持久化，也不改变电量和充电状态。
 @property (nonatomic, assign) BOOL allowsMediaOperationsWhileCharging;
 
+/**
+ * @brief Minimum battery percentage for media operations on this connection.
+ * @chinese 当前连接执行拍照、录像、录音或媒体传输所需的最低电量百分比。
+ * @discussion
+ * [EN]: Values range from 0 to 100. A level equal to the minimum is sufficient.
+ *       Nil means the current connection has no known threshold. OTA is independent.
+ * [CN]: 取值 0 至 100，等于阈值时允许操作。nil 表示当前连接的阈值未知，OTA 独立判断。
+ */
+@property (nonatomic, copy, nullable) NSNumber *minimumMediaBatteryPercent;
+
 #pragma mark - Initialization
 
 /**

@@ -425,7 +425,8 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
         }
         UILabel *label = [[UILabel alloc] init];
         label.text = [draft.text stringByAppendingString:[self animationSymbol:draft.animation]];
-        label.textColor = draft.color;
+        // 设备色表由固件定义，预览用白色保证文字可读。
+        label.textColor = UIColor.whiteColor;
         label.font = [UIFont systemFontOfSize:MAX(8.f, draft.fontSize * scale) weight:UIFontWeightMedium];
         label.layer.shadowColor = UIColor.blackColor.CGColor;
         label.layer.shadowOpacity = 0.35;

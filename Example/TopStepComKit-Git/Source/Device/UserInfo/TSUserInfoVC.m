@@ -323,7 +323,7 @@ static const CGFloat kFormRowCount   = 6.f;    // 表单行数（姓名/性别/�
                 return;
             }
             if (userInfo) {
-                TSLog(@"获取用户信息成功: %@", userInfo.debugDescription);
+                TSLog(@"获取用户信息成功 updateTime=%.6f, %@", userInfo.updateTime, userInfo.debugDescription);
                 [weakSelf populateFormWithModel:userInfo];
             }
         });
@@ -398,6 +398,7 @@ static const CGFloat kFormRowCount   = 6.f;    // 表单行数（姓名/性别/�
     [self.loadingIndicator startAnimating];
 
     __weak typeof(self) weakSelf = self;
+    TSLog(@"设置用户信息入参 updateTime=%.6f", model.updateTime);
     [[[TopStepComKit sharedInstance] userInfo] setUserInfo:model completion:^(BOOL success, NSError * _Nullable error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [weakSelf.loadingIndicator stopAnimating];

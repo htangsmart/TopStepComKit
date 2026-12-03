@@ -40,12 +40,14 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-beta23',
+      :tag => '1.0.0-beta24',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```
 
 `ComKit` 自动引入接口和工具。Fit 手表需要 AI 功能时，将 `FitCoreImp` 换为 `FitAIImp`。NPK 手表按需选择 `NpkCoreImp` 或 `NpkAIImp`。
+
+需要 Fit 手表的 WhatsApp 功能时，在所选 Fit 变体旁加上 `FitWhatsApp`，例如 `:subspecs => %w[ComKit FitCoreImp FitWhatsApp]`。该子模块同时引入 `FitCloudWhatsApp` 和 `Whatsappcore`。
 
 `FitCoreImp` 和 `FitAIImp` 都包含 `TopStepFitKit.framework`，不能同时安装；
 `NpkCoreImp` 和 `NpkAIImp` 同理，都包含 `TopStepNewPlatformKit.framework`，不能同时安装。

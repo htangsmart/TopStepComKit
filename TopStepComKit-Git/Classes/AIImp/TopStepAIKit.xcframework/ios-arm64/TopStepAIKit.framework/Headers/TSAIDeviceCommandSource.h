@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 
-@class TSAIDeviceCommandRequest;
+#import "TSAIDeviceCommandRequest.h"
+@class TSAIChatContent;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -46,6 +47,36 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)isDeviceCommandTaskAuthorized:(NSString *)taskIdentifier;
 
+@optional
+/** @brief Opt into host execution for this activation. Defaults to automatic execution.
+ *  @chinese 本次激活是否由宿主领取命令，未实现时沿用自动执行。 */
+@property (nonatomic, readonly) BOOL delegatesDeviceCommandsToHost;
+
+@end
+
+/** @brief Source that explicitly delegates provider-verified hardware intents to a host.
+ *  @chinese 显式委托宿主执行已确认原轮设备意图的来源。 */
+@protocol TSAIClaimedDeviceCommandSource <NSObject>
+/** @brief Bind activation and device at recognition time. @chinese 识别时绑定激活和设备身份。 */
+@property (atomic, copy, nullable) BOOL (^bindDeviceCommandReceipt)(TSAIDeviceCommandRequest *request);
+/** @brief Look up a recognized receipt. @chinese 查询已登记的原始识别收据。
+ *  @param content Recognized content / 识别内容。 @return Receipt or nil / 收据或空。 */
+- (nullable TSAIDeviceCommandRequest *)deviceCommandReceiptForContent:(TSAIChatContent *)content;
+/** @brief Verify receipt and source round. @chinese 核实收据和原轮授权。
+ *  @param request Receipt / 收据。 @param accepted Already admitted / 是否已受理。
+ *  @return Source authorization / 来源授权状态。 */
+- (BOOL)authorizesDeviceCommandReceipt:(TSAIDeviceCommandRequest *)request accepted:(BOOL)accepted;
+@optional
+/** @brief Allow a provider-issued receipt without a vendor question ID for a specific action.
+ *  @chinese 指定动作可使用来源已登记但缺少题号的收据，默认仍要求题号。
+ *  @param type Device action / 设备动作。
+ *  @return Whether this source supports such receipts / 来源是否支持该类收据。 */
+- (BOOL)supportsDeviceCommandWithoutQuestionIdentifier:(TSAIDeviceCommandType)type;
+/** @brief Preserve an admitted recording start across its own chat stop.
+ *  @chinese 在本次录制主动停聊时保留已受理的录音或录像收据。
+ *  @param request Original receipt / 原始收据。
+ *  @return Whether this exact handoff was armed / 是否已登记该原始交接。 */
+- (BOOL)prepareRecordingHandoff:(TSAIDeviceCommandRequest *)request;
 @end
 
 NS_ASSUME_NONNULL_END

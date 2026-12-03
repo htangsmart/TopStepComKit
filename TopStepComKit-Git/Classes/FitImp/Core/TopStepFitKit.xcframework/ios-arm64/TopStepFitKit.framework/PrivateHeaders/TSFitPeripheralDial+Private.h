@@ -72,6 +72,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TSFitPeripheralDial (CustomDial)
 
+/** @brief Resolve the module style for activation. @chinese 获取激活表盘所用模块样式。
+ * @param dialTime EN: Draft time selection. CN: 草稿时间样式。
+ * @return EN: Zero-based style indices. CN: 从零开始的样式序号。
+ */
+- (NSArray<NSNumber *> *)tsfit_moduleStylesForDialTime:(nullable TSDialTime *)dialTime;
+
 /**
  * @brief Build a custom dial artifact through the Fit implementation
  * @chinese 通过 Fit 内部实现构建自定义表盘产物，预览时间按固件组件能力决定

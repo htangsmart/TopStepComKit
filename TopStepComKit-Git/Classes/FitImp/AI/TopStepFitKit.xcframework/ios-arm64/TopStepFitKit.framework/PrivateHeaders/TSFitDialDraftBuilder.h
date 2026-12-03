@@ -13,6 +13,7 @@
 #import "TSFitDialHeader.h"
 #import "TSFitDialBitmapEncoder.h"
 @class TSFitDialBin;
+@class TSFitDialComponentVideoTemplate;
 @protocol TSFitDialVideoExecuting;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -50,6 +51,10 @@ typedef NS_ERROR_ENUM(TSFitDialDraftBuildErrorDomain, TSFitDialDraftBuildErrorCo
 @property (nonatomic, assign) BOOL keepTransparentPreviewBackground;
 /** @brief Optional complete OTA capacity in bytes, consulted only for video. @chinese 可选的完整 OTA 字节容量，仅视频模式使用。 */
 @property (nonatomic, copy, nullable) NSNumber *maximumBytes;
+/** @brief Real 579X component template. @chinese 579X 组件视频使用的真实模板。 */
+@property (nonatomic, strong, nullable) TSFitDialComponentVideoTemplate *videoTemplate;
+/** @brief Resolved component frame. @chinese 已解析的时间组件位置。 */
+@property (nonatomic, assign) CGRect componentFrame;
 /** @brief Exclusive local task directory; caller owns its cleanup. @chinese 独占的本地任务目录，由调用方清理。 */
 @property (nonatomic, strong) NSURL *workingDirectoryURL;
 /** @brief Synchronous FFmpeg executor, required only for video. @chinese 同步 FFmpeg 执行器，仅视频模式必需。 */
@@ -58,8 +63,15 @@ typedef NS_ERROR_ENUM(TSFitDialDraftBuildErrorDomain, TSFitDialDraftBuildErrorCo
 
 /** @brief Completed in-memory package and its logical-orientation preview. @chinese 完成的内存包与逻辑朝向预览图。 */
 @interface TSFitDialDraftBuildResult : NSObject
-/** @brief Independent binary graph ready for OTA serialization. @chinese 可序列化为 OTA 的独立二进制图。 */
-@property (nonatomic, strong, readonly) TSFitDialBin *bin;
+/** @brief Resource graph for a generated dial. @chinese 无模板生成表盘的资源图。 */
+@property (nonatomic, strong, nullable, readonly) TSFitDialBin *bin;
+/** @brief Effective package identifier. @chinese 包内实际表盘编号。 */
+@property (nonatomic, assign, readonly) NSUInteger dialID;
+/** @brief Return the full OTA package. @chinese 取得可安装的完整 OTA 包。
+ * @param error EN: Serialization failure. CN: 序列化失败原因。
+ * @return EN: Installable bytes, or nil. CN: 可安装文件数据，失败为 nil。
+ */
+- (nullable NSData *)otaDataWithError:(NSError **_Nullable)error;
 /** @brief Generated or caller-supplied preview before device rotation. @chinese 设备旋转前生成或由调用方提供的预览。 */
 @property (nonatomic, strong, readonly) UIImage *previewImage;
 /** @brief Results are created by the builder. @chinese 结果仅由构建器创建。 */

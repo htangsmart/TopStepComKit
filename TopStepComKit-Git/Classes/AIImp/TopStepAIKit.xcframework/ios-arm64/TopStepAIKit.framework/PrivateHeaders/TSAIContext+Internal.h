@@ -39,6 +39,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (atomic, strong, readonly, nullable)
     TSAIAudioRouteCoordinator *audioRouteCoordinator;
 
+/** @brief Check the current A2DP output against the device address on the audio queue.
+ *  @chinese 在音频队列核对当前 A2DP 输出端口与设备地址。
+ *  @param identifier EN: Bluetooth address. CN: 蓝牙地址。
+ *  @param completion EN: Match result delivered on the main queue. CN: 主队列返回匹配结果。 */
+- (void)tsai_verifyA2DPOutputForDeviceIdentifier:(NSString *)identifier completion:(void (^)(BOOL matches))completion;
+
 /**
  * @brief Internal transaction kernel shared by device-coordinated adapters
  * @chinese 设备协同适配器共用的内部事务内核
