@@ -241,6 +241,15 @@ typedef NS_ENUM(NSInteger, TSDemoSDKState) {
                completion:(TSCompletionBlock)completion;
 
 /**
+ * @brief Cancel the pending connection started with this parameter instance
+ * @chinese 取消使用该参数实例发起且仍在进行的连接
+ *
+ * @param param EN: Original parameter instance of the request. CN: 发起该次连接时使用的参数实例。
+ * @return EN: YES if cancellation was requested. CN: 已发起取消时返回 YES。
+ */
+- (BOOL)cancelPendingConnectionWithParam:(TSPeripheralConnectParam *)param;
+
+/**
  * @brief Reconnect the persisted binding
  * @chinese 重连持久化绑定设备
  *

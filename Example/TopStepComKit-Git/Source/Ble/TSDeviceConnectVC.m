@@ -51,8 +51,8 @@ typedef NS_ENUM(NSInteger, TSConnectionState) {
 /** 当前连接状态 */
 @property (nonatomic, assign) TSConnectionState connectionState;
 
-/** 是否正在连接中 */
-@property (nonatomic, assign) BOOL isConnecting;
+/** 当前页面发起的连接请求参数 */
+@property (nonatomic, strong, nullable) TSPeripheralConnectParam *pendingConnectParam;
 
 /** 当前蓝牙连接与 AI 鉴权共用的用户标识 */
 @property (nonatomic, copy) NSString *connectionUserIdentifier;
@@ -74,9 +74,18 @@ typedef NS_ENUM(NSInteger, TSConnectionState) {
     [self startBleConnection];
 }
 
-- (void)viewWillDisappear:(BOOL)animated {
-    [super viewWillDisappear:animated];
+/** 页面完全离开后停止动画，保留中途取消侧滑时的连接提示 */
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
     [self stopAnimation];
+}
+
+/** 导航返回完成后取消本页尚未完成的连接 */
+- (void)didMoveToParentViewController:(UIViewController *)parent {
+    [super didMoveToParentViewController:parent];
+    if (!parent) {
+        [self cancelConnection];
+    }
 }
 
 - (void)dealloc {
@@ -248,30 +257,26 @@ typedef NS_ENUM(NSInteger, TSConnectionState) {
         return;
     }
 
-    self.isConnecting = YES;
-
     // 创建连接参数
     self.connectionUserIdentifier = TSDemoDefaultUserIdentifier;
     TSDeviceCoordinator *coordinator = [TSDeviceCoordinator sharedInstance];
     TSPeripheralConnectParam *param = [coordinator connectionParametersWithUserIdentifier:self.connectionUserIdentifier];
+    self.pendingConnectParam = param;
 
     __weak typeof(self) weakSelf = self;
     [coordinator connectPeripheral:self.peripheral
                               param:param
                          completion:^(BOOL success, NSError *error) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
-        if (!strongSelf || !strongSelf.isConnecting) return;
-
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (success) {
-                strongSelf.isConnecting = NO;
-                [strongSelf handleConnectionSuccess];
-            } else if (error) {
-                // 连接失败
-                strongSelf.isConnecting = NO;
-                [strongSelf handleConnectionFailure:error];
-            }
-        });
+        if (!strongSelf || strongSelf.pendingConnectParam != param) {
+            return;
+        }
+        strongSelf.pendingConnectParam = nil;
+        if (success) {
+            [strongSelf handleConnectionSuccess];
+        } else if (error) {
+            [strongSelf handleConnectionFailure:error];
+        }
     }];
 }
 
@@ -291,13 +296,13 @@ typedef NS_ENUM(NSInteger, TSConnectionState) {
 
 /** 取消连接 */
 - (void)cancelConnection {
-    if (self.isConnecting) {
-        [[TSDeviceCoordinator sharedInstance] disconnectWithCompletion:^(BOOL isSuccess, NSError *error) {
-            TSLog(@"[TSDeviceConnectVC] 取消连接结果: %d, error: %@",
-                  isSuccess,
-                  error.localizedDescription);
-        }];
-        self.isConnecting = NO;
+    TSPeripheralConnectParam *param = self.pendingConnectParam;
+    if (!param) {
+        return;
+    }
+    self.pendingConnectParam = nil;
+    if ([[TSDeviceCoordinator sharedInstance] cancelPendingConnectionWithParam:param] && self.onCancel) {
+        self.onCancel();
     }
 }
 
@@ -344,9 +349,6 @@ typedef NS_ENUM(NSInteger, TSConnectionState) {
 - (void)onActionButtonTapped {
     if (self.connectionState == TSConnectionStateConnecting) {
         [self cancelConnection];
-        if (self.onCancel) {
-            self.onCancel();
-        }
         [self.navigationController popViewControllerAnimated:YES];
     } else if (self.connectionState == TSConnectionStateFailure) {
         [self updateUIForState:TSConnectionStateConnecting];

@@ -1,0 +1,23 @@
+source 'https://cdn.cocoapods.org/'
+platform :ios, '15.0'
+use_frameworks!
+
+target 'BudsDeviceAIBinary' do
+  # 验收未发布的候选时，由 install_candidate.py 提供 HTTP 描述地址。
+  candidate = ENV['TOPSTEP_BINARY_PODSPEC_URL']
+  if candidate
+    pod 'TopStepComKit-Git/BudsDeviceAIImp', :podspec => candidate
+  else
+    pod 'TopStepComKit-Git/BudsDeviceAIImp', '1.0.0-beta23'
+  end
+end
+
+# 与示例最低系统保持一致，兼容仍声明 iOS 8/9 的第三方依赖及 Xcode 27。
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      version = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' if version && Gem::Version.new(version) < Gem::Version.new('15.0')
+    end
+  end
+end

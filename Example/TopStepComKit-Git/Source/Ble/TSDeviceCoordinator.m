@@ -355,7 +355,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     }
 
 #if TS_BUDS_AI_INTEGRATION_AVAILABLE
-    // 宿主选择 AI 方案，Buds 只接收原生连接必需的元数据。
+    // 建连前仅准备项目参数，当前设备就绪后再按其上报的方案激活 AI。
     if (activeType == eTSSDKTypeBuds) {
         NSError *preparationError = [TSAIProviderSelection prepareBudsConnectionParameters:param
                                                                         projectIdentifier:peripheral.projectInfo.projectId];
@@ -404,6 +404,17 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     }];
 }
 
+/** 仅取消参数实例匹配的待完成请求，保留已就绪的设备会话 */
+- (BOOL)cancelPendingConnectionWithParam:(TSPeripheralConnectParam *)param {
+    if (!self.connectionOperationInProgress || self.pendingConnectParam != param || self.snapshot.isReady) {
+        return NO;
+    }
+    [self disconnectWithCompletion:^(BOOL success, NSError *error) {
+        TSLog(@"[TSDeviceCoordinator] 取消连接结果: %d, error: %@", success, error.localizedDescription);
+    }];
+    return YES;
+}
+
 /** 使用持久化绑定记录重连 */
 - (void)reconnectWithCompletion:(TSCompletionBlock)completion {
     TSDeviceBindingRecord *record = [self.bindingStore bindingRecord];
@@ -442,15 +453,17 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     }
     if (self.connectionOperationInProgress) {
         self.connectionOperationGeneration += 1;
+        self.sessionPreparationInProgress = NO;
         NSError *cancelError = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationCancelled
                                                    description:@"The connection operation was cancelled"];
         [self finishPendingConnection:NO error:cancelError];
     }
+    NSUInteger operationGeneration = self.connectionOperationGeneration;
     __weak typeof(self) weakSelf = self;
     [self.connector disconnectCompletion:^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
-            if (success) {
+            if (success && strongSelf.connectionOperationGeneration == operationGeneration) {
                 [strongSelf publishConnectionState:eTSBleStateDisconnected
                                          peripheral:nil
                                        sessionReady:NO
@@ -540,6 +553,9 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         [self finishInitializationCompletions:NO error:self.snapshot.error];
         return;
     }
+    TSKitConfigOptions *options = [TopStepComKit sharedInstance].kitOption;
+    TSLog(@"[TSDeviceCoordinator] SDK 初始化成功，TSKitConfigOptions = %@", options.debugDescription);
+    TSLog(@"[TSDeviceCoordinator] fileTransferBatteryConfig = %@", options.fileTransferBatteryConfig.debugDescription);
     [self finishInitializationCompletions:YES error:nil];
 }
 
@@ -648,6 +664,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         return;
     }
     self.sessionPreparationInProgress = YES;
+    NSUInteger operationGeneration = self.connectionOperationGeneration;
     NSUInteger sdkGeneration = self.sdkGeneration;
     NSUInteger connectionStateGeneration = self.connectionStateGeneration;
     TSPeripheral *requestedPeripheral = self.pendingPeripheral;
@@ -656,7 +673,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     __weak typeof(self) weakSelf = self;
     [TSDeviceConnectionWorkflow prepareConnectedDeviceWithCompletion:^{
         __strong typeof(weakSelf) strongSelf = weakSelf;
-        if (!strongSelf) {
+        if (!strongSelf || strongSelf.connectionOperationGeneration != operationGeneration) {
             return;
         }
         strongSelf.sessionPreparationInProgress = NO;
@@ -679,7 +696,8 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         }
 #if TS_BUDS_AI_INTEGRATION_AVAILABLE
         if (strongSelf.snapshot.activeSDKType == eTSSDKTypeBuds) {
-            projectIdentifier = [TSAIProviderSelection finishBudsConnectionForProjectIdentifier:projectIdentifier];
+            projectIdentifier = [TSAIProviderSelection finishBudsConnectionForProjectIdentifier:projectIdentifier
+                preferredVendor:peripheral.capability.aiAbility.preferredAIVendor];
         }
 #endif
         if (peripheral.systemInfo.mac.length > 0 && connectParam.userId.length > 0) {

@@ -6,7 +6,7 @@
 //
 
 #import <XCTest/XCTest.h>
-#import <TopStepInterfaceKit/TopStepInterfaceKit.h>
+@import TopStepComKit;
 #import "../../TopStepComKit-Git/Source/Device/TSReminder/TSReminderEditorVC.h"
 
 // 测试声明私有方法，不增加公开 API 或重复编译生产实现。

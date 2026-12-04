@@ -50,6 +50,13 @@ typedef NS_ERROR_ENUM(TSAIAudioRecordDemoErrorDomain, TSAIAudioRecordDemoErrorCo
 /// @return YES when both metadata and audio are saved. / 元数据和音频均保存成功时返回 YES。
 - (BOOL)saveDraft:(TSAIAudioRecordDraft *)draft error:(NSError * _Nullable * _Nullable)error;
 
+/// @brief Merge a late report into an existing recording.
+/// @chinese 将迟到的报告合并到对应历史录音。
+/// @param draft Original recording snapshot / 原录音快照
+/// @param error Write error / 写入错误
+/// @return YES on success / 成功返回 YES
+- (BOOL)updateSavedResult:(TSAIAudioRecordDraft *)draft error:(NSError * _Nullable * _Nullable)error;
+
 /// @brief Loads persisted recording metadata sorted from newest to oldest.
 /// @chinese 加载已保存的录音元数据，并按时间从新到旧排序。
 /// @return Recording metadata dictionaries. / 录音元数据字典数组。

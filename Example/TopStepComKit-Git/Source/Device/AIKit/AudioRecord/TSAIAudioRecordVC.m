@@ -621,7 +621,7 @@
                                            error:(NSError *)error {
     TSAIAudioRecordDraft *draft = [TSAIAudioRecordSessionCoordinator sharedInstance].currentDraft;
     BOOL interrupted = state.phase == TSAIAudioRecordSessionPhaseInterrupted;
-    BOOL completedIncomplete = state.phase == TSAIAudioRecordSessionPhaseCompleted && draft.isIncomplete;
+    BOOL completedIncomplete = state.phase == TSAIAudioRecordSessionPhaseCompleted && draft.captureInterrupted;
     if ((!interrupted && !completedIncomplete) ||
         state.generation == 0 ||
         self.promptedInterruptionGeneration == state.generation) {
@@ -651,6 +651,8 @@
     if ([TSAIEarbudsMicrophoneUI isEarbudsMicrophoneError:error]) {
         return [TSAIEarbudsMicrophoneUI descriptionForEarbudsMicrophoneError:error];
     }
+    if (state.stopReason == TSAudioRecordStopReasonDisconnected) { return @"设备连接已断开，录音已结束"; }
+    if (state.stopReason == TSAudioRecordStopReasonStorageFull) { return @"存储空间不足，录音已结束"; }
     switch (state.interruptReason) {
         case TSAIAudioRecordInterruptReasonLowBattery:
             return @"设备电量过低，录音已结束";
@@ -673,23 +675,28 @@
     if (!completed) {
         return @"已录内容正在保存到历史录音。";
     }
-    if ([draft.runtimeError.domain isEqualToString:TSAIAudioRecordDemoErrorDomain]) {
+    if (draft.saveError) {
         return [NSString stringWithFormat:@"已录内容保存失败：%@",
-                draft.runtimeError.localizedDescription ?: @"未知错误"];
+                draft.saveError.localizedDescription ?: @"未知错误"];
     }
     return @"已录内容已保存到历史录音。";
 }
 
 /** 完成态标题与说明：中断保存的录音与正常完成区分展示 */
 - (void)refreshResultHeroForDraft:(TSAIAudioRecordDraft *)draft {
-    if (!draft.isIncomplete) {
-        self.resultTitleLabel.text = @"Recording completed";
-        self.resultDetailLabel.text = @"音频流与 AI 会话均已结束，最终转写结果已汇总。";
+    if (draft.saveError) {
+        self.resultTitleLabel.text = @"录音保存失败";
+        self.resultDetailLabel.text = draft.saveError.localizedDescription;
+        return;
+    }
+    if (!draft.captureInterrupted) {
+        self.resultTitleLabel.text = @"录音已完成";
+        self.resultDetailLabel.text = draft.transcriptIncomplete ? @"音频已保存，末尾转写未确认。" : @"音频和转写已保存。";
         return;
     }
     TSAIAudioRecordSessionState *state =
         [TSAIAudioRecordSessionCoordinator sharedInstance].sessionState;
-    self.resultTitleLabel.text = @"Recording interrupted";
+    self.resultTitleLabel.text = @"录音中断";
     self.resultDetailLabel.text = [NSString stringWithFormat:@"%@。%@",
                                    [self interruptionDescriptionForState:state error:draft.runtimeError],
                                    [self saveHintForDraft:draft completed:YES]];
@@ -789,7 +796,7 @@
         state.phase == TSAIAudioRecordSessionPhaseFinalizing;
     self.finalizingOverlay.hidden = !isFinalizing;
     // 被动中断的会话在整个收尾过程中都提示“正在保存”，避免 Interrupted→Finalizing 文案来回切换
-    self.finalizingLabel.text = isFinalizing && coordinator.currentDraft.isIncomplete
+    self.finalizingLabel.text = isFinalizing && coordinator.currentDraft.captureInterrupted
         ? @"录音已中断，正在保存已录内容…"
         : @"Finalizing session…";
     isFinalizing ? [self.activityIndicator startAnimating] : [self.activityIndicator stopAnimating];

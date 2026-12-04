@@ -560,6 +560,7 @@
 		C0DEAA012F21000100000001 /* TSHRAlertCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DEAA032F21000100000003 /* TSHRAlertCoordinator.m */; };
 		C0DEAA052F21000100000005 /* TSHRAlertCoordinatorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DEAA042F21000100000004 /* TSHRAlertCoordinatorTests.m */; };
 		C0DEAB022F21000100000002 /* TSReminderEditorVCTests.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DEAB012F21000100000001 /* TSReminderEditorVCTests.m */; };
+		A90CE10033B2000000000002 /* TSMessageVCTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A90CE10033B2000000000001 /* TSMessageVCTests.m */; };
 		C0DEDC022F21000100000002 /* TSDialEditorStateTests.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DEDC012F21000100000001 /* TSDialEditorStateTests.m */; };
 		C0DEDC042F21000100000004 /* TSDialEditorVideoTests.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DEDC032F21000100000003 /* TSDialEditorVideoTests.m */; };
 		C1490510A6CF2ADA272D7FAE /* TSHsdParentalControlItemVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AD000000000000000000147 /* TSHsdParentalControlItemVC.m */; };
@@ -1115,6 +1116,7 @@
 		C0DEAA032F21000100000003 /* TSHRAlertCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSHRAlertCoordinator.m; sourceTree = "<group>"; };
 		C0DEAA042F21000100000004 /* TSHRAlertCoordinatorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HeartRateAlert/TSHRAlertCoordinatorTests.m; sourceTree = "<group>"; };
 		C0DEAB012F21000100000001 /* TSReminderEditorVCTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Reminder/TSReminderEditorVCTests.m; sourceTree = "<group>"; };
+		A90CE10033B2000000000001 /* TSMessageVCTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Message/TSMessageVCTests.m; sourceTree = "<group>"; };
 		C0DEDC012F21000100000001 /* TSDialEditorStateTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Dial/TSDialEditorStateTests.m; sourceTree = "<group>"; };
 		C0DEDC032F21000100000003 /* TSDialEditorVideoTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Dial/TSDialEditorVideoTests.m; sourceTree = "<group>"; };
 		C0ED151B017A977C89FCD0C6 /* TSAIKitRootIconView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIKitRootIconView.m; sourceTree = "<group>"; };
@@ -2297,6 +2299,7 @@
 				CA6E20261027000100000002 /* TSCameraRemoteControlTests.m */,
 				C0DEAA042F21000100000004 /* TSHRAlertCoordinatorTests.m */,
 				C0DEAB012F21000100000001 /* TSReminderEditorVCTests.m */,
+				A90CE10033B2000000000001 /* TSMessageVCTests.m */,
 				C0DEDC012F21000100000001 /* TSDialEditorStateTests.m */,
 				C0DEDC032F21000100000003 /* TSDialEditorVideoTests.m */,
 				D1A120261022000000000004 /* TSDialEditorTemplateTests.m */,
@@ -2664,7 +2667,6 @@
 				3ED6D5AC18D9050CD9FBFA4B /* Resources */,
 				878515A2084A86BAB39D384A /* Headers */,
 				B32A71A6B47339BC4127C509 /* [CP] Embed Pods Frameworks */,
-				DB1E8EAACD530C21A6FFB9CF /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2696,7 +2698,6 @@
 				6003F588195388D20070C39A /* Resources */,
 				563E0937509F2F3E7710BF4B /* Headers */,
 				106F8A798323D7F4FE60D17C /* [CP] Embed Pods Frameworks */,
-				928540AC8C2260A164CB8051 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2751,7 +2752,6 @@
 				FB389C0787FD54205874DC6A /* Resources */,
 				D55DA5433B98DFF97CAA2CD1 /* Headers */,
 				0D970B66D117C1EBF1B76B23 /* [CP] Embed Pods Frameworks */,
-				F1F12D72758D197B4CF46122 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2992,23 +2992,6 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		928540AC8C2260A164CB8051 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 		B32A71A6B47339BC4127C509 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -3024,40 +3007,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_TitanDemo/Pods-TopStepComKit-Git_TitanDemo-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		DB1E8EAACD530C21A6FFB9CF /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_TitanDemo/Pods-TopStepComKit-Git_TitanDemo-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_TitanDemo/Pods-TopStepComKit-Git_TitanDemo-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_TitanDemo/Pods-TopStepComKit-Git_TitanDemo-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		F1F12D72758D197B4CF46122 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_ReflexDemo/Pods-TopStepComKit-Git_ReflexDemo-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_ReflexDemo/Pods-TopStepComKit-Git_ReflexDemo-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_ReflexDemo/Pods-TopStepComKit-Git_ReflexDemo-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -3695,6 +3644,7 @@
 				CA6E20261027000100000001 /* TSCameraRemoteControlTests.m in Sources */,
 				C0DEAA052F21000100000005 /* TSHRAlertCoordinatorTests.m in Sources */,
 				C0DEAB022F21000100000002 /* TSReminderEditorVCTests.m in Sources */,
+				A90CE10033B2000000000002 /* TSMessageVCTests.m in Sources */,
 				C0DEDC022F21000100000002 /* TSDialEditorStateTests.m in Sources */,
 				C0DEDC042F21000100000004 /* TSDialEditorVideoTests.m in Sources */,
 				D1A120261022000000000005 /* TSDialEditorTemplateTests.m in Sources */,

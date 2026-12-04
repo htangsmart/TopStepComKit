@@ -324,12 +324,14 @@
                                                            action:@selector(ts_showSDKTypeSelection)];
     item.enabled = !self.isSwitchingSDKType;
 #if TS_BUDS_AI_INTEGRATION_AVAILABLE
-    UIBarButtonItem *aiItem = [[UIBarButtonItem alloc] initWithTitle:@"AI 配置"
-        style:UIBarButtonItemStylePlain target:self action:@selector(showProviderSetup)];
-    self.navigationItem.rightBarButtonItems = @[item, aiItem];
-#else
-    self.navigationItem.rightBarButtonItem = item;
+    if (self.currentSDKType == eTSSDKTypeBuds && !self.isSwitchingSDKType) {
+        UIBarButtonItem *aiItem = [[UIBarButtonItem alloc] initWithTitle:@"AI 配置"
+            style:UIBarButtonItemStylePlain target:self action:@selector(showProviderSetup)];
+        self.navigationItem.rightBarButtonItems = @[item, aiItem];
+        return;
+    }
 #endif
+    self.navigationItem.rightBarButtonItems = @[item];
 }
 
 // 在 BLE 连接之前配置原生连接与 Context 共用的参数。

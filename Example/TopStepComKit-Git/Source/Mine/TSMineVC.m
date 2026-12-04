@@ -9,8 +9,6 @@
 #import "TSMineVC.h"
 
 #import <UIKit/UIKit.h>
-#import <TopStepToolKit/NSFileManager+Tool.h>
-#import <TopStepToolKit/TSLibArchive.h>
 
 #import "TSUserInfoVC.h"
 #import "TSMineItemModel.h"

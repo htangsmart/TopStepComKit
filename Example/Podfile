@@ -18,27 +18,26 @@ use_frameworks!
 #  :tag => '0.0.1'
 #}
 #
-TITAN_TOPSTEP_SDK = {
-  :git => 'https://github.com/htangsmart/TopStepComKit.git',
-  :tag => '1.0.0-beta22',
-  :subspecs => ['ComKit', 'AIImp', 'FitAIImp','NpkAIImp','MagicHelper']
-}
-
-pod 'TopStepComKit-Git', TITAN_TOPSTEP_SDK
+#TITAN_TOPSTEP_SDK = {
+#
+#}
+#pod 'TopStepComKit-Git', :git => 'https://github.com/htangsmart/TopStepComKit.git',
+#  :tag => '1.0.0-beta22',
+#  :subspecs => ['ComKit', 'FitCoreImp','MagicHelper']
 #pod 'titan-offline-voice-sdk', :path => '../../TopStepComKit_backup/offline-voice-sdk'
 #pod 'CreekFFmpeg', TITAN_FFMPEG_SDK
 
 
 # local
-#pod 'TopStepComKit',       :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepComKit'
-#pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepInterfaceKit'
-#pod 'TopStepToolKit',      :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepToolKit'
-#pod 'TopStepBudsKit/AI',   :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBudsKit'
-#pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepAIKit', :subspecs => ['AIBuds','AIWoQi']
-#pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepFitKit'
-##  pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepPersimwearKit'
-#pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepNewPlatformKit'
-#pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBleMetaKit'
+pod 'TopStepComKit',       :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepComKit'
+pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepInterfaceKit'
+pod 'TopStepToolKit',      :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepToolKit'
+pod 'TopStepBudsKit/AI',   :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBudsKit'
+pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepAIKit', :subspecs => ['AIBuds','AIWoQi','AIYanJie']
+pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepFitKit'
+#  pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepPersimwearKit'
+pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepNewPlatformKit'
+pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBleMetaKit'
 
 target 'TopStepComKit-Git_Example' do
   target 'TopStepComKit-Git_Tests' do
@@ -57,6 +56,21 @@ fit_compatibility_header = '$(PODS_ROOT)/../BuildCompatibility/TSDialTime+TopSte
 
 # AIBudsAI 预编译库依赖 WCDBSwift 的稳定 Swift ABI 符号。
 post_install do |installer|
+  # 隐藏本地 TopStepAIKit 的 docs 文档引用，保留根目录的 README、LICENSE 和 podspec。
+  aikit_pod_group = installer.pods_project.main_group.find_subpath('Development Pods/TopStepAIKit/Pod')
+  if aikit_pod_group
+    aikit_root = installer.sandbox.pod_dir('TopStepAIKit').realpath
+    navigator = aikit_root.join('scripts/yanjie_xcode_groups.rb')
+    if navigator.file?
+      require navigator.to_s
+      YanJieXcodeGroups.organize(installer.pods_project)
+    end
+    docs_prefix = aikit_root.join('docs').to_s + '/'
+    aikit_pod_group.files.each do |reference|
+      aikit_pod_group.children.delete(reference) if reference.real_path.realpath.to_s.start_with?(docs_prefix)
+    end
+  end
+
   # AFNetworking 4.0.1 直接引用了私有头 <netinet6/in6.h>，iOS 27 SDK 将其视为模块私有头而报错。
   # <netinet/in.h> 已包含其内容，这里在每次 pod install 后移除该行。
   Dir.glob(File.join(installer.sandbox.root, 'AFNetworking', 'AFNetworking', '*.m')).each do |file|

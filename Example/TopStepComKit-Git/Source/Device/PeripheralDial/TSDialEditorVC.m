@@ -10,7 +10,6 @@
 #import <ImageIO/ImageIO.h>
 #import <QuartzCore/QuartzCore.h>
 #import <TopStepComKit/TopStepComKit.h>
-#import <TopStepInterfaceKit/TSDialVideoRequirements.h>
 #import "TSDialEditorState.h"
 #import "TSDialEditorAppearance.h"
 #import "TSDialPreviewView.h"

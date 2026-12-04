@@ -2,8 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-#import <TopStepToolKit/TSLogPrinter.h>
-
 #import "TSDeviceRealtimeLogStore.h"
 
 NSNotificationName const TSDeviceRealtimeLogRecorderDidChangeNotification = @"TSDeviceRealtimeLogRecorderDidChange";

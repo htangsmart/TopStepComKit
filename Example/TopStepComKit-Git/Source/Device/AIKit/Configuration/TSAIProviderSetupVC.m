@@ -5,16 +5,15 @@
 #import <TopStepAIKit/TSAIWoQiConfiguration.h>
 
 #import "TSAIProviderSelection.h"
+#import "TSDeviceCoordinator.h"
 
 @interface TSAIProviderSetupVC ()
 // 表单当前编辑的设备项目号。
 @property (nonatomic, copy, nullable) NSString *projectIdentifier;
 // 显示并切换当前项目。
 @property (nonatomic, strong) UIButton *projectButton;
-// 三种已接入的配置；不为尚未确认 SDK 的方案创建空 Provider。
+// 离线时可选择要填写的凭证，当前连接的项目由设备确定方案。
 @property (nonatomic, strong) UISegmentedControl *providerControl;
-// 只有取得文档或真机证据后才勾选；不由供应商或设备名称推断格式。
-@property (nonatomic, strong) UISwitch *verifiedPCMSwitch;
 @property (nonatomic, strong) UIScrollView *formScrollView;
 @property (nonatomic, strong) UIStackView *formStack;
 @property (nonatomic, strong) NSMutableDictionary<NSString *, UITextField *> *fields;
@@ -62,7 +61,7 @@
     ]];
     UILabel *descriptionLabel = [[UILabel alloc] init];
     descriptionLabel.numberOfLines = 0;
-    descriptionLabel.text = @"按设备项目号保存 AI 配置。更换建连参数后需重连设备。";
+    descriptionLabel.text = @"AI 方案由连接的设备上报。按项目号填写对应方案的凭证，更换建连参数后需重连设备。";
     [self.formStack addArrangedSubview:descriptionLabel];
     self.projectButton = [UIButton buttonWithType:UIButtonTypeSystem];
     [self.projectButton setTitle:@"选择项目号" forState:UIControlStateNormal];
@@ -70,7 +69,11 @@
     [self.projectButton.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     [self.projectButton addTarget:self action:@selector(chooseProject) forControlEvents:UIControlEventTouchUpInside];
     [self.formStack addArrangedSubview:self.projectButton];
-    self.providerControl = [[UISegmentedControl alloc] initWithItems:@[@"火山", @"MLT", @"WoQi"]];
+    NSMutableArray<NSString *> *titles = [@[@"火山", @"MLT", @"WoQi"] mutableCopy];
+#if TS_YANJIE_AI_AVAILABLE
+    [titles addObject:@"岩界"];
+#endif
+    self.providerControl = [[UISegmentedControl alloc] initWithItems:titles];
     self.providerControl.selectedSegmentIndex = 0;
     [self.providerControl addTarget:self action:@selector(updateVisibleFields) forControlEvents:UIControlEventValueChanged];
     [self.formStack addArrangedSubview:self.providerControl];
@@ -94,20 +97,14 @@
     bundleLabel.numberOfLines = 0;
     bundleLabel.text = [NSString stringWithFormat:@"Bundle ID：%@", NSBundle.mainBundle.bundleIdentifier];
     [self.formStack addArrangedSubview:bundleLabel];
-    UILabel *pcmLabel = [[UILabel alloc] init];
-    pcmLabel.numberOfLines = 0;
-    pcmLabel.text = @"仅在已核实 PCM 为 16 kHz / 单声道 / signed 16-bit little-endian，且停止后无旧请求尾包进入下一请求时开启。当前暂无这些协议依据，请保持关闭；SCO 独立判定。";
-    [self.formStack addArrangedSubview:pcmLabel];
-    self.verifiedPCMSwitch = [[UISwitch alloc] init];
-    self.verifiedPCMSwitch.accessibilityLabel = @"已核实原生 PCM 格式";
-    [self.formStack addArrangedSubview:self.verifiedPCMSwitch];
-    [self updateVisibleFields];
     NSString *projectIdentifier = [TSAIProviderSelection currentBudsConnectionProjectIdentifier];
     if (projectIdentifier.length == 0) {
         projectIdentifier = [TSAIProviderSelection lastSavedProjectIdentifier];
     }
     if (projectIdentifier.length > 0) {
         [self loadProjectIdentifier:projectIdentifier];
+    } else {
+        [self updateVisibleFields];
     }
 }
 
@@ -190,8 +187,8 @@
     [self.projectButton setTitle:projectTitle forState:UIControlStateNormal];
     if (!keepDraft) {
         [self loadSelection:selection];
-        [self updateVisibleFields];
     }
+    [self updateVisibleFields];
 }
 
 // 原样回填指定项目的配置，密钥控件保持安全输入。
@@ -201,7 +198,6 @@
     }
     self.providerControl.selectedSegmentIndex = 0;
     self.stagingSwitch.on = NO;
-    self.verifiedPCMSwitch.on = selection.chatPCMFormat == TSBudsAIChatPCMFormatSigned16LittleEndianMono16kHz;
     if (selection.providerType == TSAIProviderTypeAIWoQi) {
         self.providerControl.selectedSegmentIndex = 2;
         TSAIWoQiConfiguration *configuration = (id)selection.providerConfiguration;
@@ -215,13 +211,37 @@
         self.fields[@"environment"].text = configuration.starBurstPPEEnvironment;
         self.fields[@"channel"].text = configuration.mltCloudChannelId;
         self.stagingSwitch.on = configuration.mltCloudStagingEnvironment;
+#if TS_YANJIE_AI_AVAILABLE
+    } else if (selection.providerType == TSAIProviderTypeAIYanJie) {
+        self.providerControl.selectedSegmentIndex = 3;
+#endif
     }
 }
 
 // 切换方案只改变表单，不切换已激活 Context。
 - (void)updateVisibleFields {
     [self dismissKeyboard];
+    TSDeviceConnectionSnapshot *snapshot = TSDeviceCoordinator.sharedInstance.snapshot;
+    NSString *connectedProject = [TSAIProviderSelection currentBudsConnectionProjectIdentifier];
+    BOOL editingConnectedProject = snapshot.isReady && snapshot.activeSDKType == eTSSDKTypeBuds &&
+        (self.projectIdentifier.length == 0 || [self.projectIdentifier isEqualToString:connectedProject]);
+    self.providerControl.enabled = !editingConnectedProject;
+    if (editingConnectedProject) {
+        switch (snapshot.peripheral.capability.aiAbility.preferredAIVendor) {
+            case TSAIVendorStarBurst: self.providerControl.selectedSegmentIndex = 0; break;
+            case TSAIVendorMltCloud: self.providerControl.selectedSegmentIndex = 1; break;
+            case TSAIVendorWoQi: self.providerControl.selectedSegmentIndex = 2; break;
+#if TS_YANJIE_AI_AVAILABLE
+            case TSAIVendorXKSmart: self.providerControl.selectedSegmentIndex = 3; break;
+#endif
+            default: self.providerControl.selectedSegmentIndex = UISegmentedControlNoSegment; break;
+        }
+    }
     NSInteger selected = self.providerControl.selectedSegmentIndex;
+    self.navigationItem.rightBarButtonItem.enabled = selected != UISegmentedControlNoSegment;
+    if (selected == UISegmentedControlNoSegment) {
+        self.navigationItem.prompt = @"当前设备未上报 Demo 可用的 AI 方案";
+    }
     for (NSString *key in @[@"authSDK", @"product", @"environment"]) { self.fields[key].hidden = selected != 0; }
     self.fields[@"channel"].hidden = selected != 1;
     self.stagingRow.hidden = selected != 1;
@@ -236,14 +256,16 @@
         return;
     }
     [self dismissKeyboard];
-    TSAIProviderType type = TSAIProviderTypeAIBuds;
-    id<NSCopying> configuration;
+    TSAIProviderSelection *selection;
     if (self.providerControl.selectedSegmentIndex == 2) {
         TSAIWoQiConfiguration *woqi = [[TSAIWoQiConfiguration alloc] init];
         woqi.appKey = self.fields[@"appKey"].text ?: @"";
         woqi.appSecret = self.fields[@"appSecret"].text ?: @"";
-        configuration = woqi;
-        type = TSAIProviderTypeAIWoQi;
+        selection = [[TSAIProviderSelection alloc] initWithProviderType:TSAIProviderTypeAIWoQi configuration:woqi];
+#if TS_YANJIE_AI_AVAILABLE
+    } else if (self.providerControl.selectedSegmentIndex == 3) {
+        selection = [TSAIProviderSelection yanJieSelection];
+#endif
     } else {
         BOOL isCloud = self.providerControl.selectedSegmentIndex == 1;
         TSAIBudsConfiguration *aibuds = [TSAIBudsConfiguration configurationWithPreferredVendor:
@@ -260,12 +282,8 @@
             NSString *environment = self.fields[@"environment"].text;
             aibuds.starBurstPPEEnvironment = environment.length > 0 ? environment : nil;
         }
-        configuration = aibuds;
+        selection = [[TSAIProviderSelection alloc] initWithProviderType:TSAIProviderTypeAIBuds configuration:aibuds];
     }
-    TSBudsAIChatPCMFormat format = self.verifiedPCMSwitch.on
-        ? TSBudsAIChatPCMFormatSigned16LittleEndianMono16kHz : TSBudsAIChatPCMFormatUnknown;
-    TSAIProviderSelection *selection = [[TSAIProviderSelection alloc] initWithProviderType:type
-        configuration:configuration chatPCMFormat:format];
     NSError *error = nil;
     TSAIProviderSelectionSaveResult result = [TSAIProviderSelection saveSelection:selection
         forProjectIdentifier:self.projectIdentifier error:&error];

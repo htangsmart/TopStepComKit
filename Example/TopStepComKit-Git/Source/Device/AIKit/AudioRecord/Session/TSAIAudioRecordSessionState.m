@@ -203,11 +203,13 @@
  */
 - (BOOL)markAudioStreamFinishedWithReason:(TSAudioRecordStopReason)reason
                                 generation:(NSUInteger)generation {
-    if (![self matchesGeneration:generation] || ![self isActive]) {
+    if (![self matchesGeneration:generation] || ![self isActive] || self.hasAudioStreamFinished) {
         return NO;
     }
     self.hasAudioStreamFinished = YES;
-    self.stopReason = reason;
+    if (self.stopReason != TSAudioRecordStopReasonInterrupted || reason != TSAudioRecordStopReasonUserInitiated) {
+        self.stopReason = reason;
+    }
     [self settlePause];
     [self markEndDateIfNeeded];
     return YES;
@@ -217,7 +219,7 @@
  * 标记语义 Finish 已到达
  */
 - (BOOL)markSessionFinishedForGeneration:(NSUInteger)generation {
-    if (![self matchesGeneration:generation] || ![self isActive]) {
+    if (![self matchesGeneration:generation] || ![self isActive] || self.hasSessionFinished) {
         return NO;
     }
     [self settlePause];

@@ -189,6 +189,27 @@ NSString * const TSAIAudioRecordHistoryChangedIdentifierUserInfoKey = @"TSAIAudi
               description:@"录音名称不能为空"];
         return nil;
     }
+    return [self updateFields:@{@"title": trimmedTitle} forRecording:recordIdentifier error:error];
+}
+
+/** 已保存的音频只写一次，后到的报告仅更新原记录的结果。 */
+- (BOOL)updateSavedResult:(TSAIAudioRecordDraft *)draft error:(NSError **)error {
+    NSDictionary *metadata = [draft dictionaryRepresentation];
+    NSArray *keys = @[@"transcripts", @"events", @"reportRevision", @"transcriptIncomplete", @"captureInterrupted",
+                      @"stopReason", @"runtimeError", @"isIncomplete", @"hadNetworkDisconnection", @"isOfflineRecording"];
+    NSDictionary *changes = [metadata dictionaryWithValuesForKeys:keys];
+    return [self updateFields:changes forRecording:draft.recordIdentifier error:error] != nil;
+}
+
+/** 合并更新以保留同时发生的重命名；已经删除的历史记录不重建。 */
+- (NSDictionary *)updateFields:(NSDictionary *)changes forRecording:(NSString *)recordIdentifier error:(NSError **)error {
+    @synchronized (TSAIAudioRecordDraftStore.class) {
+        return [self writeFields:changes forRecording:recordIdentifier error:error];
+    }
+}
+
+/** 在存储锁内读取并原子更新同一份元数据。 */
+- (NSDictionary *)writeFields:(NSDictionary *)changes forRecording:(NSString *)recordIdentifier error:(NSError **)error {
     NSURL *recordingDirectory = [self recordingDirectoryForIdentifier:recordIdentifier error:error];
     if (!recordingDirectory) {
         return nil;
@@ -204,8 +225,12 @@ NSString * const TSAIAudioRecordHistoryChangedIdentifierUserInfoKey = @"TSAIAudi
               description:@"录音元数据不存在或已损坏"];
         return nil;
     }
+    if (changes[@"reportRevision"] &&
+        [changes[@"reportRevision"] unsignedIntegerValue] < [metadata[@"reportRevision"] unsignedIntegerValue]) {
+        return metadata;
+    }
     NSMutableDictionary<NSString *, id> *updatedMetadata = [metadata mutableCopy];
-    updatedMetadata[@"title"] = trimmedTitle;
+    [updatedMetadata addEntriesFromDictionary:changes];
     NSError *serializationError = nil;
     NSData *updatedData = [NSJSONSerialization dataWithJSONObject:updatedMetadata
                                                           options:NSJSONWritingPrettyPrinted
@@ -214,7 +239,7 @@ NSString * const TSAIAudioRecordHistoryChangedIdentifierUserInfoKey = @"TSAIAudi
     if (updatedData == nil ||
         ![updatedData writeToURL:metadataURL options:NSDataWritingAtomic error:&writeError]) {
         [self assignError:error
-                     code:TSAIAudioRecordDemoErrorCodeRenameFailed
+                     code:(changes[@"title"] ? TSAIAudioRecordDemoErrorCodeRenameFailed : TSAIAudioRecordDemoErrorCodeWriteMetadataFailed)
               description:(serializationError ?: writeError).localizedDescription ?: @"写入录音元数据失败"];
         return nil;
     }

@@ -442,6 +442,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
         }
     }
 
+    TSAIAudioRecordDraft *sessionDraft = self.currentDraft;
     __weak typeof(self) weakSelf = self;
     [self.audioRecord startAIAudioRecordingWithConfig:effectiveConfig
                                       startCompletion:^(BOOL success, NSError *error) {
@@ -458,11 +459,11 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
         }];
     } didReceiveSessionResult:^(TSAIAudioRecordSessionResult *result) {
         [weakSelf performOnMainThread:^{
-            [weakSelf handleSessionResult:result generation:generation];
+            [weakSelf handleSessionResult:result draft:sessionDraft generation:generation];
         }];
     } finishHandler:^(TSAudioRecordStopReason stopReason, NSError *error) {
         [weakSelf performOnMainThread:^{
-            [weakSelf handleAudioFinishWithReason:stopReason error:error generation:generation];
+            [weakSelf handleAudioFinishWithReason:stopReason error:error draft:sessionDraft generation:generation];
         }];
     }];
 }
@@ -487,7 +488,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
         self.lastError = error ?: [self errorWithCode:TSAIErrorCodeTaskFailed
                                           description:@"Failed to start AI audio recording."];
         self.currentDraft.runtimeError = self.lastError;
-        self.currentDraft.isIncomplete = YES;
+        self.currentDraft.captureInterrupted = YES;
         [self.sessionState markFailedForGeneration:generation];
         [self postSessionDidChangeWithAudioLevel:nil];
         [self postCompletionNotification];
@@ -596,11 +597,11 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
             if (generation != weakSelf.sessionState.generation) {
                 return;
             }
-            if (!success) {
+            if (!success && !weakSelf.sessionState.hasAudioStreamFinished) {
                 weakSelf.lastError = error ?: [weakSelf errorWithCode:TSAIErrorCodeTaskFailed
                                                              description:@"Failed to stop AI audio recording."];
                 weakSelf.currentDraft.runtimeError = weakSelf.lastError;
-                weakSelf.currentDraft.isIncomplete = YES;
+                weakSelf.currentDraft.captureInterrupted = YES;
             }
             [weakSelf.sessionState markFinalizingForGeneration:generation];
             [weakSelf postSessionDidChangeWithAudioLevel:nil];
@@ -612,14 +613,19 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
 /** 处理中断并进入结果收尾 */
 - (void)handleInterruption:(TSAIAudioRecordInterruptReason)reason {
     NSUInteger generation = self.sessionState.generation;
+    if (self.sessionState.hasAudioStreamFinished) { return; }
+    TSAIAudioRecordSessionPhase phase = self.sessionState.phase;
+    BOOL stopPending = phase == TSAIAudioRecordSessionPhaseStopping || phase == TSAIAudioRecordSessionPhaseFinalizing ||
+        phase == TSAIAudioRecordSessionPhaseInterrupted;
     if (![self.sessionState markInterruptedWithReason:reason generation:generation]) {
         return;
     }
     self.headsetRecovering = NO;
     [self captureSessionEndDateIfNeeded];
-    self.currentDraft.isIncomplete = YES;
+    self.currentDraft.captureInterrupted = YES;
+    self.currentDraft.stopReason = TSAudioRecordStopReasonInterrupted;
     [self postSessionDidChangeWithAudioLevel:nil];
-    [self performStopCommandForGeneration:generation];
+    if (!stopPending) { [self performStopCommandForGeneration:generation]; }
 }
 
 /** 处理 SDK 录音状态辅助信号：中断即收尾，暂停/录音中则同步本地阶段 */
@@ -650,50 +656,90 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
 
 /** 合并一条语义结果 */
 - (void)handleSessionResult:(TSAIAudioRecordSessionResult *)result
+                      draft:(TSAIAudioRecordDraft *)draft
                  generation:(NSUInteger)generation {
-    if (!result || generation != self.sessionState.generation ||
-        ![self.sessionState isActive]) {
-        return;
+    if (!result) { return; }
+    BOOL current = generation == self.sessionState.generation && self.currentDraft == draft;
+    BOOL savingOrSaved = self.persistingGeneration == generation || !current;
+    BOOL updateHistory = result.type == TSAIAudioRecordSessionResultTypeFinish ||
+        (result.type == TSAIAudioRecordSessionResultTypeTranscript && result.isSentenceFinal) ||
+        (result.type == TSAIAudioRecordSessionResultTypeError && result.isTranscriptionOnly);
+    if (!current && !updateHistory) { return; }
+    [draft applySessionResult:result];
+    if (savingOrSaved && updateHistory) {
+        [self updateSavedOutcomeForDraft:draft];
     }
-    [self.currentDraft applySessionResult:result];
-    if (result.type == TSAIAudioRecordSessionResultTypeError) {
+    if (!current) { return; }
+    if (!result.isTranscriptionOnly && result.type == TSAIAudioRecordSessionResultTypeError) {
         self.lastError = result.error;
-        self.currentDraft.isIncomplete = YES;
     }
     [[NSNotificationCenter defaultCenter]
         postNotificationName:TSAIAudioRecordSessionDidReceiveResultNotification
         object:self
         userInfo:[self notificationUserInfoWithAudioLevel:nil]];
 
-    if (result.type == TSAIAudioRecordSessionResultTypeFinish) {
-        self.headsetRecovering = NO;
-        [self captureSessionEndDateIfNeeded];
-        [self.sessionState markSessionFinishedForGeneration:generation];
-        [self postSessionDidChangeWithAudioLevel:nil];
-        [self persistCurrentDraftForGeneration:generation];
+    if (result.isTranscriptionOnly || savingOrSaved || ![self.sessionState isActive]) {
+        if (result.type == TSAIAudioRecordSessionResultTypeFinish) { [self postSessionDidChangeWithAudioLevel:nil]; }
+        return;
     }
+    if (result.type == TSAIAudioRecordSessionResultTypeFinish &&
+        [self.sessionState markSessionFinishedForGeneration:generation]) {
+        self.headsetRecovering = NO;
+        [self postSessionDidChangeWithAudioLevel:nil];
+        if (self.sessionState.hasAudioStreamFinished) {
+            [self persistCurrentDraftForGeneration:generation];
+        } else {
+            [self scheduleFinalResultTimeoutForGeneration:generation];
+        }
+    }
+}
+
+/** 与初次保存共用串行队列，修订只写回发起该回调的录音。 */
+- (void)updateSavedOutcomeForDraft:(TSAIAudioRecordDraft *)draft {
+    TSAIAudioRecordDraft *snapshot = [draft copy];
+    dispatch_async(self.persistenceQueue, ^{
+        NSError *error = nil;
+        if (![self.draftStore updateSavedResult:snapshot error:&error] && error.code != TSAIAudioRecordDemoErrorCodeRecordingNotFound) {
+            TSLog(@"[TSAIAudioRecordSessionCoordinator] 更新录音报告失败：%@", error.localizedDescription);
+        }
+    });
 }
 
 /** 处理底层音频流结束 */
 - (void)handleAudioFinishWithReason:(TSAudioRecordStopReason)stopReason
                               error:(NSError *)error
+                              draft:(TSAIAudioRecordDraft *)draft
                          generation:(NSUInteger)generation {
-    if (![self.sessionState markAudioStreamFinishedWithReason:stopReason
-                                                   generation:generation]) {
+    BOOL current = generation == self.sessionState.generation && draft == self.currentDraft;
+    if (current && self.sessionState.hasAudioStreamFinished) { return; }
+    if (stopReason == TSAudioRecordStopReasonUserInitiated && !error && !draft.runtimeError &&
+        draft.stopReason == TSAudioRecordStopReasonUnknown) {
+        draft.captureInterrupted = NO;
+    }
+    if (!draft.captureInterrupted || stopReason != TSAudioRecordStopReasonUserInitiated) {
+        draft.stopReason = stopReason;
+    }
+    if (error || stopReason == TSAudioRecordStopReasonInterrupted || stopReason == TSAudioRecordStopReasonDeviceError ||
+        stopReason == TSAudioRecordStopReasonDisconnected || stopReason == TSAudioRecordStopReasonStorageFull) {
+        draft.captureInterrupted = YES;
+    }
+    if (error) { draft.runtimeError = error; }
+    if (!current || self.persistingGeneration == generation) {
+        [self updateSavedOutcomeForDraft:draft];
+        if (!current) { return; }
+    }
+    if (![self.sessionState markAudioStreamFinishedWithReason:stopReason generation:generation]) {
+        [self postSessionDidChangeWithAudioLevel:nil];
         return;
     }
     self.headsetRecovering = NO;
     [self stopAppCapture];
     [self captureSessionEndDateIfNeeded];
-    // 耳机拾音由 SDK 采集：耳机拉起失败（1021 / 1022）或宽限期后仍未回来（1023）都经这里带回错误
-    if (error) {
-        self.lastError = error;
-        self.currentDraft.runtimeError = error;
-        self.currentDraft.isIncomplete = YES;
-    }
+    if (error) { self.lastError = error; }
     [self.sessionState markFinalizingForGeneration:generation];
     [self postSessionDidChangeWithAudioLevel:nil];
-    if (self.sessionState.hasSessionFinished) {
+    // 收音已封口且本地有可播放文件即可入历史；无本地 PCM 时等待厂商给出文件。
+    if (self.sessionState.hasSessionFinished || [self.pcmFileWriter finishWriting] != nil) {
         [self persistCurrentDraftForGeneration:generation];
     } else {
         [self scheduleFinalResultTimeoutForGeneration:generation];
@@ -747,12 +793,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
             weakSelf.persistingGeneration == generation) {
             return;
         }
-        weakSelf.currentDraft.isIncomplete = YES;
-        if (!weakSelf.lastError) {
-            weakSelf.lastError = [weakSelf errorWithCode:TSAIErrorCodeTimeout
-                                              description:@"Timed out while waiting for the final recording result."];
-            weakSelf.currentDraft.runtimeError = weakSelf.lastError;
-        }
+        // 草稿在创建时即标记转写待确认，只有语义报告可以修订它。
         [weakSelf persistCurrentDraftForGeneration:generation];
     });
 }
@@ -786,7 +827,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     dispatch_async(self.persistenceQueue, ^{
         NSError *saveError = nil;
         BOOL didSave = [weakSelf.draftStore saveDraft:draftSnapshot error:&saveError];
-        [pcmFileWriter removeTemporaryFile];
+        if (didSave) { [pcmFileWriter removeTemporaryFile]; }
         dispatch_async(dispatch_get_main_queue(), ^{
             if (generation != weakSelf.sessionState.generation) {
                 return;
@@ -797,9 +838,8 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
                 weakSelf.pcmFileWriter = nil;
             }
             if (!didSave) {
-                weakSelf.currentDraft.isIncomplete = YES;
                 weakSelf.lastError = saveError;
-                weakSelf.currentDraft.runtimeError = saveError;
+                weakSelf.currentDraft.saveError = saveError;
             }
             [weakSelf.sessionState markCompletedForGeneration:generation];
             [weakSelf postSessionDidChangeWithAudioLevel:nil];
@@ -810,13 +850,14 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
 
 /** Context 断开时保存不完整草稿 */
 - (void)finishDisconnectedSessionIfNeeded {
-    if (![self.sessionState isActive]) {
+    if (![self.sessionState isActive] || self.sessionState.hasAudioStreamFinished) {
         return;
     }
     NSUInteger generation = self.sessionState.generation;
     self.headsetRecovering = NO;
     [self stopAppCapture];
-    self.currentDraft.isIncomplete = YES;
+    self.currentDraft.captureInterrupted = YES;
+    self.currentDraft.stopReason = TSAudioRecordStopReasonDisconnected;
     self.lastError = [self errorWithCode:TSAIErrorCodeContextInactive
                              description:@"The AI context disconnected during recording."];
     self.currentDraft.runtimeError = self.lastError;
@@ -871,7 +912,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
 
 /** App 采集意外停止时结束当前录音并保留原因 */
 - (void)handleAppCaptureError:(NSError *)error generation:(NSUInteger)generation {
-    if (generation != self.sessionState.generation || ![self.sessionState isActive]) {
+    if (generation != self.sessionState.generation || ![self.sessionState isActive] || self.sessionState.hasAudioStreamFinished) {
         return;
     }
     self.appCapture = nil;

@@ -1,5 +1,5 @@
 #import <Foundation/Foundation.h>
-#import <TopStepInterfaceKit/TSPeripheralLogInterface.h>
+#import <TopStepComKit/TopStepComKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

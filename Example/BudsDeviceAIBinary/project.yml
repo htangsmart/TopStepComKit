@@ -1,0 +1,26 @@
+name: BudsDeviceAIBinary
+options:
+  deploymentTarget:
+    iOS: '15.0'
+  createIntermediateGroups: true
+targets:
+  BudsDeviceAIBinary:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.topstep.example.buds-device-ai
+        CLANG_ENABLE_MODULES: YES
+        CLANG_ENABLE_OBJC_ARC: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Buds Device AI
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: 连接用户指定的耳机，验证设备 AI 桥。
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: '1,2'
+schemes:
+  BudsDeviceAIBinary:
+    build:
+      targets:
+        BudsDeviceAIBinary: all

@@ -7,8 +7,7 @@
 
 #import <XCTest/XCTest.h>
 #import <stdint.h>
-#import <TopStepInterfaceKit/TopStepInterfaceKit.h>
-#import <TopStepToolKit/TopStepToolKit.h>
+@import TopStepComKit;
 
 #import "../../TopStepComKit-Git/Source/Device/GamePush/TSGamePushVC.h"
 #import "../../TopStepComKit-Git/Source/Ble/TSDeviceCoordinator.h"

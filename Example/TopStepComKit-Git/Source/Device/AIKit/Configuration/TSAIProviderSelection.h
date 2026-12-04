@@ -2,7 +2,7 @@
 #if TS_BUDS_AI_INTEGRATION_AVAILABLE
 #import <Foundation/Foundation.h>
 #import <TopStepAIKit/TSAIContextConfiguration.h>
-#import <TopStepBudsKit/TSBudsAIDeviceBridge.h>
+#import <TopStepInterfaceKit/TSAIVendor.h>
 
 @class TSPeripheralConnectParam;
 
@@ -36,8 +36,6 @@ typedef NS_ENUM(NSInteger, TSAIProviderSelectionSaveResult) {
 @interface TSAIProviderSelection : NSObject
 /** @brief Selected provider @chinese 所选 Provider */
 @property (nonatomic, assign, readonly) TSAIProviderType providerType;
-/** @brief Verified PCM contract; Unknown by default @chinese 已核实的 PCM 契约，默认 Unknown */
-@property (nonatomic, assign, readonly) TSBudsAIChatPCMFormat chatPCMFormat;
 /** @brief Configuration revision, without credentials @chinese 不含凭证的配置版本标识 */
 @property (nonatomic, copy, readonly) NSString *revisionIdentifier;
 /** @brief Independent copy of provider configuration @chinese Provider 配置的独立副本 */
@@ -51,16 +49,14 @@ typedef NS_ENUM(NSInteger, TSAIProviderSelectionSaveResult) {
  * @return EN: Independent selection. CN: 独立配置。
  */
 - (instancetype)initWithProviderType:(TSAIProviderType)type configuration:(id<NSCopying>)configuration;
+#if TS_YANJIE_AI_AVAILABLE
 /**
- * @brief Freeze provider settings and a verified native PCM contract
- * @chinese 冻结供应商配置与已核实的原生 PCM 契约
- * @param type EN: Provider product. CN: Provider 产品。
- * @param configuration EN: Provider settings. CN: Provider 配置。
- * @param format EN: Verified format, or Unknown without evidence. CN: 有依据的格式，无依据为 Unknown。
- * @return EN: Immutable selection. CN: 不可变配置。
+ * @brief Create the configuration for a device reporting XKSmart
+ * @chinese 为上报 XKSmart 的设备创建岩界配置，MAC 由当前设备桥提供
+ * @return EN: YanJie selection. CN: 岩界方案配置。
  */
-- (instancetype)initWithProviderType:(TSAIProviderType)type configuration:(id<NSCopying>)configuration
-                      chatPCMFormat:(TSBudsAIChatPCMFormat)format;
++ (instancetype)yanJieSelection;
+#endif
 /** @brief Current session selection, nil until configured @chinese 本次运行的配置，未设置时为 nil
  * @return EN: Current immutable selection. CN: 当前不可变配置。
  */
@@ -155,15 +151,17 @@ typedef NS_ENUM(NSInteger, TSAIProviderSelectionSaveResult) {
  * @param projectIdentifier
  * EN: Reported device project, or nil when unavailable.
  * CN: 设备上报的项目号，尚未取得时为 nil。
+ * @param vendor EN: Preferred AI vendor reported by the connected device. CN: 当前设备上报的首选 AI 方案商。
  *
  * @return
  * EN: The confirmed project, or the project chosen before connecting when unavailable.
  * CN: 已确认的项目号，未上报时返回建连前选定的项目号。
  */
-+ (nullable NSString *)finishBudsConnectionForProjectIdentifier:(nullable NSString *)projectIdentifier;
++ (nullable NSString *)finishBudsConnectionForProjectIdentifier:(nullable NSString *)projectIdentifier
+                                               preferredVendor:(TSAIVendor)vendor;
 
-/** @brief Create the Buds platform Context configuration @chinese 创建 Buds 平台 Context 配置
- * @return EN: Provider-independent platform configuration. CN: 平台与 Provider 独立的配置。
+/** @brief Create the AIKit service configuration @chinese 创建 AIKit 服务配置
+ * @return EN: Configuration for the selected provider. CN: 当前选定的 Provider 配置。
  */
 - (TSAIContextConfiguration *)contextConfiguration;
 /**

@@ -8,7 +8,6 @@
 
 #import "TSWeatherVC.h"
 #import <TopStepComKit/TopStepComKit.h>
-#import <TopStepToolKit/TopStepToolKit.h>
 #import "TSHourlyWeatherEditVC.h"
 #import "TSDailyWeatherEditVC.h"
 

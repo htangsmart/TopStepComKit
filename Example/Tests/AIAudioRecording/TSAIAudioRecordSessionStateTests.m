@@ -67,6 +67,8 @@
                                                  generation:generation]);
 
     XCTAssertTrue(state.hasAudioStreamFinished);
+    XCTAssertFalse([state markAudioStreamFinishedWithReason:TSAudioRecordStopReasonDisconnected generation:generation]);
+    XCTAssertEqual(state.stopReason, TSAudioRecordStopReasonUserInitiated);
     XCTAssertFalse(state.hasSessionFinished);
     XCTAssertTrue([state markSessionFinishedForGeneration:generation]);
     XCTAssertTrue(state.hasSessionFinished);

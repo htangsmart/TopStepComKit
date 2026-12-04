@@ -8,7 +8,6 @@
 #import <UIKit/UIKit.h>
 #import <UserNotifications/UserNotifications.h>
 #import <TopStepComKit/TopStepComKit.h>
-#import <TopStepToolKit/TopStepToolKit.h>
 
 #import "TSDeviceCoordinator.h"
 

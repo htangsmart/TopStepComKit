@@ -3,14 +3,17 @@
 
 #import <Security/Security.h>
 
-#import <TopStepAIKit/TSAIBudsManager.h>
-#import <TopStepAIKit/TSAIWoQiConfiguration.h>
-#import <TopStepAIKit/TSAIDeviceBridgeRegistry.h>
-#import <TopStepInterfaceKit/TSPeripheralConnectParam.h>
+@import TopStepComKit;
+@import TopStepAIKit;
+
 #import "TSDeviceCoordinator.h"
 
 NSNotificationName const TSAIProviderSelectionDidChangeNotification = @"TSAIProviderSelectionDidChangeNotification";
 static NSErrorDomain const TSAIProviderSelectionErrorDomain = @"TSAIProviderSelectionErrorDomain";
+#if TS_YANJIE_AI_AVAILABLE
+// 岩界联调使用的 AK。
+static NSString * const kTSYanJieDemoAccessKey = @"1883ef91b27a11f18f80e90abe391771";
+#endif
 static NSString * const kTSAIProjectKeychainService = @"com.topstep.demo.buds-ai.project";
 static NSString * const kTSAILastSavedProjectIdentifierKey = @"TSAILastSavedProjectIdentifier";
 // 离线保存的项目用于尚未上报项目号的首次连接。
@@ -18,8 +21,6 @@ static NSString *TSAIPreselectedProjectIdentifier;
 // 项目号与原生参数随建连确定，独立于运行中的 AI 配置。
 static NSString *TSAIBudsConnectionProjectIdentifier;
 static TSAIProviderSelection *TSAIBudsConnectionSelection;
-// 可在本次建连就绪后使用的配置，允许在连接准备期间更新。
-static TSAIProviderSelection *TSAIBudsSelectionOnReady;
 static TSAIProviderSelection *TSAICurrentProviderSelection;
 
 typedef NS_ENUM(NSInteger, TSAIProviderSelectionErrorCode) {
@@ -42,15 +43,8 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
 
 // 创建配置快照，版本标识不包含参数内容。
 - (instancetype)initWithProviderType:(TSAIProviderType)type configuration:(id<NSCopying>)configuration {
-    return [self initWithProviderType:type configuration:configuration chatPCMFormat:TSBudsAIChatPCMFormatUnknown];
-}
-
-// 格式只用于声明契约，不检测或转换输入 PCM。
-- (instancetype)initWithProviderType:(TSAIProviderType)type configuration:(id<NSCopying>)configuration
-                      chatPCMFormat:(TSBudsAIChatPCMFormat)format {
     self = [super init];
     if (self) {
-        _chatPCMFormat = format;
         _providerType = type;
         _providerConfiguration = [configuration copyWithZone:NULL];
         _revisionIdentifier = NSUUID.UUID.UUIDString;
@@ -59,6 +53,18 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
 }
 
 #pragma mark - 公开方法
+
+#if TS_YANJIE_AI_AVAILABLE
+// 联调启用已安装的 SDK 模块，云历史单独需要业务后台凭证。
++ (instancetype)yanJieSelection {
+    TSAIYanJieConfiguration *configuration = [[TSAIYanJieConfiguration alloc] init];
+    configuration.accessKey = kTSYanJieDemoAccessKey;
+    NSMutableSet *modules = [[TSAIYanJieConfiguration installedModuleTypes] mutableCopy];
+    [modules removeObject:@(TSAIYanJieModuleTypeCloudHistory)];
+    configuration.enabledModules = modules;
+    return [[self alloc] initWithProviderType:TSAIProviderTypeAIYanJie configuration:configuration];
+}
+#endif
 
 // Demo 的配置读写由主队列串行执行。
 + (instancetype)currentSelection {
@@ -122,6 +128,15 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
         return TSAIProviderSelectionSaveResultFailed;
     }
     NSError *validationError = [selection validationError];
+    TSDeviceConnectionSnapshot *snapshot = TSDeviceCoordinator.sharedInstance.snapshot;
+    NSString *connectedProject = [self currentBudsConnectionProjectIdentifier];
+    BOOL isConnectedProject = [projectIdentifier isEqualToString:connectedProject];
+    if (!validationError && snapshot.isReady && isConnectedProject &&
+        ![selection matchesReportedVendor:snapshot.peripheral.capability.aiAbility.preferredAIVendor]) {
+        validationError = [NSError errorWithDomain:TSAIProviderSelectionErrorDomain
+            code:TSAIProviderSelectionErrorCodeInvalidConfiguration
+            userInfo:@{NSLocalizedDescriptionKey: @"请填写当前设备上报的 AI 方案所需的参数"}];
+    }
     if (selection == nil || validationError != nil) {
         if (error) { *error = validationError ?: [self invalidConfigurationError]; }
         return TSAIProviderSelectionSaveResultFailed;
@@ -134,20 +149,17 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
     }
     [NSUserDefaults.standardUserDefaults setObject:projectIdentifier forKey:kTSAILastSavedProjectIdentifierKey];
 
-    TSDeviceConnectionSnapshot *snapshot = TSDeviceCoordinator.sharedInstance.snapshot;
     if (snapshot.activeSDKType != eTSSDKTypeBuds || snapshot.connectionState == eTSBleStateDisconnected) {
         TSAIPreselectedProjectIdentifier = projectIdentifier;
         return TSAIProviderSelectionSaveResultSaved;
     }
-    NSString *connectedProject = [self currentBudsConnectionProjectIdentifier];
-    if (![projectIdentifier isEqualToString:connectedProject]) {
+    if (!isConnectedProject) {
         return TSAIProviderSelectionSaveResultSaved;
     }
-    if (selection.providerType != TSAIProviderTypeAIWoQi && ![selection matchesBudsConnectionSelection]) {
+    if (selection.providerType == TSAIProviderTypeAIBuds && ![selection matchesBudsConnectionSelection]) {
         return TSAIProviderSelectionSaveResultRequiresReconnect;
     }
     TSAIBudsConnectionProjectIdentifier = connectedProject;
-    TSAIBudsSelectionOnReady = selection;
     if (snapshot.isReady) {
         [self publishSelection:selection];
         [[NSNotificationCenter defaultCenter] postNotificationName:TSAIProviderSelectionDidChangeNotification object:nil];
@@ -174,29 +186,35 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
     if (error) {
         return error;
     }
-    TSAIBudsConnectionProjectIdentifier = targetProject;
     TSAIBudsConnectionSelection = selection.providerType == TSAIProviderTypeAIBuds ? selection : nil;
-    TSAIBudsSelectionOnReady = selection;
+    [self publishSelection:nil];
+    TSAIBudsConnectionProjectIdentifier = targetProject;
     return nil;
 }
 
-// 设备上报的项目号优先，丢弃与实际项目不符的运行配置。
-+ (NSString *)finishBudsConnectionForProjectIdentifier:(NSString *)projectIdentifier {
+// 按实际连接的项目读取凭证，由设备上报的方案决定是否激活。
++ (NSString *)finishBudsConnectionForProjectIdentifier:(NSString *)projectIdentifier
+                                      preferredVendor:(TSAIVendor)vendor {
     NSString *reportedProject = [projectIdentifier
         stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    if (reportedProject.length > 0 && ![reportedProject isEqualToString:TSAIBudsConnectionProjectIdentifier]) {
+    if (reportedProject.length > 0) {
         TSAIBudsConnectionProjectIdentifier = reportedProject;
-        TSAIBudsSelectionOnReady = nil;
+    }
+    TSAIProviderSelection *saved = TSAIBudsConnectionProjectIdentifier.length > 0
+        ? [self savedSelectionForProjectIdentifier:TSAIBudsConnectionProjectIdentifier error:NULL] : nil;
+    TSAIProviderSelection *selection = [self selectionForReportedVendor:vendor projectSelection:saved];
+    if (selection.providerType == TSAIProviderTypeAIBuds && ![selection matchesBudsConnectionSelection]) {
+        selection = nil;
     }
     TSAIPreselectedProjectIdentifier = nil;
-    [self publishSelection:TSAIBudsSelectionOnReady];
+    [self publishSelection:selection];
     return TSAIBudsConnectionProjectIdentifier;
 }
 
-// Bridge 只按平台注册；Provider 的选择完全来自宿主。
+// 只提供 AI 服务配置，设备桥由宿主在激活时单独传入。
 - (TSAIContextConfiguration *)contextConfiguration {
-    return [TSAIContextConfiguration configurationWithPlatformIdentifier:TSAIPlatformIdentifierBuds
-        providerType:self.providerType providerConfiguration:self.providerConfiguration];
+    return [TSAIContextConfiguration configurationWithProviderType:self.providerType
+                                            providerConfiguration:self.providerConfiguration];
 }
 
 // AIBuds 原生连接插件须在 BLE 连接前准备，WoQi 不参与此原生认证通道。
@@ -228,6 +246,37 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
 
 #pragma mark - 私有方法
 
+// 项目凭证只能用于设备实际支持的方案，区分 AIBuds 的两个厂商。
+- (BOOL)matchesReportedVendor:(TSAIVendor)vendor {
+    switch (vendor) {
+        case TSAIVendorStarBurst:
+        case TSAIVendorMltCloud: {
+            TSAIBudsVendorType expected = vendor == TSAIVendorStarBurst ? TSAIBudsVendorTypeStarBurst : TSAIBudsVendorTypeMltCloud;
+            return self.providerType == TSAIProviderTypeAIBuds &&
+                [(TSAIBudsConfiguration *)_providerConfiguration preferredVendor] == expected;
+        }
+        case TSAIVendorWoQi:
+            return self.providerType == TSAIProviderTypeAIWoQi;
+#if TS_YANJIE_AI_AVAILABLE
+        case TSAIVendorXKSmart:
+            return self.providerType == TSAIProviderTypeAIYanJie;
+#endif
+        default:
+            return NO;
+    }
+}
+
+// 岩界使用内置项目凭证，其余方案使用对应项目已保存的凭证。
++ (nullable instancetype)selectionForReportedVendor:(TSAIVendor)vendor
+                                  projectSelection:(nullable TSAIProviderSelection *)selection {
+#if TS_YANJIE_AI_AVAILABLE
+    if (vendor == TSAIVendorXKSmart) {
+        return [self yanJieSelection];
+    }
+#endif
+    return [selection matchesReportedVendor:vendor] ? selection : nil;
+}
+
 // 每次应用生成新的配置版本，使 Demo 用当前连接重建 AI Context。
 + (void)publishSelection:(nullable TSAIProviderSelection *)selection {
     if (!selection) {
@@ -235,11 +284,7 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
         return;
     }
     TSAICurrentProviderSelection = [[self alloc] initWithProviderType:selection.providerType
-        configuration:selection.providerConfiguration chatPCMFormat:selection.chatPCMFormat];
-    TSBudsAIChatPCMFormat format = selection.chatPCMFormat;
-    [[TSAIDeviceBridgeRegistry sharedRegistry] registerFactory:^id<TSAIDeviceBridge> {
-        return [[TSBudsAIDeviceBridge alloc] initWithChatPCMFormat:format];
-    } forPlatformIdentifier:TSAIPlatformIdentifierBuds];
+        configuration:selection.providerConfiguration];
 }
 
 // 只比较当前方案真正传给 Buds SDK 的建连字段。
@@ -294,8 +339,12 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
 - (NSDictionary *)storageRecord {
     NSMutableDictionary *record = [@{
         @"providerType": @(self.providerType),
-        @"chatPCMFormat": @(self.chatPCMFormat),
     } mutableCopy];
+#if TS_YANJIE_AI_AVAILABLE
+    if (self.providerType == TSAIProviderTypeAIYanJie) {
+        return record;
+    }
+#endif
     if (self.providerType == TSAIProviderTypeAIWoQi) {
         TSAIWoQiConfiguration *configuration = (id)_providerConfiguration;
         record[@"appKey"] = configuration.appKey;
@@ -315,8 +364,12 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
 // 从钥匙串数据重建对应方案，忽略已失效的配置。
 + (instancetype)selectionFromRecord:(NSDictionary *)record {
     NSNumber *providerType = TSAIStoredValue(record, @"providerType", NSNumber.class);
-    NSNumber *chatPCMFormat = TSAIStoredValue(record, @"chatPCMFormat", NSNumber.class);
     TSAIProviderType type = providerType.integerValue;
+#if TS_YANJIE_AI_AVAILABLE
+    if (type == TSAIProviderTypeAIYanJie) {
+        return [self yanJieSelection];
+    }
+#endif
     id<NSCopying> configuration = nil;
     if (type == TSAIProviderTypeAIWoQi) {
         TSAIWoQiConfiguration *woqi = [[TSAIWoQiConfiguration alloc] init];
@@ -334,11 +387,10 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
         buds.mltCloudStagingEnvironment = staging.boolValue;
         configuration = buds;
     }
-    if (!configuration || !chatPCMFormat) {
+    if (!configuration) {
         return nil;
     }
-    TSAIProviderSelection *selection = [[self alloc] initWithProviderType:type
-        configuration:configuration chatPCMFormat:chatPCMFormat.integerValue];
+    TSAIProviderSelection *selection = [[self alloc] initWithProviderType:type configuration:configuration];
     return [selection validationError] ? nil : selection;
 }
 
@@ -350,10 +402,12 @@ static id TSAIStoredValue(NSDictionary *record, NSString *key, Class valueClass)
 
 // 不把不同 Provider 的空配置合并为一个默认方案。
 - (NSError *)validationError {
-    if (self.chatPCMFormat != TSBudsAIChatPCMFormatUnknown &&
-        self.chatPCMFormat != TSBudsAIChatPCMFormatSigned16LittleEndianMono16kHz) {
-        return [self.class invalidConfigurationError];
+#if TS_YANJIE_AI_AVAILABLE
+    if (self.providerType == TSAIProviderTypeAIYanJie &&
+        [(id)_providerConfiguration isKindOfClass:TSAIYanJieConfiguration.class]) {
+        return [(TSAIYanJieConfiguration *)_providerConfiguration validationError];
     }
+#endif
     if (self.providerType == TSAIProviderTypeAIBuds &&
         [(id)self.providerConfiguration isKindOfClass:TSAIBudsConfiguration.class]) {
         TSAIBudsConfiguration *configuration = (id)self.providerConfiguration;

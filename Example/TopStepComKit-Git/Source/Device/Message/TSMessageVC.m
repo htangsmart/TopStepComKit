@@ -7,8 +7,8 @@
 //
 
 #import "TSMessageVC.h"
+#import "TSDeviceCoordinator.h"
 #import "TSMessageSwitchCell.h"
-#import "TSBaseVC.h"
 
 // ─── 消息分组数据结构 ────────────────────────────────────────────────────────
 
@@ -133,13 +133,34 @@
 
 // ─── TSMessageVC ──────────────────────────────────────────────────────────
 
+typedef NS_ENUM(NSUInteger, TSMessagePageState) {
+    TSMessagePageStateLoading,
+    TSMessagePageStateReady,
+    TSMessagePageStateSaving,
+    TSMessagePageStateFailed
+};
+
 @interface TSMessageVC () <UITableViewDataSource, UITableViewDelegate>
 
 @property (nonatomic, strong) UITableView          *tableView;
 @property (nonatomic, strong) TSMessageHeaderView  *headerView;
 @property (nonatomic, strong) UIActivityIndicatorView *loadingView;
-@property (nonatomic, strong) NSArray<TSMessageSection *> *sections;
-@property (nonatomic, assign) BOOL                 isSyncing;
+// 最近一次从设备确认的可见列表
+@property (nonatomic, copy) NSArray<TSMessageSection *> *sections;
+// 当前连接的消息接口和会话代次
+@property (nonatomic, strong) id<TSMessageInterface> messageService;
+@property (nonatomic, assign) NSUInteger connectionGeneration;
+@property (nonatomic, assign) TSSDKType sdkType;
+// 页面重新读取能力或更换连接后，忽略上一轮回调
+@property (nonatomic, assign) NSUInteger sessionVersion;
+// 可编辑的类型集合，未提供独立能力查询的平台使用读取到的类型
+@property (nonatomic, copy) NSSet<NSNumber *> *supportedTypes;
+// 当前读写状态
+@property (nonatomic, assign) TSMessagePageState pageState;
+// 读取期间收到设备变更时，重新读取后再决定是否写入
+@property (nonatomic, assign) BOOL needsFreshRead;
+// 设备确认写入后，等待读回核对的开关
+@property (nonatomic, copy) NSDictionary<NSNumber *, NSNumber *> *changesToConfirm;
 
 @end
 
@@ -153,7 +174,20 @@
     self.view.backgroundColor = TSColor_Background;
 
     [self ts_setupViews];
-    [self ts_fetchFromDevice];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(ts_connectionChanged:)
+                                                 name:TSDeviceConnectionSnapshotDidChangeNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(ts_becameActive:)
+                                                 name:UIApplicationDidBecomeActiveNotification object:nil];
+}
+
+// 每次进入页面时获取当前设备的状态
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self ts_refreshSession];
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 #pragma mark - Setup
@@ -235,6 +269,7 @@
             @(TSMessage_Tira)             : ITEM(@"Tira",              @"cart.badge.plus",            TSColor_Warning,                           @"购物"),
             @(TSMessage_Swiggy)           : ITEM(@"Swiggy",            @"fork.knife.circle.fill",     TSColor_Warning,                           @"购物"),
             @(TSMessage_Zomato)           : ITEM(@"Zomato",            @"fork.knife.circle.fill",     TSColor_Danger,                            @"购物"),
+            @(TSMessage_Dunzo)            : ITEM(@"Dunzo",             @"bag.fill",                   TSColor_Success,                           @"购物"),
             // 出行与支付
             @(TSMessage_Uber)             : ITEM(@"Uber",              @"car.fill",                   RGB(28,28,30),                             @"出行与支付"),
             @(TSMessage_Ola)              : ITEM(@"Ola",               @"car.circle.fill",            RGB(17,139,78),                            @"出行与支付"),
@@ -365,91 +400,237 @@
     _loadingView.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2);
 }
 
-#pragma mark - Fetch
+#pragma mark - Device Session
 
-- (void)ts_fetchFromDevice {
-    [self ts_setLoadingState:YES];
+// 连接变化后立即丢弃旧设备的数据和回调
+- (void)ts_connectionChanged:(NSNotification *)notification {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self ts_connectionChanged:notification]; });
+        return;
+    }
+    TSDeviceConnectionSnapshot *snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
+    if (!snapshot.isReady || !self.messageService || snapshot.connectionGeneration != self.connectionGeneration) {
+        [self ts_refreshSession];
+    }
+}
+
+// 回到前台时补读不支持主动上报的平台
+- (void)ts_becameActive:(NSNotification *)notification {
+    if (self.viewIfLoaded.window) {
+        [self ts_refreshSession];
+    }
+}
+
+// 刷新或重试，同一连接同时只允许一个操作
+- (void)ts_refreshSession {
+    TSDeviceConnectionSnapshot *snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
+    if (snapshot.isReady && self.messageService && snapshot.connectionGeneration == self.connectionGeneration &&
+        (self.pageState == TSMessagePageStateLoading || self.pageState == TSMessagePageStateSaving)) {
+        self.needsFreshRead = YES;
+        return;
+    }
+    id<TSMessageInterface> service = snapshot.isReady ? [TopStepComKit sharedInstance].message : nil;
+    [self ts_startSession:snapshot service:service];
+}
+
+// 只在当前连接上使用同一组能力和启用状态
+- (void)ts_startSession:(TSDeviceConnectionSnapshot *)snapshot service:(id<TSMessageInterface>)service {
+    NSUInteger version = ++_sessionVersion;
+    self.connectionGeneration = snapshot.connectionGeneration;
+    self.sdkType = snapshot.activeSDKType;
+    self.messageService = service;
+    self.sections = nil;
+    self.supportedTypes = nil;
+    self.changesToConfirm = nil;
+    self.needsFreshRead = NO;
+    if (!self.messageService) {
+        [self ts_updateState:TSMessagePageStateFailed];
+        return;
+    }
+    [self ts_updateState:TSMessagePageStateLoading];
     __weak typeof(self) weakSelf = self;
+    if (self.sdkType == eTSSDKTypeFIT) {
+        // Fit 的支持列表只提供类型，其 enable 字段不能作为当前状态。
+        [self.messageService getSupportMessageList:^(NSArray<TSMessageModel *> *models, NSError *error) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                __strong typeof(weakSelf) strongSelf = weakSelf;
+                if (!strongSelf || version != strongSelf.sessionVersion) return;
+                if (error || !models) {
+                    [strongSelf ts_failRead];
+                    return;
+                }
+                NSMutableSet *types = [NSMutableSet set];
+                for (TSMessageModel *model in models) {
+                    if (model.type != TSMessage_Total) [types addObject:@(model.type)];
+                }
+                strongSelf.supportedTypes = types;
+                [strongSelf ts_readSettingsWithChanges:nil];
+            });
+        }];
+        return;
+    }
+    if (self.sdkType == eTSSDKTypeTPB) {
+        // NPK 的能力位描述应用，电话独立存放在 telephony 字段。
+        NSArray *apps = [snapshot.peripheral.capability.messageAbility allSupportedMessageTypes];
+        NSMutableSet *types = [NSMutableSet setWithArray:apps ?: @[]];
+        [types addObject:@(TSMessage_Phone)];
+        self.supportedTypes = types;
+        [self.messageService registerMessageDidChanged:^(NSArray<TSMessageModel *> *models, NSError *error) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                __strong typeof(weakSelf) strongSelf = weakSelf;
+                if (!strongSelf || version != strongSelf.sessionVersion || error || !models.count) return;
+                if (strongSelf.pageState == TSMessagePageStateReady) {
+                    [strongSelf ts_applySettings:models];
+                } else if (strongSelf.pageState == TSMessagePageStateFailed) {
+                    [strongSelf ts_readSettingsWithChanges:nil];
+                } else {
+                    strongSelf.needsFreshRead = YES;
+                }
+            });
+        }];
+    }
+    [self ts_readSettingsWithChanges:nil];
+}
 
-    [[[TopStepComKit sharedInstance] message] getEnabledMessageList:^(NSArray<TSMessageModel *> *notifications, NSError *error) {
+// 读取失败时保留最近确认的画面，禁止操作，提供重试
+- (void)ts_failRead {
+    self.changesToConfirm = nil;
+    [self ts_updateState:TSMessagePageStateFailed];
+    [self ts_showToast:TSLocalizedString(@"general.load_failed") success:NO];
+}
+
+#pragma mark - Device Settings
+
+// 读取完整快照；写入前用最新快照合并用户本次修改
+- (void)ts_readSettingsWithChanges:(NSDictionary<NSNumber *, NSNumber *> *)changes {
+    self.needsFreshRead = NO;
+    [self ts_updateState:changes.count ? TSMessagePageStateSaving : TSMessagePageStateLoading];
+    NSUInteger version = self.sessionVersion;
+    __weak typeof(self) weakSelf = self;
+    [self.messageService getEnabledMessageList:^(NSArray<TSMessageModel *> *models, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            [weakSelf ts_setLoadingState:NO];
-            if (error || notifications.count == 0) {
-                [weakSelf ts_showToast:@"获取失败，请重试" success:NO];
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf || version != strongSelf.sessionVersion) return;
+            if (strongSelf.needsFreshRead) {
+                [strongSelf ts_readSettingsWithChanges:changes];
                 return;
             }
-            [weakSelf ts_buildSectionsFromModels:notifications];
-            [weakSelf.tableView reloadData];
-            [weakSelf ts_refreshMasterSwitch];
+            if (error || !models || (!models.count && strongSelf.sdkType != eTSSDKTypeFIT)) {
+                [strongSelf ts_failRead];
+                return;
+            }
+            if (changes.count) {
+                [strongSelf ts_writeChanges:changes toSettings:models];
+            } else {
+                [strongSelf ts_applySettings:models];
+            }
         });
     }];
 }
 
-#pragma mark - Master Switch
-
-- (void)ts_applyMasterSwitch:(BOOL)isOn {
-    for (TSMessageSection *section in self.sections) {
-        for (TSMessageItem *item in section.items) {
-            item.model.enable = isOn;
-        }
+// 按类型还原最新值，Fit 未返回的受支持类型默认为关闭
+- (NSMutableDictionary<NSNumber *, NSNumber *> *)ts_valuesFromSettings:(NSArray<TSMessageModel *> *)models {
+    NSMutableDictionary *values = [NSMutableDictionary dictionary];
+    for (NSNumber *type in self.supportedTypes) {
+        values[type] = @NO;
     }
-    [self.tableView reloadData];
-    [self ts_syncToDevice];
+    for (TSMessageModel *model in models) {
+        if (model.type != TSMessage_Total) values[@(model.type)] = @(model.isEnable);
+    }
+    return values;
 }
 
-- (void)ts_refreshMasterSwitch {
-    BOOL allOn = YES;
+// 只展示当前设备可编辑的类型，稳定排序，避免 Fit 集合顺序变化导致行跳动
+- (void)ts_applySettings:(NSArray<TSMessageModel *> *)models {
+    NSDictionary *values = [self ts_valuesFromSettings:models];
+    NSArray *types = self.supportedTypes ? self.supportedTypes.allObjects : values.allKeys;
+    NSMutableArray *visibleModels = [NSMutableArray arrayWithCapacity:types.count];
+    for (NSNumber *type in [types sortedArrayUsingSelector:@selector(compare:)]) {
+        [visibleModels addObject:[TSMessageModel modelWithType:type.integerValue enable:[values[type] boolValue]]];
+    }
+    [self ts_buildSectionsFromModels:visibleModels];
+    [self ts_updateState:TSMessagePageStateReady];
+    if (self.changesToConfirm.count) {
+        BOOL matches = YES;
+        for (NSNumber *type in self.changesToConfirm) {
+            if (![values[type] isEqual:self.changesToConfirm[type]]) {
+                matches = NO;
+                break;
+            }
+        }
+        self.changesToConfirm = nil;
+        [self ts_showToast:TSLocalizedString(matches ? @"general.synced" : @"general.set_failed_retry") success:matches];
+    }
+}
+
+// 保留未展示的协议字段，只覆盖被编辑的类型；成功和失败都读回设备确认
+- (void)ts_writeChanges:(NSDictionary<NSNumber *, NSNumber *> *)changes toSettings:(NSArray<TSMessageModel *> *)models {
+    NSMutableDictionary *values = [self ts_valuesFromSettings:models];
+    for (NSNumber *type in changes) {
+        if (!values[type] || (self.supportedTypes && ![self.supportedTypes containsObject:type])) {
+            [self ts_failRead];
+            return;
+        }
+        values[type] = changes[type];
+    }
+    NSMutableArray *payload = [NSMutableArray arrayWithCapacity:values.count];
+    for (NSNumber *type in values) {
+        [payload addObject:[TSMessageModel modelWithType:type.integerValue enable:[values[type] boolValue]]];
+    }
+    NSUInteger version = self.sessionVersion;
+    __weak typeof(self) weakSelf = self;
+    [self.messageService setEnabledMessageList:payload completion:^(BOOL success, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf || version != strongSelf.sessionVersion) return;
+            if (success && !error) {
+                strongSelf.changesToConfirm = changes;
+            } else {
+                [strongSelf ts_showToast:TSLocalizedString(@"general.set_failed_retry") success:NO];
+            }
+            [strongSelf ts_readSettingsWithChanges:nil];
+        });
+    }];
+}
+
+#pragma mark - Switches
+
+// 总开关只改变当前可见的类型
+- (void)ts_applyMasterSwitch:(BOOL)isOn {
+    if (self.pageState != TSMessagePageStateReady || !self.sections.count) return;
+    NSMutableDictionary *changes = [NSMutableDictionary dictionary];
+    for (TSMessageSection *section in self.sections) {
+        for (TSMessageItem *item in section.items) {
+            changes[@(item.model.type)] = @(isOn);
+        }
+    }
+    [self ts_readSettingsWithChanges:changes];
+}
+
+// 所有开关始终显示已确认的值，并与重试入口共享读写状态
+- (void)ts_updateState:(TSMessagePageState)state {
+    self.pageState = state;
+    BOOL editable = state == TSMessagePageStateReady && self.sections.count > 0;
+    BOOL allOn = self.sections.count > 0;
     for (TSMessageSection *section in self.sections) {
         for (TSMessageItem *item in section.items) {
             if (!item.model.isEnable) { allOn = NO; break; }
         }
         if (!allOn) break;
     }
-    [UIView setAnimationsEnabled:NO];
-    _headerView.masterSwitch.on = allOn;
-    [UIView setAnimationsEnabled:YES];
-}
-
-#pragma mark - Sync
-
-- (void)ts_syncToDevice {
-    self.isSyncing = YES;
-    [_headerView setMasterEnabled:NO];
-
-    NSMutableArray<TSMessageModel *> *list = [NSMutableArray array];
-    for (TSMessageSection *section in self.sections) {
-        for (TSMessageItem *item in section.items) {
-            [list addObject:item.model];
-        }
-    }
-
-    __weak typeof(self) weakSelf = self;
-    [[[TopStepComKit sharedInstance] message] setEnabledMessageList:list
-                                                       completion:^(BOOL success, NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            weakSelf.isSyncing = NO;
-            [weakSelf.headerView setMasterEnabled:YES];
-            if (success) {
-                [weakSelf ts_showToast:@"同步成功" success:YES];
-            } else {
-                [weakSelf ts_showToast:@"同步失败，请重试" success:NO];
-            }
-        });
-    }];
-}
-
-#pragma mark - Loading State
-
-- (void)ts_setLoadingState:(BOOL)loading {
-    if (loading) {
-        [_loadingView startAnimating];
-        _tableView.alpha = 0.4;
-        _tableView.userInteractionEnabled = NO;
+    [self.headerView.masterSwitch setOn:allOn animated:NO];
+    [self.headerView setMasterEnabled:editable];
+    self.tableView.userInteractionEnabled = editable;
+    [self.tableView reloadData];
+    BOOL busy = state == TSMessagePageStateLoading || state == TSMessagePageStateSaving;
+    if (busy) {
+        [self.loadingView startAnimating];
     } else {
-        [_loadingView stopAnimating];
-        _tableView.alpha = 1.0;
-        _tableView.userInteractionEnabled = YES;
+        [self.loadingView stopAnimating];
     }
+    self.navigationItem.rightBarButtonItem = busy ? nil :
+        [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemRefresh
+                                                      target:self action:@selector(ts_refreshSession)];
 }
 
 #pragma mark - Toast
@@ -513,14 +694,15 @@
                     iconName:item.iconName
                    iconColor:item.iconColor
                         name:item.name];
-    [cell setEnabled:!self.isSyncing];
+    [cell setEnabled:self.pageState == TSMessagePageStateReady];
 
     __weak typeof(self) weakSelf = self;
-    __weak TSMessageItem *weakItem = item;
+    NSNumber *type = @(item.model.type);
     cell.onSwitchChanged = ^(BOOL isOn) {
-        weakItem.model.enable = isOn;
-        [weakSelf ts_refreshMasterSwitch];
-        [weakSelf ts_syncToDevice];
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (strongSelf.pageState == TSMessagePageStateReady) {
+            [strongSelf ts_readSettingsWithChanges:@{type: @(isOn)}];
+        }
     };
     return cell;
 }

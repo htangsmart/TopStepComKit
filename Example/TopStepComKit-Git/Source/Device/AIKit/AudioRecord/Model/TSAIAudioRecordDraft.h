@@ -108,8 +108,19 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Latest runtime error @chinese 最近一次运行错误 */
 @property (nonatomic, strong, nullable) NSError *runtimeError;
 
-/** @brief Whether the result is incomplete @chinese 结果是否不完整 */
-@property (nonatomic, assign) BOOL isIncomplete;
+/** @brief Reason capture stopped @chinese 音频采集停止原因 */
+@property (nonatomic, assign) TSAudioRecordStopReason stopReason;
+/** @brief Whether capture was interrupted @chinese 音频采集是否中断 */
+@property (nonatomic, assign) BOOL captureInterrupted;
+/** @brief Whether the final transcript is unconfirmed @chinese 转写是否尚未完整确认 */
+@property (nonatomic, assign) BOOL transcriptIncomplete;
+/** @brief Error saving playable audio and metadata @chinese 音频和元数据的保存错误 */
+@property (nonatomic, strong, nullable) NSError *saveError;
+
+/** @brief Display the outcome of a saved recording @chinese 返回已保存录音的结果文案
+ *  @param metadata Saved metadata / 本条历史记录的元数据
+ *  @return Status text / 状态文案 */
++ (NSString *)savedStatusForMetadata:(NSDictionary<NSString *, id> *)metadata;
 
 /** @brief Whether this was offline recording @chinese 是否离线录音 */
 @property (nonatomic, assign) BOOL isOfflineRecording;

@@ -6,6 +6,7 @@
 #import "TSAIAudioRecordHistoryVC.h"
 
 #import "TSAIAudioRecordDetailVC.h"
+#import "TSAIAudioRecordDraft.h"
 #import "TSAIAudioRecordDraftStore.h"
 #import "TSAIAudioRecordGradientView.h"
 
@@ -597,8 +598,7 @@ static const CGFloat kTSAIAudioRecordHistoryRowHeight = 82.0;
     formatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
     formatter.dateFormat = @"yyyy/MM/dd HH:mm:ss";
     self.dateLabel.text = [formatter stringFromDate:[NSDate dateWithTimeIntervalSince1970:timestamp]];
-    BOOL isIncomplete = [metadata[@"isIncomplete"] boolValue];
-    self.statusLabel.text = isIncomplete ? @"录音中断 · 已保存已录内容" : @"已完成转写 · AI 总结可用";
+    self.statusLabel.text = [TSAIAudioRecordDraft savedStatusForMetadata:metadata];
     NSInteger totalSeconds = [metadata[@"durationMilliseconds"] integerValue] / 1000;
     self.durationLabel.text = [NSString stringWithFormat:@"%02ld:%02ld",
                                (long)(totalSeconds / 60),

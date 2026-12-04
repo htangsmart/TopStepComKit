@@ -5,7 +5,7 @@
 
 #import "TSRealtimeDanMuLogView.h"
 
-#import <TopStepToolKit/TopStepToolKit.h>
+#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSDialEditorAppearance.h"
 #import "TSRootVC.h"

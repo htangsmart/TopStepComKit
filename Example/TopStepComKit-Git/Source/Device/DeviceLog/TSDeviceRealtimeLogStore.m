@@ -1,7 +1,6 @@
 #import "TSDeviceRealtimeLogStore.h"
 #import <stdlib.h>
-#import <TopStepToolKit/TSFileStreamWriter.h>
-#import <TopStepToolKit/TSLogPrinter.h>
+#import <TopStepComKit/TopStepComKit.h>
 
 static const unsigned long long TSDeviceRealtimeLogFileLimit = 2 * 1024 * 1024;
 static const unsigned long long TSDeviceRealtimeLogHistoryLimit = 20 * 1024 * 1024;

@@ -5,8 +5,6 @@
 
 #import "TSWorkoutCloudService.h"
 
-#import <TopStepToolKit/TopStepToolKit.h>
-
 static NSString *const kTSWorkoutCloudListURL = @"https://fitcloud.hetangsmart.com/public/sportbin/list";
 static NSString *const kTSWorkoutCloudErrorDomain = @"com.topstep.example.workoutCloud";
 // 云端运动接口所需的硬件信息占位值，接入真实参数后替换此常量

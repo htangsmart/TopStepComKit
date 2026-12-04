@@ -59,8 +59,10 @@ static NSString * const kSectionHeaderID  = @"TSAIKitRootSectionHeaderView";
     [super initData];
     self.title = @"AI Kit";
 #if TS_BUDS_AI_INTEGRATION_AVAILABLE
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Buds AI 配置"
-        style:UIBarButtonItemStylePlain target:self action:@selector(showProviderSetup)];
+    if ([TSDeviceCoordinator sharedInstance].snapshot.activeSDKType == eTSSDKTypeBuds) {
+        self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Buds AI 配置"
+            style:UIBarButtonItemStylePlain target:self action:@selector(showProviderSetup)];
+    }
 #endif
     self.sectionItems = [self buildSectionItems];
 }
@@ -256,19 +258,18 @@ static NSString * const kSectionHeaderID  = @"TSAIKitRootSectionHeaderView";
 
     TSAIContext *context = [TSAIKit sharedInstance].activeContext;
     if (!context) {
-#if TS_BUDS_AI_INTEGRATION_AVAILABLE
-        if ([TSDeviceCoordinator sharedInstance].snapshot.activeSDKType == eTSSDKTypeBuds &&
-            [TSAIProviderSelection currentSelection] == nil) {
-            *titleOut = @"尚未配置 Buds AI";
-            return @"请在右上角 Buds AI 配置中保存当前设备项目的参数，并按保存提示操作。";
-        }
-#endif
         // Context 未激活：绝大多数是公网探测 / 鉴权尚未完成，而不是设备或 SDK 不支持
         TSDeviceConnectionSnapshot *snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
         if (!snapshot.isReady) {
             *titleOut = @"设备未连接";
             return @"请先连接手表，连接完成后 AI 功能会自动初始化";
         }
+#if TS_BUDS_AI_INTEGRATION_AVAILABLE
+        if (snapshot.activeSDKType == eTSSDKTypeBuds && [TSAIProviderSelection currentSelection] == nil) {
+            *titleOut = @"Buds AI 尚未就绪";
+            return @"请在右上角 Buds AI 配置中查看设备上报的方案，并核对该项目的凭证及重连提示。";
+        }
+#endif
         [self retryAIPreparation];
         *titleOut = @"AI 尚未就绪";
         return @"AI 服务仍在初始化（公网探测或鉴权未完成），已自动重试，就绪后会在页面顶部提示你";

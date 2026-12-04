@@ -48,6 +48,8 @@
 @property (nonatomic, strong) NSMutableDictionary<NSNumber *, TSAIAudioRecordDraftTranscriptItem *> *transcriptMap;
 // 当前事件缓存
 @property (nonatomic, strong) NSMutableArray<TSAIAudioRecordEventItem *> *mutableEventItems;
+// 最新聚合报告版本，零表示旧版报告。
+@property (nonatomic, assign) NSUInteger reportRevision;
 
 @end
 
@@ -62,6 +64,7 @@
         _recordIdentifier = NSUUID.UUID.UUIDString;
         _title = @"AI Recording";
         _startDate = [NSDate date];
+        _transcriptIncomplete = YES;
         _transcriptMap = [NSMutableDictionary dictionary];
         _mutableEventItems = [NSMutableArray array];
         _transcriptItems = @[];
@@ -101,8 +104,11 @@
             [self applyEventResult:result];
             break;
         case TSAIAudioRecordSessionResultTypeError:
-            self.runtimeError = result.error;
-            self.isIncomplete = YES;
+            self.transcriptIncomplete = YES;
+            if (!result.isTranscriptionOnly) {
+                self.runtimeError = result.error;
+                self.captureInterrupted = YES;
+            }
             break;
         case TSAIAudioRecordSessionResultTypeFinish:
             [self applyFinishResult:result];
@@ -137,9 +143,20 @@
         @"transcripts": transcripts, @"events": events,
         @"audioRelativePath": self.storedAudioRelativePath ?: @"",
         @"runtimeError": self.runtimeError.localizedDescription ?: @"",
-        @"isIncomplete": @(self.isIncomplete), @"isOfflineRecording": @(self.isOfflineRecording),
+        @"stopReason": @(self.stopReason), @"captureInterrupted": @(self.captureInterrupted),
+        @"transcriptIncomplete": @(self.transcriptIncomplete), @"reportRevision": @(self.reportRevision),
+        @"isIncomplete": @(self.captureInterrupted || self.transcriptIncomplete), @"isOfflineRecording": @(self.isOfflineRecording),
         @"hadNetworkDisconnection": @(self.hadNetworkDisconnection),
     };
+}
+
+/** 历史记录可能只有旧的完整性标记，无法从中判断中断原因。 */
++ (NSString *)savedStatusForMetadata:(NSDictionary<NSString *, id> *)metadata {
+    if (metadata[@"captureInterrupted"] == nil) {
+        return [metadata[@"isIncomplete"] boolValue] ? @"录音已保存 · 完整性未确认" : @"录音已保存";
+    }
+    if ([metadata[@"captureInterrupted"] boolValue]) { return @"录音中断 · 已保存已录内容"; }
+    return [metadata[@"transcriptIncomplete"] boolValue] ? @"录音已保存 · 末尾转写未确认" : @"录音已完成 · 音频已保存";
 }
 
 /** 统计不重复说话人数量 */
@@ -168,7 +185,11 @@
     copy.rawAudioFilePath = self.rawAudioFilePath;
     copy.storedAudioRelativePath = self.storedAudioRelativePath;
     copy.runtimeError = self.runtimeError;
-    copy.isIncomplete = self.isIncomplete;
+    copy.stopReason = self.stopReason;
+    copy.captureInterrupted = self.captureInterrupted;
+    copy.transcriptIncomplete = self.transcriptIncomplete;
+    copy.saveError = self.saveError;
+    copy.reportRevision = self.reportRevision;
     copy.isOfflineRecording = self.isOfflineRecording;
     copy.hadNetworkDisconnection = self.hadNetworkDisconnection;
     return copy;
@@ -205,24 +226,39 @@
 
 /** 合并最终会话报告 */
 - (void)applyFinishResult:(TSAIAudioRecordSessionResult *)result {
-    if (result.transcripts.count > 0 && self.transcriptMap.count == 0) {
+    if (!result.isTranscriptionOnly) {
+        if (result.rawAudioFilePath.length) { self.rawAudioFilePath = result.rawAudioFilePath; }
+        if (self.stopReason == TSAudioRecordStopReasonUnknown && [result respondsToSelector:@selector(stopReason)]) {
+            self.stopReason = [(id)result stopReason];
+        }
+        if (self.stopReason != TSAudioRecordStopReasonUserInitiated) {
+            self.captureInterrupted |= result.isStoppedByInterruption;
+        }
+    }
+    if (self.reportRevision > 0 && result.reportRevision <= self.reportRevision) { return; }
+    self.reportRevision = result.reportRevision;
+    self.transcriptIncomplete = result.isTranscriptIncomplete || result.isAwaitingFinalReport || result.hasTranscriptGap;
+    if (result.transcriptResults.count > 0) {
+        for (TSAIAudioRecordSessionResult *sentence in result.transcriptResults) {
+            [self applyTranscriptResult:sentence];
+        }
+    } else if (result.transcripts.count > 0 && result.transcripts.count >= self.transcriptItems.count) {
+        NSArray<TSAIAudioRecordDraftTranscriptItem *> *existing = self.transcriptItems;
+        NSInteger nextIndex = existing.count ? existing.lastObject.sentenceIndex + 1 : 0;
         [result.transcripts enumerateObjectsUsingBlock:^(NSString *text, NSUInteger index, BOOL *stop) {
-            TSAIAudioRecordDraftTranscriptItem *item = [[TSAIAudioRecordDraftTranscriptItem alloc] init];
-            item.sentenceIndex = (NSInteger)index;
+            TSAIAudioRecordDraftTranscriptItem *item = index < existing.count ? existing[index] : [[TSAIAudioRecordDraftTranscriptItem alloc] init];
+            if (index >= existing.count) { item.sentenceIndex = nextIndex + (NSInteger)(index - existing.count); }
             item.text = text ?: @"";
             item.isFinal = YES;
-            self.transcriptMap[@(index)] = item;
+            self.transcriptMap[@(item.sentenceIndex)] = item;
         }];
         [self refreshTranscriptSnapshot];
     }
     for (TSAIAudioRecordSessionResult *event in result.sessionEvents) {
         [self applyEventResult:event];
     }
-    self.rawAudioFilePath = result.rawAudioFilePath;
     self.isOfflineRecording = result.isOfflineRecording;
-    self.hadNetworkDisconnection = result.hadNetworkDisconnection;
-    self.isIncomplete = self.isIncomplete || result.isStoppedByInterruption ||
-                        result.hadNetworkDisconnection;
+    self.hadNetworkDisconnection |= result.hadNetworkDisconnection;
 }
 
 /** 将说话人片段映射到当前转写 */

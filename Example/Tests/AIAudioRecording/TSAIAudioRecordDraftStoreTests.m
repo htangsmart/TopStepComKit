@@ -19,6 +19,75 @@
 
 @implementation TSAIAudioRecordDraftStoreTests
 
+/** 用户关麦后仅转写超时，保留已保存音频与三句正文。 */
+- (void)testTranscriptionTimeoutKeepsManualRecordingComplete {
+    TSAIAudioRecordDraft *draft = [TSAIAudioRecordDraft new];
+    draft.stopReason = TSAudioRecordStopReasonUserInitiated;
+    draft.rawAudioFilePath = @"/original.wav";
+    TSAIAudioRecordSessionResult *report = [TSAIAudioRecordSessionResult new];
+    report.type = TSAIAudioRecordSessionResultTypeFinish;
+    report.isTranscriptionOnly = YES;
+    report.isStoppedByInterruption = YES;
+    report.isTranscriptIncomplete = YES;
+    report.transcripts = @[@"一", @"二", @"三"];
+    report.rawAudioFilePath = @"/other.wav";
+    [draft applySessionResult:report];
+    XCTAssertEqual(draft.stopReason, TSAudioRecordStopReasonUserInitiated);
+    XCTAssertEqualObjects(draft.rawAudioFilePath, @"/original.wav");
+    XCTAssertFalse(draft.captureInterrupted);
+    XCTAssertEqualObjects([draft.transcriptItems valueForKey:@"text"], report.transcripts);
+    XCTAssertEqualObjects([TSAIAudioRecordDraft savedStatusForMetadata:draft.dictionaryRepresentation], @"录音已保存 · 末尾转写未确认");
+}
+
+/** 尾句修订仅修改对应历史，保留重命名及音频，删除后忽略迟到报告。 */
+- (void)testLateReportUpdatesOriginalRecordingWithoutOverwritingTitleOrAudio {
+    TSAIAudioRecordDraftStore *store = [TSAIAudioRecordDraftStore new];
+    TSAIAudioRecordDraft *draft = [TSAIAudioRecordDraft new];
+    draft.stopReason = TSAudioRecordStopReasonUserInitiated;
+    NSURL *temporaryAudio = [[NSURL fileURLWithPath:NSTemporaryDirectory()]
+        URLByAppendingPathComponent:[draft.recordIdentifier stringByAppendingPathExtension:@"wav"]];
+    NSData *audio = [@"original audio" dataUsingEncoding:NSUTF8StringEncoding];
+    XCTAssertTrue([audio writeToURL:temporaryAudio atomically:YES]);
+    draft.rawAudioFilePath = temporaryAudio.path;
+    TSAIAudioRecordSessionResult *report = [TSAIAudioRecordSessionResult new];
+    report.type = TSAIAudioRecordSessionResultTypeFinish;
+    report.isTranscriptionOnly = YES;
+    report.reportRevision = 1;
+    report.isAwaitingFinalReport = YES;
+    report.transcripts = @[@"原句"];
+    [draft applySessionResult:report];
+    TSAIAudioRecordDraft *older = [draft copy];
+    XCTAssertTrue([store saveDraft:draft error:nil]);
+    XCTAssertNotNil([store renameRecordingWithIdentifier:draft.recordIdentifier title:@"会议" error:nil]);
+    report.reportRevision = 2;
+    report.isAwaitingFinalReport = NO;
+    report.isFinalReport = YES;
+    report.transcripts = @[@"原句", @"尾句"];
+    [draft applySessionResult:report];
+    XCTAssertTrue([store updateSavedResult:draft error:nil]);
+    XCTAssertTrue([store updateSavedResult:older error:nil]);
+    NSURL *directory = [store.recordingsRootDirectory URLByAppendingPathComponent:draft.recordIdentifier];
+    NSData *json = [NSData dataWithContentsOfURL:[directory URLByAppendingPathComponent:@"metadata.json"]];
+    NSDictionary *stored = json ? [NSJSONSerialization JSONObjectWithData:json options:0 error:nil] : nil;
+    XCTAssertEqualObjects(stored[@"title"], @"会议");
+    XCTAssertEqualObjects(stored[@"reportRevision"], @2);
+    XCTAssertEqualObjects(stored[@"transcriptIncomplete"], @NO);
+    XCTAssertEqualObjects([stored[@"transcripts"] valueForKey:@"text"], report.transcripts);
+    NSURL *savedAudio = [store audioFileURLForMetadata:stored error:nil];
+    XCTAssertEqualObjects(savedAudio ? [NSData dataWithContentsOfURL:savedAudio] : nil, audio);
+    XCTAssertTrue([store deleteRecordingWithIdentifier:draft.recordIdentifier error:nil]);
+    XCTAssertFalse([store updateSavedResult:draft error:nil]);
+    XCTAssertFalse([[NSFileManager defaultManager] fileExistsAtPath:directory.path]);
+    [[NSFileManager defaultManager] removeItemAtURL:temporaryAudio error:nil];
+}
+
+/** 旧版完整性标记没有区分音频与转写。 */
+- (void)testLegacyIncompleteRecordingHasNeutralStatus {
+    XCTAssertEqualObjects([TSAIAudioRecordDraft savedStatusForMetadata:@{@"isIncomplete":@YES}], @"录音已保存 · 完整性未确认");
+    XCTAssertEqualObjects([TSAIAudioRecordDraft savedStatusForMetadata:@{@"isIncomplete":@NO}], @"录音已保存");
+    XCTAssertEqualObjects([TSAIAudioRecordDraft savedStatusForMetadata:@{@"captureInterrupted":@YES}], @"录音中断 · 已保存已录内容");
+}
+
 /** 验证同一句流式转写会被幂等更新 */
 - (void)testTranscriptUpdatesSameSentence {
     TSAIAudioRecordDraft *draft = [TSAIAudioRecordDraft

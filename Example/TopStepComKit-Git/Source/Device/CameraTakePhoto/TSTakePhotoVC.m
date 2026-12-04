@@ -15,7 +15,6 @@
 #import <math.h>
 
 #import <TopStepComKit/TopStepComKit.h>
-#import <TopStepToolKit/TopStepToolKit.h>
 
 #import "TSDeviceCoordinator.h"
 #import "UIViewController+TSToast.h"
