@@ -92,11 +92,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @note
  * EN: 1. Do not disconnect the device during upgrade
  *     2. Keep the App in foreground during upgrade
- *     3. Keep the device battery level above 30%
+ *     3. The device battery must meet the applicable transfer minimum and vendor requirements
  *     4. Do not power off the device during upgrade
  * CN: 1. 升级过程中请勿断开设备连接
  *     2. 升级过程中请保持App在前台运行
- *     3. 升级前请确保设备电量在30%以上
+ *     3. 设备电量须达到本次传输的生效门槛，并满足厂商升级条件
  *     4. 升级过程中请勿关闭设备电源
  */
 - (void)startFirmwareUpgrade:(TSFileTransferModel *)model

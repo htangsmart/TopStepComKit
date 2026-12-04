@@ -63,11 +63,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @discussion
  * [EN]: When `TSAITranslateConfig.sourceLanguage` is `Auto`, this carries
  *       the language the backend actually detected. When the caller
- *       specified a concrete source language, this echoes that value.
+ *       specified a concrete source language, this echoes that value. Providers without detection metadata return TSAILanguageUnknown for Auto.
  *       May be `TSAILanguageUnknown` if detection has not converged
  *       on the first few partials.
  * [CN]: 当 `TSAITranslateConfig.sourceLanguage` 为 `Auto` 时，
- *       该字段为后端实际检测到的语言；调用方显式指定时，回显该值。
+ *       该字段为后端实际检测到的语言；调用方显式指定时，回显该值。自动检测未返回语种时为 TSAILanguageUnknown。
  *       前几次 partial 中检测可能尚未稳定，此时可能为
  *       `TSAILanguageUnknown`。
  */

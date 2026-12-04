@@ -145,6 +145,27 @@ NS_ASSUME_NONNULL_BEGIN
                                  completion:(TSAIInterpreterCompletionBlock _Nullable)completion;
 
 /**
+ * @brief Append host-owned PCM to an explicit external-input native session
+ * @chinese 向显式外部输入的原生同传会话提交宿主持有的PCM
+ * @param pcmData
+ * EN: Ordered 16 kHz mono Int16LE data; nil is allowed for an EOF-only call.
+ * CN: 有序16kHz单声道Int16LE数据；仅发送EOF时允许nil。
+ * @param taskId
+ * EN: Identifier returned by this facade for the same active Context.
+ * CN: 同一活动Context下由本门面返回的任务标识。
+ * @param isFinal
+ * EN: YES closes input exactly once; it does not assert output or whole-session completion.
+ * CN: YES精确一次关闭输入，不表示输出或整会话已经完成。
+ * @discussion
+ * [EN]: Start with ProviderManaged mode and the explicit ExternalPCM input channel.
+ *       The SDK never opens a microphone for this route. Unknown tasks, retired Contexts,
+ *       non-external sessions and calls after EOF are ignored. Supply PCM in order from one caller.
+ * [CN]: 先以ProviderManaged模式及显式ExternalPCM输入通道启动；该路线SDK不打开麦克风。
+ *       未知任务、失活Context、非外部输入会话及EOF后的调用均忽略。调用方须串行提供有序PCM。
+ */
+- (void)appendExternalPCMData:(nullable NSData *)pcmData taskId:(NSString *)taskId isFinal:(BOOL)isFinal;
+
+/**
  * @brief Stop a running interpretation session and deliver the final report
  * @chinese 结束进行中的同声传译会话并下发最终报告
  *
@@ -224,6 +245,15 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)stopDeviceVoiceTranslationWithTaskId:(NSString *)taskId;
 
 @optional
+
+/**
+ * @brief Query the interpretation audio mode offered by the active Context
+ * @chinese 查询当前 Context 支持的同传音频模式
+ * @param mode EN: PCM delivery or Provider-managed playback. CN: 译音 PCM 回传或厂商托管播放。
+ * @return EN: YES if the mode is supported. Route availability is checked at start.
+ *         CN: 支持该模式时返回 YES。具体音频路由在启动时校验。
+ */
+- (BOOL)supportsInterpretationAudioMode:(TSAIInterpreterAudioMode)mode;
 
 /**
  * @brief Pause Provider-managed interpretation while retaining its task

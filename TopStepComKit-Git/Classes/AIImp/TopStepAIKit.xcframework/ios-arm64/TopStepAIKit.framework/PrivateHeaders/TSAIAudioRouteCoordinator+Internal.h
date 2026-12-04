@@ -67,6 +67,22 @@ NS_ASSUME_NONNULL_BEGIN
 @property (atomic, assign) BOOL providerManagedChatAudio;
 
 /**
+ * @brief Whether the native chat Provider explicitly supports text input
+ * @chinese 原生对话Provider是否显式支持文字输入
+ * @discussion EN: Set from the optional neutral Provider query. CN: 来自Provider可选中立能力查询。
+ * @note EN: Defaults to NO for existing Providers. CN: 既有Provider缺少声明时默认为NO。
+ */
+@property (atomic, assign) BOOL nativeChatTextInput;
+
+/**
+ * @brief Whether the native chat Provider explicitly supports silent output
+ * @chinese 原生对话Provider是否显式支持无声输出
+ * @discussion EN: Requires synthesis and playback to be disabled. CN: 要求真正关闭合成及播报。
+ * @note EN: Defaults to NO for existing Providers. CN: 既有Provider缺少声明时默认为NO。
+ */
+@property (atomic, assign) BOOL nativeChatSilentOutput;
+
+/**
  * @brief Whether interpretation uses Provider-owned microphone capture and playback
  * @chinese 同传是否使用 Provider 管理的麦克风采集与播放
  * @discussion
@@ -77,6 +93,18 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 默认 NO；实际可用的耳机由 Provider 校验。
  */
 @property (atomic, assign) BOOL providerManagedInterpreterAudio;
+
+/**
+ * @brief Whether the native interpreter accepts explicit host-provided PCM
+ * @chinese 原生同传是否接受显式宿主PCM输入
+ * @discussion
+ * [EN]: The Context sets this only for a native Provider with the task-scoped external PCM entry.
+ * [CN]: Context仅为同时具备原生同传及精确任务外部PCM入口的Provider设置。
+ * @note
+ * [EN]: Defaults to NO. Does not imply device Opus or HFP support.
+ * [CN]: 默认NO；不表示设备Opus或HFP支持。
+ */
+@property (atomic, assign) BOOL nativeExternalPCMInterpreterInput;
 
 /**
  * @brief Additional Provider audio-activity query used by the public idle state
@@ -135,6 +163,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 计算耳机麦克风状态时读取的音频会话（默认系统会话，单测注入）
  */
 @property (atomic, strong) id<TSAIAudioSessionControlling> earbudsAudioSession;
+
+/** @brief Host A2DP output verified for the current device chat only.
+ *  @chinese 仅当前设备对话已验证的主机 A2DP 输出。 */
+@property (nonatomic, readonly) BOOL usesVerifiedHostA2DPForCurrentChat;
 
 /**
  * @brief Start observing earbuds wear state, audio route and App activation (idempotent)

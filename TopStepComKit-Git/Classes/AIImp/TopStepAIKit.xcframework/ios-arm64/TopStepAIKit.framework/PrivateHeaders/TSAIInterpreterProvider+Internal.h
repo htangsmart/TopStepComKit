@@ -54,6 +54,14 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 
 /**
+ * @brief Whether this native interpreter also implements PCM stream mode
+ * @chinese 此原生同传是否同时实现译音 PCM 模式
+ * @return EN: NO for playback-only providers. Omission preserves legacy PCM routing.
+ *         CN: 仅支持托管播放时返回 NO。未实现时沿用既有 PCM 路由。
+ */
+- (BOOL)supportsPCMStreamInterpretation;
+
+/**
  * @brief Vendor-enabled interpretation languages
  * @chinese 厂商实际开通的同传语种
  * @return

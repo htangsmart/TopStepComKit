@@ -19,6 +19,8 @@ typedef NS_ENUM(NSUInteger, TSAIProviderType) {
     TSAIProviderTypeAliAI,
     /// @brief WoQi AI product @chinese WoQi AI 产品
     TSAIProviderTypeAIWoQi,
+    /// @brief YanJie AI product @chinese 岩界AI产品
+    TSAIProviderTypeAIYanJie = 4,
 };
 
 /**

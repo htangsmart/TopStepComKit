@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-beta22'
+    s.version          = '1.0.0-beta23'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -32,10 +32,12 @@ Pod::Spec.new do |s|
     s.ios.deployment_target = '15.0'
     s.swift_versions = ['5.0']
     
-    # 基础配置
-    s.pod_target_xcconfig = {
+    # 仅在选中仅含真机切片的产品时限制架构。
+    device_only_architectures = {
         'VALID_ARCHS' => 'arm64',
-        'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'arm64 x86_64',
+        'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'arm64 x86_64'
+    }
+    s.pod_target_xcconfig = {
         'BUILD_LIBRARY_FOR_DISTRIBUTION' => 'YES',
         'HEADER_SEARCH_PATHS' => '$(inherited) ${PODS_ROOT}/TopStepComKit-Git/TopStepComKit-Git/Classes/**',
         'OTHER_LDFLAGS' => '$(inherited) -ObjC',
@@ -113,6 +115,7 @@ Pod::Spec.new do |s|
 
     # 可选共享运行库。AIImp 不强制引入，已有兼容动态 MagicHelper 的宿主无需选择。
     s.subspec 'MagicHelper' do |magic_helper|
+        magic_helper.pod_target_xcconfig = device_only_architectures
         magic_helper.vendored_frameworks = [
             'TopStepComKit-Git/Classes/Foundation/MagicHelper/MagicHelper.xcframework',
             'TopStepComKit-Git/Classes/Foundation/MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework'
@@ -133,6 +136,22 @@ Pod::Spec.new do |s|
         ]
         # AIBudsLog 动态链接 zipzap。
         aibuds_core.dependency 'zipzap'
+    end
+
+    # 耳机与当前连接的公共 AI 桥，可单独集成。
+    s.subspec 'BudsDeviceAIImp' do |buds|
+        buds.vendored_frameworks = [
+            'TopStepComKit-Git/Classes/BudsImp/AI/TopStepBudsKit.xcframework',
+            'TopStepComKit-Git/Classes/BudsImp/Base/*.xcframework'
+        ]
+        # ABMate 和 OTA 插件的实现已链接进 Buds 动态库，仅保留公开头所需的模块。
+        buds.preserve_paths = 'TopStepComKit-Git/Classes/BudsImp/Base/*.framework'
+        buds.frameworks = 'Foundation', 'CoreBluetooth', 'CoreGraphics', 'UIKit', 'AVFoundation'
+        buds.dependency 'TopStepComKit-Git/Interface'
+        buds.dependency 'TopStepComKit-Git/ToolsCore'
+        buds.dependency 'TopStepComKit-Git/AIBudsCore'
+        buds.dependency 'GCDWebServer'
+        buds.dependency 'libopus', '1.1'
     end
     
     # ComKit subspec - contains the main interface
@@ -163,6 +182,7 @@ Pod::Spec.new do |s|
 
     # FitCoreImp subspec - Core 变体 + FitImp/Base 共用二进制。
     s.subspec 'FitCoreImp' do |fitcore|
+        fitcore.pod_target_xcconfig = device_only_architectures
         fitcore.vendored_frameworks = fit_base_frameworks + [
             'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
         ]
@@ -185,6 +205,7 @@ Pod::Spec.new do |s|
     # FitAIImp subspec - AI 变体 + FitImp/Base 共用二进制。
     # 不可与 FitCoreImp 同时安装：两者都提供 TopStepFitKit.framework。
     s.subspec 'FitAIImp' do |fitai|
+        fitai.pod_target_xcconfig = device_only_architectures
         fitai.ios.deployment_target = '15.0'
         fitai.vendored_frameworks = fit_base_frameworks + [
             'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
@@ -206,6 +227,7 @@ Pod::Spec.new do |s|
     
     # AIImp subspec - contains TopStepAIKit, AIBuds provider binaries and resources.
     s.subspec 'AIImp' do |ai|
+        ai.pod_target_xcconfig = device_only_architectures
         ai.ios.deployment_target = '15.0'
         # MagicHelper 由宿主的兼容动态库或可选 MagicHelper 子包提供，不吸收进 AIKit。
         # AIBuds 适配层仍由 AIKit 实现；ONNX、DscrowSdk、QPlay 随 MagicHelper 管理。
@@ -251,6 +273,7 @@ Pod::Spec.new do |s|
     # EN: FwImp only supports arm64 (real device), does NOT support simulator (x86_64/arm64-simulator).
     # CN: FwImp仅支持arm64真机，不支持模拟器（x86_64/arm64-simulator）。
     s.subspec 'FwImp' do |fwimp|
+        fwimp.pod_target_xcconfig = device_only_architectures
         # persimwearSDK 静态库已吸收进 TopStepPersimwearKit 动态库，只发布其头文件框架（无二进制）。
         fwimp.vendored_frameworks = [
         'TopStepComKit-Git/Classes/FwImp/TopStepPersimwearKit.xcframework'
@@ -285,6 +308,7 @@ Pod::Spec.new do |s|
     # NpkCoreImp subspec - Core 变体 + NpkImp/Base 共用二进制。
     # 不可与 NpkAIImp 同时安装：两者都提供 TopStepNewPlatformKit.framework。
     s.subspec 'NpkCoreImp' do |npkcore|
+        npkcore.pod_target_xcconfig = device_only_architectures
         npkcore.vendored_frameworks = npk_base_frameworks + [
             'TopStepComKit-Git/Classes/NpkImp/Core/TopStepNewPlatformKit.xcframework'
         ]
@@ -301,6 +325,7 @@ Pod::Spec.new do |s|
     # NpkAIImp subspec - AI 变体（Core + NPK AI DeviceBridge）+ NpkImp/Base 共用二进制，依赖 AIImp。
     # 不可与 NpkCoreImp 同时安装：两者都提供 TopStepNewPlatformKit.framework。
     s.subspec 'NpkAIImp' do |npkai|
+        npkai.pod_target_xcconfig = device_only_architectures
         npkai.ios.deployment_target = '15.0'
         npkai.vendored_frameworks = npk_base_frameworks + [
             'TopStepComKit-Git/Classes/NpkImp/AI/TopStepNewPlatformKit.xcframework'

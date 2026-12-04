@@ -350,6 +350,24 @@ typedef void (^TSAISessionFinishHandler)(TSAIStartRequest *request);
 - (void)handleDeviceEndedForUseCase:(TSAIUseCase)useCase error:(nullable NSError *)error;
 
 /**
+ * @brief Consume the terminal event for the original device session
+ * @chinese 消费原设备会话的终态事件
+ *
+ * @param request
+ * EN: Original request held by the transaction.
+ * CN: 事务持有的原始请求。
+ *
+ * @param error
+ * EN: Terminal device error, if any.
+ * CN: 可选的设备终态错误。
+ *
+ * @return
+ * EN: YES if the original transaction matched and consumed the event synchronously.
+ * CN: 原事务匹配且同步消费事件时返回 YES。
+ */
+- (BOOL)handleDeviceEndedForRequest:(TSAIStartRequest *)request error:(nullable NSError *)error;
+
+/**
  * @brief Finish input with an optional downstream reservation
  * @chinese 结束输入，可选保留下游业务占位；默认入口仍立即释放
  * @param useCase EN: Input use case. CN: 输入用例。

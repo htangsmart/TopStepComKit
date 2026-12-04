@@ -76,6 +76,11 @@ typedef void (^TSAIAudioRecordTranscriptSendBlock)(NSString *text,
  */
 - (void)invalidate;
 
+/** @brief Close input and finish after pending ACKs or cancellation @chinese 关闭输入并等待应答或取消
+ * @param completion Fires once when the original queue settles. 原队列结束时调用一次。
+ */
+- (void)finishWhenDrained:(dispatch_block_t)completion;
+
 @end
 
 NS_ASSUME_NONNULL_END

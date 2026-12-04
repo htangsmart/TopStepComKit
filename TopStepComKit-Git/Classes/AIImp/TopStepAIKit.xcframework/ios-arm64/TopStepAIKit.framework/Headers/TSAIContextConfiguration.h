@@ -33,10 +33,10 @@ typedef NS_ENUM(NSInteger, TSAIAudioSessionPolicy) {
 @interface TSAIContextConfiguration : NSObject
 
 /**
- * @brief Platform identifier used to locate a DeviceBridge
- * @chinese 用于查找 DeviceBridge 的平台标识
+ * @brief Optional platform key for legacy factory activation or explicit bridge validation.
+ * @chinese 旧入口使用此标识查找工厂。显式传桥时，仅在已填写该值时核对平台。
  */
-@property (nonatomic, copy, readonly) NSString *platformIdentifier;
+@property (nonatomic, copy, readonly, nullable) NSString *platformIdentifier;
 
 /**
  * @brief Provider product selected for this Context
@@ -112,6 +112,17 @@ typedef NS_ENUM(NSInteger, TSAIAudioSessionPolicy) {
                                        providerType:(TSAIProviderType)providerType
                               providerConfiguration:(nullable id)providerConfiguration
                               networkStatusProvider:(nullable id<TSAINetworkStatusProvider>)networkStatusProvider;
+
+/** @brief Select an AI service for an explicitly supplied bridge. @chinese 为显式传入的设备桥选择 AI 服务。
+ * @param providerType Service / 服务类型。 @param providerConfiguration Service settings / 服务配置。 @return New configuration / 新配置。
+ */
++ (instancetype)configurationWithProviderType:(TSAIProviderType)providerType providerConfiguration:(nullable id)providerConfiguration;
+/** @brief Create a service configuration with a network source. @chinese 使用指定网络状态来源创建服务配置。
+ * @param providerType Service / 服务类型。 @param providerConfiguration Service settings / 服务配置。
+ * @param networkStatusProvider Network source / 网络来源。 @return New configuration / 新配置。
+ */
++ (instancetype)configurationWithProviderType:(TSAIProviderType)providerType providerConfiguration:(nullable id)providerConfiguration
+                       networkStatusProvider:(nullable id<TSAINetworkStatusProvider>)networkStatusProvider;
 
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;

@@ -61,6 +61,20 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 
 /**
+ * @brief Whether native chat supports text input without opening a microphone
+ * @chinese 原生对话是否支持不打开麦克风的文字输入
+ * @return EN: YES only for an implemented text-input route. CN: 仅已实现文字输入路线时返回YES。
+ */
+- (BOOL)supportsNativeTextInput;
+
+/**
+ * @brief Whether native chat can disable synthesis and playback
+ * @chinese 原生对话是否能关闭合成及播报
+ * @return EN: YES only when silent output is implemented, rather than muted playback. CN: 仅真正实现不合成且不播报时返回YES，不是静音播放。
+ */
+- (BOOL)supportsNativeSilentOutput;
+
+/**
  * @brief Changes to the Provider's observable audio-idle state
  * @chinese Provider 可观察音频空闲状态变化
  * @discussion

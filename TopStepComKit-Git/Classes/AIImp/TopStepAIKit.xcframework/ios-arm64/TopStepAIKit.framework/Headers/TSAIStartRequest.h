@@ -8,8 +8,8 @@
 #import <Foundation/Foundation.h>
 
 #import "TSAICapabilityDefines.h"
+#import <TopStepInterfaceKit/TSDeviceAICoordination.h>
 
-@class TSAIDeviceCoordination;
 @class TSAIUseCaseParameters;
 
 NS_ASSUME_NONNULL_BEGIN

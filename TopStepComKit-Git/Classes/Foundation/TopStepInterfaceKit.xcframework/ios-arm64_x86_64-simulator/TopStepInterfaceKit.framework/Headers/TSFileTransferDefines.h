@@ -10,6 +10,25 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
+ * @brief Business purpose of a device file transfer.
+ * @chinese 文件传输用途。已有值保持稳定，新用途在末尾追加。
+ */
+typedef NS_ENUM(NSInteger, TSFileTransferPurpose) {
+    TSFileTransferPurposeFirmwareUpgrade = 1,       // 主固件升级
+    TSFileTransferPurposeDialInstall = 2,           // 表盘安装
+    TSFileTransferPurposeMusicUpload = 3,           // 歌曲推送
+    TSFileTransferPurposeAIDialPreview = 4,         // AI 表盘预览
+    TSFileTransferPurposeEpoUpdate = 5,             // 星历更新
+    TSFileTransferPurposeOfflineMapInstall = 6,     // 离线地图
+    TSFileTransferPurposeGameInstall = 7,           // 游戏安装
+    TSFileTransferPurposeWorkoutResourceInstall = 8,// 运动资源
+    TSFileTransferPurposeCameraFirmwareUpgrade = 9, // 相机固件升级
+    TSFileTransferPurposeGenericFile = 10,          // 通用文件
+    TSFileTransferPurposeDefaultFile = 11,          // 普通文件未命中具体用途时的兜底规则，固件升级除外
+    TSFileTransferPurposeCount,                    // 范围上界，新增用途在此之前追加，不可作为配置键
+};
+
+/**
  * @brief File Transfer state type
  * @chinese 文件传输状态类型
  */

@@ -2,6 +2,7 @@
 #import "TSAIAudioRecordConfig.h"
 #import "TSAIAudioRecordSessionResult.h"
 @protocol TSAINetworkStatusProvider, AIBudsAIAudioRecordingServiceAPI;
+@class AIBudsAIAudioRecordingReportModel;
 NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Recording-wide cloud recovery and transcript ledger @chinese 整次录音的云端恢复与转写账本 */
@@ -40,5 +41,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @return EN: Non-empty plain texts in original order. CN: 保持原顺序的非空纯文本。
  */
 + (NSArray<NSString *> *)plainTranscriptsFromReportTranscripts:(nullable NSArray<NSString *> *)transcripts;
+/** @brief Check whether the vendor confirmed the transcription tail.
+ *  @chinese 判断厂商报告是否缺少尾句确认。
+ *  @param report Vendor report, if received. / 收到的厂商报告。
+ *  @return YES if the tail was unconfirmed. / 尾句未获确认时返回 YES。 */
++ (BOOL)hasUnconfirmedTailInReport:(nullable AIBudsAIAudioRecordingReportModel *)report;
 @end
 NS_ASSUME_NONNULL_END

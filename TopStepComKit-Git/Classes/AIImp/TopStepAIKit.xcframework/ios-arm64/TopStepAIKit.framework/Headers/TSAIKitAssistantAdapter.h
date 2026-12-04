@@ -9,7 +9,7 @@
 
 @class TSAIContext;
 @class TSAIStartRequest;
-@protocol TSAIAssistantProvider;
+@protocol TSAIAssistantProvider, TSAITextSummaryProvider;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -36,7 +36,17 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 绑定到 Context 的 AI 助手适配器
  */
 - (instancetype)initWithContext:(TSAIContext *)context
-              assistantProvider:(id<TSAIAssistantProvider>)assistantProvider
+              assistantProvider:(id<TSAIAssistantProvider>)assistantProvider;
+
+/** @brief Bind the enabled assistant services @chinese 绑定已启用的助手能力
+ * @param context Owning Context. 所属 Context。
+ * @param assistantProvider Voice chat implementation. 语聊实现。
+ * @param summaryProvider Text summary implementation. 文本摘要实现。
+ * @return Context-bound facade. 绑定 Context 的门面。
+ */
+- (instancetype)initWithContext:(TSAIContext *)context
+              assistantProvider:(nullable id<TSAIAssistantProvider>)assistantProvider
+                summaryProvider:(nullable id<TSAITextSummaryProvider>)summaryProvider
     NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)init NS_UNAVAILABLE;
@@ -50,6 +60,16 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)cancelPreparationForRequest:(TSAIStartRequest *)request
                             failure:(NSError *)failure
                          completion:(TSAICompletionBlock)completion;
+
+/**
+ * @brief Check the current chat playback before enqueuing a device microphone frame
+ * @chinese 在设备拾音帧入队前检查当前对话的播放状态
+ *
+ * @return
+ * EN: YES to discard this frame.
+ * CN: 应丢弃当前帧时返回 YES。
+ */
+- (BOOL)shouldDiscardDeviceChatAudio;
 
 /**
  * @brief Append decoded input to the task belonging to an exact device request

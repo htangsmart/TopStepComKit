@@ -104,6 +104,7 @@
 // 通用接口
 #import <TopStepInterfaceKit/TSComKitInterface.h>
 #import <TopStepInterfaceKit/TSKitConfigOptions.h>
+#import <TopStepInterfaceKit/TSFileTransferBatteryConfig.h>
 #import <TopStepInterfaceKit/TSLogConfig.h>
 
 // 蓝牙连接
@@ -270,6 +271,9 @@
 // AI 设备管理
 #import <TopStepInterfaceKit/TSAIManagerInterface.h>
 #import <TopStepInterfaceKit/TSAIDeviceModel.h>
+
+// 设备 AI 交互的公开协议与模型
+#import <TopStepInterfaceKit/TSAIBridgeInterface.h>
 
 // 接口透传
 #import <TopStepInterfaceKit/TSRequestTransferInterface.h>

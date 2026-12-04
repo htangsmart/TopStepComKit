@@ -25,6 +25,10 @@
 #import "TSAIVoiceTranslationInterface.h"
 #import "TSAIHistoryInterface.h"
 #import "TSAIMeetingMinutesInterface.h"
+#import "TSAICloudHistoryInterface.h"
+#import "TSAIMeetingCreationInterface.h"
+#import "TSAINativeSpeechPlaybackInterface.h"
+#import "TSAIMultimodalInterface.h"
 #import "TSAIDeviceIdentitySnapshot.h"
 
 @protocol TSAIDeviceVoiceTranslationOutputSink;
@@ -180,6 +184,54 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: Provider 未实现时为 nil。
  */
 @property (atomic, strong, readonly, nullable) id<TSAIMeetingMinutesInterface> meetingMinutes;
+
+/**
+ * @brief Structured cloud history bound to this Context
+ * @chinese 绑定到当前Context的结构化云历史
+ * @discussion
+ * [EN]: Separate from local history and local audio files.
+ * [CN]: 与本地历史和本地音频文件分开。
+ * @note
+ * [EN]: Nil when the selected product does not install it.
+ * [CN]: 所选产品未安装时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAICloudHistoryInterface> cloudHistory;
+
+/**
+ * @brief Meeting creation bound to this Context
+ * @chinese 绑定到当前Context的会议创建
+ * @discussion
+ * [EN]: A created identifier is not a completed summary.
+ * [CN]: 创建标识不表示摘要已经完成。
+ * @note
+ * [EN]: Nil when the selected product does not install it.
+ * [CN]: 所选产品未安装时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIMeetingCreationInterface> meetingCreation;
+
+/**
+ * @brief Provider-owned speech playback bound to this Context
+ * @chinese 绑定到当前Context的Provider原生播报
+ * @discussion
+ * [EN]: Does not promise PCM data, chunks or a synthesized file.
+ * [CN]: 不承诺PCM数据、分片或合成文件。
+ * @note
+ * [EN]: Nil when native playback is not installed.
+ * [CN]: 未安装原生播报时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAINativeSpeechPlaybackInterface> nativeSpeechPlayback;
+
+/**
+ * @brief Explicit multimodal messages bound to this Context
+ * @chinese 绑定到当前Context的显式多模态消息
+ * @discussion
+ * [EN]: Supports message understanding, never image generation.
+ * [CN]: 提供消息理解，不表示图片生成。
+ * @note
+ * [EN]: Nil when this product does not install the capability.
+ * [CN]: 产品未安装该能力时为nil。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIMultimodalInterface> multimodal;
 
 /**
  * @brief Observe actual device command execution results

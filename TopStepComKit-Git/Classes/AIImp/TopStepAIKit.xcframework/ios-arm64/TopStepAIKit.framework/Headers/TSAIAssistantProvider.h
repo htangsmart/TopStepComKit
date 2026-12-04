@@ -17,31 +17,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/**
- * @brief AI Assistant provider protocol
- * @chinese AI 助手接口协议
- *
- * @discussion
- * [EN]: Defines AI assistant capabilities. Two shapes coexist:
- *
- *       1. Text summarization — a single-shot streaming task returning a
- *          final result and cancellable through its task identifier.
- *       2. Voice chat session — long-running end-to-end voice conversation
- *          driven by device-microphone audio, with multiple Q&A rounds
- *          segmented by VAD. Example: AI chat. The session ends through
- *          `stopChatWithTaskId:` (graceful flush) or auto-timeout — there is
- *          no separate forced-cancel entry.
- *
- * [CN]: 定义 AI 助手能力，包含两种形态：
- *
- *       1. 文本总结 —— 单次流式返回最终结果，可通过任务标识取消。
- *       2. 语音对话会话 —— 由设备麦克风音频驱动的端到端长会话，
- *          会话内由 VAD 自动断句产生多轮问答。例：AI 对话。
- *          会话结束方式为 `stopChatWithTaskId:`（优雅冲刷）或自动超时，
- *          不提供单独的强制取消入口。
- */
-@protocol TSAIAssistantProvider <NSObject>
-
+/** @brief Standalone text summarization @chinese 独立文本摘要能力 */
+@protocol TSAITextSummaryProvider <NSObject>
 #pragma mark - AI Summary
 
 /**
@@ -121,6 +98,33 @@ NS_ASSUME_NONNULL_BEGIN
  *       被取消任务的 completion 回调会以非 nil 的取消错误调用。
  */
 - (void)cancelSummarizeWithTaskId:(NSString *)taskId;
+
+@end
+
+/**
+ * @brief AI Assistant provider protocol
+ * @chinese AI 助手接口协议
+ *
+ * @discussion
+ * [EN]: Defines AI assistant capabilities. Two shapes coexist:
+ *
+ *       1. Text summarization — a single-shot streaming task returning a
+ *          final result and cancellable through its task identifier.
+ *       2. Voice chat session — long-running end-to-end voice conversation
+ *          driven by device-microphone audio, with multiple Q&A rounds
+ *          segmented by VAD. Example: AI chat. The session ends through
+ *          `stopChatWithTaskId:` (graceful flush) or auto-timeout — there is
+ *          no separate forced-cancel entry.
+ *
+ * [CN]: 定义 AI 助手能力，包含两种形态：
+ *
+ *       1. 文本总结 —— 单次流式返回最终结果，可通过任务标识取消。
+ *       2. 语音对话会话 —— 由设备麦克风音频驱动的端到端长会话，
+ *          会话内由 VAD 自动断句产生多轮问答。例：AI 对话。
+ *          会话结束方式为 `stopChatWithTaskId:`（优雅冲刷）或自动超时，
+ *          不提供单独的强制取消入口。
+ */
+@protocol TSAIAssistantProvider <TSAITextSummaryProvider>
 
 #pragma mark - AI Chat (Voice Conversation Session)
 

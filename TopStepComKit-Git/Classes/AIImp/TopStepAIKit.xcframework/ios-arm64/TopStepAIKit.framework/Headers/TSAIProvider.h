@@ -12,7 +12,7 @@
 #import "TSAIContractDefines.h"
 #import "TSAIFeatureInterface.h"
 
-@protocol TSAIAssistantProvider;
+@protocol TSAIAssistantProvider, TSAITextSummaryProvider;
 @protocol TSAIAudioRecordProvider;
 @protocol TSAIDeviceBridge;
 @protocol TSAIInterpreterProvider;
@@ -25,6 +25,10 @@
 @protocol TSAIVoiceTranslationProvider;
 @protocol TSAIHistoryProvider;
 @protocol TSAIMeetingMinutesProvider;
+@protocol TSAICloudHistoryProvider;
+@protocol TSAIMeetingCreationProvider;
+@protocol TSAINativeSpeechPlaybackProvider;
+@protocol TSAIMultimodalProvider;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -147,6 +151,19 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
 
 @optional
 /**
+ * @brief Controls when this provider may announce readiness to the device.
+ * @chinese 控制 Provider 可以向设备上报就绪的时机。
+ * @param ready YES after the owning Context can receive an immediate wake event.
+ *              Context 已发布并可处理设备立即发来的唤醒时传 YES，初始化和停用阶段传 NO。
+ */
+- (void)setDeviceEventRoutingReady:(BOOL)ready;
+
+/** @brief Return the standalone summary implementation @chinese 返回独立摘要实现
+ * @return Summary provider for this Context. 当前 Context 的摘要实现。
+ */
+- (nullable id<TSAITextSummaryProvider>)textSummaryProvider;
+
+/**
  * @brief Return the phone translation capability
  * @chinese 返回手机双向翻译能力
  * @return
@@ -170,6 +187,42 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
  * CN: 稳定的 Provider；不可用时为 nil。
  */
 - (nullable id<TSAIMeetingMinutesProvider>)meetingMinutesProvider;
+
+/**
+ * @brief Return cloud history without changing local history semantics
+ * @chinese 返回云历史，不改变本地历史语义
+ * @return
+ * EN: Stable installed cloud history provider, or nil.
+ * CN: 稳定的已安装云历史Provider，或nil。
+ */
+- (nullable id<TSAICloudHistoryProvider>)cloudHistoryProvider;
+
+/**
+ * @brief Return meeting creation without claiming completed minutes
+ * @chinese 返回会议创建，不声称纪要已经完成
+ * @return
+ * EN: Stable installed creation provider, or nil.
+ * CN: 稳定的已安装创建Provider，或nil。
+ */
+- (nullable id<TSAIMeetingCreationProvider>)meetingCreationProvider;
+
+/**
+ * @brief Return native speech playback without synthesized-audio output
+ * @chinese 返回不提供纯合成音频输出的原生播报
+ * @return
+ * EN: Stable installed playback provider, or nil.
+ * CN: 稳定的已安装播报Provider，或nil。
+ */
+- (nullable id<TSAINativeSpeechPlaybackProvider>)nativeSpeechPlaybackProvider;
+
+/**
+ * @brief Return multimodal message understanding
+ * @chinese 返回多模态消息理解
+ * @return
+ * EN: Stable installed multimodal provider, or nil.
+ * CN: 稳定的已安装多模态Provider，或nil。
+ */
+- (nullable id<TSAIMultimodalProvider>)multimodalProvider;
 
 /**
  * @brief Supply the Context network source before initialization

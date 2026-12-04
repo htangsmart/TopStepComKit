@@ -70,6 +70,14 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 
 /**
+ * @brief Check the current iOS playback route on the audio executor.
+ * @chinese 在音频队列核对当前系统播放端口是否属于指定蓝牙设备。
+ * @param identifier Bluetooth device address / 蓝牙设备地址
+ * @param completion Result on the main queue / 主队列返回匹配结果
+ */
+- (void)verifyChatA2DPOutputForDeviceIdentifier:(NSString *)identifier completion:(void (^)(BOOL matches))completion;
+
+/**
  * @brief Confirm the question belonging to an exact device request
  * @chinese 确认精确设备请求所属的问题
  *

@@ -13,6 +13,8 @@
 @class TSAIContext;
 @class TSAIContextConfiguration;
 
+@protocol TSAIBridgeInterface;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /**
@@ -50,6 +52,14 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 激活完成后的回调
  */
 - (void)activateContextWithConfiguration:(TSAIContextConfiguration *)configuration
+                              completion:(nullable TSAICompletionBlock)completion;
+
+/** @brief Activate the selected service with an existing device bridge. @chinese 使用宿主传入的设备桥激活官方服务。
+ * @param configuration AI service settings / AI 服务配置。 @param aiBridge Current ready device bridge / 当前就绪设备桥，必传。
+ * @param completion Activation result / 激活结果。
+ */
+- (void)activateContextWithConfiguration:(TSAIContextConfiguration *)configuration
+                                aiBridge:(id<TSAIBridgeInterface>)aiBridge
                               completion:(nullable TSAICompletionBlock)completion;
 
 /**

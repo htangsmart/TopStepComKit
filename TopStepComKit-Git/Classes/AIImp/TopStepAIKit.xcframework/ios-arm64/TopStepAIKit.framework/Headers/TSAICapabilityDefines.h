@@ -6,6 +6,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <TopStepInterfaceKit/TSDeviceAISceneDefines.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -55,6 +56,14 @@ typedef NS_OPTIONS(NSUInteger, TSAIServiceCapabilityOptions) {
     TSAIServiceCapabilityImageGeneration = (1UL << 10),
     /// @brief Local capture independent of cloud authorization @chinese 不依赖云端鉴权的本地收音
     TSAIServiceCapabilityLocalAudioRecording = (1UL << 11),
+    /// @brief Provider-owned native speech playback @chinese Provider持有的原生语音播报
+    TSAIServiceCapabilityNativeSpeechPlayback = (1UL << 12),
+    /// @brief Structured cloud history management @chinese 结构化云历史管理
+    TSAIServiceCapabilityCloudHistory = (1UL << 13),
+    /// @brief Meeting creation without completed summary @chinese 不冒充纪要完成的会议创建
+    TSAIServiceCapabilityMeetingCreation = (1UL << 14),
+    /// @brief Text and image message understanding @chinese 文本与图片消息理解
+    TSAIServiceCapabilityMultimodalUnderstanding = (1UL << 15),
 };
 
 /**
@@ -98,46 +107,14 @@ typedef NS_ENUM(NSUInteger, TSAIUseCase) {
     TSAIUseCaseWatchFace = 16,
     /// @brief Voice ride hailing @chinese 语音打车
     TSAIUseCaseRideHailing = 17,
-};
-
-/**
- * @brief Device-side AI scenes independent from firmware bit positions
- * @chinese 与固件 bit 位置解耦的设备端 AI 场景
- */
-typedef NS_ENUM(NSUInteger, TSAIDeviceAIScene) {
-    /// @brief Invalid device scene @chinese 非法设备场景
-    TSAIDeviceAISceneInvalid = 0,
-    /// @brief Chat scene @chinese 对话场景
-    TSAIDeviceAISceneChat = 1,
-    /// @brief AI recording scene @chinese AI 录音场景
-    TSAIDeviceAISceneRecording = 2,
-    /// @brief Call recording scene @chinese 通话录音场景
-    TSAIDeviceAISceneCallRecording = 3,
-    /// @brief Standard translation scene @chinese 标准翻译场景
-    TSAIDeviceAISceneTranslation = 4,
-    /// @brief Ride-hailing scene @chinese 打车场景
-    TSAIDeviceAISceneRideHailing = 5,
-    /// @brief Watch-face scene @chinese 表盘场景
-    TSAIDeviceAISceneWatchFace = 6,
-    /// @brief Question-answer scene @chinese 问答场景
-    TSAIDeviceAISceneQuestionAnswer = 7,
-    /// @brief Self-side conversation translation @chinese 对话翻译自身侧
-    TSAIDeviceAISceneTranslationSelf = 8,
-    /// @brief Peer-side conversation translation @chinese 对话翻译对方侧
-    TSAIDeviceAISceneTranslationPeer = 9,
-};
-
-/**
- * @brief Side that initiates a device-coordinated AI session
- * @chinese 发起设备协同 AI 会话的一侧
- */
-typedef NS_ENUM(NSUInteger, TSAISessionInitiator) {
-    /// @brief Invalid session initiator @chinese 非法会话发起方
-    TSAISessionInitiatorInvalid = 0,
-    /// @brief App initiates the device session @chinese App 发起设备会话
-    TSAISessionInitiatorApp = 1,
-    /// @brief Device initiates the session @chinese 设备发起会话
-    TSAISessionInitiatorDevice = 2,
+    /// @brief Native speech playback @chinese 原生语音播报
+    TSAIUseCaseNativeSpeechPlayback = 18,
+    /// @brief Cloud history queries and mutations @chinese 云历史查询与管理
+    TSAIUseCaseCloudHistory = 19,
+    /// @brief File or transcript meeting creation @chinese 文件或转写会议创建
+    TSAIUseCaseMeetingCreation = 20,
+    /// @brief Multimodal message understanding @chinese 多模态消息理解
+    TSAIUseCaseMultimodalUnderstanding = 21,
 };
 
 /**
@@ -153,21 +130,6 @@ typedef NS_ENUM(NSUInteger, TSAIUseCaseParameterKind) {
     TSAIUseCaseParameterKindVoiceTranslation = 2,
     /// @brief Question-answer parameters @chinese AI 问答参数
     TSAIUseCaseParameterKindQuestionAnswer = 3,
-};
-
-/**
- * @brief Voice-translation mode independent from a device Provider
- * @chinese 与设备 Provider 解耦的语音翻译模式
- */
-typedef NS_ENUM(NSInteger, TSAIVoiceTranslationMode) {
-    /// @brief Invalid translation mode @chinese 非法翻译模式
-    TSAIVoiceTranslationModeInvalid = -1,
-    /// @brief Standard one-way translation @chinese 标准单向翻译
-    TSAIVoiceTranslationModeStandard = 0,
-    /// @brief Self-side conversation utterance @chinese 对话翻译自身发言
-    TSAIVoiceTranslationModeConversationSelf = 1,
-    /// @brief Peer-side conversation utterance @chinese 对话翻译对方发言
-    TSAIVoiceTranslationModeConversationPeer = 2,
 };
 
 /**

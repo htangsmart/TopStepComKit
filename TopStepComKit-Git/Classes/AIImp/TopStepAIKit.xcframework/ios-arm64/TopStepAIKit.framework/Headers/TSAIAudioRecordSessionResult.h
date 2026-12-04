@@ -8,6 +8,7 @@
 #import <Foundation/Foundation.h>
 #import "TSAIAudioRecordSpeakerSegment.h"
 #import "TSAIAudioRecordTranscriptionState.h"
+#import "TSAudioRecordDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -167,6 +168,10 @@ typedef NS_ENUM(NSUInteger, TSAIAudioRecordSessionResultType) {
  * @chinese 会话是否因中断停止
  */
 @property (nonatomic, assign) BOOL isStoppedByInterruption;
+
+/** @brief Capture stop reason in the session Finish report. Unknown if unavailable.
+ *  @chinese 会话 Finish 报告中的收音停止原因，无法确定时为 Unknown。 */
+@property (nonatomic, assign) TSAudioRecordStopReason stopReason;
 /**
  * @brief Whether this was an offline recording
  * @chinese 是否离线录音

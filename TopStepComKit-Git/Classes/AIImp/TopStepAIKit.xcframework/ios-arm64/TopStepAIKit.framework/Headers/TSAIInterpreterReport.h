@@ -88,6 +88,9 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterEndReason) {
     TSAIInterpreterEndReasonInterrupted = 2,
     /// 运行时错误导致结束 (Ended due to runtime error)
     TSAIInterpreterEndReasonError       = 3,
+    /// External input ended and observed output drained locally. Provisional results may be incomplete.
+    /// 外部输入已结束，已观察到的输出已收尾；暂定记录仍可能不完整。
+    TSAIInterpreterEndReasonInputEnded  = 4,
 };
 
 /**

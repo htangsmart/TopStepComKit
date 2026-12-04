@@ -8,6 +8,7 @@
 //  TopStepComKit核心类，提供SDK的初始化、配置和所有功能接口的访问
 
 #import <Foundation/Foundation.h>
+#import <TopStepInterfaceKit/TSAIBridgeInterface.h>
 #import <TopStepInterfaceKit/TopStepInterfaceKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -545,6 +546,21 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 提供管理手表设备应用的方法，包括获取已安装应用列表、检查应用是否已安装、监听应用列表变化。
  */
 @property (nonatomic, strong, readonly) id<TSAppStoreInterface> _Nullable appStore;
+
+/**
+ * @brief Device AI bridge of the initialized platform
+ * @chinese 当前已初始化平台提供的设备 AI 桥
+ *
+ * @discussion
+ * [EN]: The same connection exposes the same bridge through the platform's /AI product.
+ * [CN]: 对同一平台实例的同一次连接，此属性与直接集成该平台 /AI 时取得的桥指向同一对象。
+ *
+ * @note
+ * [EN]: May be nil during initialization or switching, or when /AI is unavailable.
+ *       Obtain the bridge again when a new connection becomes ready.
+ * [CN]: 初始化或切换期间、平台未提供 /AI 时可为空。新连接就绪后应重新取桥。
+ */
+@property (nonatomic, strong, readonly, nullable) id<TSAIBridgeInterface> aiBridge;
 
 /**
  * @brief AI device management interface

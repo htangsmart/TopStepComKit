@@ -183,6 +183,11 @@ typedef NS_ENUM(NSInteger, TSAIDeviceVoicePlaybackState) {
  * CN: YES 表示原生播放；Bridge 显式输出配置仍具有优先级。
  */
 - (void)configureProviderManagedChatPlayback:(BOOL)enabled;
+@optional
+/** @brief Whether the bound device chat verified its own host A2DP output.
+ *  @chinese 当前设备发起的对话是否已核实本机 A2DP 输出属于该设备。
+ *  @return YES for this request only / 仅对当前绑定请求有效 */
+- (BOOL)usesVerifiedHostA2DPForCurrentChat;
 @end
 
 /**
@@ -340,6 +345,12 @@ typedef NS_ENUM(NSInteger, TSAIDeviceVoicePlaybackState) {
  * CN: YES 表示成功回写 ASR 后等待确认；未实现时保留旧的直接回答流程。
  */
 - (BOOL)requiresQuestionAnswerConfirmationForRequest:(TSAIStartRequest *)request;
+
+/** @brief Whether the device explicitly omits the recognized-question display for this request.
+ * @chinese 设备已明确该请求没有问句显示功能时直接生成答案。
+ * @param request Original request / 原请求。 @return YES only for a known unsupported display / 仅已确认不支持显示时为真。
+ */
+- (BOOL)skipsQuestionTextForRequest:(TSAIStartRequest *)request;
 
 /**
  * @brief Provide the local confirmation waiting interval

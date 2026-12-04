@@ -286,6 +286,10 @@ typedef NS_ENUM(NSInteger, TSAIAudioRecordDeviceRequestDisposition) {
 - (void)cancelAllTasks;
 
 @optional
+/** @brief Supports live transcript events during capture @chinese 支持采音期间返回逐句转写
+ * @return YES when real-time recording transcription is available. 支持实时转写时返回 YES。
+ */
+- (BOOL)supportsLiveRecordingTranscripts;
 
 /**
  * @brief Accept App-captured PCM for the active App-supplied recording

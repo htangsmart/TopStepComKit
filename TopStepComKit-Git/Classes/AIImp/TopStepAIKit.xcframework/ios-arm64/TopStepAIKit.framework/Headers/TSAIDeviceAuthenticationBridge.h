@@ -48,9 +48,11 @@ NS_ASSUME_NONNULL_BEGIN
  * EN: Exactly once on main, including disconnection, cancellation and timeout.
  * CN: 在主队列完成一次，覆盖断连、取消和超时；命令发送成功不等于授权成功。
  * @discussion
- * [EN]: A wait timeout does not cancel the physical handshake. A bridge must not start
+ * [EN]: The bridge ensures the bound device can receive and answer authentication data before requesting a retry.
+ *       A wait timeout does not cancel the physical handshake. A bridge must not start
  *       overlapping retries while that handshake's terminal result is unknown.
- * [CN]: 等待超时不代表物理握手取消；原握手终态未知时不得叠加重试。
+ * [CN]: 桥在请求重发前确认绑定设备已具备收发鉴权数据的条件。等待超时不代表物理握手取消；
+ *       原握手终态未知时不得叠加重试。
  */
 - (void)authenticateDeviceService:(NSString *)serviceIdentifier
                        completion:(TSAICompletionBlock)completion;
@@ -82,6 +84,13 @@ NS_ASSUME_NONNULL_BEGIN
  *       成功不代表固件状态回读或对话启动成功；本接口不接收云端凭证。
  */
 - (void)reportAIServiceReadyWithCompletion:(TSAICompletionBlock)completion;
+
+@optional
+/** @brief Check if this connection supports a service-ready command.
+ * @chinese 查询当前物理连接是否支持服务就绪命令。
+ * @return YES if a device notification can be sent / 设备可以接收就绪通知时返回 YES。
+ */
+- (BOOL)supportsAIServiceReadyReport;
 
 @end
 

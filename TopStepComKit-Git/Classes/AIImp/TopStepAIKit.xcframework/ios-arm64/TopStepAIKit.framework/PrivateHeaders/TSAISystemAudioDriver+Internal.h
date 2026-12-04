@@ -149,6 +149,25 @@ typedef NS_ENUM(NSInteger, TSAIAudioDriverOwner) {
 @optional
 
 /**
+ * @brief Check whether audio belonging to a group of voice identifiers is on the player
+ * @chinese 查询指定语音标识前缀的音频是否正在播放器上播报
+ *
+ * @param voicePrefix
+ * EN: Session prefix including its separator.
+ * CN: 含分隔符的会话前缀。
+ *
+ * @param lastEndUptime
+ * EN: Optional monotonic time of the last matching stop (zero if none).
+ * CN: 可选回传本会话最近一次停止的单调时钟时间，无记录时为零。
+ *
+ * @return
+ * EN: YES while matching audio is queued or playing.
+ * CN: 属于该会话的待播或播放中音频存在时返回 YES。
+ */
+- (BOOL)isPlayingAudioWithVoicePrefix:(NSString *)voicePrefix
+                        lastEndUptime:(nullable NSTimeInterval *)lastEndUptime;
+
+/**
  * @brief Whether callers use the asynchronous lease API
  * @chinese 是否走异步启动（耳机驱动恒为 YES；手机麦驱动受回退开关控制）；替代所有 selector 判断
  *

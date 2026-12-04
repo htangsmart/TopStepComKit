@@ -114,6 +114,20 @@ typedef void (^TSAIDeviceAISessionStartCompletion)(
 
 @optional
 
+    /**
+     * @brief Release bridge state for a locally finished Chat without a device media lease
+     * @chinese 清理已在本地结束且无需停止设备媒体的 AI 对话
+     *
+     * @param request
+     * EN: Original Chat request, delivered synchronously on the session transaction queue.
+     * CN: 原始对话请求，在会话事务队列同步交付。
+     *
+     * @discussion
+     * [EN]: Retire state belonging to this request only. Do not send a device command or invoke the event sink.
+     * [CN]: 仅清理本请求的状态，不下发设备指令，也不回调事件接收方。
+     */
+    - (void)finishLocalDeviceChatForRequest:(TSAIStartRequest *)request;
+
     /// 可选能力：为本请求独立交付拒绝最终成功确认；旧桥保持原单次回执语义。
     - (BOOL)supportsDeviceAIStartRejectionConfirmationForRequest:(TSAIStartRequest *)request;
 

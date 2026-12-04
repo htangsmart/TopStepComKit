@@ -37,4 +37,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/** @brief Convert a physical device receipt to the official command outcome.
+ * @chinese 将设备实际写入回执转换为官方指令结果，同时保留底层错误。
+ * @param request Original command / 原指令。
+ * @param error Device error, nil on verified success / 设备错误，确定写入成功时传空。
+ * @return Official outcome / 官方指令结果。
+ */
+FOUNDATION_EXPORT TSAIDeviceCommandResult *TSAIResultForScheduleWrite(TSAIDeviceCommandRequest *request,
+                                                                      NSError * _Nullable error);
+
 NS_ASSUME_NONNULL_END
