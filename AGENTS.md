@@ -39,6 +39,8 @@ TopStepComKit-Git/Classes/
 
 禁止 App 层直接引用 CoreImp 内部库（如 FitCloudKit），必须通过 ComKit 接口层调用。
 
+TopStepInterfaceKit 的所有中英文注释只描述调用方可见的行为、参数、返回值和能力查询。具体硬件平台名称、缩写、私有字段和分平台处理逻辑写在对应实现层。
+
 ### 22.2 Example 工程架构
 
 - 采用 **MVC** 模式，每个功能对应一个 VC。

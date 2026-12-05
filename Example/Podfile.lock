@@ -83,13 +83,13 @@ PODS:
   - zipzap (8.1.1)
 
 DEPENDENCIES:
-  - TopStepComKit-Git/AIImp (from `..`)
-  - TopStepComKit-Git/BudsAIImp (from `..`)
-  - TopStepComKit-Git/ComKit (from `..`)
-  - TopStepComKit-Git/FitAIImp (from `..`)
-  - TopStepComKit-Git/Interface (from `..`)
-  - TopStepComKit-Git/NpkAIImp (from `..`)
-  - TopStepComKit-Git/ToolsAll (from `..`)
+  - TopStepComKit-Git/AIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-beta24`)
+  - TopStepComKit-Git/BudsAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-beta24`)
+  - TopStepComKit-Git/ComKit (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-beta24`)
+  - TopStepComKit-Git/FitAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-beta24`)
+  - TopStepComKit-Git/Interface (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-beta24`)
+  - TopStepComKit-Git/NpkAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-beta24`)
+  - TopStepComKit-Git/ToolsAll (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-beta24`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
@@ -113,7 +113,13 @@ SPEC REPOS:
 
 EXTERNAL SOURCES:
   TopStepComKit-Git:
-    :path: ".."
+    :git: https://github.com/htangsmart/TopStepComKit.git
+    :tag: 1.0.0-beta24
+
+CHECKOUT OPTIONS:
+  TopStepComKit-Git:
+    :git: https://github.com/htangsmart/TopStepComKit.git
+    :tag: 1.0.0-beta24
 
 SPEC CHECKSUMS:
   AFNetworking: 3bd23d814e976cd148d7d44c3ab78017b744cd58
@@ -126,7 +132,7 @@ SPEC CHECKSUMS:
   ReactiveObjC: 011caa393aa0383245f2dcf9bf02e86b80b36040
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
-  TopStepComKit-Git: e1de7524f83b2c79048e638fea69d8a4d8a83d88
+  TopStepComKit-Git: af315fd91c1b844962d1d51192b4c6cda7c94999
   WCDB.swift: d9c65b12e4ca9c97387c75c2393a50d9649d99e0
   WCDBOptimizedSQLCipher: 871994f7f620302fdf87a2729c099a1efa2223da
   YYCache: 8105b6638f5e849296c71f331ff83891a4942952
@@ -135,6 +141,6 @@ SPEC CHECKSUMS:
   ZIPFoundation: b1f0de4eed33e74a676f76e12559ab6b75990197
   zipzap: 940162d9c9c60472c2eab341385e4214da0fdf1c
 
-PODFILE CHECKSUM: 4c91d4fc16526edea336881a78307654a9349be8
+PODFILE CHECKSUM: a2fbad99990cf3c16d07cbcfe409d57231f0806f
 
 COCOAPODS: 1.16.2

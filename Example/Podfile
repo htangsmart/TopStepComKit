@@ -7,59 +7,10 @@ use_frameworks!
 
 target 'TopStepComKit-Git_Example' do
 
-
-# pod 'TopStepComKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepComKit'
-# pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepFitKit'
-# pod 'TopStepAIKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepAIKit'
-#
-# pod 'TopStepBudsKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBudsKit'
-
-# Persimwear(Fw) 暂不接入：persimwearSDK.framework 与 TopStepAIKit(AIBuds) 内置的 openssl.framework
-# 存在 1200+ 个重复 C 符号（静态链接下 ld 报 duplicate symbols），且 Demo 源码未引用该平台。
-#pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepPersimwearKit'
-# NPK develop 暂不启用 AI 桥接与会话模块，仅接入 Core。
-# pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepNewPlatformKit'
-# pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBleMetaKit'
-# pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepInterfaceKit'
-# pod 'TopStepToolKit/All', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepToolKit'
-
-#  local framework
-topstep_comkit_path = '..'
-pod 'TopStepComKit-Git/Interface', :path => topstep_comkit_path
-pod 'TopStepComKit-Git/ToolsAll', :path => topstep_comkit_path
-pod 'TopStepComKit-Git/ComKit', :path => topstep_comkit_path
-pod 'TopStepComKit-Git/AIImp', :path => topstep_comkit_path
-# Fit + AI
-pod 'TopStepComKit-Git/FitAIImp', :path => topstep_comkit_path
-# NPK + AI（与 NpkCoreImp 二选一）
-pod 'TopStepComKit-Git/NpkAIImp', :path => topstep_comkit_path
-# 纯 NPK
-#pod 'TopStepComKit-Git/NpkCoreImp', :path => topstep_comkit_path
-# Buds + AI（与 BudsCoreImp 二选一）
-pod 'TopStepComKit-Git/BudsAIImp', :path => topstep_comkit_path
-
-
-#  remote branch
-#pod 'TopStepComKit', :git => 'https://gitee.com/topstep/TopStepComKit.git', :branch => 'develop'
-#pod 'TopStepFitKit/AI', :git => 'https://gitee.com/topstep/TopStepFitKit.git', :branch => 'develop'
-#pod 'TopStepAIKit', :git => 'https://gitee.com/topstep/TopStepAIKit.git', :branch => 'develop'
-#pod 'TopStepNewPlatformKit', :git => 'https://gitee.com/topstep/TopStepNewPlatformKit.git', :branch => 'develop'
-#pod 'TopStepBleMetaKit', :git => 'https://gitee.com/topstep/TopStepBleMetaKit.git', :branch => 'develop'
-#pod 'TopStepInterfaceKit', :git => 'https://gitee.com/topstep/TopStepInterfaceKit.git', :branch => 'develop'
-#pod 'TopStepPersimwearKit', :git => 'https://gitee.com/topstep/TopStepPersimwearKit.git', :branch => 'develop'
-#pod 'TopStepToolKit', :git => 'https://gitee.com/topstep/TopStepToolKit.git', :branch => 'develop'
-
-
-#  pod 'TopStepComKit-Git',
-#      :git => 'https://github.com/htangsmart/TopStepComKit.git',
-#      :branch => 'develop',
-#      :subspecs => ['ComKit','AIImp','FitAIImp','NpkAIImp']
-
-
-#pod 'TopStepComKit-Git',
-#    :git => 'https://github.com/htangsmart/TopStepComKit.git',
-#    :tag => '1.0.0-beta18',
-#    :subspecs => ['ComKit','FitCoreImp','PAR', 'FFmpeg']
+  pod 'TopStepComKit-Git',
+      :git => 'https://github.com/htangsmart/TopStepComKit.git',
+      :tag => '1.0.0-beta24',
+      :subspecs => ['Interface', 'ToolsAll', 'ComKit', 'AIImp', 'FitAIImp' ,'NpkAIImp' ,'BudsAIImp']
 
     
   target 'TopStepComKit-Git_Tests' do
