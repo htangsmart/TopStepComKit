@@ -8,7 +8,9 @@
 
 #import "TSAppDelegate.h"
 
+#import <os/log.h>
 #import <TopStepAIKit/TopStepAIKit.h>
+#import <TopStepComKit/TopStepComKit.h>
 @import Network;
 
 #import "TSMainTabBarController.h"
@@ -37,6 +39,9 @@ static const NSTimeInterval kTSAIAuthenticationRetryBaseDelay = 2.0;
 static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪，现在可以使用 AI 功能了";
 
 @interface TSAppDelegate ()
+#if __has_include(<TopStepToolKit/TSLogDelegate.h>)
+    <TSLogDelegate>
+#endif
 
 // 应用主 TabBar 控制器
 @property (nonatomic, strong) TSMainTabBarController *mainTabBarController;
@@ -96,6 +101,10 @@ static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪�
 @implementation TSAppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+#if __has_include(<TopStepToolKit/TSLogDelegate.h>)
+    // 在启动设备协调器之前注册，以便观察 SDK 初始化日志。
+    [TopStepComKit sharedInstance].logDelegate = self;
+#endif
     [TSAppLanguageManager applyStoredLanguageIfNeeded];
     [[TSHRAlertCoordinator sharedInstance] start];
     [[NSNotificationCenter defaultCenter] addObserver:self
@@ -931,5 +940,16 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
 {
     // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
 }
+
+#pragma mark - TSLogDelegate
+
+//// 将回调写入系统调试日志，可在 Xcode 控制台按 DemoLogDelegate 筛选。
+//- (void)didReceiveLogMessage:(NSString *)message
+//                       level:(TopStepLogLevel)level
+//                    category:(TSLogCategory)category
+//                   timestamp:(NSDate *)timestamp {
+//
+//    NSLog(@"time: %@ cate:%ld level:%ld message:%@",timestamp,(long)category,level,message);
+//}
 
 @end

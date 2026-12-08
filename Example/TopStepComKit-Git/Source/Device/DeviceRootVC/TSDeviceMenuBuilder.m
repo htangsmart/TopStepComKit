@@ -9,6 +9,7 @@
 
 
 #import "TSDeviceCoordinator.h"
+#import "TSCardSession.h"
 #import "TSRootVC.h"
 #import "TSValueModel.h"
 
@@ -105,6 +106,10 @@ static TSValueModel *TSDeviceMenuItem(NSString *title,
         TSDeviceMenuItem(TSLocalizedString(@"device.menu.glasses"), eTSKitActivityMeasure,
                          @"TSGlassesVC", @"eye.fill", TSColor_Teal,
                          TSLocalizedString(@"device.menu.glasses.sub"), NO),
+        TSDeviceMenuItem(TSLocalizedString(@"ecard.title"), eTSKitDefault,
+                         @"TSECardBagVC", @"wallet.pass", TSColor_Teal,
+                         TSLocalizedString(@"ecard.menuSubtitle"),
+                         ready && [TSCardSession groupsForBag:sdk.eCardBag].count > 0),
     ];
 
     NSArray<TSValueModel *> *settingsItems = @[
