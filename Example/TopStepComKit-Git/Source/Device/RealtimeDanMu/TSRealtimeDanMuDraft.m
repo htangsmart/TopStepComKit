@@ -22,7 +22,7 @@ const NSInteger kTSRealtimeDanMuMaxSpeed = 200;
     if (self) {
         _text = @"";
         _type = TSDanMuTypeMine;
-        _color = UIColor.whiteColor;
+        _colorIndex = 0;
         _fontSize = 32;
         _speed = 60;
         _animation = TSDanMuAnimationNone;
@@ -53,7 +53,7 @@ const NSInteger kTSRealtimeDanMuMaxSpeed = 200;
 - (TSDanMuItem *)danMuItem {
     TSDanMuItem *item = [TSDanMuItem itemWithText:self.text];
     item.type = self.type;
-    item.color = self.color;
+    item.colorIndex = self.colorIndex;
     item.fontSize = self.fontSize;
     item.speed = self.speed;
     item.animation = self.animation;
@@ -72,7 +72,7 @@ const NSInteger kTSRealtimeDanMuMaxSpeed = 200;
     TSRealtimeDanMuDraft *draft = [[[self class] allocWithZone:zone] init];
     draft.text = self.text;
     draft.type = self.type;
-    draft.color = self.color;
+    draft.colorIndex = self.colorIndex;
     draft.fontSize = self.fontSize;
     draft.speed = self.speed;
     draft.animation = self.animation;

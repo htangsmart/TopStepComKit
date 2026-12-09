@@ -45,7 +45,12 @@ typedef NS_ENUM(NSInteger, TSECardType) {
     TSECardTypeLinkedIn       = 1013, // LinkedIn business card / LinkedIn名片
     TSECardTypeNucleicAcid    = 1014, // Nucleic acid code / 核酸码
     TSECardTypeZaloBusiness   = 1015, // Zalo business card / Zalo名片
-    TSECardTypeCustomBusiness = 1016  // Custom business card / 自定义名片
+    TSECardTypeCustomBusiness = 1016, // Custom business card / 自定义名片
+
+    TSECardTypeTitanUPI       = 2000, // Fixed UPI code / 固定 UPI 码
+    TSECardTypeTitanWiFi      = 2001, // Fixed Wi-Fi code / 固定 Wi-Fi 码
+    TSECardTypeTitanMovie     = 2002, // Fixed movie code / 固定电影码
+    TSECardTypeTitanCustom    = 2003  // Custom Titan code / 自定义 Titan 码
 };
 
 @interface TSECardModel : TSKitBaseModel
@@ -60,8 +65,8 @@ typedef NS_ENUM(NSInteger, TSECardType) {
  * [CN]: 定义卡片的类型
  *
  * @note
- * [EN]: Values 100-199 for wallet cards, 1000-1999 for business cards
- * [CN]: 100-199为钱包卡，1000-1999为名片卡
+ * [EN]: Wallet cards use 100–199, business cards 1000–1999, and Titan QR cards 2000–2003.
+ * [CN]: 钱包卡为 100–199，名片为 1000–1999，Titan 二维码为 2000–2003。
  */
 @property (nonatomic, assign) TSECardType cardType;
 
@@ -78,6 +83,18 @@ typedef NS_ENUM(NSInteger, TSECardType) {
  * [CN]: nil 表示使用前需要重新设置卡片内容。
  */
 @property (nonatomic, copy, nullable) NSString *cardURL;
+
+/**
+ * @brief Name identifying a custom card within its type.
+ * @chinese 同一自定义卡片类型内用于区分卡片的名称。
+ * @discussion
+ * [EN]: Fixed cards ignore this value. On read, nil means the device supplied no nonempty name.
+ * [CN]: 固定卡忽略名称。回读为 nil 表示设备没有提供非空名称。
+ * @note
+ * [EN]: For custom cards, nil and the empty string identify the same unnamed card.
+ * [CN]: 自定义卡的 nil 和空串指向同一张匿名卡。
+ */
+@property (nonatomic, copy, nullable) NSString *cardName;
 
 /**
  * @brief Disable default initializer

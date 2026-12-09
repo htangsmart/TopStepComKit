@@ -49,7 +49,7 @@ typedef void(^TSAIBudsAuthorizationStateDidChangeHandler)(TSAIAuthorizationState
  * @brief Current manager configuration
  * @chinese 当前管理器配置
  */
-@property (nonatomic, strong, readonly, nullable) TSAIBudsConfiguration *configuration;
+@property (atomic, strong, readonly, nullable) TSAIBudsConfiguration *configuration;
 
 /**
  * @brief Device bridge bound to this manager

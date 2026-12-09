@@ -45,6 +45,13 @@ NS_ASSUME_NONNULL_BEGIN
 preacquiredFileOperation:(nullable NSUUID *)fileOperation
       progressBlock:(nullable TSDialInstallProgressBlock)progressBlock
           completion:(TSDialInstallCompletionBlock)completion;
+/** @brief Installs with session rules. @chinese AI 确认后沿用预览会话受理时的快照。 */
+- (void)installDial:(TSDialArtifact *)artifact
+            options:(nullable TSDialInstallOptions *)options
+preacquiredFileOperation:(nullable NSUUID *)fileOperation
+       batteryConfig:(nullable TSFileTransferBatteryConfig *)config
+      progressBlock:(nullable TSDialInstallProgressBlock)progressBlock
+          completion:(TSDialInstallCompletionBlock)completion;
 
 /**
  * @brief Context of the active local build

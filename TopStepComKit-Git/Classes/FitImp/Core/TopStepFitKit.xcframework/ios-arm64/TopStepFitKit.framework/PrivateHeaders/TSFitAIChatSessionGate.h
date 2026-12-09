@@ -31,11 +31,12 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 归一化后的 Fit AIChat 会话事件
  *
  * @param publishBlock
- * EN: Synchronous publisher invoked only when the event is accepted
- * CN: 仅当事件被接受时同步执行的发布回调
+ * EN: Synchronous publisher with a binder for a device start, or the captured identifier for a terminal event.
+ * CN: 同步发布事件。设备发起时提供绑定回调，结束时提供捕获的请求标识。
  */
 - (void)processSessionEvent:(TSFitAIChatSessionEvent)event
-               publishBlock:(nullable void (^)(void))publishBlock;
+               publishBlock:(nullable void (^)(TSFitAIChatRequestBinder _Nullable bindRequest,
+                                                  NSString * _Nullable endedRequestIdentifier))publishBlock;
 
 /**
  * @brief Begin an App-origin AI-chat session boundary
@@ -58,14 +59,14 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)confirmAppSessionWithIdentifier:(NSString *)sessionIdentifier;
 
 /**
- * @brief Close a matching App-origin AI-chat session boundary
- * @chinese 关闭一个匹配的 App 发起 AIChat 会话边界
+ * @brief Close the chat session matching the request identifier
+ * @chinese 关闭请求标识匹配的对话会话
  *
  * @param sessionIdentifier
- * EN: Stable identifier of the App-origin request
- * CN: App 发起请求的稳定标识
+ * EN: Identifier of the App or device request
+ * CN: App 或设备的请求标识
  */
-- (void)closeAppSessionWithIdentifier:(NSString *)sessionIdentifier;
+- (void)closeSessionWithIdentifier:(NSString *)sessionIdentifier;
 
 /**
  * @brief Decide whether current AI-chat audio can be published

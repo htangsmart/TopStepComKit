@@ -40,8 +40,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)sharedInstance;
 
 /**
- * @brief Activate a Context for the given configuration
- * @chinese 按配置激活一个 Context
+ * @brief Activate a Context using a registered device bridge factory, such as Fw.
+ * @chinese 通过已注册的设备桥工厂（如 Fw）激活 Context。Fit、NPK、Buds 请使用传入 aiBridge 的重载。
  *
  * @param configuration
  * EN: Context configuration

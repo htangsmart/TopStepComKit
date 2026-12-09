@@ -104,6 +104,10 @@ static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪�
 @implementation TSAppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    // Demo 实现宿主日志回调时，在设备初始化前注册。
+    if ([self respondsToSelector:@selector(didReceiveLogMessage:level:category:timestamp:)]) {
+        [TopStepComKit sharedInstance].logDelegate = (id<TSLogDelegate>)self;
+    }
     [TSAppLanguageManager applyStoredLanguageIfNeeded];
     [[TSHRAlertCoordinator sharedInstance] start];
     [[NSNotificationCenter defaultCenter] addObserver:self
@@ -458,9 +462,14 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
         return;
     }
     if (configuration == nil) {
-        TSAIBudsConfiguration *providerConfiguration = [TSAIBudsConfiguration configurationWithPreferredVendor:vendor];
-        configuration = [TSAIContextConfiguration configurationWithProviderType:TSAIProviderTypeAIBuds
-                                                         providerConfiguration:providerConfiguration];
+        TSAIDeviceServiceVendor serviceVendor = vendor == TSAIBudsVendorTypeStarBurst
+            ? TSAIDeviceServiceVendorStarBurst : TSAIDeviceServiceVendorMltCloud;
+        configuration = [[TSAIProviderRegistry sharedRegistry] configurationForPlatformIdentifier:aiBridge.platformIdentifier
+                                                                                    serviceVendor:serviceVendor];
+        if (!configuration) {
+            TSLog(@"[TSAppDelegate] 当前集成未提供设备选择的 AI 服务");
+            return;
+        }
     }
     
     TSAIContext *activeContext = [TSAIKit sharedInstance].activeContext;

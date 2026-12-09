@@ -8,7 +8,6 @@
 
 #import "TSSportDetailVC.h"
 #import "TSHeartRateChartView.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 static const CGFloat kCardPad = 16.f;
 static const CGFloat kCardSpacing = 12.f;

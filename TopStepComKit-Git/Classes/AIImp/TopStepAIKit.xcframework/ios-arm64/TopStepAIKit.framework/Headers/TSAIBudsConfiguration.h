@@ -120,6 +120,11 @@ typedef NS_OPTIONS(NSUInteger, TSAIBudsVendorType) {
  */
 @property (nonatomic, assign) TSAIBudsVendorType preferredVendor;
 
+/** @brief Stream synthesized audio for standard device translations. Defaults to NO.
+ * @chinese 设备标准翻译逐片合成和播放，默认为 NO。
+ */
+@property (nonatomic, assign) BOOL useStreamingTTS;
+
 /**
  * @brief Application identifier used by the AI backend
  * @chinese AI 后端使用的应用标识
@@ -143,6 +148,8 @@ typedef NS_OPTIONS(NSUInteger, TSAIBudsVendorType) {
 /**
  * @brief Additional vendor-specific options
  * @chinese 额外的厂商自定义配置
+ * @discussion StarBurst SSE uses string keys volcTTSAPIKey, volcTTSResourceId and volcTTSSpeaker.
+ * 火山流式合成使用上述三个字符串，分别为火山语音授权、资源 ID 和已授权音色。
  */
 @property (nonatomic, copy) NSDictionary<NSString *, id> *vendorOptions;
 

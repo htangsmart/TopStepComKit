@@ -12,7 +12,6 @@
 #import <TopStepAIKit/TSAIDeviceCoordination.h>
 #import <TopStepAIKit/TSAIStartEligibility.h>
 #import <TopStepAIKit/TSAIStartRequest.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIEarbudsMicrophoneUI.h"
 #import "TSAIQABadgeLabel.h"

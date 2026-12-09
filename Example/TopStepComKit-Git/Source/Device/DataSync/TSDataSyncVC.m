@@ -8,6 +8,7 @@
 
 #import "TSDataSyncVC.h"
 
+
 static const NSTimeInterval kTSDataSyncHistoryDuration = 7.0 * 24.0 * 60.0 * 60.0;
 
 @interface TSDataSyncVC ()
@@ -24,6 +25,21 @@ static const NSTimeInterval kTSDataSyncHistoryDuration = 7.0 * 24.0 * 60.0 * 60.
     
 }
 
+// 打印本次查询范围内的游戏局数和每局明细。
++ (void)logGameHistoryFromResults:(NSArray<TSHealthData *> *)results {
+    TSHealthData *gameData = [TSHealthData findHealthDataWithOption:TSDataSyncOptionGame fromArray:results];
+    if (!gameData) { return; }
+    if (gameData.fetchError) {
+        TSLog(@"[Demo][GameHistory] %@", gameData.fetchError.localizedDescription);
+        return;
+    }
+    TSLog(@"[Demo][GameHistory] count=%lu", (unsigned long)gameData.healthValues.count);
+    for (TSGameRecordModel *record in gameData.healthValues) {
+        TSLog(@"[Demo][GameHistory] startTime=%.0f gameType=%ld duration=%lds score=%ld level=%ld",
+              record.startTime, (long)record.gameType, (long)record.duration, (long)record.score, (long)record.level);
+    }
+}
+
 - (void)registerCallBack{
 }
 
@@ -33,7 +49,11 @@ static const NSTimeInterval kTSDataSyncHistoryDuration = 7.0 * 24.0 * 60.0 * 60.
     return @[
         [TSValueModel valueWithName:TSLocalizedString(@"data_sync.title")],
         [TSValueModel valueWithName:TSLocalizedString(@"data_sync.resting_hr")],
-        [TSValueModel valueWithName:TSLocalizedString(@"data_sync.today_activity")]
+        [TSValueModel valueWithName:TSLocalizedString(@"data_sync.today_activity")],
+        [TSValueModel valueWithName:TSLocalizedString(@"data_sync.game_raw")],
+        [TSValueModel valueWithName:TSLocalizedString(@"data_sync.game_day")],
+        [TSValueModel valueWithName:TSLocalizedString(@"data_sync.health_only")],
+        [TSValueModel valueWithName:TSLocalizedString(@"data_sync.heart_game")]
     ];
 }
 
@@ -42,30 +62,43 @@ static const NSTimeInterval kTSDataSyncHistoryDuration = 7.0 * 24.0 * 60.0 * 60.
         [self beginSyncData];
     }else if (indexPath.row == 1){
         [self beginSyncRestHR];
-    }else{
+    }else if (indexPath.row == 2){
         [self beginSyncDailyExercise];
+    }else{
+        NSArray *options = @[@(TSDataSyncOptionGame), @(TSDataSyncOptionGame), @(TSDataSyncOptionHealthData),
+                             @(TSDataSyncOptionHeartRate | TSDataSyncOptionGame)];
+        [self syncHistoryWithOptions:[options[indexPath.row - 3] integerValue]
+                         granularity:indexPath.row == 4 ? TSDataGranularityDay : TSDataGranularityRaw];
     }
 }
 
-- (void)beginSyncData{
-    
-    //[TSToast showLoadingOnView:self.view text:@"数据同步中..."];
-    
-    
-    NSTimeInterval nowTime = [[NSDate date] timeIntervalSince1970];
-    TSDataSyncConfig *config = [[TSDataSyncConfig alloc]init];
-    config.granularity = TSDataGranularityDay;
-    config.startTime = 1771776000;//2026-02-23 00:00:00 Seven days ago
-    config.endTime = nowTime;
-    config.options = TSDataSyncOptionAll;// all data type,Of course, you can specify any specific data type you want
-    [[[TopStepComKit sharedInstance] dataSync] syncDataWithConfig:config
-                                                    onHealthData:nil
-                                                      completion:^(NSArray<TSHealthData *> * _Nullable results,
-                                                                   NSError * _Nullable error) {
-        if (results) {
-            TSLog(@"allDataModel %@",results.debugDescription);
-        }
-    }];
+- (void)beginSyncData {
+    [self syncHistoryWithOptions:TSDataSyncOptionAll granularity:TSDataGranularityDay];
+}
+
+// 展示过去七天每个单项的数量或错误，以及整轮同步结果。
+- (void)syncHistoryWithOptions:(TSDataSyncOption)options granularity:(TSDataGranularity)granularity {
+    NSTimeInterval end = NSDate.date.timeIntervalSince1970;
+    TSDataSyncConfig *config = [[TSDataSyncConfig alloc] initWithOptions:options granularity:granularity
+                                                              startTime:end - kTSDataSyncHistoryDuration endTime:end];
+    [[TopStepComKit.sharedInstance dataSync] syncDataWithConfig:config onHealthData:nil
+        completion:^(NSArray<TSHealthData *> *results, NSError *error) {
+            [TSDataSyncVC logGameHistoryFromResults:results];
+            NSMutableArray *lines = [NSMutableArray array];
+            for (TSHealthData *item in results) {
+                NSString *name = item.option == TSDataSyncOptionGame ? TSLocalizedString(@"data_sync.game_history") :
+                    [NSString stringWithFormat:@"0x%04lx", (unsigned long)item.option];
+                NSString *value = item.fetchError ? item.fetchError.description : @(item.healthValues.count).stringValue;
+                [lines addObject:[NSString stringWithFormat:@"%@  %@", name, value]];
+            }
+            if (error) { [lines addObject:error.description]; }
+            NSString *message = [lines componentsJoinedByString:@"\n"];
+            TSLog(@"Data sync %@", message);
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:TSLocalizedString(@"data_sync.title")
+                message:message preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:alert animated:YES completion:nil];
+        }];
 }
 
 - (void)beginSyncRestHR{

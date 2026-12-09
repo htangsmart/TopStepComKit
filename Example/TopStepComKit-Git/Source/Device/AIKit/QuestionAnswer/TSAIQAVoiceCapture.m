@@ -8,7 +8,6 @@
 
 #import "TSAIQAVoiceCapture.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 /// 最长录音（秒），到时 SDK 自动结束并识别
 static const NSTimeInterval kTSAIQAVoiceMaximumDuration = 60.0;

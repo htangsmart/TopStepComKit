@@ -69,6 +69,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TSAIBudsInterpreterProvider (Internal)
 
+/** @brief Context owning the translation vendor configuration @chinese 持有本次翻译厂商配置的 Context 管理器 */
+@property (nonatomic, weak, nullable) TSAIBudsManager *manager;
+
 /** @brief Platform bridge used for support queries @chinese 用于查询支持度的平台 Bridge */
 @property (nonatomic, strong, nullable) id<TSAIDeviceBridge> supportDeviceBridge;
 

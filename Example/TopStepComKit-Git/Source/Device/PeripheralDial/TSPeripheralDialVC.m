@@ -7,7 +7,6 @@
 //
 
 #import "TSPeripheralDialVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSDeviceCoordinator.h"
 #import "TSDialCell.h"
 #import "TSDialEditorAppearance.h"

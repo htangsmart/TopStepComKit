@@ -7,7 +7,6 @@
 //
 
 #import "TSPushCloudDialVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSDialInstallSlotPicker.h"
 
 // 允许的扩展名（小写）

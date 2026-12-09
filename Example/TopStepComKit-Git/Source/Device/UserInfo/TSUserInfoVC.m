@@ -488,6 +488,7 @@ static const CGFloat kFormRowCount   = 8.f;    // 表单行数（含生日和更
     [self.loadingIndicator startAnimating];
 
     __weak typeof(self) weakSelf = self;
+    TSLog(@"设置用户信息入参 updateTime=%.6f", model.updateTime);
     [[[TopStepComKit sharedInstance] userInfo] setUserInfo:model completion:^(BOOL success, NSError * _Nullable error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [weakSelf.loadingIndicator stopAnimating];

@@ -45,7 +45,7 @@ NS_ASSUME_NONNULL_BEGIN
                                                          bridge:(id<TSAIDeviceBridge>)bridge;
 
 /** @brief Current manager configuration @chinese 当前管理器配置 */
-@property (nonatomic, strong, readwrite, nullable) TSAIBudsConfiguration *configuration;
+@property (atomic, strong, readwrite, nullable) TSAIBudsConfiguration *configuration;
 /** @brief Weak Context device bridge @chinese Context 设备桥接器弱引用 */
 @property (nonatomic, weak, readwrite, nullable) id<TSAIDeviceBridge> deviceBridge;
 /** @brief Whether the manager is configured @chinese 管理器是否已配置 */
@@ -122,6 +122,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL mltAuthenticationRoundActive;
 /** @brief Whether vendor received this connection @chinese 是否已通知厂商当前连接 */
 @property (nonatomic, assign) BOOL mltConnectionNotified;
+/** @brief Pending or confirmed readiness report for this connection @chinese 当前连接已发起或已确认的就绪回告 */
+@property (nonatomic, strong, nullable) NSUUID *mltReadinessRequest;
+/** 发布前或停用期间暂停设备就绪上报。 */
+@property (atomic, assign) BOOL deviceReadinessSuspended;
 /** @brief Current preparation encountered an occupied Runtime @chinese 当前准备确实遇到底层请求占用 */
 @property (nonatomic, assign) BOOL mltAuthenticationBlockedByRuntime;
 /** @brief Whether the authentication callback reports DeviceNotRegistered @chinese 本次鉴权回调是否明确返回设备未注册 */

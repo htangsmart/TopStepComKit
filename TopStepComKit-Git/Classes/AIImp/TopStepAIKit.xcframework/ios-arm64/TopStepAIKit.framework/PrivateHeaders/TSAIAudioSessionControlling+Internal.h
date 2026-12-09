@@ -164,8 +164,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (BOOL)isHFPPort:(nullable id<TSAIAudioSessionPort>)port;
 
 /**
- * @brief Short description of ports for logs: type(name|UID),...
- * @chinese 端口的简短描述（日志用）：类型(名称|UID),...
+ * @brief Port types to include in diagnostic logs
+ * @chinese 用于诊断日志的端口类型列表
  */
 + (NSString *)descriptionOfPorts:(NSArray<id<TSAIAudioSessionPort>> *)ports;
 

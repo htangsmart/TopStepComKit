@@ -5,16 +5,17 @@
 
 #import <Foundation/Foundation.h>
 #import <CoreBluetooth/CoreBluetooth.h>
+#import "TSMetaFileUploadRequest.h"
 @class TSBleManager;
 
 NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Raw channel receive event. @chinese 原始通知及所属发送尝试或连接错误。 */
-typedef void (^TSMetaFileUploadReceiveHandler)(NSData * _Nullable data, NSUUID * _Nullable attempt, NSError * _Nullable error);
+typedef void (^TSMetaFileUploadReceiveHandler)(NSData * _Nullable data, NSUUID * _Nullable attempt, NSUInteger submittedAtReceipt, NSError * _Nullable error);
 /** @brief Result observed atomically on the write queue. @chinese 写队列停发时匹配的尝试及已提交量。 */
 typedef void (^TSMetaFileUploadStopHandler)(BOOL matched, NSUInteger submittedBytes);
 /** @brief Local write submission event. @chinese 本地写入提交进展；不表示设备协议确认。 */
-typedef void (^TSMetaFileUploadWriteHandler)(NSUInteger submittedBytes, BOOL finished, NSError * _Nullable error);
+typedef void (^TSMetaFileUploadWriteHandler)(NSUInteger submittedBytes, BOOL finished, NSTimeInterval writtenAt, NSError * _Nullable error);
 
 /** @brief Independent upload GATT channel owned by one connection.
  * @chinese 一次连接持有的独立上传GATT通道，不解析文件协议。
@@ -66,10 +67,22 @@ typedef void (^TSMetaFileUploadWriteHandler)(NSUInteger submittedBytes, BOOL fin
  * @param data Whole frame / 完整帧。
  * @param packetSize Device packet limit / 设备小包限制。
  * @param attempt Unique attempt identity / 单次发送身份。
+ * @param resendFirstPacket Allow one background probe of the first packet after an accepted DATA resend / 有效 DATA 重发可在后台额外试写本轮首片一次。
  * @param handler Submission events / 本地提交事件。
  */
 - (void)sendData:(NSData *)data packetSize:(NSUInteger)packetSize
- attemptIdentifier:(NSUUID *)attempt eventHandler:(TSMetaFileUploadWriteHandler)handler;
+ attemptIdentifier:(NSUUID *)attempt resendFirstPacket:(BOOL)resendFirstPacket eventHandler:(TSMetaFileUploadWriteHandler)handler;
+/** @brief Configure the bound task's DATA write policy. @chinese 配置已绑定任务的试写及协议队列许可。
+ * @param mode Write policy / 写入策略。
+ * @param task Bound task identity / 任务身份。
+ * @param deadline Return the absolute monotonic deadline, or zero to deny / 返回单调截止时间，零表示拒绝。
+ */
+- (void)configureDialWriteMode:(TSMetaDialWriteMode)mode forTask:(NSUUID *)task
+                     deadline:(NSTimeInterval (^)(NSUUID *attempt))deadline;
+/** @brief Revoke exceptional writes. @chinese 在写队列上撤销指定任务后续试写。
+ * @param task Task identity / 任务身份。
+ */
+- (void)revokeDialWritesForTask:(NSUUID *)task;
 /** @brief Stop unsubmitted bytes on the write queue. @chinese 在写队列停止未提交尾包并等待停发屏障；同一attempt重复调用返回相同累计提交量。
  * @param attempt Attempt to stop / 待停止身份。
  * @param completion Whether the attempt matched and how many bytes were submitted / 尝试是否匹配及已提交字节数。
@@ -103,6 +116,8 @@ typedef void (^TSMetaFileUploadWriteHandler)(NSUInteger submittedBytes, BOOL fin
 - (void)didReceiveCharacteristic:(CBCharacteristic *)characteristic error:(nullable NSError *)error;
 /** @brief Use one bounded write turn. @chinese 在共享写上下文同步取得一次有界写入机会。 */
 - (void)peripheralReadyToWrite;
+/** @brief Observe a foreground transition on the write queue. @chinese 在写队列上重置本次前后台等待。 */
+- (void)fileUploadBackgroundChanged;
 /** @brief Invalidate this connection. @chinese 使本连接通道失效，停止本地写入并通知任务。
  * @param error Connection error / 连接错误。
  */

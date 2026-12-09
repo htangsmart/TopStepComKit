@@ -37,6 +37,9 @@ typedef NS_ENUM(NSInteger, TSAIInterpretationPickup) {
     TSAIInterpretationPickupEarbuds = 2,
     /// @brief Charging case over Opus @chinese 充电仓（Opus）
     TSAIInterpretationPickupChargingCase = 3,
+    /// @brief Connected device microphone over BLE, with original and translated text delivered to the App
+    /// @chinese 已连接设备通过 BLE 拾音，原文和译文回到 App
+    TSAIInterpretationPickupDevice = 4,
 };
 
 /**

@@ -52,6 +52,7 @@ typedef NS_ENUM(NSInteger, TSDeviceCoordinatorErrorCode) {
     TSDeviceCoordinatorErrorOperationCancelled,
     TSDeviceCoordinatorErrorConnectionFailed,
     TSDeviceCoordinatorErrorDeviceNotConnected = 3109,
+    TSDeviceCoordinatorErrorDisconnectTimedOut,
 };
 
 /**
@@ -274,10 +275,13 @@ typedef NS_ENUM(NSInteger, TSDemoSDKState) {
 - (void)unbindWithCompletion:(TSCompletionBlock)completion;
 
 /**
- * @brief Forget an offline local binding without changing device-side state
- * @chinese 忘记离线本地绑定，不改变设备端状态
+ * @brief Cancel reconnection and forget the local binding after disconnection succeeds
+ * @chinese 取消回连，断开成功后清除本地绑定，设备端保留绑定
+ *
+ * @param completion EN: Reports success after removal, or an error with the binding preserved.
+ *                   CN: 清除完成后回调成功，断开失败时保留绑定并返回错误。
  */
-- (void)clearLocalBinding;
+- (void)clearLocalBindingWithCompletion:(TSCompletionBlock)completion;
 
 @end
 

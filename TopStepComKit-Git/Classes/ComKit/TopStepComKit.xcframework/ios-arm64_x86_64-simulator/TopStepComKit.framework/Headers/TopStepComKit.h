@@ -10,6 +10,7 @@
 #import <Foundation/Foundation.h>
 #import <TopStepInterfaceKit/TSAIBridgeInterface.h>
 #import <TopStepInterfaceKit/TopStepInterfaceKit.h>
+#import <TopStepToolKit/TSLogDelegate.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -42,6 +43,22 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)sharedInstance;
 
 #pragma mark - Core Properties
+
+/**
+ * @brief Receives SDK logs on a serial background queue. Defaults to nil.
+ * @chinese 在专用后台串行队列接收 SDK 日志，默认值为 nil。
+ * @discussion
+ * [EN]: The app retains the recipient and may register it before initialization.
+ *       With logging enabled, an implemented callback receives all qualifying
+ *       messages exclusively. Clearing the delegate restores built-in output.
+ * [CN]: App 持有接收对象，可在初始化前注册。开启日志后，达到最低级别的日志仅交付给
+ *       实现回调的代理。移除代理后恢复内置输出。关闭日志会停止交付。
+ * @note
+ * [EN]: Replacing or clearing the recipient cancels pending deliveries to it.
+ *       A delivery already in progress may finish.
+ * [CN]: 更换代理或置 nil 会取消原代理的待交付日志，已开始的调用可执行完毕。
+ */
+@property (nonatomic, weak, nullable) id<TSLogDelegate> logDelegate;
 
 /**
  * @brief SDK configuration options
@@ -684,9 +701,11 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Ordinary device audio recording interface for the Buds provider.
  * @chinese Buds Provider 的普通设备录音接口。
+ *
  * @discussion
  * [EN]: Records audio on the device independently of AI recording.
  * [CN]: 在设备端保存普通录音，与 AI 录音独立。
+ *
  * @note
  * [EN]: Nil for other providers; check isSupport after the device is ready.
  * [CN]: 其他 Provider 返回 nil；设备就绪后通过 isSupport 检查能力。

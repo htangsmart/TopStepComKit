@@ -256,6 +256,16 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)supportsInterpretationAudioMode:(TSAIInterpreterAudioMode)mode;
 
 /**
+ * @brief Change native translation playback while text delivery continues.
+ * @chinese 切换当前同传任务的原生译音播放，持续交付译文。
+ * @param enabled EN: Whether to play synthesized translations. CN: 是否播放合成的译音。
+ * @param taskId EN: Active task returned by start. Stale tasks and unsupported providers are ignored.
+ *               CN: 启动时返回的活动任务标识。已结束的任务和不支持此操作的供应商会忽略调用。
+ */
+- (void)setAutoPlayVoice:(BOOL)enabled forTaskId:(NSString *)taskId
+    NS_SWIFT_NAME(setAutoPlayVoice(_:forTaskId:));
+
+/**
  * @brief Pause Provider-managed interpretation while retaining its task
  * @chinese 暂停 Provider 托管同传并保留当前任务
  * @param taskId

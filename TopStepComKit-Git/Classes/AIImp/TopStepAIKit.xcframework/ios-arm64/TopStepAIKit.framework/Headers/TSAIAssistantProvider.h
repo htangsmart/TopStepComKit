@@ -124,7 +124,7 @@ NS_ASSUME_NONNULL_BEGIN
  *          会话结束方式为 `stopChatWithTaskId:`（优雅冲刷）或自动超时，
  *          不提供单独的强制取消入口。
  */
-@protocol TSAIAssistantProvider <TSAITextSummaryProvider>
+@protocol TSAIAssistantProvider <TSAITextSummaryProvider, TSAIPhotoUnderstanding>
 
 #pragma mark - AI Chat (Voice Conversation Session)
 
@@ -333,6 +333,29 @@ NS_ASSUME_NONNULL_BEGIN
  *       `-[TSAIContext updateCurrentLocation:]` 配合使用。
  */
 - (BOOL)replayPendingIntentRoundWithText:(NSString *)text taskId:(NSString *)taskId;
+
+@optional
+/**
+ * @brief Replay location context only for the original pending question.
+ * @chinese 仅向原任务中仍等待定位的指定问题补充文本。
+ * @param text Question with location context / 含定位上下文的问题。
+ * @param taskId Logical task identifier / 逻辑任务标识。
+ * @param roundIndex Original round / 原轮次。
+ * @param questionId Trusted source question identifier / 可信题号。
+ * @return YES if the matching round accepted the text / 原轮受理时为 YES。
+ */
+- (BOOL)replayLocationText:(NSString *)text taskId:(NSString *)taskId roundIndex:(NSInteger)roundIndex questionId:(NSString *)questionId;
+
+/**
+ * @brief End the matching location request when the client cannot supply a location.
+ * @chinese 客户端无法取得位置时，结束指定原轮的定位等待。
+ * @param taskId Logical task identifier / 逻辑任务标识。
+ * @param roundIndex Original round / 原轮次。
+ * @param questionId Trusted source question identifier / 可信题号。
+ */
+- (void)cancelLocationForTaskId:(NSString *)taskId roundIndex:(NSInteger)roundIndex questionId:(NSString *)questionId
+    NS_SWIFT_NAME(cancelLocation(taskId:round:questionId:));
+@required
 
 /**
  * @brief Interrupt the AI reply playback

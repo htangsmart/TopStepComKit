@@ -10,7 +10,6 @@
 
 #import <TopStepAIKit/TopStepAIKit.h>
 #import <TopStepAIKit/TSAILanguageMapper.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIEarbudsMicrophoneUI.h"
 #import "TSAIInterpreterFormatter.h"

@@ -24,6 +24,7 @@ NSString * const TSDemoCameraActionUserInfoKey = @"TSDemoCameraActionUserInfoKey
 
 static NSString * const kTSLastInitializedSDKTypeKey = @"TSLastInitializedSDKType";
 static NSString * const kTSPreferredSDKTypeKey = @"TSPreferredSDKType";
+static NSTimeInterval const kTSDisconnectConfirmationTimeout = 30.0;
 static NSString * const kTSDemoSDKLicense = @"abcdef1234567890abcdef1234567890";
 
 @interface TSDeviceCoordinator ()
@@ -44,6 +45,8 @@ static NSString * const kTSDemoSDKLicense = @"abcdef1234567890abcdef1234567890";
 @property (nonatomic, copy, nullable) TSCompletionBlock pendingConnectCompletion;
 /** 是否有连接请求正在执行 */
 @property (nonatomic, assign) BOOL connectionOperationInProgress;
+/** 是否正在等待当前连接器确认主动断开 */
+@property (nonatomic, assign) BOOL disconnectInProgress;
 /** 是否正在准备连接后会话 */
 @property (nonatomic, assign) BOOL sessionPreparationInProgress;
 /** 是否已启动首选 SDK 初始化 */
@@ -242,7 +245,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         }
         return;
     }
-    if (self.connectionOperationInProgress || self.sessionPreparationInProgress ||
+    if (self.connectionOperationInProgress || self.sessionPreparationInProgress || self.disconnectInProgress ||
         self.snapshot.connectionState != eTSBleStateDisconnected) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
                                             description:@"Disconnect the current device before switching SDK Provider"];
@@ -339,7 +342,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         [self complete:completion success:NO error:error];
         return;
     }
-    if (self.connectionOperationInProgress || self.sessionPreparationInProgress) {
+    if (self.connectionOperationInProgress || self.sessionPreparationInProgress || self.disconnectInProgress) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
                                             description:@"Another connection operation is in progress"];
         [self complete:completion success:NO error:error];
@@ -445,37 +448,17 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 /** 主动断开并保留绑定记录 */
 - (void)disconnectWithCompletion:(TSCompletionBlock)completion {
-    if (!self.connector) {
-        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorSDKNotReady
-                                            description:@"The SDK connector is unavailable"];
-        [self complete:completion success:NO error:error];
-        return;
-    }
-    if (self.connectionOperationInProgress) {
-        self.connectionOperationGeneration += 1;
-        self.sessionPreparationInProgress = NO;
-        NSError *cancelError = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationCancelled
-                                                   description:@"The connection operation was cancelled"];
-        [self finishPendingConnection:NO error:cancelError];
-    }
-    NSUInteger operationGeneration = self.connectionOperationGeneration;
-    __weak typeof(self) weakSelf = self;
-    [self.connector disconnectCompletion:^(BOOL success, NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            __strong typeof(weakSelf) strongSelf = weakSelf;
-            if (success && strongSelf.connectionOperationGeneration == operationGeneration) {
-                [strongSelf publishConnectionState:eTSBleStateDisconnected
-                                         peripheral:nil
-                                       sessionReady:NO
-                                              error:nil];
-            }
-            [strongSelf complete:completion success:success error:error];
-        });
-    }];
+    [self disconnectClearingLocalBinding:NO completion:completion];
 }
 
 /** 在线解绑设备；离线场景由页面显式选择是否忘记本地绑定 */
 - (void)unbindWithCompletion:(TSCompletionBlock)completion {
+    if (self.disconnectInProgress) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
+                                            description:@"Wait for the current disconnection to finish"];
+        [self complete:completion success:NO error:error];
+        return;
+    }
     if (!self.connector || ![self.connector isConnected]) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorDeviceNotConnected
                                             description:@"Connect the device before unbinding it"];
@@ -487,28 +470,16 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
             if (success) {
-                [strongSelf.bindingStore clearBindingRecord];
-                [strongSelf publishConnectionState:eTSBleStateDisconnected
-                                         peripheral:nil
-                                       sessionReady:NO
-                                              error:nil];
-                [[NSNotificationCenter defaultCenter] postNotificationName:TSDeviceBindingDidClearNotification
-                                                                    object:strongSelf];
+                [strongSelf finishClearingLocalBinding];
             }
             [strongSelf complete:completion success:success error:error];
         });
     }];
 }
 
-/** 忘记离线本地绑定 */
-- (void)clearLocalBinding {
-    [self.bindingStore clearBindingRecord];
-    [self publishConnectionState:self.snapshot.connectionState
-                      peripheral:self.snapshot.peripheral
-                    sessionReady:self.snapshot.sessionReady
-                           error:self.snapshot.error];
-    [[NSNotificationCenter defaultCenter] postNotificationName:TSDeviceBindingDidClearNotification
-                                                        object:self];
+/** 即使处于两次回连之间，也要让连接器确认已取消回连 */
+- (void)clearLocalBindingWithCompletion:(TSCompletionBlock)completion {
+    [self disconnectClearingLocalBinding:YES completion:completion];
 }
 
 #pragma mark - SDK 初始化处理
@@ -619,6 +590,77 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 #pragma mark - 连接状态与会话
 
+/** 串行执行主动断开，仅在连接器确认成功后提交离线解绑 */
+- (void)disconnectClearingLocalBinding:(BOOL)clearBinding completion:(TSCompletionBlock)completion {
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self disconnectClearingLocalBinding:clearBinding completion:completion];
+        });
+        return;
+    }
+    if (!self.connector) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorSDKNotReady
+                                            description:@"The SDK connector is unavailable"];
+        [self complete:completion success:NO error:error];
+        return;
+    }
+    if (self.disconnectInProgress) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
+                                            description:@"Wait for the current disconnection to finish"];
+        [self complete:completion success:NO error:error];
+        return;
+    }
+
+    self.disconnectInProgress = YES;
+    self.connectionOperationGeneration += 1;
+    NSUInteger operationGeneration = self.connectionOperationGeneration;
+    self.sessionPreparationInProgress = NO;
+    if (self.connectionOperationInProgress) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationCancelled
+                                            description:@"The connection operation was cancelled"];
+        [self finishPendingConnection:NO error:error];
+    }
+
+    __weak typeof(self) weakSelf = self;
+    TSCompletionBlock finishDisconnect = ^(BOOL success, NSError *error) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf.disconnectInProgress || strongSelf.connectionOperationGeneration != operationGeneration) {
+            return;
+        }
+        strongSelf.disconnectInProgress = NO;
+        if (success && clearBinding) {
+            [strongSelf finishClearingLocalBinding];
+        } else if (success) {
+            [strongSelf publishConnectionState:eTSBleStateDisconnected peripheral:nil sessionReady:NO error:nil];
+        } else {
+            error = error ?: [strongSelf coordinatorErrorWithCode:TSDeviceCoordinatorErrorConnectionFailed
+                                                       description:@"The SDK could not disconnect the device"];
+            [strongSelf prepareConnectedSessionIfNeeded];
+        }
+        [strongSelf complete:completion success:success error:error];
+    };
+    // 部分连接器在没有外设时不回调；超时保留绑定，迟到的回调也不能删除它。
+    NSTimer *timeout = [NSTimer scheduledTimerWithTimeInterval:kTSDisconnectConfirmationTimeout repeats:NO
+                                                         block:^(NSTimer *timer) {
+        NSError *error = [weakSelf coordinatorErrorWithCode:TSDeviceCoordinatorErrorDisconnectTimedOut
+                                                description:@"The SDK did not confirm disconnection in time"];
+        finishDisconnect(NO, error);
+    }];
+    [self.connector disconnectCompletion:^(BOOL success, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [timeout invalidate];
+            finishDisconnect(success && !error, error);
+        });
+    }];
+}
+
+/** 更新绑定记录和快照后，再通知页面可以切换设备 */
+- (void)finishClearingLocalBinding {
+    [self.bindingStore clearBindingRecord];
+    [self publishConnectionState:eTSBleStateDisconnected peripheral:nil sessionReady:NO error:nil];
+    [[NSNotificationCenter defaultCenter] postNotificationName:TSDeviceBindingDidClearNotification object:self];
+}
+
 /** 处理连接状态并丢弃旧 SDK 初始化代次事件 */
 - (void)handleConnectionState:(TSBleConnectionState)connectionState
                         error:(NSError *)error
@@ -658,7 +700,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 /** 完成连接后的统一会话准备并提交绑定记录 */
 - (void)prepareConnectedSessionIfNeeded {
-    if (self.sessionPreparationInProgress || self.snapshot.sessionReady ||
+    if (self.disconnectInProgress || self.sessionPreparationInProgress || self.snapshot.sessionReady ||
         self.snapshot.sdkState != TSDemoSDKStateReady ||
         self.snapshot.connectionState != eTSBleStateConnected) {
         return;
@@ -813,6 +855,13 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     logConfig.enabled = YES;
     logConfig.level = TopStepLogLevelDebug;
     options.logConfig = logConfig;
+    // Demo 源码也供使用旧版二进制 SDK 的工程使用。
+    TSFileTransferBatteryConfig *battery = options.fileTransferBatteryConfig;
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeFirmwareUpgrade minimumPercent:30];
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeDialInstall minimumPercent:20];
+    // 最低值包含边界；严格 >15% 和 >20% 分别填写 16 和 21。
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeMusicUpload sdkType:eTSSDKTypeFIT minimumPercent:16];
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeMusicUpload sdkType:eTSSDKTypeTPB minimumPercent:21];
     return options;
 }
 

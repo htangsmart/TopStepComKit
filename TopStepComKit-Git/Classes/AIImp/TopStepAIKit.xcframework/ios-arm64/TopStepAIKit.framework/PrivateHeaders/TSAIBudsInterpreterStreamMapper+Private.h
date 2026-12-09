@@ -114,11 +114,11 @@ typedef NS_ENUM(NSInteger, TSAIBudsInterpreterStreamOutputKind) {
 /**
  * @brief Map one stream frame to ordered outputs
  * @chinese 将一次流式回调映射为有序输出
- * @param frame EN: Stream frame. CN: 流式回调快照。
+ * @param frame EN: Stream frame, or nil for a packet without a payload. CN: 流式回调快照，末包无载荷时可为空。
  * @param isStreamFinal EN: Whether the vendor marked the whole stream as finished. CN: 厂商是否标记整条流结束。
  * @return EN: Outputs to emit in order. CN: 需按顺序下发的输出。
  */
-- (NSArray<TSAIBudsInterpreterStreamOutput *> *)outputsForFrame:(TSAIBudsInterpreterStreamFrame *)frame
+- (NSArray<TSAIBudsInterpreterStreamOutput *> *)outputsForFrame:(nullable TSAIBudsInterpreterStreamFrame *)frame
                                                   isStreamFinal:(BOOL)isStreamFinal;
 
 /**

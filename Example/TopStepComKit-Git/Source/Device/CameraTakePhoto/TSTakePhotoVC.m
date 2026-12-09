@@ -1573,8 +1573,18 @@ typedef NS_ENUM(NSInteger, TSDemoCameraErrorCode) {
             [self.captureSession stopRunning];
             dispatch_async(dispatch_get_main_queue(), ^{
                 [self endMediaBackgroundTask];
-                if (!self.externallyRemoved) {
-                    [self.navigationController popViewControllerAnimated:YES];
+                UINavigationController *navigation = self.navigationController;
+                if (!self.externallyRemoved && navigation.topViewController == self) {
+                    void (^closePage)(void) = ^{
+                        if (navigation.topViewController == self) {
+                            [navigation popViewControllerAnimated:YES];
+                        }
+                    };
+                    if (self.presentedViewController) {
+                        [self dismissViewControllerAnimated:NO completion:closePage];
+                    } else {
+                        closePage();
+                    }
                 }
                 self.mediaOperationRetainer = nil;
             });

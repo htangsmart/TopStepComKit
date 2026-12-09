@@ -14,8 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 新平台电子卡片包接口实现类。
  *
  * @discussion
- * [EN]: Supports payment and business QR code cards through TopStepBleMetaKit.
- * [CN]: 通过 TopStepBleMetaKit 支持钱包与社交名片二维码卡片。
+ * [EN]: Supports payment, business and Titan QR cards through TopStepBleMetaKit.
+ * [CN]: 通过 TopStepBleMetaKit 支持钱包、社交名片及 Titan 二维码。
  */
 @interface TSNpkECardBag : TSNpkKitBase<TSECardBagInterface>
 

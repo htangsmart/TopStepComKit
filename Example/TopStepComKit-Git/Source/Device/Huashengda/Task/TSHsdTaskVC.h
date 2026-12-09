@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Task & reward page
- * @chinese 任务与奖励（bit31 · 0x5E / 0x5F / 0x60）：金币卡 + 任务列表（≤5）+ 添加；整表保存前静默回读、保存后回读比对
+ * @chinese 任务与奖励（bit31 · 0x5E / 0x5F / 0x60）：金币卡 + 任务列表（≤10）+ 添加；整表保存前静默回读、保存后回读比对
  *
  * @discussion
  * [CN]: 产品方案 §4.3。保存 = 静默 fetchTaskInfo（讨论点 A）→ 确认 → setTaskInfo → fetchTaskInfo 比对。

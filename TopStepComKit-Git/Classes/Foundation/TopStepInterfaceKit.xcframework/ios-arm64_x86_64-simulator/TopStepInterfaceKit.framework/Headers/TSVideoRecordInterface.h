@@ -218,6 +218,33 @@ typedef void(^TSCameraAIPhotoResultHandler)(NSData * _Nullable photoData,
     NS_SWIFT_NAME(startJPEGPreview(completion:frameHandler:finishHandler:));
 
 /**
+ * @brief Starts a JPEG preview and delivers the accompanying audio when available.
+ * @chinese 启动 JPEG 实况，并交付设备随画面提供的音频。
+ *
+ * @param completion
+ * EN: Receives the start result once on the main queue, before media delivery.
+ * CN: 在交付媒体前，于主队列返回一次启动结果。
+ *
+ * @param frameHandler
+ * EN: Receives complete JPEG frames on the main queue.
+ * CN: 在主队列接收完整 JPEG 帧。
+ *
+ * @param audioHandler
+ * EN: Receives decoded mono 16 kHz signed little-endian 16-bit PCM on the main queue.
+ *     A video-only stream does not produce audio callbacks. Pass nil to receive frames only.
+ * CN: 在主队列接收 16 kHz 单声道有符号 16 位小端 PCM。纯画面流没有音频回调，传 nil 仅订阅画面。
+ *
+ * @param finishHandler
+ * EN: Called once on the main queue when a started session ends. An interruption supplies an error.
+ * CN: 已启动的会话结束时在主队列回调一次，中断时返回错误。
+ */
+- (void)startJPEGPreviewWithCompletion:(TSCompletionBlock)completion
+                          frameHandler:(void (^)(NSData *jpeg))frameHandler
+                          audioHandler:(void (^ _Nullable)(NSData *pcm))audioHandler
+                         finishHandler:(void (^)(NSError * _Nullable error))finishHandler
+    NS_SWIFT_NAME(startJPEGPreview(completion:frameHandler:audioHandler:finishHandler:));
+
+/**
  * @brief Stops the JPEG preview started through this interface.
  * @chinese 停止通过本接口启动的 JPEG 预览。
  *

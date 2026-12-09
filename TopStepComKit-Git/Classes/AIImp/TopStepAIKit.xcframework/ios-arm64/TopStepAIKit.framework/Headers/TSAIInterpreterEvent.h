@@ -43,6 +43,12 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterEventType) {
     TSAIInterpreterEventTypeNetworkError              = 7,
     /// 设备 BLE 已断开 (Device BLE disconnected)
     TSAIInterpreterEventTypeBleDisconnected           = 8,
+    /**
+     * @brief Providers with an explicit final result packet emit this once after delivering its content, even without audio.
+     * @chinese 提供方确认收到整轮结果末包后，在包内内容交付完毕时通知一次。末包可以没有音频。
+     *          未收到末包的异常结束由 completion 通知；音频实际播完以播放器回调为准。
+     */
+    TSAIInterpreterEventTypeResultStreamEnded         = 9,
 };
 
 /**

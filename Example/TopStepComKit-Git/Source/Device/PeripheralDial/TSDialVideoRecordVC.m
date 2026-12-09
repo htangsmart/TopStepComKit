@@ -253,9 +253,9 @@ static const CGFloat kRecordBtnBottom = 60.f; // 录制按钮距底部
             AVCaptureConnection *connection = [self.movieOutput connectionWithMediaType:AVMediaTypeVideo];
             if (connection.isVideoOrientationSupported) {
                 connection.videoOrientation = AVCaptureVideoOrientationPortrait;
-                NSLog(@"[TSDialVideoRecordVC] ✅ 设置视频输出方向为竖屏");
+                TSLog(@"[TSDialVideoRecordVC] ✅ 设置视频输出方向为竖屏");
             } else {
-                NSLog(@"[TSDialVideoRecordVC] ⚠️ 不支持设置视频方向");
+                TSLogWarning(@"[TSDialVideoRecordVC] ⚠️ 不支持设置视频方向");
             }
         });
     });
@@ -367,7 +367,7 @@ didFinishRecordingToOutputFileAtURL:(NSURL *)outputFileURL
                 error:(nullable NSError *)error {
 
     if (error) {
-        NSLog(@"录制错误: %@", error);
+        TSLogError(@"录制错误: %@", error);
         [self showAlertWithMsg:TSLocalizedString(@"dial.record_failed")];
         return;
     }

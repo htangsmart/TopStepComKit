@@ -54,6 +54,14 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 
 /**
+ * @brief Apply the playback preference to a matching native task on the main thread.
+ * @chinese 在主线程更新指定原生同传任务的播报开关。
+ * @param enabled EN: Whether to play translations. CN: 是否播放译音。
+ * @param taskId EN: Provider's task identifier. CN: 供应商返回的任务标识。
+ */
+- (void)setAutoPlayVoice:(BOOL)enabled forTaskId:(NSString *)taskId;
+
+/**
  * @brief Whether this native interpreter also implements PCM stream mode
  * @chinese 此原生同传是否同时实现译音 PCM 模式
  * @return EN: NO for playback-only providers. Omission preserves legacy PCM routing.

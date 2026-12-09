@@ -39,6 +39,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (atomic, strong, readonly, nullable)
     TSAIAudioRouteCoordinator *audioRouteCoordinator;
 
+/** @brief Check the current A2DP output against the device address on the audio queue.
+ *  @chinese 在音频队列核对当前 A2DP 输出端口与设备地址。
+ *  @param identifier EN: Bluetooth address. CN: 蓝牙地址。
+ *  @param completion EN: Match result delivered on the main queue. CN: 主队列返回匹配结果。 */
+- (void)tsai_verifyA2DPOutputForDeviceIdentifier:(NSString *)identifier completion:(void (^)(BOOL matches))completion;
+
 /**
  * @brief Internal transaction kernel shared by device-coordinated adapters
  * @chinese 设备协同适配器共用的内部事务内核
@@ -98,6 +104,13 @@ NS_ASSUME_NONNULL_BEGIN
  * @param taskIdentifier EN: Interpreter task identifier. CN: 同传任务标识。
  */
 - (void)tsai_unbindVoiceTranslationTaskIdentifier:(NSString *)taskIdentifier;
+
+/** @brief Finish the original interpreter task input after the device microphone closes
+ * @chinese 设备关麦后，按 Context 队列顺序结束原同传任务的输入
+ * @param request EN: Original App request. CN: 原始 App 请求。
+ * @return EN: Whether the original input was sealed after its queued PCM. CN: 原任务输入是否已在尾包交付后关闭。
+ */
+- (BOOL)tsai_finishAppInterpretationInputForRequest:(TSAIStartRequest *)request;
 
 /**
  * @brief Internal conversation-translation coordinator owned by this Context

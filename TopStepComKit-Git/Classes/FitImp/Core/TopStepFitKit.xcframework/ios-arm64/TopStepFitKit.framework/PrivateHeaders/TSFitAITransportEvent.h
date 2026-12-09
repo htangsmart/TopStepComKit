@@ -6,8 +6,15 @@
 //
 
 #import <Foundation/Foundation.h>
+@class TSAIDeviceStatusInfoModel, FitCloudEarbudsStatusInfoModel;
 
 NS_ASSUME_NONNULL_BEGIN
+
+/** @brief Convert a vendor earbuds event or query response to shared device status.
+ * @chinese 将耳机状态事件或查询回执转为公共设备模型。
+ * @param report Native report / 厂商报告。 @return Device status, nil for missing data / 设备状态，无数据时为空。
+ */
+FOUNDATION_EXPORT TSAIDeviceStatusInfoModel * _Nullable TSFitDeviceStatusFromEarbudsReport(FitCloudEarbudsStatusInfoModel * _Nullable report);
 
 /**
  * @brief Notification posted when the Fit AI transport identity changes
@@ -68,12 +75,12 @@ FOUNDATION_EXPORT void TSFitPostAIChatSessionDidOpenNotification(
 FOUNDATION_EXPORT void TSFitPostAIChatSessionDidCloseNotification(void);
 
 /**
- * @brief Close a matching App-origin AI-chat session boundary
- * @chinese 关闭匹配的 App 发起 AIChat 会话边界
+ * @brief Close the AI chat session that matches the request
+ * @chinese 关闭请求匹配的 AI 对话会话
  *
  * @param requestIdentifier
- * EN: Stable identifier of the App-origin request
- * CN: App 发起请求的稳定标识
+ * EN: Identifier of the App or device request
+ * CN: App 或设备的请求标识
  */
 FOUNDATION_EXPORT void TSFitPostAIChatSessionDidCloseNotificationForRequestIdentifier(
     NSString *requestIdentifier);

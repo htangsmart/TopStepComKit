@@ -4,7 +4,6 @@
 //
 
 #import "TSDialCell.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSDialEditorAppearance.h"
 
 @interface TSDialCell ()

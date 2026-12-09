@@ -8,6 +8,7 @@
 #import "TSAIBudsSpeechProvider.h"
 #import "TSAIFileTranscriptAccumulator+Internal.h"
 #import "TSAIFileSpeakerAccumulator+Internal.h"
+#import "TSAIStarBurstFileASRSession+Internal.h"
 
 @class TSAIBudsSessionStore;
 @class TSAIBudsManager;
@@ -30,6 +31,10 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 @property (nonatomic, assign) BOOL currentTTSCancellationRequested;
 /** @brief Whether current TTS uses streaming synthesis @chinese 当前 TTS 是否使用流式合成 */
 @property (nonatomic, assign) BOOL currentTTSIsStreaming;
+/** @brief Original MagicHelper request was submitted @chinese 原 MagicHelper 合成已实际启动 */
+@property (nonatomic, assign) BOOL magicStreamStarted;
+/** @brief Original Volcengine transport task @chinese 火山本次合成的原始网络任务 */
+@property (nonatomic, strong, nullable) NSURLSessionDataTask *volcStreamTask;
 /** @brief Current streaming TTS chunk callback @chinese 当前流式 TTS 分片回调 */
 @property (nonatomic, copy, nullable) TSAITTSStreamChunkBlock currentTTSStreamChunkBlock;
 /** @brief Current streaming TTS terminal callback @chinese 当前流式 TTS 终态回调 */
@@ -66,6 +71,8 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 /** @brief Whether current file ASR is logically cancelled
  * @chinese 当前文件 ASR 是否已请求逻辑取消 */
 @property (nonatomic, assign) BOOL currentASRFileCancellationRequested;
+/** 星芒离线文件转写任务；走既有流式路径时为 nil。 */
+@property (nonatomic, strong, nullable) id<TSAIStarBurstFileASRTask> currentASRFileOfflineTask;
 
 /** @brief Current device-microphone ASR task identifier
  * @chinese 当前设备麦克风 ASR 任务标识 */

@@ -8,7 +8,6 @@
 
 #import "TSSportItemView.h"
 #import "TSBaseVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 @interface TSSportItemView ()
 

@@ -9,6 +9,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/** @brief The ready physical connection changed. @chinese 原就绪连接已断开或被替换。 */
+FOUNDATION_EXPORT NSNotificationName const TSFitAIReadyGenerationDidChangeNotification;
+
 /**
  * @brief Source for raw Fit AI events
  * @chinese Fit 原始 AI 事件源
@@ -18,6 +21,11 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 监听者使用弱引用保存，回调在事件发布线程同步执行。
  */
 @interface TSFitAIEventSource : NSObject
+
+/** @brief Identity of the currently ready Fit transport. @chinese 当前业务已就绪的 Fit 传输身份。 */
+@property (atomic, copy, readonly, nullable) NSString *readyIdentifier;
+/** @brief Generation of the ready transport. @chinese 设备断开或更换后失效的连接代次。 */
+@property (atomic, assign, readonly) NSUInteger connectionGeneration;
 
 /**
  * @brief Shared event source
@@ -88,6 +96,30 @@ NS_ASSUME_NONNULL_BEGIN
  * @return EN: YES when at least one active listener received it. CN: 至少一个活动监听者收到事件时返回 YES。
  */
 - (BOOL)publishChatSessionEvent:(TSFitAIChatSessionEvent)event;
+
+/**
+ * @brief Publish a chat event with its request association
+ * @chinese 发布对话事件及其请求归属
+ *
+ * @param event
+ * EN: Normalized Fit AI chat event
+ * CN: 归一化后的 Fit AI 对话事件
+ *
+ * @param bindRequest
+ * EN: Request binder for a device start event
+ * CN: 设备启动事件的请求绑定回调
+ *
+ * @param endedRequestIdentifier
+ * EN: Identifier captured for the terminal event, if available.
+ * CN: 终态事件捕获的请求标识，可为空。
+ *
+ * @return
+ * EN: YES when at least one listener received the event
+ * CN: 至少一个监听者收到事件时返回 YES
+ */
+- (BOOL)publishChatSessionEvent:(TSFitAIChatSessionEvent)event
+                   bindRequest:(nullable TSFitAIChatRequestBinder)bindRequest
+        endedRequestIdentifier:(nullable NSString *)endedRequestIdentifier;
 
 /// 在真实终态接收时只读捕获，调用者仅在 Gate 未接受事件时执行凭据。
 - (NSArray<dispatch_block_t> *)captureRejectedChatTerminationForEvent:(TSFitAIChatSessionEvent)event

@@ -564,9 +564,9 @@ typedef void (^TSUgreenFetchBlock)(TSUgreenConfigModel *_Nullable config, NSErro
     [blocks addObject:choices];
     [blocks addObject:[self foot:TSLocalizedString(@"ugreen.triple.foot")]];
 
-    // 歌词
+    // 播放器主题
     [blocks addObject:[self ts_sec:TSLocalizedString(@"ugreen.sec.lyrics")
-                             right:[NSString stringWithFormat:@"lyricsTheme = %ld", (long)draft.lyricsTheme]]];
+                             right:[NSString stringWithFormat:@"playerTheme = %ld", (long)draft.playerTheme]]];
     [blocks addObject:[self card:@[[self ts_lyricsPanel]]]];
     [blocks addObject:[self foot:TSLocalizedString(@"ugreen.lyrics.foot")]];
 
@@ -652,20 +652,12 @@ typedef void (^TSUgreenFetchBlock)(TSUgreenConfigModel *_Nullable config, NSErro
 - (TSUgreenLyricsPanel *)ts_lyricsPanel {
     TSUgreenLyricsPanel *panel = [[TSUgreenLyricsPanel alloc] init];
     panel.hue = self.hue;
-    panel.theme = self.draftModel.lyricsTheme;
-    panel.deviceTheme = self.baseModel.lyricsTheme;
-    panel.color = self.draftModel.lyricsColor ?: [UIColor whiteColor];
-    panel.deviceColor = self.baseModel.lyricsColor ?: [UIColor whiteColor];
+    panel.theme = self.draftModel.playerTheme;
+    panel.deviceTheme = self.baseModel.playerTheme;
     __weak typeof(self) weakSelf = self;
-    panel.onSelectTheme = ^(TSUgreenLyricsTheme theme) {
-        [weakSelf ts_editDraft:^(TSUgreenConfigModel *model) { model.lyricsTheme = theme; } page:TSUgreenPreviewPageLyrics];
+    panel.onSelectTheme = ^(TSUgreenPlayerTheme theme) {
+        [weakSelf ts_editDraft:^(TSUgreenConfigModel *model) { model.playerTheme = theme; } page:TSUgreenPreviewPageLyrics];
     };
-    panel.onSelectColor = ^(NSString *hex) {
-        UIColor *color = [TSUgreenDisplay colorFromHex:hex];
-        if (!color) { return; }
-        [weakSelf ts_editDraft:^(TSUgreenConfigModel *model) { model.lyricsColor = color; } page:TSUgreenPreviewPageLyrics];
-    };
-    panel.onOpenColorSheet = ^{ [weakSelf ts_openColorSheet]; };
     [panel reload];
     return panel;
 }
@@ -703,52 +695,6 @@ typedef void (^TSUgreenFetchBlock)(TSUgreenConfigModel *_Nullable config, NSErro
 }
 
 #pragma mark - 私有方法 · 面板与提示
-
-/** 歌词颜色面板：仅「自定义」主题可用 */
-- (void)ts_openColorSheet {
-    if (!self.draftModel || self.isBusy) { return; }
-    if (self.draftModel.lyricsTheme != TSUgreenLyricsThemeCustom) {
-        [self ts_toast:TSLocalizedString(@"ugreen.toast.pick_custom") bad:NO];
-        return;
-    }
-    __block NSString *hex = [TSUgreenDisplay hexRGBOfColor:self.draftModel.lyricsColor ?: [UIColor whiteColor]];
-    TSUgreenColorPreviewBlock *preview = [[TSUgreenColorPreviewBlock alloc] init];
-    preview.spec = [TSUgreenScreenSpec currentSpec];
-    preview.color = [TSUgreenDisplay colorFromHex:hex] ?: [UIColor whiteColor];
-    TSUgreenColorPickerBlock *picker = [[TSUgreenColorPickerBlock alloc] init];
-    picker.hex = hex;
-    TSUgreenLinkFootView *systemLink = [[TSUgreenLinkFootView alloc] init];
-    systemLink.hue = self.hue;
-    systemLink.text = TSLocalizedString(@"ugreen.color.system_text");
-    systemLink.linkText = TSLocalizedString(@"ugreen.color.system_link");
-    TSHsdCTAButton *apply = [[TSHsdCTAButton alloc] init];
-    [apply setTitle:[NSString stringWithFormat:TSLocalizedString(@"ugreen.color.apply_format"), hex] symbol:nil];
-    __weak TSUgreenColorPreviewBlock *weakPreview = preview;
-    __weak TSHsdCTAButton *weakApply = apply;
-    picker.onChange = ^(NSString *newHex) {
-        hex = newHex;
-        weakPreview.color = [TSUgreenDisplay colorFromHex:newHex] ?: [UIColor whiteColor];
-        [weakApply setTitle:[NSString stringWithFormat:TSLocalizedString(@"ugreen.color.apply_format"), newHex] symbol:nil];
-    };
-
-    TSHsdSheet *sheet = [TSHsdSheet sheetWithTitle:TSLocalizedString(@"ugreen.field.color") buttonTitle:@""
-                                            blocks:@[preview, [self card:@[picker]], systemLink, apply] onButton:nil];
-    sheet.showsCloseButton = YES;
-    __weak TSHsdSheet *weakSheet = sheet;
-    __weak TSUgreenColorPickerBlock *weakPicker = picker;
-    [systemLink addAction:[UIAction actionWithHandler:^(__kindof UIAction *action) {
-        if (weakSheet) { [weakPicker presentSystemPickerFrom:weakSheet]; }
-    }] forControlEvents:UIControlEventTouchUpInside];
-    __weak typeof(self) weakSelf = self;
-    apply.onTap = ^{
-        [weakSheet dismiss];
-        UIColor *color = [TSUgreenDisplay colorFromHex:hex];
-        if (!color) { return; }
-        [weakSelf ts_editDraft:^(TSUgreenConfigModel *model) { model.lyricsColor = color; } page:TSUgreenPreviewPageLyrics];
-    };
-    [self dismissKeyboard];
-    [sheet presentFrom:self];
-}
 
 /** 回读差异面板 */
 - (void)ts_presentDiffSent:(TSUgreenConfigModel *)sent read:(TSUgreenConfigModel *)read fields:(NSArray<NSNumber *> *)fields {

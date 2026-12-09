@@ -7,7 +7,6 @@
 //
 
 #import "TSEqualizerVC.h"
-#import <TopStepComKit/TopStepComKit.h>
 
 static const CGFloat kPad             = 16.f;
 static const CGFloat kCornerRadius    = 12.f;

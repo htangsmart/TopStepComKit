@@ -82,7 +82,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @param completion EN: Called after coordinator resources are released. CN: 协调器资源释放后调用。
  */
 - (void)finishPreparedSessionAfterCurrentRoundWithIdentifier:(NSString *)sessionIdentifier
-                                                   completion:(nullable dispatch_block_t)completion;
+                                                   completion:(void (^ _Nullable)(NSError * _Nullable businessError))completion;
 
 /**
  * @brief Prepare one exact scene3 translation without starting device capture

@@ -168,6 +168,10 @@ NS_ASSUME_NONNULL_BEGIN
  *  @chinese 仅当前设备对话已验证的主机 A2DP 输出。 */
 @property (nonatomic, readonly) BOOL usesVerifiedHostA2DPForCurrentChat;
 
+/** @brief Capture device for the active interpretation session with app playback.
+ *  @chinese 启用 App 播报的同传会话所用的拾音设备标识，随会话释放。 */
+@property (atomic, copy, nullable) NSString *interpretationCaptureDeviceIdentifier;
+
 /**
  * @brief Start observing earbuds wear state, audio route and App activation (idempotent)
  * @chinese 开始监听耳机佩戴状态、音频路由与 App 回到前台（幂等）

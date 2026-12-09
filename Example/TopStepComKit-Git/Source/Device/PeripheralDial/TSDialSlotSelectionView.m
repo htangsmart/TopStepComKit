@@ -7,7 +7,6 @@
 
 #import "TSDialSlotSelectionView.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSDialEditorAppearance.h"
 

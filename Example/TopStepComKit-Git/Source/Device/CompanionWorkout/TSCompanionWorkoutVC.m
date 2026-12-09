@@ -5,7 +5,6 @@
 
 #import "TSCompanionWorkoutVC.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 @interface TSCompanionWorkoutVC ()
 

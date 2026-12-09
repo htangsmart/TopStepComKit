@@ -1378,6 +1378,10 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<Class>
 + (NSArray<Class> * _Nonnull)supportedClasses SWIFT_WARN_UNUSED_RESULT;
 /// Associated Bluetooth peripheral
 @property (nonatomic, readonly, weak) CBPeripheral * _Nullable peripheral;
+/// Restores a CBPeripheral reference that may have been lost due to device object replacement
+/// or deserialization. The restore is a best-effort bridge between an in-memory Device instance
+/// and the one looked up by UUID during a Core Bluetooth callback.
+- (void)restorePeripheral:(CBPeripheral * _Nullable)peripheral;
 /// The device delegate
 @property (nonatomic, weak) id <AIBudsDeviceDelegate> _Nullable delegate;
 /// The connect context
@@ -1423,6 +1427,7 @@ SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsRemoteShutterEvent)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsHotspotState)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsOpusAudioDataPurpose)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIChatSessionEvent)
+@class AIBudsVideoRecordingStreamPacket;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsWorkState)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsCallStatus)
 @class AIBudsVolumesInfoModel;
@@ -1645,7 +1650,21 @@ SWIFT_PROTOCOL_NAMED("DeviceDelegate")
 /// \param error the error info if failed, otherwise nil
 ///
 - (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceivePhotoDataForSceneRecognition:(NSData * _Nullable)photoData enhancedPhotoData:(NSData * _Nullable)enhancedPhotoData error:(NSError * _Nullable)error;
-/// Callback when an instant photo has been pushed by the device (cmd 0xBD)
+/// Ordinary recording started delivering media over BLE (not command acknowledgement).
+/// Only emitted for streamed recordings, not recordings saved on device storage.
+/// All recording-stream callbacks run in order on a per-device background serial queue.
+/// Register before requesting recording; device-button recordings are also supported.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didStartVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier;
+/// Original JPEG/Opus payload plus decoded CGImage/PCM, or Opus decoder header.
+/// Includes device timing and per-packet decoding errors; raw bytes are always retained.
+/// Copy/enqueue work promptly; do not block this callback with encoding or UI work.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceiveVideoRecordingStreamPacket:(AIBudsVideoRecordingStreamPacket * _Nonnull)packet;
+/// Emitted once, after the last packet. nil error means a clean EOS (Ogg) or
+/// a drained bare-JPEG stop. Disconnect, missing EOS and replacement are errors.
+/// NSError domain is ABMateVideoRecordingStream; codes: 1 disconnect, 2 missing
+/// EOS/timeout, 3 replaced session, 4 invalid format, 5 discontinuous media, 6 decode failure. Partial media may be retained.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didFinishVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier error:(NSError * _Nullable)error;
+/// Callback when an instant photo has been pushed by the device
 /// This is used for storage-less glasses that push a captured photo directly
 /// to the App over BLE for the user’s photo album.
 /// \param device the device
@@ -2277,8 +2296,13 @@ SWIFT_PROTOCOL_NAMED("DeviceMediaFileImportAPI")
 /// </ul>
 ///
 - (void)importMediaFiles:(NSArray<AIBudsMediaFileInfoModel *> * _Nonnull)mediaFiles dataChunkHandler:(AIBudsMediaFileImportDataChunkHandler _Nullable)dataChunkHandler singleTransferStartingHandler:(AIBudsMediaFileImportSingleTransferStartingHandler _Nullable)singleTransferStartingHandler singleTransferCompletionHandler:(AIBudsMediaFileImportSingleTransferCompletionHandler _Nullable)singleTransferCompletionHandler transferSpeedHandler:(AIBudsMediaFileImportTransferSpeedHandler _Nullable)transferSpeedHandler transferBatchProgressHandler:(AIBudsMediaFileImportTransferBatchProgressHandler _Nullable)transferBatchProgressHandler videoStabilizationPhaseBeginHandler:(AIBudsVideoStabilizationPhaseBeginHandler _Nullable)videoStabilizationPhaseBeginHandler videoStabilizationSingleFileProgressHandler:(AIBudsVideoStabilizationProgressHandler _Nullable)videoStabilizationSingleFileProgressHandler videoStabilizationSingleFileCompletionHandler:(AIBudsVideoStabilizationSingleFileCompletionHandler _Nullable)videoStabilizationSingleFileCompletionHandler videoStabilizationBatchProgressHandler:(AIBudsVideoStabilizationBatchProgressHandler _Nullable)videoStabilizationBatchProgressHandler videoStabilizationPhaseFinishHandler:(AIBudsVideoStabilizationPhaseFinishHandler _Nullable)videoStabilizationPhaseFinishHandler completionHandler:(AIBudsMediaFileImportCompletionHandler _Nullable)completionHandler;
-/// Cancel media file import from the device or cancel active post-processing.
-/// \param completion A closure that is called when the operation completes.
+/// Cancel media file transfer from the device.
+/// Already downloaded files are retained and continue local processing, including
+/// video stabilization. Once device transfer is complete, cancellation is rejected
+/// with <code>SdkErrorCode.mediaFileImportCancellationNotAllowed</code>.
+/// The cancellation callback does not wait for local processing to finish.
+/// Use the media import completion handler to receive the final processed results.
+/// \param completion A closure called when device transfer cleanup completes or cancellation is rejected.
 /// <ul>
 ///   <li>
 ///     success: <code>true</code> if the operation was successful; otherwise <code>false</code>.
@@ -3342,7 +3366,21 @@ SWIFT_PROTOCOL_NAMED("SDKDelegate")
 /// \param error the error info if failed, otherwise nil
 ///
 - (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceivePhotoDataForSceneRecognition:(NSData * _Nullable)photoData enhancedPhotoData:(NSData * _Nullable)enhancedPhotoData error:(NSError * _Nullable)error;
-/// Callback when an instant photo has been pushed by the device (cmd 0xBD)
+/// Ordinary recording started delivering media over BLE (not command acknowledgement).
+/// Only emitted for streamed recordings, not recordings saved on device storage.
+/// All recording-stream callbacks run in order on a per-device background serial queue.
+/// Register before requesting recording; device-button recordings are also supported.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didStartVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier;
+/// Original JPEG/Opus payload plus decoded CGImage/PCM, or Opus decoder header.
+/// Includes device timing and per-packet decoding errors; raw bytes are always retained.
+/// Copy/enqueue work promptly; do not block this callback with encoding or UI work.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceiveVideoRecordingStreamPacket:(AIBudsVideoRecordingStreamPacket * _Nonnull)packet;
+/// Emitted once, after the last packet. nil error means a clean EOS (Ogg) or
+/// a drained bare-JPEG stop. Disconnect, missing EOS and replacement are errors.
+/// NSError domain is ABMateVideoRecordingStream; codes: 1 disconnect, 2 missing
+/// EOS/timeout, 3 replaced session, 4 invalid format, 5 discontinuous media, 6 decode failure. Partial media may be retained.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didFinishVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier error:(NSError * _Nullable)error;
+/// Callback when an instant photo has been pushed by the device
 /// This is used for storage-less glasses that push a captured photo directly
 /// to the App over BLE for the user’s photo album.
 /// \param device the device
@@ -3737,6 +3775,12 @@ typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsSdkErrorCode, "SdkErrorCode", open) {
   AIBudsSdkErrorCodeImportMediaFilesFailedDueToNetworkError = 6016,
 /// Fetch media files info failed due to allow local networking missing
   AIBudsSdkErrorCodeFetchMediaFilesInfoFailedDueToAllowLocalNetworkingMissing = 6017,
+/// Media file import failed during local file preparation or processing
+  AIBudsSdkErrorCodeMediaFileImportLocalFileError = 6018,
+/// Media file transfer canceled by the caller; downloaded files remain available
+  AIBudsSdkErrorCodeMediaFileImportCanceled = 6019,
+/// Device transfer has ended; cancellation is not allowed during local processing
+  AIBudsSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
 /// Prompt script is invalid or empty
   AIBudsSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending
@@ -5475,6 +5519,10 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<Class>
 + (NSArray<Class> * _Nonnull)supportedClasses SWIFT_WARN_UNUSED_RESULT;
 /// Associated Bluetooth peripheral
 @property (nonatomic, readonly, weak) CBPeripheral * _Nullable peripheral;
+/// Restores a CBPeripheral reference that may have been lost due to device object replacement
+/// or deserialization. The restore is a best-effort bridge between an in-memory Device instance
+/// and the one looked up by UUID during a Core Bluetooth callback.
+- (void)restorePeripheral:(CBPeripheral * _Nullable)peripheral;
 /// The device delegate
 @property (nonatomic, weak) id <AIBudsDeviceDelegate> _Nullable delegate;
 /// The connect context
@@ -5520,6 +5568,7 @@ SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsRemoteShutterEvent)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsHotspotState)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsOpusAudioDataPurpose)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIChatSessionEvent)
+@class AIBudsVideoRecordingStreamPacket;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsWorkState)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsCallStatus)
 @class AIBudsVolumesInfoModel;
@@ -5742,7 +5791,21 @@ SWIFT_PROTOCOL_NAMED("DeviceDelegate")
 /// \param error the error info if failed, otherwise nil
 ///
 - (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceivePhotoDataForSceneRecognition:(NSData * _Nullable)photoData enhancedPhotoData:(NSData * _Nullable)enhancedPhotoData error:(NSError * _Nullable)error;
-/// Callback when an instant photo has been pushed by the device (cmd 0xBD)
+/// Ordinary recording started delivering media over BLE (not command acknowledgement).
+/// Only emitted for streamed recordings, not recordings saved on device storage.
+/// All recording-stream callbacks run in order on a per-device background serial queue.
+/// Register before requesting recording; device-button recordings are also supported.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didStartVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier;
+/// Original JPEG/Opus payload plus decoded CGImage/PCM, or Opus decoder header.
+/// Includes device timing and per-packet decoding errors; raw bytes are always retained.
+/// Copy/enqueue work promptly; do not block this callback with encoding or UI work.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceiveVideoRecordingStreamPacket:(AIBudsVideoRecordingStreamPacket * _Nonnull)packet;
+/// Emitted once, after the last packet. nil error means a clean EOS (Ogg) or
+/// a drained bare-JPEG stop. Disconnect, missing EOS and replacement are errors.
+/// NSError domain is ABMateVideoRecordingStream; codes: 1 disconnect, 2 missing
+/// EOS/timeout, 3 replaced session, 4 invalid format, 5 discontinuous media, 6 decode failure. Partial media may be retained.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didFinishVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier error:(NSError * _Nullable)error;
+/// Callback when an instant photo has been pushed by the device
 /// This is used for storage-less glasses that push a captured photo directly
 /// to the App over BLE for the user’s photo album.
 /// \param device the device
@@ -6374,8 +6437,13 @@ SWIFT_PROTOCOL_NAMED("DeviceMediaFileImportAPI")
 /// </ul>
 ///
 - (void)importMediaFiles:(NSArray<AIBudsMediaFileInfoModel *> * _Nonnull)mediaFiles dataChunkHandler:(AIBudsMediaFileImportDataChunkHandler _Nullable)dataChunkHandler singleTransferStartingHandler:(AIBudsMediaFileImportSingleTransferStartingHandler _Nullable)singleTransferStartingHandler singleTransferCompletionHandler:(AIBudsMediaFileImportSingleTransferCompletionHandler _Nullable)singleTransferCompletionHandler transferSpeedHandler:(AIBudsMediaFileImportTransferSpeedHandler _Nullable)transferSpeedHandler transferBatchProgressHandler:(AIBudsMediaFileImportTransferBatchProgressHandler _Nullable)transferBatchProgressHandler videoStabilizationPhaseBeginHandler:(AIBudsVideoStabilizationPhaseBeginHandler _Nullable)videoStabilizationPhaseBeginHandler videoStabilizationSingleFileProgressHandler:(AIBudsVideoStabilizationProgressHandler _Nullable)videoStabilizationSingleFileProgressHandler videoStabilizationSingleFileCompletionHandler:(AIBudsVideoStabilizationSingleFileCompletionHandler _Nullable)videoStabilizationSingleFileCompletionHandler videoStabilizationBatchProgressHandler:(AIBudsVideoStabilizationBatchProgressHandler _Nullable)videoStabilizationBatchProgressHandler videoStabilizationPhaseFinishHandler:(AIBudsVideoStabilizationPhaseFinishHandler _Nullable)videoStabilizationPhaseFinishHandler completionHandler:(AIBudsMediaFileImportCompletionHandler _Nullable)completionHandler;
-/// Cancel media file import from the device or cancel active post-processing.
-/// \param completion A closure that is called when the operation completes.
+/// Cancel media file transfer from the device.
+/// Already downloaded files are retained and continue local processing, including
+/// video stabilization. Once device transfer is complete, cancellation is rejected
+/// with <code>SdkErrorCode.mediaFileImportCancellationNotAllowed</code>.
+/// The cancellation callback does not wait for local processing to finish.
+/// Use the media import completion handler to receive the final processed results.
+/// \param completion A closure called when device transfer cleanup completes or cancellation is rejected.
 /// <ul>
 ///   <li>
 ///     success: <code>true</code> if the operation was successful; otherwise <code>false</code>.
@@ -7439,7 +7507,21 @@ SWIFT_PROTOCOL_NAMED("SDKDelegate")
 /// \param error the error info if failed, otherwise nil
 ///
 - (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceivePhotoDataForSceneRecognition:(NSData * _Nullable)photoData enhancedPhotoData:(NSData * _Nullable)enhancedPhotoData error:(NSError * _Nullable)error;
-/// Callback when an instant photo has been pushed by the device (cmd 0xBD)
+/// Ordinary recording started delivering media over BLE (not command acknowledgement).
+/// Only emitted for streamed recordings, not recordings saved on device storage.
+/// All recording-stream callbacks run in order on a per-device background serial queue.
+/// Register before requesting recording; device-button recordings are also supported.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didStartVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier;
+/// Original JPEG/Opus payload plus decoded CGImage/PCM, or Opus decoder header.
+/// Includes device timing and per-packet decoding errors; raw bytes are always retained.
+/// Copy/enqueue work promptly; do not block this callback with encoding or UI work.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceiveVideoRecordingStreamPacket:(AIBudsVideoRecordingStreamPacket * _Nonnull)packet;
+/// Emitted once, after the last packet. nil error means a clean EOS (Ogg) or
+/// a drained bare-JPEG stop. Disconnect, missing EOS and replacement are errors.
+/// NSError domain is ABMateVideoRecordingStream; codes: 1 disconnect, 2 missing
+/// EOS/timeout, 3 replaced session, 4 invalid format, 5 discontinuous media, 6 decode failure. Partial media may be retained.
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didFinishVideoRecordingStream:(NSString * _Nonnull)sessionIdentifier error:(NSError * _Nullable)error;
+/// Callback when an instant photo has been pushed by the device
 /// This is used for storage-less glasses that push a captured photo directly
 /// to the App over BLE for the user’s photo album.
 /// \param device the device
@@ -7834,6 +7916,12 @@ typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsSdkErrorCode, "SdkErrorCode", open) {
   AIBudsSdkErrorCodeImportMediaFilesFailedDueToNetworkError = 6016,
 /// Fetch media files info failed due to allow local networking missing
   AIBudsSdkErrorCodeFetchMediaFilesInfoFailedDueToAllowLocalNetworkingMissing = 6017,
+/// Media file import failed during local file preparation or processing
+  AIBudsSdkErrorCodeMediaFileImportLocalFileError = 6018,
+/// Media file transfer canceled by the caller; downloaded files remain available
+  AIBudsSdkErrorCodeMediaFileImportCanceled = 6019,
+/// Device transfer has ended; cancellation is not allowed during local processing
+  AIBudsSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
 /// Prompt script is invalid or empty
   AIBudsSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending

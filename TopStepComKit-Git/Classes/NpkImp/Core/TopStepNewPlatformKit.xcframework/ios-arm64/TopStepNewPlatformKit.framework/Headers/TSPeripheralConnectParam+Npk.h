@@ -28,6 +28,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (TSMetaAuthParam *)toBleConnectParam;
 
+/**
+ * @brief Capture the parameters used by one connection attempt.
+ * @chinese 在连接排队前保存该次请求的账号、认证资料与连接设置。
+ * @return Independent connection parameters / 本次请求独立持有的连接参数。
+ */
+- (TSPeripheralConnectParam *)npk_connectionSnapshot;
+
 @end
 
 NS_ASSUME_NONNULL_END

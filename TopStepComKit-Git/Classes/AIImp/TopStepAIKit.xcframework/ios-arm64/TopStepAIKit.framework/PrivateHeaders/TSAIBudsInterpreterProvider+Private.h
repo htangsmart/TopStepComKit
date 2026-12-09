@@ -11,12 +11,16 @@
 #import "TSAISpeechProvider.h"
 #import "TSAITranslateProvider.h"
 
+@class TSAIBudsManager;
 @class TSAIBudsDeviceVoiceTranslationTask;
 @class TSAIBudsSessionStore;
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface TSAIBudsInterpreterProvider ()
+
+/** @brief Context owning the translation vendor configuration @chinese 持有本次翻译厂商配置的 Context 管理器 */
+@property (nonatomic, weak, nullable) TSAIBudsManager *manager;
 
 /** @brief Current device voice-translation task @chinese 当前设备整段语音翻译任务 */
 @property (nonatomic, strong, nullable)

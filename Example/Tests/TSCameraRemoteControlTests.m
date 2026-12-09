@@ -371,9 +371,9 @@
 // 两种 NV12 均不可用时仅退到 SDK 支持的 I420。
 - (void)testPreviewPixelFormatFallsBackToI420 {
     TSCameraPageSpy *page = [self readyPage];
-    XCTAssertEqualObjects([page preferredPreviewPixelFormatFromAvailableFormats:
-        @[@(kCVPixelFormatType_420YpCbCr8Planar), @(kCVPixelFormatType_420YpCbCr8PlanarFullRange)]],
-        @(kCVPixelFormatType_420YpCbCr8PlanarFullRange));
+    NSNumber *format = [page preferredPreviewPixelFormatFromAvailableFormats:
+        @[@(kCVPixelFormatType_420YpCbCr8Planar), @(kCVPixelFormatType_420YpCbCr8PlanarFullRange)]];
+    XCTAssertEqualObjects(format, @(kCVPixelFormatType_420YpCbCr8PlanarFullRange));
     XCTAssertEqualObjects([page preferredPreviewPixelFormatFromAvailableFormats:
         @[@(kCVPixelFormatType_420YpCbCr8Planar)]], @(kCVPixelFormatType_420YpCbCr8Planar));
 }
@@ -382,8 +382,9 @@
 - (void)testPreviewPixelFormatRejectsUnsupportedOrEmptyLists {
     TSCameraPageSpy *page = [self readyPage];
     XCTAssertNil([page preferredPreviewPixelFormatFromAvailableFormats:@[]]);
-    XCTAssertNil([page preferredPreviewPixelFormatFromAvailableFormats:
-        @[@(kCVPixelFormatType_32BGRA), @(kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange)]]);
+    NSNumber *format = [page preferredPreviewPixelFormatFromAvailableFormats:
+        @[@(kCVPixelFormatType_32BGRA), @(kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange)]];
+    XCTAssertNil(format);
 }
 
 // 待机录像输出可直接开始，不重绑、不发范围，也不覆盖用户已选倍率与补光。

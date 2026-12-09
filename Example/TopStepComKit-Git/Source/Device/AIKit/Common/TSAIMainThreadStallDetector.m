@@ -10,7 +10,6 @@
 
 #import <UIKit/UIKit.h>
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #if DEBUG
 

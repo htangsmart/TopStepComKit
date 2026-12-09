@@ -279,6 +279,7 @@ typedef NS_ENUM(NSInteger, TSGoalField) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [weakSelf.loadingIndicator stopAnimating];
             if (goalsModel) {
+                TSLog(@"[运动目标] 获取成功 %@", goalsModel.debugDescription);
                 weakSelf.currentGoal = goalsModel;
                 weakSelf.isDirty     = NO;
                 [weakSelf applyCapabilityState];
@@ -445,7 +446,18 @@ typedef NS_ENUM(NSInteger, TSGoalField) {
     self.saveButton.backgroundColor = TSColor_Gray;
 
     __weak typeof(self) weakSelf = self;
-    [[[TopStepComKit sharedInstance] dailyActivity] pushDailyExerciseGoals:self.currentGoal completion:^(BOOL success, NSError *_Nullable error) {
+    id<TSDailyActivityInterface> dailyActivity = [TopStepComKit sharedInstance].dailyActivity;
+    [dailyActivity pushDailyExerciseGoals:self.currentGoal completion:^(BOOL success, NSError *_Nullable error) {
+        if (success) {
+            // SDK 在写入时维护 updateTime，回读设备以记录实际保存的值。
+            [dailyActivity fetchDailyExerciseGoalsWithCompletion:^(TSDailyActivityGoals *savedGoals, NSError *readError) {
+                if (savedGoals) {
+                    TSLog(@"[运动目标] 设置成功后回读 %@", savedGoals.debugDescription);
+                } else {
+                    TSLog(@"[运动目标] 设置成功后回读 updateTime 失败 %@", readError.localizedDescription);
+                }
+            }];
+        }
         dispatch_async(dispatch_get_main_queue(), ^{
             if (success) {
                 weakSelf.isDirty = NO;

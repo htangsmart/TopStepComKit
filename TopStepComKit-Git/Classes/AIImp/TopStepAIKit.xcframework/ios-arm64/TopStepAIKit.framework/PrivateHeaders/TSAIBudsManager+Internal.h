@@ -47,6 +47,20 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)shouldReportAuthenticationFailure;
 
 /**
+ * @brief Allow readiness reports after the Context starts accepting events.
+ * @chinese Context 开始接单后允许报告设备就绪。
+ * @param ready Whether event delivery is active. / 当前能否交付设备事件。
+ */
+- (void)setDeviceEventRoutingReady:(BOOL)ready;
+
+/**
+ * @brief Whether this service owns hardware readiness.
+ * @chinese 当前厂商是否负责设备就绪报告。
+ * @return YES for managed readiness. / 当前服务负责报告时返回 YES。
+ */
+- (BOOL)managesDeviceServiceReadiness;
+
+/**
  * @brief Whether the process-wide AIBuds route matches this manager
  * @chinese 进程级 AIBuds 路由是否与当前管理器一致
  */
@@ -54,6 +68,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Whether the active route supports streaming TTS @chinese 当前路由是否支持流式 TTS */
 - (BOOL)isStreamingTTSSupported;
+
+/** @brief Submit translation synthesis under the original authorization @chinese 按原鉴权提交译文合成
+ * @param vendor Frozen vendor / 本轮冻结的厂商
+ * @param operation Vendor submission / 厂商提交操作
+ * @return Whether submitted / 是否已提交
+ */
+- (BOOL)submitTranslationSynthesisForVendor:(TSAIBudsVendorType)vendor operation:(dispatch_block_t)operation;
 
 /** @brief Whether the AIBuds runtime is authenticated @chinese AIBuds 运行时是否已鉴权 */
 - (BOOL)isAIBudsAuthorized;

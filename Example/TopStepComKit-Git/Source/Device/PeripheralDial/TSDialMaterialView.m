@@ -4,7 +4,6 @@
 //
 
 #import "TSDialMaterialView.h"
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSDialEditorState.h"
 #import "TSDialEditorAppearance.h"
 

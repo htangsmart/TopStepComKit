@@ -268,6 +268,13 @@ typedef NS_ENUM(NSInteger, TSAIBudsRuntimeAuthenticationMode) {
  */
 - (BOOL)isVendorActive:(TSAIBudsVendorType)vendor;
 
+/** @brief Submit an operation only while its original vendor is active @chinese 原厂商仍为当前路由时原子提交操作
+ * @param vendor Original vendor / 原厂商
+ * @param operation Submission / 提交操作
+ * @return Whether submitted / 是否已提交
+ */
+- (BOOL)performOperationIfVendorActive:(TSAIBudsVendorType)vendor operation:(dispatch_block_t)operation;
+
 /**
  * @brief Perform one synchronous operation under an atomic vendor route
  * @chinese 在原子厂商路由下执行一个同步操作

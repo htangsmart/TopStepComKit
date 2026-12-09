@@ -7,6 +7,7 @@
 
 #import <Foundation/Foundation.h>
 #import "TSAIDefines.h"
+#import "TSAIDeviceCommandRequest.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -50,6 +51,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign) TSAIChatIntentType type;
 
+/** @brief Hardware action for the normalized intent, or Unknown for non-device intents.
+ *  @chinese 标准意图对应的设备动作，非设备动作返回 Unknown。 */
+@property (nonatomic, readonly) TSAIDeviceCommandType deviceCommandType;
+
 /**
  * @brief Vendor-defined raw intent identifier (fallback)
  * @chinese vendor 定义的原始意图标识（兜底字段）
@@ -64,6 +69,18 @@ NS_ASSUME_NONNULL_BEGIN
  *       对于已被 `type` 覆盖的取值，本字段仅作信息字段。
  */
 @property (nonatomic, copy, nullable) NSString *intentId;
+
+/**
+ * @brief Provider question identifier verified for a client action in this task and round.
+ * @chinese 当前任务和轮次中可用于执行客户端动作的供应商问题标识。
+ *
+ * @discussion
+ * [EN]: Scoped to the chat task and nil if no question identifier is available.
+ *       A provider can separately authorize an action through its device command receipt.
+ * [CN]: 此标识仅在当前任务内使用，未收到题号时为空。
+ *       来源可通过设备命令收据单独授权所支持的动作。
+ */
+@property (nonatomic, copy, nullable) NSString *sourceQuestionId;
 
 /**
  * @brief User utterance that triggered this intent

@@ -9,6 +9,8 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSAIBudsRecordingTranscriptionAttempt : NSObject
 /** @brief Unique runtime owner @chinese 唯一的运行时所有者标识 */
 @property (nonatomic, copy, readonly) NSString *identifier;
+/** @brief Vendor service bound to this attempt @chinese 本次尝试绑定的厂商服务 */
+@property (nonatomic, strong, readonly) id<AIBudsAIAudioRecordingServiceAPI> service;
 /** @brief First accepted PCM sample @chinese 首个接收的 PCM 样本位置 */
 @property (nonatomic, assign, readonly) NSUInteger startSample;
 /** @brief Whether any PCM has been accepted @chinese 是否已接收 PCM */

@@ -8,7 +8,6 @@
 
 #import "TSDeviceScanVC.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSDeviceConnectVC.h"
 #import "TSDeviceCoordinator.h"

@@ -8,36 +8,32 @@ workspace 'TopStepComKit-Git.xcworkspace'
 # 预编译 SDK 通过 @rpath 加载第三方依赖，统一动态构建并由 CocoaPods 嵌入 App。
 use_frameworks!
 
-# 使用当前仓库的 podspec 和预编译 SDK 制品。
-#pod 'TopStepComKit-Git', :path => '..',
-#    :subspecs => ['ComKit', 'FitAIImp', 'NpkAIImp', 'MagicHelper']
-
+# Example 默认使用本仓库的二进制 SDK。
+pod 'TopStepComKit-Git', :path => '..',
+    :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
+# pod 'TopStepComKit-Git', :git => 'https://github.com/htangsmart/TopStepComKit.git',
+#     :tag => '1.0.0-27',
+#     :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
 
 #TITAN_FFMPEG_SDK = {
 #  :git => 'https://github.com/creekwearable/creek_ffmpeg.git',
 #  :tag => '0.0.1'
 #}
 #
-#TITAN_TOPSTEP_SDK = {
-#
-#}
-#pod 'TopStepComKit-Git', :git => 'https://github.com/htangsmart/TopStepComKit.git',
-#  :tag => '1.0.0-beta22',
-#  :subspecs => ['ComKit', 'FitCoreImp','MagicHelper']
 #pod 'titan-offline-voice-sdk', :path => '../../TopStepComKit_backup/offline-voice-sdk'
 #pod 'CreekFFmpeg', TITAN_FFMPEG_SDK
 
 
 # local
-pod 'TopStepComKit',       :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepComKit'
-pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepInterfaceKit'
-pod 'TopStepToolKit',      :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepToolKit'
-pod 'TopStepBudsKit/AI',   :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBudsKit'
-pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepAIKit', :subspecs => ['AIBuds','AIWoQi','AIYanJie']
-pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepFitKit'
+# pod 'TopStepComKit',       :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepComKit'
+# pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepInterfaceKit'
+# pod 'TopStepToolKit',      :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepToolKit'
+# pod 'TopStepBudsKit/AI',   :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBudsKit'
+# pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepAIKit', :subspecs => ['AIBuds','AIWoQi','AIYanJie']
+# pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepFitKit'
 #  pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepPersimwearKit'
-pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepNewPlatformKit'
-pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBleMetaKit'
+# pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepNewPlatformKit'
+# pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBleMetaKit'
 
 target 'TopStepComKit-Git_Example' do
   target 'TopStepComKit-Git_Tests' do
@@ -50,9 +46,6 @@ end
 
 target 'TopStepComKit-Git_ReflexDemo' do
 end
-
-# TopStepFitKit 仍需写入 TSDialTime 的内部可写属性；仅在编译该 Pod 时补充兼容声明。
-fit_compatibility_header = '$(PODS_ROOT)/../BuildCompatibility/TSDialTime+TopStepFitKitCompatibility.h'
 
 # AIBudsAI 预编译库依赖 WCDBSwift 的稳定 Swift ABI 符号。
 post_install do |installer|
@@ -92,13 +85,6 @@ post_install do |installer|
     if target.name == 'WCDB.swift'
       target.build_configurations.each do |configuration|
         configuration.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
-      end
-    end
-
-    if target.name == 'TopStepFitKit'
-      target.build_configurations.each do |configuration|
-        other_cflags = Array(configuration.build_settings['OTHER_CFLAGS'] || '$(inherited)')
-        configuration.build_settings['OTHER_CFLAGS'] = other_cflags + ['-include', fit_compatibility_header]
       end
     end
   end

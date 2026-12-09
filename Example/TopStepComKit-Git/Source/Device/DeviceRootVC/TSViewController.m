@@ -521,50 +521,40 @@ typedef NS_ENUM(NSUInteger, TSHomeSection) {
                                                                 preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:TSLocalizedString(@"general.cancel") style:UIAlertActionStyleCancel handler:nil]];
         [alert addAction:[UIAlertAction actionWithTitle:TSLocalizedString(@"unbind.action") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
-            [weakSelf ts_performUnbind];
+            [weakSelf ts_performUnbindLocally:NO];
         }]];
         [self presentViewController:alert animated:YES completion:nil];
     } else {
-        // 设备离线：仅清除本地数据
+        // 设备离线：取消回连后清除本地绑定
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:TSLocalizedString(@"unbind.offline.title")
                                                                        message:TSLocalizedString(@"unbind.offline.message")
                                                                 preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:TSLocalizedString(@"general.cancel") style:UIAlertActionStyleCancel handler:nil]];
         [alert addAction:[UIAlertAction actionWithTitle:TSLocalizedString(@"unbind.offline.action") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
-            [weakSelf ts_performLocalUnbind];
+            [weakSelf ts_performUnbindLocally:YES];
         }]];
         [self presentViewController:alert animated:YES completion:nil];
     }
 }
 
-/**
- * 执行解绑
- */
-- (void)ts_performUnbind {
+/** 按用户确认的方式解绑，并在成功后清理页面监听 */
+- (void)ts_performUnbindLocally:(BOOL)localOnly {
     __weak typeof(self) weakSelf = self;
-    [[TSDeviceCoordinator sharedInstance] unbindWithCompletion:^(BOOL isSuccess, NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            __strong typeof(weakSelf) strongSelf = weakSelf;
-            if (!strongSelf) return;
-
-            if (isSuccess) {
-                [strongSelf ts_unregisterActivityReport];
-                [strongSelf ts_resetDeviceCallbacksRegistration];
-            } else {
-                NSString *msg = error ? error.localizedDescription : TSLocalizedString(@"unbind.failed");
-                [strongSelf showAlertWithMsg:msg];
-            }
-        });
-    }];
-}
-
-/**
- * 设备离线时强制清除本地绑定数据
- */
-- (void)ts_performLocalUnbind {
-    [self ts_unregisterActivityReport];
-    [self ts_resetDeviceCallbacksRegistration];
-    [[TSDeviceCoordinator sharedInstance] clearLocalBinding];
+    TSCompletionBlock completion = ^(BOOL success, NSError *error) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (success) {
+            [strongSelf ts_unregisterActivityReport];
+            [strongSelf ts_resetDeviceCallbacksRegistration];
+        } else {
+            [strongSelf showAlertWithMsg:error.localizedDescription ?: TSLocalizedString(@"unbind.failed")];
+        }
+    };
+    TSDeviceCoordinator *coordinator = [TSDeviceCoordinator sharedInstance];
+    if (localOnly) {
+        [coordinator clearLocalBindingWithCompletion:completion];
+    } else {
+        [coordinator unbindWithCompletion:completion];
+    }
 }
 
 #pragma mark - Bluetooth Permission

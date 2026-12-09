@@ -48,8 +48,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) TSAIInterpretationPickup pickup;
 
 /**
- * @brief Whether translated text is also synthesized to audio; default YES
- * @chinese 是否合成译文音频；默认 YES
+ * @brief Whether to synthesize translated audio. Device pickup defaults to NO.
+ * @chinese 是否合成译音。Device 拾音默认只返回文本。
  */
 @property (nonatomic, assign) BOOL enableVoiceOutput;
 
@@ -61,10 +61,13 @@ NS_ASSUME_NONNULL_BEGIN
  * [EN]: Automatic follows the pickup: Phone → built-in speaker, Earbuds → SCO,
  *       ChargingCase → Opus downlink to the case when the device can play it,
  *       otherwise the phone speaker. Any explicit channel is validated against
- *       the current route capabilities and falls back the same way.
+ *       the current route capabilities and falls back the same way for those pickups.
+ *       For Device pickup with voice output, select A2DP to receive audio chunks via onContent.
+ *       The App plays these chunks using the current system output.
  * [CN]: Automatic 跟随拾音设备：手机 → 手机扬声器，耳机 → SCO，充电仓 → 设备可播放时
  *       Opus 下行到仓，否则手机扬声器。显式指定的出口会按当前路由能力校验，
- *       不可用时同样回退。
+ *       不可用时同样回退。Device 拾音启用译音时须显式选择 A2DP，
+ *       App 通过当前系统输出播放 onContent 返回的音频分片。
  */
 @property (nonatomic, assign) TSAIAudioOutputChannel voiceOutputChannel;
 
@@ -91,8 +94,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 拾音设备
  *
  * @return
- * EN: A request with `enableVoiceOutput = YES` and `voiceOutputChannel = Automatic`
- * CN: `enableVoiceOutput = YES`、`voiceOutputChannel = Automatic` 的请求
+ * EN: Device pickup defaults to text output. Other pickups enable voice output with automatic routing.
+ * CN: Device 拾音默认返回文本，其余拾音设备默认启用语音输出并自动选择出口。
  */
 + (instancetype)requestWithSourceLanguage:(TSAILanguage)sourceLanguage
                            targetLanguage:(TSAILanguage)targetLanguage

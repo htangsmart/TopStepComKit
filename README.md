@@ -31,68 +31,41 @@ TopStepComKit 是 TopStep 智能穿戴设备的 iOS SDK，为 App 与手表设�
 
 ## 安装
 
-### FFmpeg、PAR 可选动态依赖
-
-| 子模块 | 提供内容 |
-| --- | --- |
-| `ToolsCore` | 完整 TopStepToolKit 二进制及 SSZipArchive |
-| `FFmpeg` | 7 个配套的 libav/libsw 动态框架 |
-| `PAR` | ABParTool 动态框架 |
-| `ToolsAll` | 聚合 ToolsCore、FFmpeg、PAR、MagicHelper |
-
-ComKit、AIImp、Fit 和 NPK 等平台模块只依赖 `ToolsCore`，不会强制安装 `FFmpeg`、`PAR`。
-根 Pod 默认包含 `ToolsAll`，保持完整安装行为。已有兼容动态库的客户省略相应子模块，
-只有某组缺失时才添加对应的 `FFmpeg` 或 `PAR`，不要同时选择 `ToolsAll`。
-
-完整 ToolKit 仍包含表盘格式和视频能力，运行时必须能加载 ABParTool 及全部 7 个 libav/libsw。
-省略子模块表示由宿主提供，不表示关闭功能。现有库须满足架构、`@rpath` 加载路径、导出符号
-和 ABI/版本兼容性；同名静态库或不兼容版本不能直接替代。
-
-### MagicHelper 可选动态依赖
-
-发布包的 `MagicHelper` 子模块与 `AIImp` 独立，`AIImp`、`FitAIImp`、`NpkAIImp`
-不会强制安装它。`ToolsAll` 包含 MagicHelper，完整根 Pod 通过 `ToolsAll` 引入它。
+在 App target 的 Podfile 配置中按设备选择子模块。以 Fit 手表为例：
 
 ```ruby
-# 没有现成 FFmpeg、PAR、MagicHelper：选择配套依赖。
+platform :ios, '15.0'
 use_frameworks!
-pod 'TopStepComKit-Git', :git => 'https://github.com/htangsmart/TopStepComKit.git',
-    :tag => '<包含可选依赖拆分的新版本>',
-    :subspecs => ['ComKit', 'NpkAIImp', 'ToolsAll']
 
-# 三组兼容动态库都已存在：保留客户原有 Pod，用下面的选择替换上面的声明。
-# :subspecs => ['ComKit', 'NpkAIImp']
-
-# 只有 FFmpeg 缺失：主动添加 FFmpeg，其余两组沿用客户的库。
-# :subspecs => ['ComKit', 'NpkAIImp', 'FFmpeg']
+target 'YourApp' do
+  pod 'TopStepComKit-Git',
+      :git => 'https://github.com/htangsmart/TopStepComKit.git',
+      :tag => '1.0.0-27',
+      :subspecs => %w[ComKit FitCoreImp]
+end
 ```
 
-也可单独选择 `TopStepComKit-Git/MagicHelper`。该子包提供动态 MagicHelper、微软语音
-框架及 MGBundle 模型资源，并依赖 SocketRocket。DscrowSdk、QPlay、ONNX 由 MagicHelper
-运行库统一提供，AIKit 不再重复包含它们。
+`ComKit` 自动引入接口和工具。Fit 手表需要 AI 功能时，将 `FitCoreImp` 换为 `FitAIImp`。NPK 手表按需选择 `NpkCoreImp` 或 `NpkAIImp`。
 
-复用客户库要求：真机 arm64、动态库标识为 `@rpath/MagicHelper.framework/MagicHelper`、
-导出 AIKit 所需符号，并由客户原有依赖提供其配套动态库和资源。不能用同名静态库替代。
-SDK 工作区的 `TopStepAIKit/scripts/verify_magichelper_linkage.py` 可检查动态标识、所需符号
-及 AIKit 中的重复实现；通过后仍需验证初始化、鉴权、录音、翻译和 TTS。
-库版本及单例 delegate 的所有权需由双方协调；独立打包不改变 MagicHelper 的业务语义。
-
-这些入口适用于包含本次拆分的新版本，不会改变已发布标签；MagicHelper 拆分必须与新版 AIKit 一起交付。
+需要 Fit 手表的 WhatsApp 功能时，在所选 Fit 变体旁加上 `FitWhatsApp`，例如 `:subspecs => %w[ComKit FitCoreImp FitWhatsApp]`。该子模块引入 `FitCloudWhatsApp`、`Whatsappcore` 和 `TdJson`。
 
 `FitCoreImp` 和 `FitAIImp` 都包含 `TopStepFitKit.framework`，不能同时安装；
 `NpkCoreImp` 和 `NpkAIImp` 同理，都包含 `TopStepNewPlatformKit.framework`，不能同时安装。
-纯设备功能可将示例中的 `NpkAIImp` 换为 `NpkCoreImp` 或 `FitCoreImp`；若不需要 MagicHelper，
-将 `ToolsAll` 改为显式选择 `FFmpeg`、`PAR`（已有兼容库的组可继续省略）。
-使用 Fit AI 时换为 `FitAIImp`。各方案仍需要 FFmpeg 和 PAR，由配套子模块或宿主提供。
-直接使用根 Pod 时，默认选择 `FitAIImp`、`NpkAIImp`、`FwImp` 和 `ToolsAll`，
-其中 `AIImp` 由 `FitAIImp` / `NpkAIImp` 自动引入，三组共享库由 `ToolsAll` 引入。
-本开发版的 Fit、NPK、Buds 统一使用公共设备桥。使用官方服务时可继续选择 `FitAIImp`、`NpkAIImp` 或 `BudsAIImp`。设备就绪后从同一连接读取 `aiBridge`，调用 `activateContextWithConfiguration:aiBridge:completion:`。从 beta24 升级的 App 也需要更新这处调用。
-自带 AI 服务的 App 可只选择 `FitDeviceAIImp`、`NpkDeviceAIImp` 或 `BudsDeviceAIImp`；仅使用耳机基础功能时选择 `BudsImp`。
+直接使用 `pod 'TopStepComKit-Git'` 时，默认选择 `FitAIImp`、`NpkAIImp`
+和 `FwImp`，其中 `AIImp` 由 `FitAIImp` / `NpkAIImp` 自动引入。
 旧的 `NpkImp` 仍可用，但只是 `NpkCoreImp` 的兼容别名（已弃用），需要 NPK AI 能力请显式改用 `NpkAIImp`。
 
-FitCloud 静态实现由 TopStepFitKit 动态库吸收，配套 RTK 动态库和资源由发布包提供；
-接入本 SDK 无需额外添加 FitCloud 系列 Pod。`iOSDFULibrary`、`zipzap` 等公开依赖仍由
-CocoaPods 管理，最终解析版本以 `Podfile.lock` 为准。
+1.0.0-27 的 Fit、NPK、Buds 均通过已连接设备的 `aiBridge` 交互。设备就绪后，使用官方 AI 服务的 App 调用 `activateContextWithConfiguration:aiBridge:completion:`。自带 AI 服务的 App 可选择 `FitDeviceAIImp`、`NpkDeviceAIImp` 或 `BudsDeviceAIImp` 并自行接收设备事件。
+
+集成耳机时，`BudsImp` 提供蓝牙连接、降噪和 EQ；`BudsAIImp` 同时安装设备桥和官方 AI 运行库。`BudsImp` 支持真机与模拟器。
+
+仅集成耳机时，上例的 `:subspecs` 填 `%w[ComKit BudsImp]`。使用 SDK 提供的耳机 AI 运行库时，填 `%w[ComKit BudsAIImp MagicHelper]`。
+
+`AIImp` 及依赖它的设备变体需要兼容的 MagicHelper 和微软语音动态库。选择 `MagicHelper` 子模块即可安装 SDK 配套的运行库、ONNX 声明和内置 VAD 模型。该 MagicHelper 支持 arm64 真机。`ToolsAll` 和默认安装已包含此子模块。宿主自行提供兼容运行库时，按需选择设备 AI 变体或 `AIImp`，工具入口使用 `ToolsCore`。
+
+本仓库的 Example 默认通过本地路径加载仓库中的二进制 SDK。在独立工程验证本分支的二进制 SDK 时，将 `TopStepComKit-Git` 的 `:path` 指向本仓库根目录。
+
+Fit 模块已随 SDK 提供 FitCloud、RTK 框架和配套资源，`iOSDFULibrary`、`zipzap` 等依赖由 CocoaPods 自动安装。从旧版升级时，请移除之前为 SDK 单独添加的四个 FitCloud Pod 声明，以免重复链接。
 
 然后执行：
 
@@ -203,11 +176,17 @@ if ([hrInterface isFuncSupported]) {
 
 | 模块 | 组件 | 说明 |
 |------|------|------|
-| Foundation | TopStepInterfaceKit.xcframework<br>TopStepToolKit.xcframework | 接口定义与基础工具，所有模块必需 |
-| ComKit | TopStepComKit.xcframework | 设备通信核心，依赖 Foundation |
+| Interface / ToolsCore | TopStepInterfaceKit.xcframework<br>TopStepToolKit.xcframework | 接口定义与基础工具，ToolsCore 自动引入 FFmpeg 和 PAR |
+| FFmpeg | 7 个 TS 前缀的 FFmpeg XCFramework | 可单独安装 `TopStepComKit-Git/FFmpeg` |
+| PAR | TSParTool.xcframework | 可单独安装 `TopStepComKit-Git/PAR` |
+| ToolsAll | ToolsCore、MagicHelper | 完整工具入口 |
+| ComKit | TopStepComKit.xcframework | 设备通信核心，自动引入 Interface 和 ToolsCore |
 | FitCoreImp | Core 版 TopStepFitKit.xcframework | 纯 Fit 实现 |
 | FitAIImp | AI 版 TopStepFitKit.xcframework | 完整 Fit AI 实现，依赖 AIImp |
-| AIImp | TopStepAIKit.xcframework<br>AIBuds SDK | AI 运行时、Provider 与资源 |
+| BudsImp | Core 版 TopStepBudsKit.xcframework | 耳机设备能力，与 BudsAIImp 二选一 |
+| FitDeviceAIImp / NpkDeviceAIImp / BudsDeviceAIImp | 对应平台的 AI 版设备框架 | 公共设备桥，可接入宿主自有 AI 服务 |
+| BudsAIImp | AI 版 TopStepBudsKit.xcframework | 耳机设备能力与 TopStepAIKit 设备桥，依赖 AIImp |
+| AIImp | TopStepAIKit.xcframework<br>AIBuds SDK | AI 运行时、Provider 与资源，包含 TSLAME 音频库 |
 | NpkCoreImp | Core 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | 纯 NPK 实现 |
 | NpkAIImp | AI 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | NPK + AI DeviceBridge，依赖 AIImp |
 | NpkImp | （别名） | 已弃用，等价于 NpkCoreImp |

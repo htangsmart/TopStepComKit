@@ -811,6 +811,7 @@ typedef GPB_ENUM(TSMetaQrCodeSet_FieldNumber) {
   TSMetaQrCodeSet_FieldNumber_Type = 1,
   TSMetaQrCodeSet_FieldNumber_Hash_p = 2,
   TSMetaQrCodeSet_FieldNumber_Content = 3,
+  TSMetaQrCodeSet_FieldNumber_Name = 4,
 };
 
 /**
@@ -835,7 +836,7 @@ GPB_FINAL @interface TSMetaQrCodeSet : GPBMessage
  *     0x0007:BHIM
  *     0x0008:MOMO
  *     0x0009:Zalo
- *     0x0064:Custom（低位 >= 0x64 为自定义，目前仅有 1 个）
+ *     0x0064:Custom（按 type 和 name 区分）
  *
  * 名片（高位 0x01）/ Business (high byte 0x01)
  *     0x0100:QQ
@@ -852,12 +853,13 @@ GPB_FINAL @interface TSMetaQrCodeSet : GPBMessage
  *     0x010B:Linkedin
  *     0x010C:FacebookMessenger
  *     0x010D:Snapchat
- *     0x0164:Custom（低位 >= 0x64 为自定义，目前仅有 1 个）
+ *     0x0164:Custom（按 type 和 name 区分）
  *
  * Titan 定制二维码（高位 0x02）/ Titan custom QR code (high byte 0x02)
  *     0x0200:UPI
  *     0x0201:WIFI
  *     0x0202:Movie
+ *     0x0264:Custom（按 type 和 name 区分）
  **/
 @property(nonatomic, readwrite) int32_t type;
 
@@ -867,6 +869,9 @@ GPB_FINAL @interface TSMetaQrCodeSet : GPBMessage
 /** 二维码内容，UTF-8 最大 511 字节 */
 @property(nonatomic, readwrite, copy, null_resettable) NSString *content;
 
+/** 自定义卡名称，可为空，UTF-8 最大 31 字节；固定卡忽略 */
+@property(nonatomic, readwrite, copy, null_resettable) NSString *name;
+
 @end
 
 #pragma mark - TSMetaQrCodeStatus
@@ -874,6 +879,7 @@ GPB_FINAL @interface TSMetaQrCodeSet : GPBMessage
 typedef GPB_ENUM(TSMetaQrCodeStatus_FieldNumber) {
   TSMetaQrCodeStatus_FieldNumber_Type = 1,
   TSMetaQrCodeStatus_FieldNumber_Hash_p = 2,
+  TSMetaQrCodeStatus_FieldNumber_Name = 3,
 };
 
 GPB_FINAL @interface TSMetaQrCodeStatus : GPBMessage
@@ -883,6 +889,9 @@ GPB_FINAL @interface TSMetaQrCodeStatus : GPBMessage
 
 /** 设备保存的内容校验值 */
 @property(nonatomic, readwrite) int32_t hash_p;
+
+/** 自定义卡名称，可为空，UTF-8 最大 31 字节 */
+@property(nonatomic, readwrite, copy, null_resettable) NSString *name;
 
 @end
 

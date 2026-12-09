@@ -8,6 +8,9 @@
 
 #import "TSHRMonitorConfigVC.h"
 
+
+// ─── Extra section 索引（相对于基类 offset=2）─────────────────────────────
+
 typedef NS_ENUM(NSInteger, TSHRSection) {
     TSHRSectionRestAlert,
     TSHRSectionExerciseAlert

@@ -9,7 +9,6 @@
 #import "TSAIConversationTranslationSetupVC.h"
 
 #import <TopStepAIKit/TopStepAIKit.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIConversationTranslationUI.h"
 #import "TSAIConversationTranslationVC.h"

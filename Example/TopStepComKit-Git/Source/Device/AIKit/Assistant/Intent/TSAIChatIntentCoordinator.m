@@ -9,7 +9,6 @@
 #import "TSAIChatIntentCoordinator.h"
 
 #import <TopStepAIKit/TopStepAIKit.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIChatDeviceSessionCoordinator.h"
 #import "TSAIChatLocationService.h"

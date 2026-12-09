@@ -8,7 +8,6 @@
 
 #import "TSMusicVC+Table.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 static const CGFloat kMusicCellHeight = 64.f;
 static NSString *const kMusicCellIdentifier = @"TSMusicCell";

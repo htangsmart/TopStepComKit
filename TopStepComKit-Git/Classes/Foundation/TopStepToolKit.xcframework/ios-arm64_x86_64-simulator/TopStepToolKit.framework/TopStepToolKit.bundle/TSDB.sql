@@ -312,6 +312,7 @@ CREATE TABLE IF NOT EXISTS TSSportGPSItemTable (
     userID              TEXT NOT NULL,                      /* 用户ID */
     macAddress          TEXT NOT NULL,                      /* 设备mac地址(设备ID) */
     sportID             INTEGER NOT NULL,                   /* 运动记录ID(时间戳) */
+    isStartingPoint     INTEGER NOT NULL DEFAULT 0,
     type                INT,                                /* 运动类型 */
 
     startTime           INTEGER,                            /* 开始时间戳 */
@@ -326,7 +327,7 @@ CREATE TABLE IF NOT EXISTS TSSportGPSItemTable (
     latitude            DOUBLE,                             /* 纬度 */
     altitude            DOUBLE,                             /* 海拔 */
     satellitesCount     INT,                                /* 卫星数量 */
-    UNIQUE(userID, macAddress, sportID, startTime)          /* 联合唯一约束 */
+    UNIQUE(userID, macAddress, sportID, startTime, longitude, latitude, altitude, satellitesCount, isStartingPoint)
 );
 
 /* 连接设备存储表 */
@@ -425,3 +426,17 @@ CREATE INDEX IF NOT EXISTS idx_sport_hr_daily ON TSSportHeartRateTable(userID, m
 CREATE INDEX IF NOT EXISTS idx_gps_raw_time ON TSSportGPSItemTable(userID, macAddress, startTime);
 CREATE INDEX IF NOT EXISTS idx_gps_daily ON TSSportGPSItemTable(userID, macAddress, dayStartStr);
 
+
+CREATE TABLE IF NOT EXISTS TSGameRecordTable (
+    ID         INTEGER PRIMARY KEY AUTOINCREMENT,
+    userID     TEXT NOT NULL,
+    macAddress TEXT NOT NULL,
+    platform   TEXT NOT NULL,
+    startTime  REAL NOT NULL,
+    gameType   INTEGER NOT NULL,
+    duration   INTEGER NOT NULL,
+    score      INTEGER NOT NULL,
+    level      INTEGER NOT NULL,
+    sourceKey  TEXT NOT NULL,
+    UNIQUE (userID, macAddress, platform, startTime, sourceKey)
+);

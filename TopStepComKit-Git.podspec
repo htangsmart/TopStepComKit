@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-beta23'
+    s.version          = '1.0.0-27'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -120,7 +120,6 @@ Pod::Spec.new do |s|
             'TopStepComKit-Git/Classes/Foundation/MagicHelper/MagicHelper.xcframework',
             'TopStepComKit-Git/Classes/Foundation/MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework'
         ]
-        magic_helper.resources = 'TopStepComKit-Git/Classes/Foundation/MagicHelper/MGBundle.bundle'
         # 头文件模块与 vendored xcframework 同目录，复用 CocoaPods 自动生成的搜索路径。
         magic_helper.preserve_paths = 'TopStepComKit-Git/Classes/Foundation/MagicHelper/*.framework'
         magic_helper.dependency 'SocketRocket', '~> 0.7.1'
@@ -143,7 +142,7 @@ Pod::Spec.new do |s|
       s.subspec name do |buds|
         buds.vendored_frameworks = [
             "TopStepComKit-Git/Classes/BudsImp/#{variant}/TopStepBudsKit.xcframework",
-            'TopStepComKit-Git/Classes/BudsImp/Base/*.xcframework'
+            'TopStepComKit-Git/Classes/BudsImp/Base/JL*.xcframework'
         ]
         # ABMate 和 OTA 插件的实现已链接进 Buds 动态库，仅保留公开头所需的模块。
         buds.preserve_paths = 'TopStepComKit-Git/Classes/BudsImp/Base/*.framework'
@@ -230,6 +229,15 @@ Pod::Spec.new do |s|
         fitai.dependency 'MJExtension'
     end
     
+    # FitCloudKit 在运行时发现 WhatsApp 插件，宿主可搭配任一 Fit 变体。
+    s.subspec 'FitWhatsApp' do |whatsapp|
+        whatsapp.vendored_frameworks = [
+            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework',
+            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework',
+            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/TdJson.xcframework'
+        ]
+    end
+
     # AIImp subspec - contains TopStepAIKit, AIBuds provider binaries and resources.
     s.subspec 'AIImp' do |ai|
         ai.pod_target_xcconfig = device_only_architectures
@@ -254,7 +262,8 @@ Pod::Spec.new do |s|
 
         ai.resources = [
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/AI/AIBudsAudio.bundle',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/Extensions/AIBudsAIDashboard.bundle'
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/Extensions/AIBudsAIDashboard.bundle',
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Log/iOSLogBrowserSDK.bundle'
         ]
         
         ai.dependency 'TopStepComKit-Git/Interface'
@@ -279,13 +288,13 @@ Pod::Spec.new do |s|
     # CN: FwImp仅支持arm64真机，不支持模拟器（x86_64/arm64-simulator）。
     s.subspec 'FwImp' do |fwimp|
         fwimp.pod_target_xcconfig = device_only_architectures
-        # persimwearSDK 静态库已吸收进 TopStepPersimwearKit 动态库，只发布其头文件框架（无二进制）。
         fwimp.vendored_frameworks = [
-        'TopStepComKit-Git/Classes/FwImp/TopStepPersimwearKit.xcframework'
+        'TopStepComKit-Git/Classes/FwImp/TopStepPersimwearKit.xcframework',
+        'TopStepComKit-Git/Classes/FwImp/persimwearSDK.framework'
         ]
         fwimp.preserve_paths = [
         'TopStepComKit-Git/Classes/FwImp/TopStepPersimwearKit.xcframework',
-        'TopStepComKit-Git/Classes/FwImp/*.framework',
+        'TopStepComKit-Git/Classes/FwImp/persimwearSDK.framework',
         'TopStepComKit-Git/Classes/FwImp/WearApi.bundle'
         ]
         fwimp.resources = [

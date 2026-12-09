@@ -8,7 +8,6 @@
 
 #import "TSDeviceConnectionWorkflow.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 @implementation TSDeviceConnectionWorkflow
 

@@ -9,7 +9,6 @@
 #import "TSAIQASpeechPlayer.h"
 
 #import <AVFoundation/AVFoundation.h>
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSAIAudioSessionIdleWaiter.h"
 

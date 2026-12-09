@@ -19,6 +19,14 @@ NS_ASSUME_NONNULL_BEGIN
                                 questionFinal:(BOOL)questionFinal
                                   answerFinal:(BOOL)answerFinal;
 
+/**
+ * @brief Consume the recoverable error when the confirmed question receives its result.
+ * @chinese 最终转写对应的题号收到回答或已核验设备意图时，取出一次可恢复错误。
+ * @param questionIdentifier Confirmed question ID / 已定稿的题号。
+ * @return The original error if the question matches / 匹配时返回原错误。
+ */
+- (nullable NSError *)takeRecoveredErrorForQuestionIdentifier:(NSString *)questionIdentifier;
+
 @end
 
 NS_ASSUME_NONNULL_END

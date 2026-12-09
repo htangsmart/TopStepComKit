@@ -14,6 +14,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class TSFitGameDataSync;
+
 /**
  * @brief Raw result from device data synchronization
  * @chinese 设备数据同步的原始结果
@@ -22,11 +24,33 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSFitSyncRawResult : NSObject
 
+/** @brief Game history for this batch stream. @chinese 本次整批同步的游戏记录上下文。 */
+@property (nonatomic, strong, nullable) TSFitGameDataSync *gameHistory;
+/** @brief Terminal vendor error after earlier batches were consumed. @chinese 前批消费后的厂商终止错误。 */
+@property (nonatomic, strong, nullable) NSError *terminalSyncError;
+
 /**
  * @brief Records from manualSyncDataWithOption
  * @chinese manualSyncDataWithOption 返回的全量同步记录
  */
 @property (nonatomic, copy, nullable) NSArray<FitCloudManualSyncRecordObject *> *records;
+
+/** @brief User mismatch from a manual callback. @chinese 本轮收到其他用户批次时记录的错误。 */
+@property (nonatomic, strong, nullable) NSError *manualIdentityError;
+
+/** @brief User captured before device sync. @chinese 本轮同步开始时的用户。 */
+@property (nonatomic, copy, nullable) NSString *sportUserID;
+/** @brief Age for workout heart-rate zones. @chinese 同步开始时计算运动心率区间所用的年龄。 */
+@property (nonatomic, assign) NSInteger sportUserAge;
+/** @brief Device captured before device sync. @chinese 本轮同步开始时的设备。 */
+@property (nonatomic, copy, nullable) NSString *sportMacAddress;
+
+/**
+ * @brief Retain sports across result callbacks and refresh other records.
+ * @chinese 归集各批运动及轨迹，其他类型使用最近一次成功结果。
+ * @param records EN: Successful batch. CN: 成功回调的记录。
+ */
+- (void)acceptManualRecords:(nullable NSArray<FitCloudManualSyncRecordObject *> *)records;
 
 /**
  * @brief Resting heart rate values from queryRestingHRWithCompletion

@@ -1418,8 +1418,9 @@ typedef NS_ENUM(NSUInteger, TSGameSheetKind) {
 - (void)receiveQuery:(NSString *)key value:(id)value error:(NSError *)error {
     [self.pendingQueries removeObject:key];
     if (error || !value) {
-        self.queryErrors[key] = error ?: TSERROR_USERINFO(kTSErrorDomainGamePushName, eTSErrorDataFormatError,
-            (@{NSLocalizedDescriptionKey: TSLocalizedString(@"game_push.ui.partial_failure")}));
+        self.queryErrors[key] = error ?: [NSError errorWithDomain:kTSErrorDomainGamePushName
+                                                            code:eTSErrorDataFormatError
+                                                        userInfo:@{NSLocalizedDescriptionKey: TSLocalizedString(@"game_push.ui.partial_failure")}];
         TSLog(@"[GamePush][TSGamePushVC] query failed kind=%@ domain=%@ code=%ld", key,
             self.queryErrors[key].domain, (long)self.queryErrors[key].code);
     } else if ([key isEqualToString:@"games"]) {

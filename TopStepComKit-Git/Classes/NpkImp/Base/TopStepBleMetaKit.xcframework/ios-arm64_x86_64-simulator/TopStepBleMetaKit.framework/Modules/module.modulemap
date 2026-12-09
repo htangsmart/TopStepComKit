@@ -4,5 +4,4 @@ framework module TopStepBleMetaKit {
   export *
   module * { export * }
   use TopStepToolKit
-  use TopStepInterfaceKit
 }

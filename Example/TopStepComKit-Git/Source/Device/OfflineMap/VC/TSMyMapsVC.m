@@ -8,7 +8,6 @@
 
 #import "TSMyMapsVC.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #import "TSOfflineMapVC.h"
 #import "TSOfflineMapCell.h"

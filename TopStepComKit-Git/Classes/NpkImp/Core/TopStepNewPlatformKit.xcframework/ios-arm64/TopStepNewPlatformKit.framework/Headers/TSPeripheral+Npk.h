@@ -6,7 +6,7 @@
 //
 
 #import <TopStepInterfaceKit/TopStepInterfaceKit.h>
-#import "PbConnectParam.pbobjc.h"
+#import <TopStepBleMetaKit/PbConnectParam.pbobjc.h>
 #import <TopStepBleMetaKit/TopStepBleMetaKit.h>
 NS_ASSUME_NONNULL_BEGIN
 
@@ -25,6 +25,15 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 创建的TSPeripheral实例，创建失败时返回nil
  */
 + (nullable instancetype)peripheralWithMetaScanPeripheral:(TSMetaScanPeripheral *)scanPeripheral;
+
+/**
+ * @brief Merge NPK advertisement data and fill project numbers
+ * @chinese 合并NPK广播并填充保留前导零的主、子项目号
+ * @param advertisementData
+ * [EN]: Raw or stored advertisement data; may be nil.
+ * [CN]: 原始或持久化广播数据，允许为空。
+ */
+- (void)fillWithNpkAdvertisementData:(nullable NSDictionary<NSString *, id> *)advertisementData;
 
 /**
  * @brief Fill TSPeripheral with TSMetaPeripheralInfo content

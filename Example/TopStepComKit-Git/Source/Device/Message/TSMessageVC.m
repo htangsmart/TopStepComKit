@@ -443,14 +443,15 @@ typedef NS_ENUM(NSUInteger, TSMessagePageState) {
     self.supportedTypes = nil;
     self.changesToConfirm = nil;
     self.needsFreshRead = NO;
-    if (!self.messageService) {
+    if (![service respondsToSelector:@selector(getEnabledMessageList:)] ||
+        (self.sdkType != eTSSDKTypeTPB && ![service respondsToSelector:@selector(getSupportMessageList:)])) {
         [self ts_updateState:TSMessagePageStateFailed];
         return;
     }
     [self ts_updateState:TSMessagePageStateLoading];
     __weak typeof(self) weakSelf = self;
-    if (self.sdkType == eTSSDKTypeFIT) {
-        // Fit 的支持列表只提供类型，其 enable 字段不能作为当前状态。
+    if (self.sdkType != eTSSDKTypeTPB) {
+        // 可编辑类型由支持列表决定，开关状态从设备单独读取。
         [self.messageService getSupportMessageList:^(NSArray<TSMessageModel *> *models, NSError *error) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 __strong typeof(weakSelf) strongSelf = weakSelf;
@@ -515,7 +516,7 @@ typedef NS_ENUM(NSUInteger, TSMessagePageState) {
                 [strongSelf ts_readSettingsWithChanges:changes];
                 return;
             }
-            if (error || !models || (!models.count && strongSelf.sdkType != eTSSDKTypeFIT)) {
+            if (error || !models || (!models.count && strongSelf.sdkType == eTSSDKTypeTPB)) {
                 [strongSelf ts_failRead];
                 return;
             }

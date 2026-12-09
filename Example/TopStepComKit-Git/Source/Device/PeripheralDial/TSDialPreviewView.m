@@ -6,7 +6,6 @@
 #import "TSDialPreviewView.h"
 #import <AVFoundation/AVFoundation.h>
 #import <ImageIO/ImageIO.h>
-#import <TopStepComKit/TopStepComKit.h>
 #import "TSDialEditorState.h"
 #import "TSDialEditorAppearance.h"
 

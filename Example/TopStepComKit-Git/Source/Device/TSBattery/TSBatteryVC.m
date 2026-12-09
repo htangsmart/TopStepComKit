@@ -8,7 +8,6 @@
 
 #import "TSBatteryVC.h"
 
-#import <TopStepComKit/TopStepComKit.h>
 
 #pragma mark - TSBatteryCell
 

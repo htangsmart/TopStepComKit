@@ -471,6 +471,16 @@ typedef NS_ENUM(NSInteger, TSAIDeviceVoicePlaybackState) {
  */
 - (BOOL)isInterpreterSupported;
 
+@optional
+/**
+ * @brief Opt in to App interpretation with device PCM and close its original input
+ * @chinese 支持 App 发起的设备拾音同传，并关闭指定请求的输入
+ * @param request EN: Original App translation request. CN: 发起同传的原始请求。
+ * @param completion EN: Called after the device acknowledges microphone closure and all preceding
+ * PCM has been handed to the event sink. CN: 设备确认关麦且此前的 PCM 已交付事件接收方后回调。
+ */
+- (void)finishAppInterpretationInputForRequest:(TSAIStartRequest *)request completion:(TSAICompletionBlock)completion;
+
 @end
 
 /**

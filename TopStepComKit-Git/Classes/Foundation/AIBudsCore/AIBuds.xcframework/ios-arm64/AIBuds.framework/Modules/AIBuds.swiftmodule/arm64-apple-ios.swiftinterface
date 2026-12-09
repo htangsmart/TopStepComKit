@@ -143,6 +143,9 @@ extension AIBuds::AIBudsSDK {
   case importMediaFilesFailedDueToHttpError = 6015
   case importMediaFilesFailedDueToNetworkError = 6016
   case fetchMediaFilesInfoFailedDueToAllowLocalNetworkingMissing = 6017
+  case mediaFileImportLocalFileError = 6018
+  case mediaFileImportCanceled = 6019
+  case mediaFileImportCancellationNotAllowed = 6020
   case promptScriptInvalidOrEmpty = 7001
   case promptScriptIsSending = 7002
   case promptScriptSendingFailed = 7003
@@ -287,6 +290,9 @@ extension Foundation::NSNotification.Foundation::Name {
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveOpusAudioData opusAudioData: Foundation::Data, decodedPCMAudioData: Foundation::Data, purpose: AIBudsFoundation::OpusAudioDataPurpose)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveAiChatSessionEvent event: AIBudsFoundation::AIChatSessionEvent)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceivePhotoDataForSceneRecognition photoData: Foundation::Data?, enhancedPhotoData: Foundation::Data?, error: Foundation::NSError?)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didStartVideoRecordingStream sessionIdentifier: Swift::String)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveVideoRecordingStreamPacket packet: AIBudsFoundation::VideoRecordingStreamPacket)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didFinishVideoRecordingStream sessionIdentifier: Swift::String, error: Foundation::NSError?)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveInstantPhotoData photoData: Foundation::Data?, error: Foundation::NSError?)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didFirmwareVersionChanged firmwareVersion: Swift::String)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didCoProcessorFirmwareVersionChanged firmwareVersion: Swift::String)
@@ -360,6 +366,9 @@ extension Foundation::NSNotification.Foundation::Name {
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveOpusAudioData opusAudioData: Foundation::Data, decodedPCMAudioData: Foundation::Data, purpose: AIBudsFoundation::OpusAudioDataPurpose)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveAiChatSessionEvent event: AIBudsFoundation::AIChatSessionEvent)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceivePhotoDataForSceneRecognition photoData: Foundation::Data?, enhancedPhotoData: Foundation::Data?, error: Foundation::NSError?)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didStartVideoRecordingStream sessionIdentifier: Swift::String)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveVideoRecordingStreamPacket packet: AIBudsFoundation::VideoRecordingStreamPacket)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didFinishVideoRecordingStream sessionIdentifier: Swift::String, error: Foundation::NSError?)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveInstantPhotoData photoData: Foundation::Data?, error: Foundation::NSError?)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didFirmwareVersionChanged firmwareVersion: Swift::String)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didCoProcessorFirmwareVersionChanged firmwareVersion: Swift::String)
@@ -433,6 +442,7 @@ extension Foundation::NSNotification.Foundation::Name {
   @objc var isBusy: Swift::Bool { get }
   @objc static var supportedClasses: [Swift::AnyClass] { get }
   @objc weak var peripheral: CoreBluetooth::CBPeripheral? { get }
+  @objc func restorePeripheral(_ peripheral: CoreBluetooth::CBPeripheral?)
   @objc weak var delegate: (any AIBuds::DeviceDelegate)? { get set }
   @objc var connectContext: AIBudsFoundation::ConnectParams? { get set }
   @objc var defaultPresetEQs: [AIBudsFoundation::EQSettingModel]? { get }

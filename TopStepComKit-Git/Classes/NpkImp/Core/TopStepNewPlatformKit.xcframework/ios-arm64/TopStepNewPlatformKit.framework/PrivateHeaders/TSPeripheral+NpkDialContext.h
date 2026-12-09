@@ -63,6 +63,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign) CGSize npkDialVideoSize;
 /**
+ * @brief Raw maximum video watch face duration in seconds
+ * @chinese 设备上报的视频表盘时长上限，单位秒，缺失时为 0。
+ */
+@property (nonatomic, assign) NSInteger npkDialVideoDuration;
+/**
  * @brief Raw video corner radius in target pixels
  * @chinese 原始视频圆角半径，单位为目标像素
  *

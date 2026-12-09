@@ -86,6 +86,14 @@ FOUNDATION_EXPORT NSNotificationName const TSNpkRealtimeLogBindingDidInvalidateN
 
 @end
 
+@interface TSNpkBleConnect (ConnectionOwnership)
+/** @brief Check whether this connector owns the current authenticated token.
+ * @chinese 核实调用方是本次已认证连接的实际连接器。
+ * @param owner Identifier captured with the peripheral snapshot. / 外设快照记录的所有者。
+ * @return YES while this connector owns the connection. / 此连接器拥有当前连接时为 YES。 */
+- (BOOL)ownsConnectionToken:(nullable NSString *)owner;
+@end
+
 /**
  * @brief Internal source for owner-scoped authenticated connection information
  * @chinese 按所有者隔离的已认证连接信息内部源

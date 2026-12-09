@@ -47,6 +47,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Start installation once @chinese 启动一次安装 */
 - (void)start;
+/** @brief Checks battery before starting the reserved session. @chinese 预检期间仍可取消。
+ * @param minimum Inclusive percentage. 包含边界的最低电量。
+ */
+- (void)startWithMinimumBatteryPercent:(NSNumber *)minimum;
 
 /**
  * @brief Cancel the current installation if possible

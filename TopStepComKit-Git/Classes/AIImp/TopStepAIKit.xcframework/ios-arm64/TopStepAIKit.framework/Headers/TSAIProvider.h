@@ -158,6 +158,13 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
  */
 - (void)setDeviceEventRoutingReady:(BOOL)ready;
 
+/**
+ * @brief Whether the active service sends the hardware readiness handshake.
+ * @chinese 当前服务是否自行发送硬件就绪握手。
+ * @return YES when the Provider owns the readiness report. / 由 Provider 负责时返回 YES。
+ */
+- (BOOL)managesDeviceServiceReadiness;
+
 /** @brief Return the standalone summary implementation @chinese 返回独立摘要实现
  * @return Summary provider for this Context. 当前 Context 的摘要实现。
  */
