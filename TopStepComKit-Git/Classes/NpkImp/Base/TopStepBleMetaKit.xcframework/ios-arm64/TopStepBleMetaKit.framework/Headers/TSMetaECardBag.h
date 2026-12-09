@@ -8,6 +8,8 @@
 #import "TSBusinessBase.h"
 #import "PbSettingParam.pbobjc.h"
 
+@class TSBleWriteContext;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /**
@@ -15,6 +17,9 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 二维码内容允许的最大 UTF-8 字节数。
  */
 FOUNDATION_EXPORT NSUInteger const TSMetaQRCodeContentMaxByteCount;
+
+/** @brief Maximum custom name size in UTF-8 bytes. @chinese 自定义名称最大 UTF-8 字节数。 */
+FOUNDATION_EXPORT NSUInteger const TSMetaQRCodeNameMaxByteCount;
 
 /**
  * @brief Electronic card category used when requesting a QR code list.
@@ -25,6 +30,8 @@ typedef NS_ENUM(NSInteger, TSMetaECardCategory) {
     TSMetaECardCategoryPayment = 0,
     /** Business cards. / 社交名片。 */
     TSMetaECardCategoryBusiness = 1,
+    /** Titan QR codes. / Titan 二维码。 */
+    TSMetaECardCategoryTitan = 2,
 };
 
 /**
@@ -54,6 +61,20 @@ typedef NS_ENUM(NSInteger, TSMetaECardCategory) {
  */
 + (void)setQRCode:(TSMetaQrCodeSet *)qrCode
         completion:(TSMetaCompletionBlock _Nullable)completion;
+
+/** @brief Query statuses on the original connection. @chinese 在指定连接上查询卡片状态。
+ * @param category Card category. / 卡片分类。
+ * @param context Original connection. / 原连接上下文。
+ * @param completion Status list or error. / 状态列表或错误。 */
++ (void)getQRCodeStatusListForCategory:(TSMetaECardCategory)category context:(nullable TSBleWriteContext *)context
+                            completion:(void (^ _Nullable)(TSMetaQrCodeStatusList * _Nullable, NSError * _Nullable))completion;
+
+/** @brief Set one card on the original connection. @chinese 在指定连接上设置一张卡片。
+ * @param qrCode Card payload. / 卡片数据。
+ * @param context Original connection. / 原连接上下文。
+ * @param completion Device acknowledgment. / 设备应答。 */
++ (void)setQRCode:(TSMetaQrCodeSet *)qrCode context:(nullable TSBleWriteContext *)context
+       completion:(nullable TSMetaCompletionBlock)completion;
 
 @end
 

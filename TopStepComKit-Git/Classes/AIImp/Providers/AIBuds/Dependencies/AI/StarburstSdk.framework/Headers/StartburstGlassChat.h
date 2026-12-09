@@ -28,9 +28,6 @@
 /// 结束对话
 - (void)stop;
 
-/// 重置 AI 对话上下文。集成方应在旧对话结束后、新对话启动前调用。
-- (BOOL)resetContext;
-
 /// 分发数据
 /// - Parameter data:音频流
 - (void)fireAudioData:(NSData *)data;
@@ -52,3 +49,4 @@ customPrompt:(NSString *)customPrompt
 callback:(void (^)(NSArray *list, BOOL success))callback;
 
 @end
+

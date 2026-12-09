@@ -687,6 +687,12 @@ typedef SWIFT_ENUM_NAMED(NSInteger, ABMateSdkErrorCode, "SdkErrorCode", open) {
   ABMateSdkErrorCodeImportMediaFilesFailedDueToNetworkError = 6016,
 /// Fetch media files info failed due to allow local networking missing
   ABMateSdkErrorCodeFetchMediaFilesInfoFailedDueToAllowLocalNetworkingMissing = 6017,
+/// Media file import failed during local file preparation or processing
+  ABMateSdkErrorCodeMediaFileImportLocalFileError = 6018,
+/// Media file transfer canceled by the caller; downloaded files remain available
+  ABMateSdkErrorCodeMediaFileImportCanceled = 6019,
+/// Device transfer has ended; cancellation is not allowed during local processing
+  ABMateSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
 /// Prompt script is invalid or empty
   ABMateSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending

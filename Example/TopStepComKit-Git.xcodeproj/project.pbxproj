@@ -14,7 +14,9 @@
 		2AAF1F2FBE8BA7EDE1F10C1D /* Pods_TopStepComKit_Git_Tests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 24FCA49B0114A1DEE73C1887 /* Pods_TopStepComKit_Git_Tests.framework */; };
 		316002864BBE3BCF739B4F08 /* TSOfflineMapVC.m in Sources */ = {isa = PBXBuildFile; fileRef = A0E2DC959E6114AC6154457E /* TSOfflineMapVC.m */; };
 		339875DF934F4878A2CB5283 /* TSHRMonitorConfigVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C88BC62C426439EAA13D5A8 /* TSHRMonitorConfigVC.m */; };
+		37D6AC77F52C1845A7CD30D7 /* TSCardDetailVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5BBABFED5264017A7B5D4FB4 /* TSCardDetailVC.m */; };
 		438D2E3E75AC11F17DF5EA70 /* TSAILogView.m in Sources */ = {isa = PBXBuildFile; fileRef = 47DC5FDE58C348C25B76EB18 /* TSAILogView.m */; };
+		46F2C205F715D1ABCC453222 /* TSCardPreviewVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 2F4006E1948D2DFADEA9CADF /* TSCardPreviewVC.m */; };
 		47E7AE1F48F3EC48F92830D5 /* TSAIMainThreadStallDetector.m in Sources */ = {isa = PBXBuildFile; fileRef = 281145527CF8FABEE6CA19B7 /* TSAIMainThreadStallDetector.m */; };
 		5157EC23E51F6142CF9F948F /* TSOfflineMapStore.m in Sources */ = {isa = PBXBuildFile; fileRef = D94F0214EFE5C980501E0164 /* TSOfflineMapStore.m */; };
 		5230788D2F67F55400237190 /* TSBODayChartView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5230788B2F67F55400237190 /* TSBODayChartView.m */; };
@@ -144,6 +146,7 @@
 		5AD000000000000000000142 /* TSHsdBoundaryToolsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AD000000000000000000141 /* TSHsdBoundaryToolsVC.m */; };
 		5AD000000000000000000145 /* TSHsdParentalControlVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AD000000000000000000144 /* TSHsdParentalControlVC.m */; };
 		5AD000000000000000000148 /* TSHsdParentalControlItemVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AD000000000000000000147 /* TSHsdParentalControlItemVC.m */; };
+		5B3328B2596312A2C6023656 /* TSCardSession.m in Sources */ = {isa = PBXBuildFile; fileRef = 9ABD5A0B6F32D029D5F7935A /* TSCardSession.m */; };
 		5B491E209E9E24FDADF7288C /* TSOfflineMapItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 8961774CBD86BEE03D385675 /* TSOfflineMapItem.m */; };
 		5B89C4A69DC8938EE6C45730 /* TSAITranslateVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 9668B1DA675D9311F890E84C /* TSAITranslateVC.m */; };
 		5C71FEB212C90C4555A6782A /* TSAIKitRootHeroView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7F3BEF1A62FF372E3F6D8BF9 /* TSAIKitRootHeroView.m */; };
@@ -160,7 +163,9 @@
 		6003F5BC195388D20070C39A /* Tests.m in Sources */ = {isa = PBXBuildFile; fileRef = 6003F5BB195388D20070C39A /* Tests.m */; };
 		6CC92979FADCCD3B0D3CB220 /* TSAIKitRootCapabilityCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A34A9D13616805FAF9E891E /* TSAIKitRootCapabilityCell.m */; };
 		6FDB1501EA5D94ED5AAB188A /* TSMapTransferOverlay.m in Sources */ = {isa = PBXBuildFile; fileRef = DF345C48CE1458E62F94770B /* TSMapTransferOverlay.m */; };
+		6FFF1067695FEC62288C4B29 /* TSCardCatalog.m in Sources */ = {isa = PBXBuildFile; fileRef = B9E5986A12D8D41738FBFD3C /* TSCardCatalog.m */; };
 		71719F9F1E33DC2100824A3D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 71719F9D1E33DC2100824A3D /* LaunchScreen.storyboard */; };
+		7735E53996D7C840CA027DE7 /* TSCardListViews.m in Sources */ = {isa = PBXBuildFile; fileRef = 56E95F3788FCEA082271AFE9 /* TSCardListViews.m */; };
 		7F68BBA5DF6CBB0E54812FA0 /* TSAITTSVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C4970223B2C2DDF6515D00F /* TSAITTSVC.m */; };
 		8554F0A5B14F94E919A77D3C /* TSAIInterpreterUtteranceUI.m in Sources */ = {isa = PBXBuildFile; fileRef = FCE4659668B7EDF31E06D93D /* TSAIInterpreterUtteranceUI.m */; };
 		873B8AEB1B1F5CCA007FD442 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 873B8AEA1B1F5CCA007FD442 /* Main.storyboard */; };
@@ -197,7 +202,6 @@
 		A9F300000000000000000004 /* TSRealtimeDanMuLogView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F30000000000000000006C /* TSRealtimeDanMuLogView.m */; };
 		A9F300000000000000000005 /* TSRealtimeDanMuVC.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F30000000000000000006E /* TSRealtimeDanMuVC.m */; };
 		A9F600000000000000000001 /* TSGamePushVC.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F600000000000000000003 /* TSGamePushVC.m */; };
-		DA7A01202612070000000001 /* TSTitanQRCodeVC.m in Sources */ = {isa = PBXBuildFile; fileRef = DA7A01202612070000000003 /* TSTitanQRCodeVC.m */; };
 		AA11BB222F700000AA000005 /* TSReminderEditorVC.m in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB222F700000AA000002 /* TSReminderEditorVC.m */; };
 		AA11BB222F700000AA000006 /* TSReminderRepeatVC.m in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB222F700000AA000004 /* TSReminderRepeatVC.m */; };
 		AA22BB010000000100000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA22BB010000000100000004 /* Localizable.strings */; };
@@ -211,6 +215,7 @@
 		AABBCC0010000000BA0001AB /* TSAIInterpreterLanguageSheetVC.m in Sources */ = {isa = PBXBuildFile; fileRef = AABBCC0010000000BA0001A4 /* TSAIInterpreterLanguageSheetVC.m */; };
 		B10C00000000000000000002 /* TSOfflineUnbindTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000001 /* TSOfflineUnbindTests.m */; };
 		B6BC25D1DDBAD786F3616BC7 /* TSAIInterpreterFormatter.m in Sources */ = {isa = PBXBuildFile; fileRef = B7BDF2DF6E0CEF8DC031BF69 /* TSAIInterpreterFormatter.m */; };
+		BC979C9894CB13AE35479007 /* TSCardEditorVC.m in Sources */ = {isa = PBXBuildFile; fileRef = E99B03C253D9118BE86EAFBA /* TSCardEditorVC.m */; };
 		C0D3A1000000000000000001 /* TSAIConversationTranslationVC.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000003 /* TSAIConversationTranslationVC.m */; };
 		C0D3A1000000000000000020 /* TSAIConversationTranslationUI.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000011 /* TSAIConversationTranslationUI.m */; };
 		C0D3A1000000000000000021 /* TSAIConversationTranslationSetupVC.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000013 /* TSAIConversationTranslationSetupVC.m */; };
@@ -235,29 +240,24 @@
 		D1A120261014000000000006 /* TSDialSlotSelectionView.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261014000000000005 /* TSDialSlotSelectionView.m */; };
 		D1A120261022000000000003 /* TSDialTemplateSelectionView.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261022000000000002 /* TSDialTemplateSelectionView.m */; };
 		D1A120261022000000000005 /* TSDialEditorTemplateTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261022000000000004 /* TSDialEditorTemplateTests.m */; };
+		D4CA1B134483CE0787C5C3A2 /* TSCardPageVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 61465EC2F9386BECF5F52770 /* TSCardPageVC.m */; };
 		D6331D39DA38B488C6EBFDB1 /* TSAIKitRootSectionHeaderView.m in Sources */ = {isa = PBXBuildFile; fileRef = 18D07E67E6AE4C7A5C8BF45C /* TSAIKitRootSectionHeaderView.m */; };
 		D70A572BDB420F78467E43BE /* TSAIStreamTextView.m in Sources */ = {isa = PBXBuildFile; fileRef = 79EA07FC5C8B80D0661E58A7 /* TSAIStreamTextView.m */; };
+		DA7A01202612070000000001 /* TSTitanQRCodeVC.m in Sources */ = {isa = PBXBuildFile; fileRef = DA7A01202612070000000003 /* TSTitanQRCodeVC.m */; };
+		E57E1588241BE1A1F837AB4A /* TSECardBagVC.m in Sources */ = {isa = PBXBuildFile; fileRef = FE2A10F1C20FD899442834F1 /* TSECardBagVC.m */; };
 		E766237889351AF61A7E5F6B /* TSAIKitRootCapability.m in Sources */ = {isa = PBXBuildFile; fileRef = FA4F201B5276030E6C09E306 /* TSAIKitRootCapability.m */; };
 		E7DD5F2489ACB469E77CC2C7 /* TSAIKitRootVC.m in Sources */ = {isa = PBXBuildFile; fileRef = C451FBF2000CF07BFE24F29B /* TSAIKitRootVC.m */; };
 		E8DEC712574B47CC97B38ACC /* TSStressMonitorConfigVC.m in Sources */ = {isa = PBXBuildFile; fileRef = B0EB944049134C4FAB1EA28B /* TSStressMonitorConfigVC.m */; };
+		EC2026120700000000000002 /* TSCardBagDemoTests.m in Sources */ = {isa = PBXBuildFile; fileRef = EC2026120700000000000001 /* TSCardBagDemoTests.m */; };
+		EC2026120700000000000004 /* TSECardMenuTests.m in Sources */ = {isa = PBXBuildFile; fileRef = EC2026120700000000000003 /* TSECardMenuTests.m */; };
+		EC202612080A000000000001 /* TSCardQRImageReader.m in Sources */ = {isa = PBXBuildFile; fileRef = EC202612080A000000000003 /* TSCardQRImageReader.m */; };
 		EC4105360C1C41C7D00E1357 /* TSAIAudioPlayer.m in Sources */ = {isa = PBXBuildFile; fileRef = 53D25181101715F221C3403F /* TSAIAudioPlayer.m */; };
 		F0654749004449EC27BF95F3 /* TSAISummaryVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 89466A1A2AA0170806BBF793 /* TSAISummaryVC.m */; };
 		F66AB07566D4B0840D25B5B3 /* TSAIInterpreterVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D548C56A10859E3032FF1EA0 /* TSAIInterpreterVC.m */; };
-		FB38F688909B14167A516FC4 /* TSMyMapsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 418CEB41A20E73C830F250BD /* TSMyMapsVC.m */; };
-		FEF06A48E29E5FBA08525112 /* TSOfflineMapCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 385274C952B875499CD77102 /* TSOfflineMapCell.m */; };
-		6FFF1067695FEC62288C4B29 /* TSCardCatalog.m in Sources */ = {isa = PBXBuildFile; fileRef = B9E5986A12D8D41738FBFD3C /* TSCardCatalog.m */; };
-		37D6AC77F52C1845A7CD30D7 /* TSCardDetailVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5BBABFED5264017A7B5D4FB4 /* TSCardDetailVC.m */; };
-		BC979C9894CB13AE35479007 /* TSCardEditorVC.m in Sources */ = {isa = PBXBuildFile; fileRef = E99B03C253D9118BE86EAFBA /* TSCardEditorVC.m */; };
-		EC202612080A000000000001 /* TSCardQRImageReader.m in Sources */ = {isa = PBXBuildFile; fileRef = EC202612080A000000000003 /* TSCardQRImageReader.m */; };
-		7735E53996D7C840CA027DE7 /* TSCardListViews.m in Sources */ = {isa = PBXBuildFile; fileRef = 56E95F3788FCEA082271AFE9 /* TSCardListViews.m */; };
-		D4CA1B134483CE0787C5C3A2 /* TSCardPageVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 61465EC2F9386BECF5F52770 /* TSCardPageVC.m */; };
-		46F2C205F715D1ABCC453222 /* TSCardPreviewVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 2F4006E1948D2DFADEA9CADF /* TSCardPreviewVC.m */; };
-		FB8F5E4F4A6CC109F615F9FB /* TSCardScenarioPreview.html in Resources */ = {isa = PBXBuildFile; fileRef = C4940F5CC8C3169E8E17F1E2 /* TSCardScenarioPreview.html */; };
-		5B3328B2596312A2C6023656 /* TSCardSession.m in Sources */ = {isa = PBXBuildFile; fileRef = 9ABD5A0B6F32D029D5F7935A /* TSCardSession.m */; };
 		F8D6A5B81C01C069A13636F7 /* TSCardTypePickerVC.m in Sources */ = {isa = PBXBuildFile; fileRef = EE3A8DC6438DB85BC1B99371 /* TSCardTypePickerVC.m */; };
-		E57E1588241BE1A1F837AB4A /* TSECardBagVC.m in Sources */ = {isa = PBXBuildFile; fileRef = FE2A10F1C20FD899442834F1 /* TSECardBagVC.m */; };
-		EC2026120700000000000002 /* TSCardBagDemoTests.m in Sources */ = {isa = PBXBuildFile; fileRef = EC2026120700000000000001 /* TSCardBagDemoTests.m */; };
-		EC2026120700000000000004 /* TSECardMenuTests.m in Sources */ = {isa = PBXBuildFile; fileRef = EC2026120700000000000003 /* TSECardMenuTests.m */; };
+		FB38F688909B14167A516FC4 /* TSMyMapsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 418CEB41A20E73C830F250BD /* TSMyMapsVC.m */; };
+		FB8F5E4F4A6CC109F615F9FB /* TSCardScenarioPreview.html in Resources */ = {isa = PBXBuildFile; fileRef = C4940F5CC8C3169E8E17F1E2 /* TSCardScenarioPreview.html */; };
+		FEF06A48E29E5FBA08525112 /* TSOfflineMapCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 385274C952B875499CD77102 /* TSOfflineMapCell.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -288,11 +288,15 @@
 		24FCA49B0114A1DEE73C1887 /* Pods_TopStepComKit_Git_Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TopStepComKit_Git_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		27A5111326B0572D1795FC42 /* TSAIChatVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIChatVC.h; sourceTree = "<group>"; };
 		281145527CF8FABEE6CA19B7 /* TSAIMainThreadStallDetector.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIMainThreadStallDetector.m; sourceTree = "<group>"; };
+		29F6FB841C17CAC7B30B24EC /* TSCardListViews.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardListViews.h; sourceTree = "<group>"; };
 		2CF851338A9298612CC66A7F /* TSMapTransferOverlay.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSMapTransferOverlay.h; sourceTree = "<group>"; };
+		2F08296E74D434E244603E21 /* TSCardEditorVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardEditorVC.h; sourceTree = "<group>"; };
+		2F4006E1948D2DFADEA9CADF /* TSCardPreviewVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardPreviewVC.m; sourceTree = "<group>"; };
 		33CEA09B987D5B70CE45644B /* TSOfflineMapItem.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSOfflineMapItem.h; sourceTree = "<group>"; };
 		385274C952B875499CD77102 /* TSOfflineMapCell.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSOfflineMapCell.m; sourceTree = "<group>"; };
 		3E75BB6D9B224A34F3583A02 /* TSAIKitRootHeroView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootHeroView.h; sourceTree = "<group>"; };
 		3E8037197A6168887B4F69B4 /* UIViewController+TSToast.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "UIViewController+TSToast.m"; sourceTree = "<group>"; };
+		3E876638656AC8911EA62690 /* TSCardTypePickerVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardTypePickerVC.h; sourceTree = "<group>"; };
 		418CEB41A20E73C830F250BD /* TSMyMapsVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSMyMapsVC.m; sourceTree = "<group>"; };
 		44CE3DF73C34718354CF9400 /* TSAIKitRootVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootVC.h; sourceTree = "<group>"; };
 		47DC5FDE58C348C25B76EB18 /* TSAILogView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAILogView.m; sourceTree = "<group>"; };
@@ -471,6 +475,7 @@
 		52EA6E982FB00000000E5496 /* TSMusicVC+Table.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TSMusicVC+Table.h"; sourceTree = "<group>"; };
 		52EA6E992FB00000000E5496 /* TSMusicVC+Table.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TSMusicVC+Table.m"; sourceTree = "<group>"; };
 		53D25181101715F221C3403F /* TSAIAudioPlayer.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIAudioPlayer.m; sourceTree = "<group>"; };
+		56E95F3788FCEA082271AFE9 /* TSCardListViews.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardListViews.m; sourceTree = "<group>"; };
 		57FD2331901DF500A2BA1719 /* TSAIKitRootSectionHeaderView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootSectionHeaderView.h; sourceTree = "<group>"; };
 		5974BA0846D350C5780F4F8A /* SwiftRuntimeSupport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "TopStepComKit-Git/SwiftRuntimeSupport.swift"; sourceTree = SOURCE_ROOT; };
 		5AD0000000000000000000B1 /* TSHuashengdaVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSHuashengdaVC.h; sourceTree = "<group>"; };
@@ -525,6 +530,7 @@
 		5AD000000000000000000144 /* TSHsdParentalControlVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSHsdParentalControlVC.m; sourceTree = "<group>"; };
 		5AD000000000000000000146 /* TSHsdParentalControlItemVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSHsdParentalControlItemVC.h; sourceTree = "<group>"; };
 		5AD000000000000000000147 /* TSHsdParentalControlItemVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSHsdParentalControlItemVC.m; sourceTree = "<group>"; };
+		5BBABFED5264017A7B5D4FB4 /* TSCardDetailVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardDetailVC.m; sourceTree = "<group>"; };
 		5C88BC62C426439EAA13D5A8 /* TSHRMonitorConfigVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSHRMonitorConfigVC.m; sourceTree = "<group>"; };
 		6003F58A195388D20070C39A /* TopStepComKit-Git_Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TopStepComKit-Git_Example.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6003F58D195388D20070C39A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
@@ -541,6 +547,7 @@
 		6003F5B9195388D20070C39A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		6003F5BB195388D20070C39A /* Tests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Tests.m; sourceTree = "<group>"; };
 		606FC2411953D9B200FFA9A0 /* Tests-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Tests-Prefix.pch"; sourceTree = "<group>"; };
+		61465EC2F9386BECF5F52770 /* TSCardPageVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardPageVC.m; sourceTree = "<group>"; };
 		62734CF227AAB8CD80598A31 /* TSAIAudioSessionIdleWaiter.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIAudioSessionIdleWaiter.m; sourceTree = "<group>"; };
 		646CBE6F97FC17C50C522F43 /* TSRootVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = TSRootVC.m; path = "TopStepComKit-Git/Source/BaseVC/VC/TSRootVC.m"; sourceTree = "<group>"; };
 		6545DED430A4F4B212F66936 /* TSAITranslateVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAITranslateVC.h; sourceTree = "<group>"; };
@@ -557,7 +564,9 @@
 		8CFE108F105BB54C481ABE2D /* TSAISummaryVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAISummaryVC.h; sourceTree = "<group>"; };
 		92482C4361B412D4AF894A86 /* TSAIKitRootIconView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootIconView.h; sourceTree = "<group>"; };
 		9289D1A2F66D49D791619AF4 /* TSStressMonitorConfigVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSStressMonitorConfigVC.h; sourceTree = "<group>"; };
+		92EE13C729DCACC7ED513323 /* TSCardPageVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardPageVC.h; sourceTree = "<group>"; };
 		9668B1DA675D9311F890E84C /* TSAITranslateVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAITranslateVC.m; sourceTree = "<group>"; };
+		9ABD5A0B6F32D029D5F7935A /* TSCardSession.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardSession.m; sourceTree = "<group>"; };
 		9CEDBB25BEC9415365FC889B /* Pods-TopStepComKit-Git_Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TopStepComKit-Git_Tests.debug.xcconfig"; path = "Target Support Files/Pods-TopStepComKit-Git_Tests/Pods-TopStepComKit-Git_Tests.debug.xcconfig"; sourceTree = "<group>"; };
 		A0E2DC959E6114AC6154457E /* TSOfflineMapVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSOfflineMapVC.m; sourceTree = "<group>"; };
 		A1B2C3D4E5F60002AB000002 /* TSAIInterpreterTheme.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterTheme.m; sourceTree = "<group>"; };
@@ -607,9 +616,7 @@
 		A9F30000000000000000006D /* TSRealtimeDanMuVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSRealtimeDanMuVC.h; sourceTree = "<group>"; };
 		A9F30000000000000000006E /* TSRealtimeDanMuVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSRealtimeDanMuVC.m; sourceTree = "<group>"; };
 		A9F600000000000000000002 /* TSGamePushVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSGamePushVC.h; sourceTree = "<group>"; };
-		DA7A01202612070000000002 /* TSTitanQRCodeVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSTitanQRCodeVC.h; sourceTree = "<group>"; };
 		A9F600000000000000000003 /* TSGamePushVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSGamePushVC.m; sourceTree = "<group>"; };
-		DA7A01202612070000000003 /* TSTitanQRCodeVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSTitanQRCodeVC.m; sourceTree = "<group>"; };
 		AA11BB222F700000AA000001 /* TSReminderEditorVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSReminderEditorVC.h; sourceTree = "<group>"; };
 		AA11BB222F700000AA000002 /* TSReminderEditorVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSReminderEditorVC.m; sourceTree = "<group>"; };
 		AA11BB222F700000AA000003 /* TSReminderRepeatVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSReminderRepeatVC.h; sourceTree = "<group>"; };
@@ -641,6 +648,7 @@
 		B7B36E917C2F95395EF2FC16 /* TSAIASRFileVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIASRFileVC.m; sourceTree = "<group>"; };
 		B7BDF2DF6E0CEF8DC031BF69 /* TSAIInterpreterFormatter.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterFormatter.m; sourceTree = "<group>"; };
 		B7FF3BEC1FD9B9B8AED07D05 /* TSAIKitRootCapabilityCell.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootCapabilityCell.h; sourceTree = "<group>"; };
+		B9E5986A12D8D41738FBFD3C /* TSCardCatalog.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardCatalog.m; sourceTree = "<group>"; };
 		BAFAB1775CFD7D297892C5B0 /* TSAIKitRootCapability.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootCapability.h; sourceTree = "<group>"; };
 		C0552DE258B948C59F70EF71 /* TSHRMonitorConfigVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSHRMonitorConfigVC.h; sourceTree = "<group>"; };
 		C0D3A1000000000000000002 /* TSAIConversationTranslationVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIConversationTranslationVC.h; sourceTree = "<group>"; };
@@ -660,6 +668,8 @@
 		C0ED151B017A977C89FCD0C6 /* TSAIKitRootIconView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIKitRootIconView.m; sourceTree = "<group>"; };
 		C1286C753E59A107CE60DB43 /* TSAIChatVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIChatVC.m; sourceTree = "<group>"; };
 		C451FBF2000CF07BFE24F29B /* TSAIKitRootVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIKitRootVC.m; sourceTree = "<group>"; };
+		C4940F5CC8C3169E8E17F1E2 /* TSCardScenarioPreview.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = TSCardScenarioPreview.html; sourceTree = "<group>"; };
+		C5826EFF738273299DBBE132 /* TSCardDetailVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardDetailVC.h; sourceTree = "<group>"; };
 		C81D7CEAADA24735607C64CB /* TSOfflineMapCell.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSOfflineMapCell.h; sourceTree = "<group>"; };
 		CC7F1A0200AABB00DD001102 /* TSWorldClockVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSWorldClockVC.h; sourceTree = "<group>"; };
 		CC7F1A0300AABB00DD001103 /* TSWorldClockVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSWorldClockVC.m; sourceTree = "<group>"; };
@@ -691,39 +701,29 @@
 		D1A120261022000000000004 /* TSDialEditorTemplateTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Dial/TSDialEditorTemplateTests.m; sourceTree = "<group>"; };
 		D3B8F8688BBD17DBE2522631 /* TSMyMapsVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSMyMapsVC.h; sourceTree = "<group>"; };
 		D548C56A10859E3032FF1EA0 /* TSAIInterpreterVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterVC.m; sourceTree = "<group>"; };
+		D7B87CFBFC1C2497840FC63C /* TSCardPreviewVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardPreviewVC.h; sourceTree = "<group>"; };
 		D94F0214EFE5C980501E0164 /* TSOfflineMapStore.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSOfflineMapStore.m; sourceTree = "<group>"; };
+		D95C8AC165D91D5CE4FEF501 /* TSCardCatalog.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardCatalog.h; sourceTree = "<group>"; };
+		DA7A01202612070000000002 /* TSTitanQRCodeVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSTitanQRCodeVC.h; sourceTree = "<group>"; };
+		DA7A01202612070000000003 /* TSTitanQRCodeVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSTitanQRCodeVC.m; sourceTree = "<group>"; };
 		DB3617492DC59D7BC96199FC /* TSAITTSVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAITTSVC.h; sourceTree = "<group>"; };
 		DB67E595E10D47CCB3979CB2 /* TSBaseMonitorConfigVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSBaseMonitorConfigVC.h; sourceTree = "<group>"; };
 		DF345C48CE1458E62F94770B /* TSMapTransferOverlay.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSMapTransferOverlay.m; sourceTree = "<group>"; };
 		E7ECAEB26667F0BAC4DAE5F1 /* TSMapNamingModal.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSMapNamingModal.m; sourceTree = "<group>"; };
+		E99B03C253D9118BE86EAFBA /* TSCardEditorVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardEditorVC.m; sourceTree = "<group>"; };
+		EC2026120700000000000001 /* TSCardBagDemoTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TSCardBagDemoTests.m; path = ECardBag/TSCardBagDemoTests.m; sourceTree = "<group>"; };
+		EC2026120700000000000003 /* TSECardMenuTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TSECardMenuTests.m; path = ECardBag/TSECardMenuTests.m; sourceTree = "<group>"; };
+		EC202612080A000000000002 /* TSCardQRImageReader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardQRImageReader.h; sourceTree = "<group>"; };
+		EC202612080A000000000003 /* TSCardQRImageReader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardQRImageReader.m; sourceTree = "<group>"; };
 		ECFB937E6D41382E17406D77 /* Pods-TopStepComKit-Git_Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TopStepComKit-Git_Tests.release.xcconfig"; path = "Target Support Files/Pods-TopStepComKit-Git_Tests/Pods-TopStepComKit-Git_Tests.release.xcconfig"; sourceTree = "<group>"; };
+		ED0D1C57FC93823CB2E01FF7 /* TSCardSession.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardSession.h; sourceTree = "<group>"; };
+		EE3A8DC6438DB85BC1B99371 /* TSCardTypePickerVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardTypePickerVC.m; sourceTree = "<group>"; };
 		EF5BCAED6F3634A6F580EF37 /* TSAIInterpreterFormatter.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIInterpreterFormatter.h; sourceTree = "<group>"; };
 		FA4F201B5276030E6C09E306 /* TSAIKitRootCapability.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIKitRootCapability.m; sourceTree = "<group>"; };
 		FBFBDD4490E275ED7FC0023C /* Pods-TopStepComKit-Git_Example.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TopStepComKit-Git_Example.release.xcconfig"; path = "Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example.release.xcconfig"; sourceTree = "<group>"; };
 		FCE4659668B7EDF31E06D93D /* TSAIInterpreterUtteranceUI.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterUtteranceUI.m; sourceTree = "<group>"; };
-		D95C8AC165D91D5CE4FEF501 /* TSCardCatalog.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardCatalog.h; sourceTree = "<group>"; };
-		B9E5986A12D8D41738FBFD3C /* TSCardCatalog.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardCatalog.m; sourceTree = "<group>"; };
-		C5826EFF738273299DBBE132 /* TSCardDetailVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardDetailVC.h; sourceTree = "<group>"; };
-		5BBABFED5264017A7B5D4FB4 /* TSCardDetailVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardDetailVC.m; sourceTree = "<group>"; };
-		2F08296E74D434E244603E21 /* TSCardEditorVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardEditorVC.h; sourceTree = "<group>"; };
-		EC202612080A000000000002 /* TSCardQRImageReader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardQRImageReader.h; sourceTree = "<group>"; };
-		E99B03C253D9118BE86EAFBA /* TSCardEditorVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardEditorVC.m; sourceTree = "<group>"; };
-		EC202612080A000000000003 /* TSCardQRImageReader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardQRImageReader.m; sourceTree = "<group>"; };
-		29F6FB841C17CAC7B30B24EC /* TSCardListViews.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardListViews.h; sourceTree = "<group>"; };
-		56E95F3788FCEA082271AFE9 /* TSCardListViews.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardListViews.m; sourceTree = "<group>"; };
-		92EE13C729DCACC7ED513323 /* TSCardPageVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardPageVC.h; sourceTree = "<group>"; };
-		61465EC2F9386BECF5F52770 /* TSCardPageVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardPageVC.m; sourceTree = "<group>"; };
-		D7B87CFBFC1C2497840FC63C /* TSCardPreviewVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardPreviewVC.h; sourceTree = "<group>"; };
-		2F4006E1948D2DFADEA9CADF /* TSCardPreviewVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardPreviewVC.m; sourceTree = "<group>"; };
-		C4940F5CC8C3169E8E17F1E2 /* TSCardScenarioPreview.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = TSCardScenarioPreview.html; sourceTree = "<group>"; };
-		ED0D1C57FC93823CB2E01FF7 /* TSCardSession.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardSession.h; sourceTree = "<group>"; };
-		9ABD5A0B6F32D029D5F7935A /* TSCardSession.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardSession.m; sourceTree = "<group>"; };
-		3E876638656AC8911EA62690 /* TSCardTypePickerVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardTypePickerVC.h; sourceTree = "<group>"; };
-		EE3A8DC6438DB85BC1B99371 /* TSCardTypePickerVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardTypePickerVC.m; sourceTree = "<group>"; };
-		FEF93DB823DDF61AF902B137 /* TSECardBagVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSECardBagVC.h; sourceTree = "<group>"; };
 		FE2A10F1C20FD899442834F1 /* TSECardBagVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSECardBagVC.m; sourceTree = "<group>"; };
-		EC2026120700000000000001 /* TSCardBagDemoTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TSCardBagDemoTests.m; path = ECardBag/TSCardBagDemoTests.m; sourceTree = "<group>"; };
-		EC2026120700000000000003 /* TSECardMenuTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TSECardMenuTests.m; path = ECardBag/TSECardMenuTests.m; sourceTree = "<group>"; };
+		FEF93DB823DDF61AF902B137 /* TSECardBagVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSECardBagVC.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -1978,15 +1978,6 @@
 			path = GamePush;
 			sourceTree = "<group>";
 		};
-		DA7A01202612070000000004 /* TitanQRCode */ = {
-			isa = PBXGroup;
-			children = (
-				DA7A01202612070000000002 /* TSTitanQRCodeVC.h */,
-				DA7A01202612070000000003 /* TSTitanQRCodeVC.m */,
-			);
-			path = TitanQRCode;
-			sourceTree = "<group>";
-		};
 		AABBCC0002000000CC000001 /* Chat */ = {
 			isa = PBXGroup;
 			children = (
@@ -2045,6 +2036,15 @@
 			path = Speech;
 			sourceTree = "<group>";
 		};
+		DA7A01202612070000000004 /* TitanQRCode */ = {
+			isa = PBXGroup;
+			children = (
+				DA7A01202612070000000002 /* TSTitanQRCodeVC.h */,
+				DA7A01202612070000000003 /* TSTitanQRCodeVC.m */,
+			);
+			path = TitanQRCode;
+			sourceTree = "<group>";
+		};
 		E36BA68863E835BBA078B304 /* TopStepComKit-Git */ = {
 			isa = PBXGroup;
 			children = (
@@ -2052,25 +2052,6 @@
 				5974BA0846D350C5780F4F8A /* SwiftRuntimeSupport.swift */,
 			);
 			name = "TopStepComKit-Git";
-			sourceTree = "<group>";
-		};
-		E5C39E3ACC83525DA9C2D3C8 /* BaseVC */ = {
-			isa = PBXGroup;
-			children = (
-				199BCD516DE6837F23618A50 /* VC */,
-			);
-			name = BaseVC;
-			sourceTree = "<group>";
-		};
-		FD7CECC829092270E83A08EB /* VC */ = {
-			isa = PBXGroup;
-			children = (
-				21346DDA790303790AA4DDE5 /* TSOfflineMapVC.h */,
-				A0E2DC959E6114AC6154457E /* TSOfflineMapVC.m */,
-				D3B8F8688BBD17DBE2522631 /* TSMyMapsVC.h */,
-				418CEB41A20E73C830F250BD /* TSMyMapsVC.m */,
-			);
-			path = VC;
 			sourceTree = "<group>";
 		};
 		E5246F9EB10D22A3B1D29891 /* ECardBag */ = {
@@ -2099,6 +2080,25 @@
 				FE2A10F1C20FD899442834F1 /* TSECardBagVC.m */,
 			);
 			path = ECardBag;
+			sourceTree = "<group>";
+		};
+		E5C39E3ACC83525DA9C2D3C8 /* BaseVC */ = {
+			isa = PBXGroup;
+			children = (
+				199BCD516DE6837F23618A50 /* VC */,
+			);
+			name = BaseVC;
+			sourceTree = "<group>";
+		};
+		FD7CECC829092270E83A08EB /* VC */ = {
+			isa = PBXGroup;
+			children = (
+				21346DDA790303790AA4DDE5 /* TSOfflineMapVC.h */,
+				A0E2DC959E6114AC6154457E /* TSOfflineMapVC.m */,
+				D3B8F8688BBD17DBE2522631 /* TSMyMapsVC.h */,
+				418CEB41A20E73C830F250BD /* TSMyMapsVC.m */,
+			);
+			path = VC;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -2137,8 +2137,9 @@
 				6003F586195388D20070C39A /* Sources */,
 				6003F587195388D20070C39A /* Frameworks */,
 				6003F588195388D20070C39A /* Resources */,
-				E722906A15BDCCDC01C347F3 /* [CP] Embed Pods Frameworks */,
 				563E0937509F2F3E7710BF4B /* Headers */,
+				56B6B76AEC749B3C7F1CE09E /* [CP] Embed Pods Frameworks */,
+				C4FC969C9B1DB99B822235B7 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2290,7 +2291,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		E722906A15BDCCDC01C347F3 /* [CP] Embed Pods Frameworks */ = {
+		56B6B76AEC749B3C7F1CE09E /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -2305,6 +2306,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		C4FC969C9B1DB99B822235B7 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */

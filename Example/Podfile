@@ -7,28 +7,15 @@ use_frameworks!
 
 target 'TopStepComKit-Git_Example' do
 
-  yanjie_specs = %w[Providers/AIYanJie/NativeChat Providers/AIYanJie/Interpreter]
-  ai_provider_specs = %w[AIBuds AIWoQi] + yanjie_specs
+  # 使用当前仓库的预编译 framework。
+  pod 'TopStepComKit-Git', :path => '..',
+      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
 
-  ## # local
-     pod 'TopStepComKit',       :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepComKit'
-     pod 'TopStepToolKit',      :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepToolKit', :subspecs => ['Core', 'JieLi']
-     pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepAIKit', :subspecs => ai_provider_specs
-     pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepFitKit'
-     pod 'TopStepBudsKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBudsKit'
+  # 从远端标签接入同一版本。
+  # pod 'TopStepComKit-Git', :git => 'https://github.com/htangsmart/TopStepComKit.git',
+  #     :tag => '1.0.0-25',
+  #     :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
 
-   #  pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepPersimwearKit'
-     pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepNewPlatformKit'
-     pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBleMetaKit'
-     pod 'TopStepInterfaceKit',   :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepInterfaceKit'
-
-
-#  pod 'TopStepComKit-Git',
-#      :git => 'https://github.com/htangsmart/TopStepComKit.git',
-#      :tag => '1.0.0-beta24',
-#      :subspecs => ['Interface', 'ToolsAll', 'ComKit', 'AIImp', 'FitAIImp' ,'NpkAIImp' ,'BudsAIImp']
-
-    
   target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths
   end

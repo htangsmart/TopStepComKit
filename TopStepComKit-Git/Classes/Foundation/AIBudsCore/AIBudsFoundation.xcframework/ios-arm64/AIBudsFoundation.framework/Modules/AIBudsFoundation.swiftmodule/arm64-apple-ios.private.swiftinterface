@@ -3,6 +3,7 @@
 // swift-module-flags: -target arm64-apple-ios15.0 -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name AIBudsFoundation
 // swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.2
 @_exported import AIBudsFoundation
+import CoreGraphics
 import Foundation
 import Swift
 import _Concurrency
@@ -171,6 +172,12 @@ import _SwiftConcurrencyShims
     @objc get
   }
   @objc final public var allowsMediaOperationsWhileCharging: Swift::Bool {
+    @objc get
+  }
+  @objc final public var hasCameraWithoutStorage: Swift::Bool {
+    @objc get
+  }
+  @objc final public var usesDualMicrophoneDirectionalPickup: Swift::Bool {
     @objc get
   }
   @_spi(AIBudsInternal) @nonobjc public init(normalizedBitField: Foundation::Data)
@@ -1028,6 +1035,7 @@ extension AIBudsFoundation::DeviceApp : Swift::CustomDebugStringConvertible {
   case videoRecordToggle = 12
   case audioRecordToggle = 13
   case localBluetoothToggle = 14
+  case whisperModeToggle = 15
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public var rawValue: Swift::Int {
@@ -1078,8 +1086,10 @@ extension AIBudsFoundation::DeviceFunction : Swift::CustomDebugStringConvertible
   case rightButton2DoubleClick = 0x1F
   case leftButton2LongPress = 0x20
   case rightButton2LongPress = 0x21
-  case touchSlideBackwardToForward = 0x22
-  case touchSlideForwardToBackward = 0x23
+  case leftTouchSlideBackwardToForward = 0x22
+  case leftTouchSlideForwardToBackward = 0x23
+  case rightTouchSlideBackwardToForward = 0x24
+  case rightTouchSlideForwardToBackward = 0x25
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public var rawValue: Swift::Int {
@@ -1192,6 +1202,34 @@ extension AIBudsFoundation::LiveStreamingMode : Swift::CustomDebugStringConverti
   public var debugDescription: Swift::String {
     get
   }
+}
+@objc(AIBudsVideoRecordingPacketKind) public enum VideoRecordingPacketKind : Swift::Int {
+  case jpeg
+  case opus
+  case opusHead
+  case opusTags
+  public init?(rawValue: Swift::Int)
+  public typealias RawValue = Swift::Int
+  public var rawValue: Swift::Int {
+    get
+  }
+}
+@objc(AIBudsVideoRecordingStreamPacket) @objcMembers final public class VideoRecordingStreamPacket : ObjectiveC::NSObject {
+  @objc final public let sessionIdentifier: Swift::String
+  @objc final public let kind: AIBudsFoundation::VideoRecordingPacketKind
+  @objc final public let data: Foundation::Data
+  @objc final public let decodedImage: CoreGraphics::CGImage?
+  @objc final public let decodedPCMAudioData: Foundation::Data?
+  @objc final public let pcmSampleRate: Swift::Int
+  @objc final public let pcmChannelCount: Swift::Int
+  @objc final public let decodingError: Foundation::NSError?
+  @objc final public let presentationTime: Foundation::NSNumber?
+  @objc final public let pageGranulePosition: Foundation::NSNumber?
+  @objc final public let timeScale: Swift::Int
+  @objc final public let durationSamples: Foundation::NSNumber?
+  @objc final public let isEndOfStreamPage: Swift::Bool
+  @objc public init(sessionIdentifier: Swift::String, kind: AIBudsFoundation::VideoRecordingPacketKind, data: Foundation::Data, presentationTime: Foundation::NSNumber?, pageGranulePosition: Foundation::NSNumber?, timeScale: Swift::Int, durationSamples: Foundation::NSNumber?, isEndOfStreamPage: Swift::Bool, decodedImage: CoreGraphics::CGImage? = nil, decodedPCMAudioData: Foundation::Data? = nil, pcmSampleRate: Swift::Int = 0, pcmChannelCount: Swift::Int = 0, decodingError: Foundation::NSError? = nil)
+  @objc deinit
 }
 @objc(AIBudsMediaFileType) public enum MediaFileType : Swift::Int {
   case unknown = -1
@@ -4344,6 +4382,9 @@ extension AIBudsFoundation::JpegLiveStreamingImplementationLevel : Swift::RawRep
 extension AIBudsFoundation::LiveStreamingMode : Swift::Equatable {}
 extension AIBudsFoundation::LiveStreamingMode : Swift::Hashable {}
 extension AIBudsFoundation::LiveStreamingMode : Swift::RawRepresentable {}
+extension AIBudsFoundation::VideoRecordingPacketKind : Swift::Equatable {}
+extension AIBudsFoundation::VideoRecordingPacketKind : Swift::Hashable {}
+extension AIBudsFoundation::VideoRecordingPacketKind : Swift::RawRepresentable {}
 extension AIBudsFoundation::MediaFileType : Swift::Equatable {}
 extension AIBudsFoundation::MediaFileType : Swift::Hashable {}
 extension AIBudsFoundation::MediaFileType : Swift::RawRepresentable {}

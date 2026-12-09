@@ -15,27 +15,21 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese SDK 日志配置
  *
  * @discussion
- * [EN]: Aggregates all logging-related options. `enabled` is the single master
- *       switch that controls console printing, file storage and crash capture
- *       together; `level` controls verbosity for both console and file.
- *       Prefer the presets (debugConfig / productionConfig) over tuning fields
- *       one by one.
- * [CN]: 聚合所有日志相关配置。`enabled` 是唯一总开关，统一控制控制台打印、
- *       文件存储与崩溃捕获；`level` 控制控制台与文件的日志详细程度。
- *       建议优先使用预设（debugConfig / productionConfig），而非逐项调参。
+ * [EN]: `enabled` controls SDK logging and crash capture. `level` sets the minimum severity.
+ * [CN]: `enabled` 是 SDK 日志与崩溃捕获总开关，`level` 指定运行日志最低级别。
  */
 @interface TSLogConfig : NSObject
 
 /**
- * @brief Master logging switch
- * @chinese 日志总开关
+ * @brief Master SDK logging switch
+ * @chinese SDK 日志总开关
  *
  * @discussion
- * [EN]: When NO, console printing, file storage and crash capture are all off,
- *       and `level` has no effect. When YES, all three are enabled and filtered
- *       by `level`.
- * [CN]: 为 NO 时，控制台打印、文件存储与崩溃捕获全部关闭，`level` 不生效；
- *       为 YES 时三者全部开启，并按 `level` 过滤。
+ * [EN]: NO disables console output, log files, delegate delivery and crash capture.
+ *       With YES, qualifying runtime logs go exclusively to the registered callback
+ *       or to the built-in console and file when no recipient implements it.
+ * [CN]: NO 关闭控制台、日志文件、代理回调和崩溃捕获。YES 时，符合级别的运行日志
+ *       只交付给已注册且实现回调的代理。没有这样的接收方时，使用内置控制台与文件。
  *
  * @note
  * [EN]: Default is NO.
@@ -48,10 +42,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 最低日志级别（详细程度）
  *
  * @discussion
- * [EN]: Only logs at or above this level are printed and stored. Levels from low
- *       to high: Debug < Info < Warning < Error. Only effective when enabled is YES.
- * [CN]: 只有级别等于或高于此值的日志才会打印和存储。级别从低到高：
- *       Debug < Info < Warning < Error。仅在 enabled 为 YES 时生效。
+ * [EN]: Active outputs receive logs of this severity or higher. For example,
+ *       Warning allows Warning and Error. This applies to delegate-only logging too.
+ * [CN]: 所有已启用的输出仅接收等于或高于此级别的日志。设置为 Warning 时，
+ *       仅输出 Warning 和 Error，仅启用代理时也遵循此规则。
  *
  * @note
  * [EN]: Default is TopStepLogLevelDebug.
@@ -75,12 +69,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *fileDirectory;
 
 /**
- * @brief Default config: logging disabled
- * @chinese 默认配置：关闭日志
+ * @brief Default config with SDK logging disabled
+ * @chinese 默认配置关闭 SDK 日志输出
  *
  * @return
- * [EN]: enabled = NO, level = Debug. Keeps the SDK silent unless explicitly enabled.
- * [CN]: enabled = NO，level = Debug。除非显式开启，否则 SDK 静默。
+ * [EN]: enabled = NO, level = Debug. All SDK log outputs are disabled.
+ * [CN]: enabled = NO，level = Debug。所有 SDK 日志输出均关闭。
  */
 + (instancetype)defaultConfig;
 
@@ -89,8 +83,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 调试配置：详细日志
  *
  * @return
- * [EN]: enabled = YES, level = Debug. Console, file and crash capture all on.
- * [CN]: enabled = YES，level = Debug。控制台、文件与崩溃捕获全部开启。
+ * [EN]: enabled = YES, level = Debug. All four severities are eligible.
+ * [CN]: enabled = YES，level = Debug。允许全部四个日志级别。
  */
 + (instancetype)debugConfig;
 

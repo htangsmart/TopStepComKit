@@ -54,6 +54,7 @@
 #import "TSMediaCountMode.h"
 #import "TSStorageSpace.h"
 #import "TSVideoRecordInterface.h"
+#import "TSVideoRecordingSample.h"
 #import "TSVolumeModel.h"
 #import "TSVolumeInterface.h"
 #import "TSWearDetectionInterface.h"

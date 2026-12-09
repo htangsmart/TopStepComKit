@@ -155,6 +155,11 @@ typedef NS_ENUM(uint8_t, TSNpkFileTransferType) {
  */
 + (nullable instancetype)serviceWithError:(NSError * _Nullable * _Nullable)error;
 
+/** @brief Reserve the upload before asynchronous preparation. @chinese 异步准备前取得本次上传独占登记。
+ * @param error Admission error / 准入错误。
+ * @return Whether preparation may start / 是否可开始准备。 */
+- (BOOL)reserveUploadWithError:(NSError * _Nullable * _Nullable)error;
+
 /**
  * @brief Reserve a realtime-handoff file operation for the next upload
  * @chinese 为下一次上传绑定实时通道交接返回的文件事务

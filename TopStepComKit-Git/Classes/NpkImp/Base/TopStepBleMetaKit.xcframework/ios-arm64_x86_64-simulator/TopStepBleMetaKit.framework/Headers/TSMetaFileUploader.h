@@ -39,6 +39,19 @@ typedef void (^TSMetaFileUploadCompletionBlock)(TSMetaFileTransferStatus status,
  *  @return Generation to capture before business preparation. / 业务准备前捕获的连接代次。 */
 + (NSUInteger)currentConnectionGeneration;
 
+/** @brief Reserve TP before business preparation. @chinese 在业务异步准备前预留当前连接的 TP 通道。
+ * @param generation Connection generation / 原连接代次。
+ * @param operation Existing TP handoff or nil / 已有 TP 交接登记或 nil。
+ * @param error Admission failure / 准入失败原因。
+ * @return Reservation to pass to the uploader or release at preparation failure / 转交上传器或在准备失败时释放的登记。 */
++ (nullable NSUUID *)reserveForGeneration:(NSUInteger)generation preacquiredOperation:(nullable NSUUID *)operation
+                                    error:(NSError * _Nullable * _Nullable)error;
+
+/** @brief Release an unused preparation reservation. @chinese 仅释放尚未移交给上传器的同代 TP 登记。
+ * @param operation Reserved upload / 预留登记。
+ * @param generation Original connection generation / 原连接代次。 */
++ (void)releaseUploadReservation:(NSUUID *)operation generation:(NSUInteger)generation;
+
 /** @brief Current connected peripheral identity. @chinese 当前已连接设备标识。
  *  @return Identifier, or nil when disconnected. / 已断连时返回 nil。 */
 + (nullable NSUUID *)currentPeripheralIdentifier;
@@ -66,7 +79,7 @@ typedef void (^TSMetaFileUploadCompletionBlock)(TSMetaFileTransferStatus status,
 
 /** @brief Cancel this upload before END is submitted. @chinese END 提交前取消本次上传。
  *  @param completion Main-queue cancellation result; a rejected cancellation keeps the upload alive.
- *  主线程取消结果；取消被拒绝时原上传继续。设备清场未获确认时需重连后才能继续文件传输。 */
+ *  主线程取消结果；取消被拒绝时原上传继续。本地收尾后可在当前连接发起新的 TP 上传。 */
 - (void)cancelWithCompletion:(void (^)(BOOL success, NSError * _Nullable error))completion;
 
 @end

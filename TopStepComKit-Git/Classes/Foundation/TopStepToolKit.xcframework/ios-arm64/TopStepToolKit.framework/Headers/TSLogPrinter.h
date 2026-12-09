@@ -11,6 +11,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import "TSLogDelegate.h"
 #import "TSLogModel.h"
 #import "TSLoggerDefines.h"
 
@@ -46,13 +47,42 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Whether logging is enabled
  * @chinese 是否启用日志打印
  */
-@property (nonatomic, assign) BOOL isPrinterEnabled;
+@property (atomic, assign) BOOL isPrinterEnabled;
 
 /**
- * @brief Minimum log level to print
- * @chinese 最低日志打印级别
+ * @brief Minimum severity for console, file and delegate output.
+ * @chinese 控制台、文件与代理共用的最低日志级别。
  */
-@property (nonatomic, assign) TopStepLogLevel minimumLevel;
+@property (atomic, assign) TopStepLogLevel minimumLevel;
+
+/**
+ * @brief Weak recipient that takes over enabled SDK logging from the console and file.
+ * @chinese SDK 日志开启时，由实现回调的弱引用代理接管控制台与文件输出。
+ */
+@property (nonatomic, weak, nullable) id<TSLogDelegate> logDelegate;
+
+/**
+ * @brief Apply the SDK master switch and severity threshold together.
+ * @chinese 统一应用 SDK 日志总开关与最低级别。
+ * @param enabled Whether SDK runtime logging is enabled. 是否开启 SDK 运行日志。
+ * @param minimumLevel Minimum severity to output. 最低输出级别。
+ */
+- (void)configureLoggingEnabled:(BOOL)enabled minimumLevel:(TopStepLogLevel)minimumLevel;
+
+/**
+ * @brief Whether built-in outputs may emit SDK logs under the current routing policy.
+ * @chinese 当前日志路由是否允许内置输出，用于控制日志文件会话。
+ * @return YES when built-in output is permitted. 允许内置输出时返回 YES。
+ */
+- (BOOL)allowsBuiltInOutput;
+
+/**
+ * @brief Checks the current level and available outputs before constructing a message.
+ * @chinese 在构造正文前检查当前日志级别和可用输出。
+ * @param level Severity of the prospective message. 待记录日志的级别。
+ * @return YES if any output can accept this level. 有输出可接收此级别时返回 YES。
+ */
+- (BOOL)shouldRecordLevel:(TopStepLogLevel)level;
 
 /**
  * @brief Get the shared instance of TSLogPrinter

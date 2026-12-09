@@ -12,6 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSBleManager (FileUpload)
 /** @brief Current connection generation. @chinese 当前连接代次，断连及换设备后变化。 */
 @property (nonatomic, assign, readonly) NSUInteger fileUploadConnectionGeneration;
+/** @brief Background eligibility on the serial write queue. @chinese 在串行写队列读取的 TP 后台资格。 */
+@property (nonatomic, assign, readonly) BOOL fileUploadIsBackground;
 /** @brief Current connection upload channel. @chinese 当前连接唯一上传通道；未连接时返回nil。
  * @return Connection-owned channel / 由连接持有的通道。
  */

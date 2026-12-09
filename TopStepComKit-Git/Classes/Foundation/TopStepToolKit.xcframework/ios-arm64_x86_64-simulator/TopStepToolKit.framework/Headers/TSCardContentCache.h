@@ -82,6 +82,34 @@ NS_ASSUME_NONNULL_BEGIN
                userId:(NSString *)userId
      deviceIdentifier:(NSString *)deviceIdentifier;
 
+/**
+ * @brief Read content for an exact card identity and device hash.
+ * @chinese 按卡片身份和设备哈希读取缓存内容。
+ * @param cardType Unified type. / 统一卡片类型。
+ * @param name Custom name, nil or empty for the type-only entry. / 自定义名称，空名称使用类型键。
+ * @param hashValue Device content hash. / 设备内容哈希。
+ * @param userId User identifier. / 用户标识。
+ * @param deviceIdentifier Device identifier. / 设备标识。
+ * @return Matching content, or nil. / 匹配的内容，未命中时为 nil。
+ */
++ (nullable NSString *)contentForCardType:(NSInteger)cardType name:(nullable NSString *)name
+                                hashValue:(int32_t)hashValue userId:(NSString *)userId
+                         deviceIdentifier:(NSString *)deviceIdentifier;
+
+/**
+ * @brief Store confirmed content and its hash under the card's identity.
+ * @chinese 按卡片身份保存已确认的内容及哈希。
+ * @param content QR content. / 二维码内容。
+ * @param hashValue Confirmed hash. / 已确认的内容哈希。
+ * @param cardType Unified type. / 统一卡片类型。
+ * @param name Custom name, nil or empty for the type-only entry. / 自定义名称，空名称使用类型键。
+ * @param userId User identifier. / 用户标识。
+ * @param deviceIdentifier Device identifier. / 设备标识。
+ */
++ (void)cacheContent:(NSString *)content hashValue:(int32_t)hashValue
+         forCardType:(NSInteger)cardType name:(nullable NSString *)name
+              userId:(NSString *)userId deviceIdentifier:(NSString *)deviceIdentifier;
+
 @end
 
 NS_ASSUME_NONNULL_END

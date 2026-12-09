@@ -13,6 +13,12 @@ typedef NS_ENUM(NSUInteger, TSMetaFileUploadFormat) {
     TSMetaFileUploadFormatContainer,
 };
 
+/** @brief TP dial background write policy. @chinese TP 表盘后台分片写入策略。 */
+typedef NS_ENUM(NSUInteger, TSMetaDialWriteMode) {
+    TSMetaDialWriteModeDefault = 0,
+    TSMetaDialWriteModeProbe = 2,
+};
+
 /**
  * @brief Immutable upload intent bound to the original connection.
  * @chinese 绑定原始连接的不可变上传请求；文件验证在后台准备数据源时完成。
@@ -37,6 +43,9 @@ typedef NS_ENUM(NSUInteger, TSMetaFileUploadFormat) {
  * @return Immutable request. 不可变请求。
  */
 - (instancetype)requestWithMinimumBatteryPercent:(NSInteger)minimum;
+
+/** @brief Background DATA write policy derived from the request type. @chinese 由请求用途决定的后台 DATA 写入策略。 */
+@property (nonatomic, assign, readonly) TSMetaDialWriteMode dialWriteMode;
 
 /**
  * @brief Local source file URL
@@ -238,6 +247,17 @@ typedef NS_ENUM(NSUInteger, TSMetaFileUploadFormat) {
                 containerItemIndexOverride:(nullable NSNumber *)index
                           deviceIdentifier:(NSUUID *)deviceIdentifier
                       connectionGeneration:(NSUInteger)connectionGeneration;
+
+/** @brief Upload a watchface with bounded background DATA writes.
+ * @chinese 创建支持后台受限试写的表盘请求，可保留容器原槽位。
+ * @param fileURL Local container URL / 本地容器地址。
+ * @param slotIndex Optional target slot / 可选目标槽位。
+ * @param deviceIdentifier Captured peripheral identity / 已捕获的外设标识。
+ * @param connectionGeneration Captured connection generation / 已捕获的连接代次。
+ * @return Immutable watchface request / 不可变表盘请求。
+ */
++ (instancetype)dialContainerRequestWithFileURL:(NSURL *)fileURL slotIndex:(nullable NSNumber *)slotIndex
+                              deviceIdentifier:(NSUUID *)deviceIdentifier connectionGeneration:(NSUInteger)connectionGeneration;
 
 /**
  * @brief Create a firmware upload request with device-side container CRC verification

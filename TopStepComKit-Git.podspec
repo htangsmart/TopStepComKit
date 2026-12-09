@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-beta24'
+    s.version          = '1.0.0-25'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -172,7 +172,8 @@ Pod::Spec.new do |s|
     s.subspec 'FitWhatsApp' do |whatsapp|
         whatsapp.vendored_frameworks = [
             'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework',
-            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework'
+            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework',
+            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/TdJson.xcframework'
         ]
     end
     

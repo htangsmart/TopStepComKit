@@ -330,6 +330,7 @@
 
 // 录像
 #import <TopStepInterfaceKit/TSVideoRecordInterface.h>
+#import <TopStepInterfaceKit/TSVideoRecordingSample.h>
 
 // 普通设备录音
 #import <TopStepInterfaceKit/TSDeviceAudioRecordInterface.h>

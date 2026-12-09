@@ -50,7 +50,7 @@
 		</data>
 		<key>Headers/StarburstConfig.h</key>
 		<data>
-		oA8NjtxjgUKjstSlfS0+mM9UC7k=
+		s3KYCCc8Cq0RWmlyfW7qe20T0c8=
 		</data>
 		<key>Headers/StarburstFileAsrModel.h</key>
 		<data>
@@ -66,7 +66,7 @@
 		</data>
 		<key>Headers/StarburstSdk-Swift.h</key>
 		<data>
-		wQQwKJqU8LTKXVvyRe+x70/ACUk=
+		mSTDzIKmBOGtDSz92ne346qJ7RQ=
 		</data>
 		<key>Headers/StarburstSdk.h</key>
 		<data>
@@ -98,7 +98,7 @@
 		</data>
 		<key>Headers/StartburstGlassChat.h</key>
 		<data>
-		AaAHrDgYvuxHpHO4cEFXRRSo+a4=
+		nGfkbqrSmZ0ELOWM3I8bZzJ0Iyo=
 		</data>
 		<key>Headers/StartburstGlassesSdk.h</key>
 		<data>
@@ -146,27 +146,27 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		WffAoHpzoFiz4OztB3nEHzKZazk=
+		kh/0HR+xqfAfDSfC+S6s8BAVimI=
 		</data>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.abi.json</key>
 		<data>
-		/3lk7Lli9LCY5lof5ffU4N0sj/g=
+		5UrDk0fmU6cZJOC5mDpzh2K53Mc=
 		</data>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<data>
-		AXMpUZqQ+rub1ox074dhwhtFhg4=
+		oZTVIRfMaHCwlNExt4rdePVwr7c=
 		</data>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<data>
-		pEMZZA7V3QQxbbU3KgqVKudInnA=
+		fkVI7833lZY+HSN3FaKUx2LCg6s=
 		</data>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<data>
-		AXMpUZqQ+rub1ox074dhwhtFhg4=
+		oZTVIRfMaHCwlNExt4rdePVwr7c=
 		</data>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.swiftmodule</key>
 		<data>
-		9Dh5rHYy5++eLl9EhjdhTA5pXeQ=
+		KukpSNVWY3QjnzuJ4kcPIaFgOXk=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -272,7 +272,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			vObY0FMXPYshrBLyWFrBdyg1C9Uhzh4AI+DyPmsazpE=
+			q5+7n+PJt+RNcfGHp6EMO49CqhiFTaqcIZQbeDtZcTk=
 			</data>
 		</dict>
 		<key>Headers/StarburstFileAsrModel.h</key>
@@ -300,7 +300,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			QfdARrzbKY9hq4NTJbcBJBHdiUwz54x9jdBsMm0xRRM=
+			bD/f6B0gsXFnO7+XFy4r/3kgbBHjpqx4mFO68ss5bpA=
 			</data>
 		</dict>
 		<key>Headers/StarburstSdk.h</key>
@@ -356,7 +356,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			DEMFgfqry41fT7aCQdJLu+0Mwjd4dq4RYtHHtbSuv1g=
+			RN0MUq8YHm3Acbwu8f1DjbyaKf7eoNwKz4vstld4vl0=
 			</data>
 		</dict>
 		<key>Headers/StartburstGlassesSdk.h</key>
@@ -440,35 +440,35 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			WYBl4roRbGxEyDajmlldk4eOoetUFdWQcQCAet4Kk0Q=
+			fhbzwttKMuKsnjzhWlUjpeWpv4kVtjA0hv3O+5/Cgs8=
 			</data>
 		</dict>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			spHon+MpN3P0QnnCap3iH1RAjLpOxnTLbUkz1Ro/Eds=
+			6FniE6uCYaxk9+n+jGvvojxrlTDxy0oAmjT/kuWPjeM=
 			</data>
 		</dict>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			aKR5pVTCQHGB6piaez5ZkObv/C9n7q02afVApG3WuGo=
+			WAtLaWa0I7cq9yRuKruZXYITm0iy4Do62I+3bYa6mvY=
 			</data>
 		</dict>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			spHon+MpN3P0QnnCap3iH1RAjLpOxnTLbUkz1Ro/Eds=
+			6FniE6uCYaxk9+n+jGvvojxrlTDxy0oAmjT/kuWPjeM=
 			</data>
 		</dict>
 		<key>Modules/StarburstSdk.swiftmodule/arm64-apple-ios.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			yjfKbgb/aUlAoidV6Barl1z9CVocDPMtg/K1YITY3cw=
+			cxC7HPh19Mopxf+FGab+qbJ1Aeg4ym/DHrlbhHx21PI=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

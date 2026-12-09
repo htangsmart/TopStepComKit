@@ -25,6 +25,16 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (nullable TSMetaQrCodeSet *)npkQRCodeSetWithCard:(TSECardModel *)card;
 
+/** @brief Map statuses using the exact identity and hash to resolve content.
+ * @chinese 按分类转换状态，并以卡片身份及哈希查找内容。
+ * @param statuses Device statuses. / 设备状态。
+ * @param category Requested category. / 查询的分类。
+ * @param lookup Resolves content for a type, optional name and hash. / 按类型、可选名称和哈希获取内容。
+ * @return Cards in device order. / 按设备顺序排列的卡片。 */
++ (NSArray<TSECardModel *> *)cardModelsWithNpkStatuses:(NSArray<TSMetaQrCodeStatus *> *)statuses
+                                              category:(TSMetaECardCategory)category
+                                         contentLookup:(NSString * _Nullable (^)(TSECardType type, NSString * _Nullable name, int32_t hashValue))lookup;
+
 /**
  * @brief Builds unified card models from NPK status entries and cached content.
  * @chinese 根据 NPK 状态列表和缓存内容构建统一卡片模型。
