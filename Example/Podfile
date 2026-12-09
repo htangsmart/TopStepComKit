@@ -7,9 +7,22 @@ use_frameworks!
 
 target 'TopStepComKit-Git_Example' do
 
+  # # local
+     pod 'TopStepComKit',       :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepComKit'
+     pod 'TopStepToolKit',      :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepToolKit'
+     pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepAIKit', :subspecs => ['AIBuds', 'AIWoQi']
+     pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepFitKit'
+     pod 'TopStepBudsKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBudsKit'
+
+   #  pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepPersimwearKit'
+     pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepNewPlatformKit'
+     pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepBleMetaKit'
+     pod 'TopStepInterfaceKit',   :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit_backup/TopStepComKit_backup/TopStepInterfaceKit'
+
+  
   # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译 framework。
-  pod 'TopStepComKit-Git', :path => '..',
-      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
+#  pod 'TopStepComKit-Git', :path => '..',
+#      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
 
   # 从已发布的 Git tag 安装时使用以下配置。
   # pod 'TopStepComKit-Git',
