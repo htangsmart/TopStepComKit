@@ -86,6 +86,8 @@ SDK 工作区的 `TopStepAIKit/scripts/verify_magichelper_linkage.py` 可检查�
 使用 Fit AI 时换为 `FitAIImp`。各方案仍需要 FFmpeg 和 PAR，由配套子模块或宿主提供。
 直接使用根 Pod 时，默认选择 `FitAIImp`、`NpkAIImp`、`FwImp` 和 `ToolsAll`，
 其中 `AIImp` 由 `FitAIImp` / `NpkAIImp` 自动引入，三组共享库由 `ToolsAll` 引入。
+本开发版的 Fit、NPK、Buds 统一使用公共设备桥。使用官方服务时可继续选择 `FitAIImp`、`NpkAIImp` 或 `BudsAIImp`。设备就绪后从同一连接读取 `aiBridge`，调用 `activateContextWithConfiguration:aiBridge:completion:`。从 beta24 升级的 App 也需要更新这处调用。
+自带 AI 服务的 App 可只选择 `FitDeviceAIImp`、`NpkDeviceAIImp` 或 `BudsDeviceAIImp`；仅使用耳机基础功能时选择 `BudsImp`。
 旧的 `NpkImp` 仍可用，但只是 `NpkCoreImp` 的兼容别名（已弃用），需要 NPK AI 能力请显式改用 `NpkAIImp`。
 
 FitCloud 静态实现由 TopStepFitKit 动态库吸收，配套 RTK 动态库和资源由发布包提供；

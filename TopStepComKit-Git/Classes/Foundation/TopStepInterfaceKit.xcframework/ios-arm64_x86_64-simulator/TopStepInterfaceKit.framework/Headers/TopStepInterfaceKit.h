@@ -50,6 +50,7 @@
 
 // 心率变异性 HRV
 #import <TopStepInterfaceKit/TSHeartRateVarInterface.h>
+#import <TopStepInterfaceKit/TSAutoMonitorHRVConfigs.h>
 #import <TopStepInterfaceKit/TSHRVValueItem.h>
 #import <TopStepInterfaceKit/TSHRVDailyModel.h>
 
@@ -67,6 +68,7 @@
 #import <TopStepInterfaceKit/TSSportInterface.h>
 #import <TopStepInterfaceKit/TSSportModel.h>
 #import <TopStepInterfaceKit/TSSportItemModel.h>
+#import <TopStepInterfaceKit/TSSportGPSItem.h>
 #import <TopStepInterfaceKit/TSSportSummaryModel.h>
 
 // 设备运动功能
@@ -221,6 +223,7 @@
 
 // 数据同步
 #import <TopStepInterfaceKit/TSDataSyncInterface.h>
+#import <TopStepInterfaceKit/TSGameRecordModel.h>
 
 // 基础数据存储
 #import <TopStepInterfaceKit/TSComDataStorageInterface.h>
@@ -330,6 +333,7 @@
 
 // 录像
 #import <TopStepInterfaceKit/TSVideoRecordInterface.h>
+#import <TopStepInterfaceKit/TSVideoRecordingSample.h>
 
 // 普通设备录音
 #import <TopStepInterfaceKit/TSDeviceAudioRecordInterface.h>
@@ -343,7 +347,7 @@
 #import <TopStepInterfaceKit/TSWorkModeInterface.h>
 #import <TopStepInterfaceKit/TSWorkModeDefines.h>
 
-// Buds 设备族配置聚合
+// 设备输入和拍摄配置
 #import <TopStepInterfaceKit/TSBudsConfigInterface.h>
 #import <TopStepInterfaceKit/TSBudsConfigDefines.h>
 #import <TopStepInterfaceKit/TSBudsConfigCapabilities.h>

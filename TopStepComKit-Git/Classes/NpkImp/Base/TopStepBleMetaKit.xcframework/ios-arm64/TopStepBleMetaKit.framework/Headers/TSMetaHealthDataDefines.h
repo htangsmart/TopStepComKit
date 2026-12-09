@@ -27,7 +27,9 @@ typedef NS_OPTIONS(NSUInteger, TSMetaDataOpetions) {
     TSMetaDataOpetionECG            = 1 << 6,  // 心电图 ECG
     TSMetaDataOpetionSport          = 1 << 7,  // 运动 Sport
     TSMetaDataOpetionDailyActivity  = 1 << 8,  // 日常活动 Daily activity
-    TSMetaDataOpetionAll            = (TSMetaDataOpetionHeartRate |
+    TSMetaDataOptionHRV             = 1 << 9,  // 心率变异性
+    TSMetaDataOptionGame            = 1 << 10, // 逐局游戏历史
+    TSMetaDataOpetionAll            = (TSMetaDataOptionHRV | TSMetaDataOpetionHeartRate |
                                     TSMetaDataOpetionBloodOxygen |
                                     TSMetaDataOpetionBloodPressure |
                                     TSMetaDataOpetionStress |

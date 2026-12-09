@@ -575,8 +575,8 @@ typedef void(^TSAIDeviceFindEventBlock)(TSAIDeviceFindEvent findEvent);
  * CN: 要发送的 AI 桥接数据
  *
  * @discussion
- * [EN]: Sends AI bridge data to the device. The underlying implementation may use StarBurst AI or other AI backends; the interface is encapsulated so that the AI provider can be replaced without changing the API.
- * [CN]: 向设备发送 AI 桥接数据。底层实现可使用 StarBurst AI 或其他 AI 方案，接口已做封装以便更换 AI 提供方而不影响 API。
+ * [EN]: Sends the supplied AI bridge data to the device.
+ * [CN]: 向设备发送传入的 AI 桥接数据。
  */
 - (void)sendAIBridgeData:(NSData *)data;
 
@@ -589,8 +589,8 @@ typedef void(^TSAIDeviceFindEventBlock)(TSAIDeviceFindEvent findEvent);
  * CN: 从设备收到 AI 桥接数据时触发的回调块
  *
  * @discussion
- * [EN]: SDK callback: when device sends AI bridge data, the registered block will be invoked. Implementation may be StarBurst or other AI; the interface is provider-agnostic.
- * [CN]: SDK 回调：当设备发送 AI 桥接数据时，将调用已注册的回调块。实现可以是 StarBurst 或其他 AI，接口与具体提供方解耦。
+ * [EN]: The registered block receives AI bridge data sent by the device.
+ * [CN]: 设备发送 AI 桥接数据时，通过已注册的回调交付。
  */
 - (void)registerOnAIBridgeDataReceived:(void(^ _Nullable)(NSData *data))block;
 

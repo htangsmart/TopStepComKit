@@ -47,7 +47,9 @@
 #import "TSMetaHRDataSync.h"
 #import "TSMetaSleepDataSync.h"
 #import "TSMetaSportDataSync.h"
+#import "TSMetaGameDataSync.h"
 #import "TSMetaStressDataSync.h"
+#import "TSMetaHRVDataSync.h"
 #import "TSMetaTempDataSync.h"
 
 

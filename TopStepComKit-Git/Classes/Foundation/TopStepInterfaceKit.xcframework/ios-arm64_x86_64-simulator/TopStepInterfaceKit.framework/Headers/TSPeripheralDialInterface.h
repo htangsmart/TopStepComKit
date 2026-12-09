@@ -83,8 +83,8 @@ typedef void (^TSDialInstallProgressBlock)(TSDialInstallResult result, NSInteger
 typedef void (^TSDialListBlock)(NSArray<TSDialModel *> *_Nullable dials, NSError *_Nullable error);
 
 /**
- * @brief Widget list callback for Fw series devices
- * @chinese Fw 系列设备挂件列表回调
+ * @brief Watch face widget list callback
+ * @chinese 表盘挂件列表回调
  *
  * @param widgets
  * EN: Widget information dictionary, or nil if unsupported or failed.
@@ -216,10 +216,8 @@ typedef void (^TSCustomDialStyleConstraintBlock)(TSCustomDialStyleConstraint *_N
  * @chinese 设备是否支持表盘槽位查询
  *
  * @discussion
- * EN: NPK: platform GUI_579X (0x02-0x70). Fit: firmware allows watch face upgrade and multi-slot push.
- *     When NO, fetchDialSlots: completes with TSERROR_NOTSUPPORT(kTSErrorDomainDialName).
- * CN: NPK：GUI_579X 平台（0x02-0x70）。Fit：固件支持表盘升级且支持多槽位推送。
- *     为 NO 时 fetchDialSlots: 回调 TSERROR_NOTSUPPORT(kTSErrorDomainDialName)。
+ * EN: When NO, fetchDialSlots: reports TSERROR_NOTSUPPORT(kTSErrorDomainDialName).
+ * CN: 返回 NO 时，fetchDialSlots: 回调 TSERROR_NOTSUPPORT(kTSErrorDomainDialName)。
  */
 - (BOOL)isSupportDialSlots;
 
@@ -243,12 +241,10 @@ typedef void (^TSCustomDialStyleConstraintBlock)(TSCustomDialStyleConstraint *_N
  * @chinese 设备是否支持把表盘安装到指定表盘位
  *
  * @discussion
- * EN: Fit: same condition as isSupportDialSlots. NPK, Fw and other providers: NO
- *     (slots may be queryable, but the push protocol carries no target slot).
+ * EN: A device may support listing slots without allowing the caller to select the installation target.
  *     When NO, installDial:options:progressBlock:completion: with a target slot fails with
  *     TSERROR_NOTSUPPORT(kTSErrorDomainDialName).
- * CN: Fit：与 isSupportDialSlots 条件一致。NPK、Fw 及其他平台：NO
- *     （可能可以查询表盘位，但推送协议不带目标位置）。
+ * CN: 部分设备允许查询槽位，但不支持指定安装位置。
  *     为 NO 时，指定了目标位的 installDial:options:progressBlock:completion: 返回
  *     TSERROR_NOTSUPPORT(kTSErrorDomainDialName)。
  */
@@ -391,14 +387,11 @@ typedef void (^TSCustomDialStyleConstraintBlock)(TSCustomDialStyleConstraint *_N
  * CN: 返回取消指令是否成功。
  *
  * @discussion
- * EN: NPK also cancels its active build. Accepted cancellation waits for the owned
- *     backend to exit, suppresses the original build/install callbacks, and reports
- *     through this callback only. A TP commit-in-progress rejection leaves the original
- *     task active. A PB cancel acknowledgement error is returned after local teardown;
- *     it does not prove that the device has cleared the interrupted transfer.
- * CN: NPK 同时支持取消本实例正在执行的造包。取消接受后等待所属后端退出，
- *     抑制原造包/安装回调，仅通过本回调返回。TP 已提交 END 时拒绝取消，原任务继续；
- *     PB 取消应答失败在本地任务退出后返回错误，不代表设备已清场。
+ * EN: On devices that support cancellation during preparation, an accepted cancellation ends the task and delivers
+ *     its result through this callback. If installation is already committed, cancellation may be rejected and installation continues.
+ *     A cancellation error leaves the device's transfer state unconfirmed.
+ * CN: 支持在准备阶段取消时，取消成功会结束任务，并通过本回调返回结果。安装已提交时可能拒绝取消，原任务继续。
+ *     取消返回错误时，设备上的传输状态仍待确认。
  */
 - (void)cancelDialInstall:(TSCompletionBlock)completion;
 
@@ -450,8 +443,8 @@ typedef void (^TSCustomDialStyleConstraintBlock)(TSCustomDialStyleConstraint *_N
  * CN: 返回支持设备的挂件信息或错误信息。
  *
  * @discussion
- * EN: Mainly used by Fw series devices; unsupported devices may return nil with an error.
- * CN: 主要用于 Fw 系列设备；不支持的设备可返回 nil 与错误信息。
+ * EN: Unsupported devices may return nil with an error.
+ * CN: 设备不支持时可返回 nil 及对应错误。
  */
 - (void)fetchSupportedDialWidgets:(TSDialWidgetsBlock)completion;
 

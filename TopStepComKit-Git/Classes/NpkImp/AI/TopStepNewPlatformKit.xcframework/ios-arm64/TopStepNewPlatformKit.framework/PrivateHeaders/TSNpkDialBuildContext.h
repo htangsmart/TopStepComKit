@@ -24,6 +24,10 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 各阶段共用传入且已校验的快照；外围设备后续变化不会刷新此对象。
  */
 @property (nonatomic, strong, readonly) TSNpkDialDeviceProfile *deviceProfile;
+/** @brief Whether this GUI build uses the original BIN when available.
+ * @chinese 当前 GUI 任务在有模板时是否基于原始 BIN 造包。
+ */
+@property (nonatomic, assign, readonly) BOOL usesGuiTemplate;
 /**
  * @brief Build task identifier
  * @chinese 构建任务标识

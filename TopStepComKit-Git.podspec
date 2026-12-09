@@ -138,10 +138,11 @@ Pod::Spec.new do |s|
         aibuds_core.dependency 'zipzap'
     end
 
-    # 耳机与当前连接的公共 AI 桥，可单独集成。
-    s.subspec 'BudsDeviceAIImp' do |buds|
+    # 两种设备实现各自只交付一份 TopStepBudsKit。
+    { 'BudsCoreImp' => 'Core', 'BudsDeviceAIImp' => 'AI' }.each do |name, variant|
+      s.subspec name do |buds|
         buds.vendored_frameworks = [
-            'TopStepComKit-Git/Classes/BudsImp/AI/TopStepBudsKit.xcframework',
+            "TopStepComKit-Git/Classes/BudsImp/#{variant}/TopStepBudsKit.xcframework",
             'TopStepComKit-Git/Classes/BudsImp/Base/*.xcframework'
         ]
         # ABMate 和 OTA 插件的实现已链接进 Buds 动态库，仅保留公开头所需的模块。
@@ -151,7 +152,13 @@ Pod::Spec.new do |s|
         buds.dependency 'TopStepComKit-Git/ToolsCore'
         buds.dependency 'TopStepComKit-Git/AIBudsCore'
         buds.dependency 'GCDWebServer'
+        buds.dependency 'libogg', '1.3.5'
         buds.dependency 'libopus', '1.1'
+      end
+    end
+
+    s.subspec 'BudsImp' do |buds|
+        buds.dependency 'TopStepComKit-Git/BudsCoreImp'
     end
     
     # ComKit subspec - contains the main interface
@@ -202,9 +209,8 @@ Pod::Spec.new do |s|
         fitcore.dependency 'MJExtension'
     end
 
-    # FitAIImp subspec - AI 变体 + FitImp/Base 共用二进制。
-    # 不可与 FitCoreImp 同时安装：两者都提供 TopStepFitKit.framework。
-    s.subspec 'FitAIImp' do |fitai|
+    # 当前连接的公共桥；与 FitCoreImp 二选一。
+    s.subspec 'FitDeviceAIImp' do |fitai|
         fitai.pod_target_xcconfig = device_only_architectures
         fitai.ios.deployment_target = '15.0'
         fitai.vendored_frameworks = fit_base_frameworks + [
@@ -218,7 +224,6 @@ Pod::Spec.new do |s|
 
         fitai.dependency 'TopStepComKit-Git/Interface'
         fitai.dependency 'TopStepComKit-Git/ToolsCore'
-        fitai.dependency 'TopStepComKit-Git/AIImp'
         fitai.dependency 'iOSDFULibrary', '~> 4.13.0'
         fitai.dependency 'zipzap', '~> 8.1.1'
         fitai.dependency 'ReactiveObjC'
@@ -322,9 +327,8 @@ Pod::Spec.new do |s|
         npkcore.dependency 'Protobuf'
     end
 
-    # NpkAIImp subspec - AI 变体（Core + NPK AI DeviceBridge）+ NpkImp/Base 共用二进制，依赖 AIImp。
-    # 不可与 NpkCoreImp 同时安装：两者都提供 TopStepNewPlatformKit.framework。
-    s.subspec 'NpkAIImp' do |npkai|
+    # 当前连接的公共桥；与 NpkCoreImp 二选一。
+    s.subspec 'NpkDeviceAIImp' do |npkai|
         npkai.pod_target_xcconfig = device_only_architectures
         npkai.ios.deployment_target = '15.0'
         npkai.vendored_frameworks = npk_base_frameworks + [
@@ -337,7 +341,7 @@ Pod::Spec.new do |s|
 
         npkai.dependency 'TopStepComKit-Git/Interface'
         npkai.dependency 'TopStepComKit-Git/ToolsCore'
-        npkai.dependency 'TopStepComKit-Git/AIImp'
+        npkai.dependency 'libopus', '1.1'
         npkai.dependency 'Protobuf'
     end
 
@@ -345,6 +349,14 @@ Pod::Spec.new do |s|
     # 历史上 NpkImp 只发布 Core 实现，这里映射到 NpkCoreImp；需要 AI 请显式改用 NpkAIImp。
     s.subspec 'NpkImp' do |npkimp|
         npkimp.dependency 'TopStepComKit-Git/NpkCoreImp'
+    end
+
+    # 原官方产品名继续安装 AIKit，三个平台统一从当前连接显式传桥。
+    %w[Fit Npk Buds].each do |platform|
+        s.subspec "#{platform}AIImp" do |official|
+            official.dependency "TopStepComKit-Git/#{platform}DeviceAIImp"
+            official.dependency 'TopStepComKit-Git/AIImp'
+        end
     end
     
 end

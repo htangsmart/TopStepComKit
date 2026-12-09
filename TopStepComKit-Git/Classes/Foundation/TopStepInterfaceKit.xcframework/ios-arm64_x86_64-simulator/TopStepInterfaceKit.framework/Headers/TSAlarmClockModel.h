@@ -47,17 +47,9 @@ typedef NS_OPTIONS(uint8_t, TSAlarmRepeat) {
  * @chinese 闹钟类型
  *
  * @discussion
- * [EN]: Public alarm-type table shared by every provider that supports typed alarms
- *       (NPK: _AlarmItem.type, ability bit 27; FitCloud: FitCloudScheduleObject.scheduleType).
- *       The same table is used by the Huashengda task type (TSHsdTaskType is an alias of this enum).
- *       Check TSAlarmClockInterface.isSupportAlarmType before relying on the value, and use
- *       fetchSupportedAlarmTypes: to learn which values the connected device accepts.
- *       Values 0–22 come from the FitCloud schedule table; NPK firmware semantics are pending confirmation,
- *       so the SDK passes the value through without a whitelist check.
- * [CN]: 公版闹钟类型表，所有支持类型闹钟的平台共用（NPK：_AlarmItem.type，能力位 bit27；
- *       FitCloud：FitCloudScheduleObject.scheduleType）。华盛达任务类型 TSHsdTaskType 是本枚举的别名。
- *       使用前先查 TSAlarmClockInterface.isSupportAlarmType，并用 fetchSupportedAlarmTypes: 获取设备实际支持的取值。
- *       取值 0–22 来自 FitCloud 日程表；NPK 固件语义待确认，SDK 原值透传、不做白名单校验。
+ * [EN]: TSHsdTaskType uses the same values. Check isSupportAlarmType, then call fetchSupportedAlarmTypes:
+ *       to get the choices for the current device. The SDK passes the selected value through.
+ * [CN]: TSHsdTaskType 使用相同的取值。先检查 isSupportAlarmType，再用 fetchSupportedAlarmTypes: 获取当前设备的可选类型。SDK 原样传递所选值。
  */
 typedef NS_ENUM(NSInteger, TSAlarmType) {
     TSAlarmTypeDrinkWater = 0,    ///< 喝水
@@ -262,13 +254,10 @@ static const NSInteger TSAlarmTypeMaxValue = 22;
  * @discussion
  * [EN]: See TSAlarmType. Only meaningful when TSAlarmClockInterface.isSupportAlarmType is YES;
  *       providers without typed alarms ignore it on write and read back 0.
- *       NPK: mapped to _AlarmItem.type (ability bit 27). FitCloud: alarms whose type is not
- *       TSAlarmTypeAlarm are stored as watch schedules (FitCloudScheduleObject) and read back
- *       through the same list. Default 0 is treated as an untyped, plain alarm.
+ *       The default value 0 represents a plain alarm with no specified type.
  * [CN]: 取值见 TSAlarmType。仅 TSAlarmClockInterface.isSupportAlarmType 为 YES 时有效；
  *       不支持的平台写入时忽略、回读为 0。
- *       NPK：映射到 _AlarmItem.type（能力位 bit27）。FitCloud：类型不是 TSAlarmTypeAlarm 的闹钟
- *       以手表「日程」（FitCloudScheduleObject）存储，并通过同一个列表回读。默认值 0 视为未指定类型的普通闹钟。
+ *       默认值 0 表示未指定类型的普通闹钟。
  */
 @property (nonatomic, assign) TSAlarmType alarmType;
 

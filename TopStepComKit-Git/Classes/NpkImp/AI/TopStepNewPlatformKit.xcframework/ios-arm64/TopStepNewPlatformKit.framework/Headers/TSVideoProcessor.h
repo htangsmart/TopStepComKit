@@ -36,6 +36,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign) CGSize targetSize;
 /**
+ * @brief Maximum prepared video duration in seconds
+ * @chinese 成品视频时长上限，单位秒。表盘造包传入当前设备规格，独立旧接口默认 30 秒。
+ */
+@property (nonatomic, assign) NSTimeInterval maxDuration;
+/**
  * @brief Source-frame extraction rate
  * @chinese 源视频抽帧频率
  *
@@ -77,7 +82,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief W30 JPEG-frame to H.264 HEX encoder. @chinese W30 JPEG 帧到 H.264 HEX 编码器。 */
 @interface TSVideoProcessor : NSObject
-/** @brief Encode a prepared whole video of at most 30 seconds as HEX. @chinese 将不超过 30 秒的完整成品视频编码为 HEX。
+/** @brief Encode a complete video within the supplied duration limit as HEX. @chinese 按传入的时长上限将完整成品视频编码为 HEX。
  * @param options EN: Parameters. CN: 参数。
  * @param coverImage EN: First orientation-corrected source frame. CN: 方向校正后的首张源视频帧。
  * @param frameCount EN: Actually encoded frame count. CN: 实际编码帧数。

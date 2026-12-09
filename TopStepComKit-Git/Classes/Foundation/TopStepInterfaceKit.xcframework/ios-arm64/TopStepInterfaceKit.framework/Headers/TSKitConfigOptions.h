@@ -51,6 +51,30 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) NSString *license;
 
+/**
+ * @brief Default connection wait in whole seconds, captured during SDK initialization.
+ * @chinese 初始化时采用的默认连接等待时间，单位为整秒。
+ * @discussion
+ * [EN]: A positive value applies to supported connection requests.
+ * [CN]: 正数作为设备连接请求的默认等待时间。
+ * @note
+ * [EN]: Unset or nonpositive values read as 10 seconds.
+ * [CN]: 未设置或设置为非正数时读取为 10 秒。
+ */
+@property (nonatomic, assign) NSInteger defaultConnectTimeout;
+
+/**
+ * @brief Default device binding confirmation wait in whole seconds.
+ * @chinese 初始化时采用的设备绑定确认等待时间，单位为整秒。
+ * @discussion
+ * [EN]: Applies when the device supports waiting for binding confirmation.
+ * [CN]: 适用于支持等待设备确认的绑定流程。
+ * @note
+ * [EN]: Unset or nonpositive values read as 10 seconds.
+ * [CN]: 未设置或设置为非正数时读取为 10 秒。
+ */
+@property (nonatomic, assign) NSInteger defaultPairingConfirmationTimeout;
+
 #pragma mark - 日志相关配置 (Log Configuration)
 
 /**
@@ -83,12 +107,10 @@ NS_ASSUME_NONNULL_BEGIN
  *
  * @return
  * [EN]: Returns a TSKitConfigOptions object with default values:
- *       - SDK Type: eTSSDKTypeFIT
  *       - Development Mode: NO
  *       - Bluetooth Authority Check: NO
  *
  * [CN]: 返回具有默认值的TSKitConfigOptions对象：
- *       - SDK类型：eTSSDKTypeFIT
  *       - 开发模式：NO
  *       - 蓝牙权限检查：NO
  */

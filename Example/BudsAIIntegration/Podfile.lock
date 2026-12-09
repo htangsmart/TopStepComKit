@@ -28,44 +28,53 @@ PODS:
   - ReactiveObjC (3.1.1)
   - SocketRocket (0.7.1)
   - SSZipArchive (2.4.3)
-  - TopStepAIKit/Contract (1.0.0-beta1)
-  - TopStepAIKit/Core (1.0.0-beta1):
+  - TopStepAIKit/Contract (1.0.0-beta2):
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
+  - TopStepAIKit/Core (1.0.0-beta2):
     - TopStepAIKit/Contract
-    - TopStepToolKit
-  - TopStepAIKit/Providers/AIBuds (1.0.0-beta1):
+    - TopStepToolKit/Core
+  - TopStepAIKit/MZAuth (1.0.0-beta2):
+    - AFNetworking (~> 4.0)
+  - TopStepAIKit/Providers/AIBuds (1.0.0-beta2):
+    - TopStepAIKit/Core
+    - TopStepAIKit/Providers/AIBudsBase
+    - TopStepToolKit/MagicHelperSharedMicrosoftSpeech
+  - TopStepAIKit/Providers/AIBudsBase (1.0.0-beta2):
     - AFNetworking (~> 4.0)
     - GCDWebServer
     - libogg (= 1.3.5)
     - libopus (= 1.1)
     - SocketRocket
     - TopStepAIKit/Core
-    - TopStepToolKit/AIBudsCore
+    - TopStepAIKit/MZAuth
+    - TopStepToolKit/AIBuds
     - TopStepToolKit/LAME
-    - TopStepToolKit/MagicHelper
     - WCDB.swift (= 2.1.16)
     - YYWebImage
     - zipzap
-  - TopStepAIKit/Providers/AIWoQi (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIWoQi (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepToolKit/LAME
   - TopStepBleMetaKit (1.0.0-beta2):
     - Protobuf
     - TopStepToolKit
-  - TopStepBudsKit/AI (1.0.0-beta1):
-    - TopStepAIKit/Core
+  - TopStepBudsKit/AI (1.0.0-beta2):
     - TopStepBudsKit/Core
-  - TopStepBudsKit/Core (1.0.0-beta1):
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
+  - TopStepBudsKit/Core (1.0.0-beta2):
     - GCDWebServer
+    - libogg (= 1.3.5)
     - libopus (= 1.1)
     - TopStepInterfaceKit
     - TopStepToolKit
-    - TopStepToolKit/AIBudsCore
+    - TopStepToolKit/AIBuds
+    - TopStepToolKit/JieLi
   - TopStepComKit (1.0.0):
-    - TopStepInterfaceKit
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
     - TopStepToolKit
   - TopStepFitKit/AI (1.0.0):
-    - TopStepAIKit/Core
     - TopStepFitKit/Core
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
   - TopStepFitKit/Core (1.0.0):
     - iOSDFULibrary (~> 4.11.0)
     - MJExtension
@@ -74,12 +83,13 @@ PODS:
     - TopStepToolKit/Core
     - TopStepToolKit/DialFormat
     - TopStepToolKit/DialVideo
+    - TopStepToolKit/LogMate
     - zipzap
-  - TopStepInterfaceKit (1.0.0-beta4):
+  - TopStepInterfaceKit (1.0.2-beta1):
     - TopStepToolKit
   - TopStepNewPlatformKit/AI (1.0.0-beta5):
     - libopus (= 1.1)
-    - TopStepAIKit/Core
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
     - TopStepNewPlatformKit/Core
   - TopStepNewPlatformKit/Core (1.0.0-beta5):
     - Protobuf
@@ -90,8 +100,10 @@ PODS:
     - TopStepToolKit/DialVideo
   - TopStepToolKit (1.0.0-beta3):
     - TopStepToolKit/Core (= 1.0.0-beta3)
-  - TopStepToolKit/AIBudsCore (1.0.0-beta3):
+  - TopStepToolKit/AIBuds (1.0.0-beta3):
+    - TopStepToolKit/AIBudsConnectionObserver
     - zipzap
+  - TopStepToolKit/AIBudsConnectionObserver (1.0.0-beta3)
   - TopStepToolKit/All (1.0.0-beta3):
     - TopStepToolKit/Core
     - TopStepToolKit/DialFormat
@@ -105,9 +117,13 @@ PODS:
     - TopStepToolKit/Core
     - TopStepToolKit/FFmpeg
   - TopStepToolKit/FFmpeg (1.0.0-beta3)
+  - TopStepToolKit/JieLi (1.0.0-beta3)
   - TopStepToolKit/LAME (1.0.0-beta3)
-  - TopStepToolKit/MagicHelper (1.0.0-beta3):
+  - TopStepToolKit/LogMate (1.0.0-beta3)
+  - TopStepToolKit/MagicHelperSharedMicrosoftSpeech (1.0.0-beta3):
     - SocketRocket (~> 0.7.1)
+    - TopStepToolKit/MicrosoftSpeech
+  - TopStepToolKit/MicrosoftSpeech (1.0.0-beta3)
   - TopStepToolKit/PAR (1.0.0-beta3)
   - WCDB.swift (2.1.16):
     - WCDBOptimizedSQLCipher (= 1.4.8)
@@ -182,14 +198,14 @@ SPEC CHECKSUMS:
   ReactiveObjC: 011caa393aa0383245f2dcf9bf02e86b80b36040
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
-  TopStepAIKit: bedf55481bf497f90df54223457efb148fe0c9b6
-  TopStepBleMetaKit: 887ef0569d4a32efd6d87fa697a11667c246df24
-  TopStepBudsKit: 1ea277d67c80067e5e889a91c6e8642ffe39e023
-  TopStepComKit: eb85bfdd069c4fe12e631adf117562bfde34f994
-  TopStepFitKit: 77198fe0f5a9745d58c8c5a822927a14459ab278
-  TopStepInterfaceKit: 90353a1995fa9cf08b904a00bd0196152164a4e7
-  TopStepNewPlatformKit: 6355e903b6b4aee6af2ec135f3772445f273e575
-  TopStepToolKit: b5ddfff7d687a1c48ed7e8c5fed3ea0ab5d6d331
+  TopStepAIKit: 58195a32d660ae6044b89c49652745a504f3d1a0
+  TopStepBleMetaKit: 53f2112678bb7aeb5e3ff6fb9e0eb4a7a43f2fdc
+  TopStepBudsKit: bf97392436ee5d5a2c3427b9ac61e4e272110f64
+  TopStepComKit: c40f623bff507217b63eec31210d15517e43f901
+  TopStepFitKit: 895b1413d4e0ff6c1eb68d283aa3670c0cdbbc4b
+  TopStepInterfaceKit: 0cdc75cdee1c28656413faa19ecfbe2a66e94000
+  TopStepNewPlatformKit: bff85955a60ab04543e7c8415aa416325382c412
+  TopStepToolKit: 140ad8cbc8451c4b5f88e585f5d590247c70830c
   WCDB.swift: d9c65b12e4ca9c97387c75c2393a50d9649d99e0
   WCDBOptimizedSQLCipher: 871994f7f620302fdf87a2729c099a1efa2223da
   YYCache: 8105b6638f5e849296c71f331ff83891a4942952

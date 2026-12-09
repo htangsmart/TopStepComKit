@@ -137,7 +137,7 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  * @discussion
  * EN: This interface groups the whole Huashengda customization package, including:
  *     1. ICE labels
- *     2. Parental mode (basic, FitCloud) / parental control (advanced, NPK)
+ *     2. Basic parental mode and advanced parental control
  *     3. Classroom mode
  *     4. Task & reward
  *     5. Habits
@@ -149,7 +149,7 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  *     TSERROR_NOTSUPPORT(kTSErrorDomainHuashengdaName) without sending anything to the device.
  * CN: 该接口承载整个华盛达定制包，包括：
  *     1. ICE 标签
- *     2. 家长模式（基础版，FitCloud）/ 进阶版家长模式（NPK）
+ *     2. 基础家长模式和进阶家长控制
  *     3. 课堂模式
  *     4. 任务&奖励
  *     5. 习惯
@@ -178,12 +178,12 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  * @chinese 是否支持基础版家长模式
  *
  * @return
- * EN: YES on FitCloud firmware with withParentalControl; NO on NPK, which uses the advanced parental control instead.
- * CN: FitCloud 固件 withParentalControl 时返回YES；NPK 返回NO（NPK 使用进阶版 parental control）。
+ * EN: YES when the connected device supports basic parental mode.
+ * CN: 当前设备支持基础家长模式时返回 YES。
  *
  * @discussion
- * EN: Gates fetchParentalMode: / setParentalMode:completion:. Aligned with Android WearKit HsdAbility.Compat.isSupportParentalMode.
- * CN: 决定 fetchParentalMode: / setParentalMode:completion: 是否可用。与 Android WearKit HsdAbility.Compat.isSupportParentalMode 一致。
+ * EN: Gates fetchParentalMode: and setParentalMode:completion:. Check isSupportParentalControl for advanced controls.
+ * CN: 决定 fetchParentalMode: 和 setParentalMode:completion: 是否可用。进阶家长控制请查询 isSupportParentalControl。
  */
 - (BOOL)isSupportParentalMode;
 
@@ -192,8 +192,8 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  * @chinese 是否支持进阶版家长模式
  *
  * @return
- * EN: YES if the device reports ability bit 29 (NPK), otherwise NO.
- * CN: 设备能力位 bit29 为真时返回YES（NPK），否则返回NO。
+ * EN: YES when the connected device supports advanced parental control.
+ * CN: 当前设备支持进阶家长控制时返回 YES。
  *
  * @discussion
  * EN: Gates fetchParentalControl: / setParentalControl:completion:.
@@ -206,8 +206,8 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  * @chinese 每个家长模式功能项允许的最大时段数
  *
  * @return
- * EN: 10 on current NPK firmware; 0 when isSupportParentalControl is NO.
- * CN: 当前 NPK 固件为 10；isSupportParentalControl 为NO时返回 0。
+ * EN: The period limit for the current device, or 0 when isSupportParentalControl is NO.
+ * CN: 返回当前设备允许的时段数上限，isSupportParentalControl 为 NO 时返回 0。
  */
 - (NSUInteger)parentalControlMaxPeriodCount;
 
@@ -321,8 +321,8 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  *     - error: 设置失败时的错误信息，成功时为nil
  *
  * @discussion
- * EN: Requires isSupportParentalMode (FitCloud). Model validation failures complete with a parameter error before sending.
- * CN: 需 isSupportParentalMode 为YES（FitCloud）。模型校验失败时，在发送前回调参数错误。
+ * EN: Requires isSupportParentalMode. Invalid parameters are reported through completion before sending.
+ * CN: 需 isSupportParentalMode 为 YES。参数无效时，发送前通过 completion 返回参数错误。
  */
 - (void)setParentalMode:(TSHsdParentalModeModel *)model completion:(TSCompletionBlock)completion;
 
@@ -440,8 +440,8 @@ typedef void (^TSHsdExchangeResultBlock)(BOOL success, NSError *_Nullable error)
  * @chinese 设置任务信息
  *
  * @param model
- * EN: Task info model to set; at most TSHsdTaskMaxCount (5) tasks, label ≤ 32 and description ≤ 100 UTF-8 bytes
- * CN: 要设置的任务信息模型；最多 TSHsdTaskMaxCount（5）条任务，label ≤ 32 字节、description ≤ 100 字节（UTF-8）
+ * EN: Task info model to set; at most TSHsdTaskMaxCount (10) tasks, label ≤ 32 and description ≤ 100 UTF-8 bytes
+ * CN: 要设置的任务信息模型；最多 TSHsdTaskMaxCount（10）条任务，label ≤ 32 字节、description ≤ 100 字节（UTF-8）
  *
  * @param completion
  * EN: Completion callback

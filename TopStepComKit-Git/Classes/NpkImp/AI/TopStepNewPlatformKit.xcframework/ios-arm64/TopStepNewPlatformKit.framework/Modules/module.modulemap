@@ -6,5 +6,4 @@ framework module TopStepNewPlatformKit {
   use TopStepToolKit
   use TopStepInterfaceKit
   use TopStepBleMetaKit
-  use TopStepAIKit
 }

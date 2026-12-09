@@ -27,6 +27,20 @@ typedef NS_ENUM(NSInteger, TSFitAIChatSessionEvent) {
 };
 
 /**
+ * @brief Associate a device request with the gate opened by its start event
+ * @chinese 将设备请求绑定到本次启动事件打开的门禁
+ *
+ * @param requestIdentifier
+ * EN: Identifier of the device request being registered.
+ * CN: 即将登记的设备请求标识。
+ *
+ * @return
+ * EN: YES if the identifier was bound to the current generation.
+ * CN: 标识绑定到当前代次时返回 YES。
+ */
+typedef BOOL (^TSFitAIChatRequestBinder)(NSString *requestIdentifier);
+
+/**
  * @brief Listener for raw Fit AI events
  * @chinese Fit 原始 AI 事件监听协议
  *
@@ -135,6 +149,26 @@ typedef NS_ENUM(NSInteger, TSFitAIChatSessionEvent) {
                                                  pcmData:(nullable NSData *)pcmData;
 
 @optional
+
+/**
+ * @brief Receive a chat event and its request association
+ * @chinese 接收对话事件及其请求归属
+ *
+ * @param event
+ * EN: Normalized Fit AI chat event.
+ * CN: 归一化后的 Fit AI 对话事件。
+ *
+ * @param bindRequest
+ * EN: Binder available when the device starts a chat.
+ * CN: 设备发起对话时提供的绑定回调。
+ *
+ * @param endedRequestIdentifier
+ * EN: Identifier captured for an accepted terminal event, if available.
+ * CN: 终态事件被门禁接受时捕获的请求标识，可为空。
+ */
+- (void)fitAIEventSourceDidReceiveChatSessionEvent:(TSFitAIChatSessionEvent)event
+                                     bindRequest:(nullable TSFitAIChatRequestBinder)bindRequest
+                          endedRequestIdentifier:(nullable NSString *)endedRequestIdentifier;
 
 /// 仅捕获原 CHAT 拒绝事务，返回凭据不产生状态变更。
 - (nullable dispatch_block_t)fitAIEventSourceCaptureRejectedChatTerminationForEvent:(TSFitAIChatSessionEvent)event

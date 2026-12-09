@@ -46,8 +46,8 @@ typedef void(^TSWorkStateResultBlock)(TSWorkStateSnapshot * _Nullable snapshot, 
  */
 - (BOOL)isSupportWorkStateRefresh;
 /**
- * @brief Refresh the snapshot. Buds rereads the SDK workState property when device queries are unavailable.
- * @chinese 刷新工作状态快照。Buds 未提供主动查询能力时重新读取 SDK 的 workState 属性。
+ * @brief Refresh the work-state snapshot using the latest available observation.
+ * @chinese 根据最新可用的观测结果刷新工作状态快照。
  * @param completion
  * EN: Called once on the main queue. The snapshot identifies the source and validity of the state.
  * CN: 在主队列回调一次，快照标明状态来源和有效性。

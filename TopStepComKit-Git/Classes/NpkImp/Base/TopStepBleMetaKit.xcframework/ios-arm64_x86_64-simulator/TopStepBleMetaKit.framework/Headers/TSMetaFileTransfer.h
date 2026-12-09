@@ -155,6 +155,19 @@ NS_ASSUME_NONNULL_BEGIN
                                        success:(TSSendFileSuccessCallback)success
                                        failure:(TSSendFileFailureCallback)failure;
 
+/** @brief Upload using the task's inclusive minimum.
+ * @chinese 使用业务受理时捕获的门槛，相等可发送。旧入口按 OTA 或普通文件取出厂值。
+ * @param operationIdentifier EN: Optional realtime handoff reservation. A failure closes it before the callback.
+ *        A successful upload keeps it available to resume the realtime session.
+ *        CN: 可选的实时会话预留登记。失败时在回调前释放，成功时保留以恢复实时会话。
+ * @param minimum Inclusive minimum percentage. 包含边界的最低百分比。
+ * @return Preparation identity. 准备阶段身份。
+ */
++ (nullable NSNumber *)beginSendingFileAtPath:(NSString *)filePath remoteFolder:(NSString *)remoteFolder
+                                    fileName:(NSString *)fileName operationIdentifier:(nullable NSUUID *)operationIdentifier
+                       minimumBatteryPercent:(NSInteger)minimum progress:(nullable TSFileTransferProgressCallback)progress
+                                     success:(TSSendFileSuccessCallback)success failure:(TSSendFileFailureCallback)failure;
+
 /**
  * @brief Release a file operation reserved by a realtime handoff
  * @chinese 释放实时转换预留的文件登记

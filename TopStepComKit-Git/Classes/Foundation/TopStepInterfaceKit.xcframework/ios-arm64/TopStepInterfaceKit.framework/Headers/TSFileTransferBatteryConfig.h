@@ -160,10 +160,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 创建默认电量配置。
  *
  * @return
- * EN: Fit, NPK and Buds each have an entry for every purpose. Main and camera firmware upgrades require
- *     at least 30%, and other purposes require at least 10%. Each configuration is independently editable.
- * CN: 仅为 Fit、NPK、Buds 的每个用途预置条目。主固件和相机固件升级最低 30%，其他用途最低 10%。
- *     电量等于门槛即可通过。每次返回的配置可独立编辑。
+ * EN: Returns an independently editable configuration. Where presets are available, main and camera firmware upgrades
+ *     require 30%, AI dial previews use 0% or 10% depending on the device, and other transfers require 10%.
+ *     A valid battery reading equal to the minimum passes.
+ * CN: 每次返回可独立编辑的配置。提供预设时，主固件和相机固件升级的门槛为 30%，AI 表盘预览按设备取 0% 或 10%，
+ *     其他传输为 10%。有效电量读数等于门槛即可通过。
  */
 + (instancetype)defaultConfig;
 

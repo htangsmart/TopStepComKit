@@ -10,7 +10,7 @@
 #endif
 #endif
 
-#import "TSFitAIDeviceBridge.h"
+#import "TSFitComKit+AI.h"
 #import "TSFitAIEventListener.h"
 #import "TSFitAIEventSource.h"
 #import "TopStepFitKit.h"
@@ -40,6 +40,7 @@
 #import "TSDailyActivityItem+Fit.h"
 #import "TSFitDailyActivityDataSync.h"
 #import "TSFitEcgDataSync.h"
+#import "TSFitGameDataSync.h"
 #import "TSFitHRDataSync.h"
 #import "TSHRValueItem+Fit.h"
 #import "TSFitHRVDataSync.h"
@@ -110,6 +111,7 @@
 #import "TSFileTransferModel+Fit.h"
 #import "TSFitFirmwareUpgrade.h"
 #import "TSDialModel+Fit.h"
+#import "TSFitDialVideoLimits.h"
 #import "TSFitPeripheralDial.h"
 #import "TSFitPeripheralFind.h"
 #import "TSFitPeripheralLog.h"

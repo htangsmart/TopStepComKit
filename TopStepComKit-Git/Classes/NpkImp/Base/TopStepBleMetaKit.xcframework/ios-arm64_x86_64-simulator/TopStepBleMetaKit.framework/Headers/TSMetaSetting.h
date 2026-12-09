@@ -10,7 +10,35 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/** @brief Decoded vibration configuration or an error.
+ *  @chinese 震动配置解码结果或错误。
+ *  @param config Valid levels / 有效档位信息。
+ *  @param error Failure reason / 失败原因。 */
+typedef void (^TSMetaVibrationConfigResult)(TSMetaVibrationConfig * _Nullable config, NSError * _Nullable error);
+
 @interface TSMetaSetting : TSBusinessBase
+
+/** @brief Read vibration levels from the bound device.
+ *  @chinese 获取指定连接的震动档位信息。
+ *  @param context Original physical connection / 原始物理连接。
+ *  @param completion Decoded levels or failure / 档位信息或错误。 */
++ (void)getVibrationConfigWithContext:(TSBleWriteContext *)context completion:(TSMetaVibrationConfigResult)completion;
+
+/** @brief Set the vibration level on the bound device.
+ *  @chinese 设置指定连接的震动档位。
+ *  @param level Zero-based level, zero selects mute / 从零起算的档位，零为静音。
+ *  @param context Original physical connection / 原始物理连接。
+ *  @param completion Device acknowledgement or failure / 设备应答结果。 */
++ (void)setVibrationLevel:(int32_t)level context:(TSBleWriteContext *)context completion:(TSMetaCompletionBlock)completion;
+
+/** @brief Observe device-initiated vibration configuration changes.
+ *  @chinese 注册设备主动上报的震动配置监听。
+ *  @param handler Decoded configuration or failure / 更新的配置或错误。 */
++ (void)registerVibrationConfigDidChange:(TSMetaVibrationConfigResult)handler;
+
+/** @brief Stop observing vibration configuration changes.
+ *  @chinese 取消设备震动配置监听。 */
++ (void)unregisterVibrationConfigDidChange;
 
 /**
  * @brief Set function configuration

@@ -189,14 +189,6 @@ typedef NS_OPTIONS(uint64_t, TSPeripheralSupportAbility) {
     /**
      * @brief Public game push capability.
      * @chinese 公版游戏推送能力。
-     *
-     * @discussion
-     * [EN]: Unified SDK capability bit for game push, mapped from NPK device ability bit 46.
-     * [CN]: SDK 内部统一的游戏推送能力位，由 NPK 设备原始能力 bit46 映射。
-     *
-     * @note
-     * [EN]: Bit 63 is the SDK's unified index, not the firmware's original ability index.
-     * [CN]: bit63 是 SDK 内部统一编号，不是固件上报的原始能力位编号。
      */
     TSPeripheralSupportGamePush           = 1ULL << 63,
 };

@@ -60,7 +60,7 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Report externally authenticated AI service readiness to the bound device
  * @chinese 向绑定设备报告外部 AI 服务已鉴权就绪
- * @param completion EN: Native command result. CN: 原生命令结果。
+ * @param completion EN: YES once submitted to the device SDK. CN: 调用设备 SDK 的上报接口后即返回 YES。
  * @discussion EN: Call on main after validating the physical connection; no provider dependencies.
  *             CN: 校验物理连接后在主队列调用，不依赖具体 AI Provider。
  */

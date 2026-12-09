@@ -71,7 +71,7 @@ typedef GPB_ENUM(TSMetaAuthParam_FieldNumber) {
  **/
 GPB_FINAL @interface TSMetaAuthParam : GPBMessage
 
-/** 用户ID（英文或数字，后端用于关联用户） */
+/** 用户ID（英文或数字，后端用于关联用户），UTF-8 编码长度为 1 至 32 字节 */
 @property(nonatomic, readwrite, copy, null_resettable) NSString *userId;
 
 /** 系统类型：0=iOS, 1=Android */
@@ -349,6 +349,8 @@ typedef GPB_ENUM(TSMetaPeripheralInfo_FieldNumber) {
   TSMetaPeripheralInfo_FieldNumber_AppSpeechScene = 20,
   TSMetaPeripheralInfo_FieldNumber_AiSdks = 21,
   TSMetaPeripheralInfo_FieldNumber_AiTextBytes = 22,
+  TSMetaPeripheralInfo_FieldNumber_VideoDuration = 23,
+  TSMetaPeripheralInfo_FieldNumber_HeartRateAlarmTypes = 24,
 };
 
 /**
@@ -480,6 +482,20 @@ GPB_FINAL @interface TSMetaPeripheralInfo : GPBMessage
  * [CN]: 字段缺失时为0；使用前须校验原始值。
  **/
 @property(nonatomic, readwrite) int32_t aiTextBytes;
+
+/**
+ * *
+ * \@brief Maximum video watch face duration in seconds
+ * \@chinese 视频表盘最大时长，单位秒。字段缺失或为 0 时，App 使用 12 秒。
+ **/
+@property(nonatomic, readwrite) int32_t videoDuration;
+
+/**
+ * *
+ * \@brief Excluded heart rate alarm types, with bits 0–3 for exercise low/high and resting low/high.
+ * \@chinese 心率报警排除掩码。bit 0–3 依次为运动低、运动高、静息低、静息高；缺省或 0 表示四类均可用。
+ **/
+@property(nonatomic, readwrite) int32_t heartRateAlarmTypes;
 
 @end
 

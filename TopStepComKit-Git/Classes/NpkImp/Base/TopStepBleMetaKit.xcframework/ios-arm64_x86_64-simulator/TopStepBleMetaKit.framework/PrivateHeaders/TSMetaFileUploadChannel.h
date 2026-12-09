@@ -9,8 +9,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/** @brief Raw channel receive event. @chinese 原始通道数据或连接失效事件。 */
-typedef void (^TSMetaFileUploadReceiveHandler)(NSData * _Nullable data, NSError * _Nullable error);
+/** @brief Raw channel receive event. @chinese 原始通知及所属发送尝试或连接错误。 */
+typedef void (^TSMetaFileUploadReceiveHandler)(NSData * _Nullable data, NSUUID * _Nullable attempt, NSError * _Nullable error);
+/** @brief Result observed atomically on the write queue. @chinese 写队列停发时匹配的尝试及已提交量。 */
+typedef void (^TSMetaFileUploadStopHandler)(BOOL matched, NSUInteger submittedBytes);
 /** @brief Local write submission event. @chinese 本地写入提交进展；不表示设备协议确认。 */
 typedef void (^TSMetaFileUploadWriteHandler)(NSUInteger submittedBytes, BOOL finished, NSError * _Nullable error);
 
@@ -70,14 +72,14 @@ typedef void (^TSMetaFileUploadWriteHandler)(NSUInteger submittedBytes, BOOL fin
  attemptIdentifier:(NSUUID *)attempt eventHandler:(TSMetaFileUploadWriteHandler)handler;
 /** @brief Stop unsubmitted bytes on the write queue. @chinese 在写队列停止未提交尾包并等待停发屏障；同一attempt重复调用返回相同累计提交量。
  * @param attempt Attempt to stop / 待停止身份。
- * @param completion Bytes already submitted / 已提交字节数量。
+ * @param completion Whether the attempt matched and how many bytes were submitted / 尝试是否匹配及已提交字节数。
  */
-- (void)stopAttempt:(NSUUID *)attempt completion:(void (^)(NSUInteger submittedBytes))completion;
+- (void)stopAttempt:(NSUUID *)attempt completion:(TSMetaFileUploadStopHandler)completion;
 /** @brief Stop only an attempt with no bytes submitted. @chinese 未提交时原子停发；已开始的帧继续提交，供取消边界判断。
  * @param attempt Attempt to inspect / 待检查身份。
- * @param completion Bytes already submitted / 已提交字节数量。
+ * @param completion Whether the attempt matched and how many bytes were submitted / 尝试是否匹配及已提交字节数。
  */
-- (void)stopAttemptIfUnsubmitted:(NSUUID *)attempt completion:(void (^)(NSUInteger submittedBytes))completion;
+- (void)stopAttemptIfUnsubmitted:(NSUUID *)attempt completion:(TSMetaFileUploadStopHandler)completion;
 /** @brief Detach only the matching task. @chinese 解绑匹配任务，不关闭连接级通知。
  * @param task Task identity / 任务身份。
  * @param completion Write barrier completion / 停发屏障完成。

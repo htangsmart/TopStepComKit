@@ -7,8 +7,7 @@
 
 #import <Foundation/Foundation.h>
 
-#import <TopStepAIKit/TSAIAudioRouteDefines.h>
-#import <TopStepAIKit/TSAICapabilityDefines.h>
+#import <TopStepInterfaceKit/TSDeviceAISceneDefines.h>
 
 #import "TSNpkAISpeechDefines.h"
 

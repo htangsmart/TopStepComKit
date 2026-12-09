@@ -256,6 +256,29 @@ FOUNDATION_EXPORT NSString * const TSBleConnectionGenerationUserInfoKey;
                 completion:(TSMetaScanCompletionBlock _Nullable)completion;
 
 /**
+ * @brief Start a scan owned by a unique session
+ * @chinese 启动具有独立会话归属的扫描
+ * @param scanParam Scan filters copied on entry / 进入时复制的扫描参数
+ * @param sessionIdentifier Unique identifier for this scan / 本次扫描唯一标识，不得复用
+ * @param connectionValidator Original owner predicate / 原连接所有者校验，可为空
+ * @param discoverBlock Discovered peripheral / 发现外设回调
+ * @param completion Terminal result, including replacement or cancellation / 含替换和取消的终态回调
+ * @discussion Callbacks run on the Bluetooth queue. / 回调在蓝牙队列执行。
+ */
+- (void)startScanWithParam:(TSBleScanPeripheralParam *)scanParam
+        sessionIdentifier:(NSString *)sessionIdentifier
+      connectionValidator:(nullable BOOL (^)(void))connectionValidator
+    didDiscoverPeripheral:(nullable TSDiscoverPeripheralBlock)discoverBlock
+               completion:(nullable TSMetaScanCompletionBlock)completion;
+
+/**
+ * @brief Stop only the identified scan session
+ * @chinese 仅停止指定扫描会话，不影响后来开始的扫描
+ * @param sessionIdentifier Original scan identifier / 原扫描会话标识
+ */
+- (void)stopScanWithSessionIdentifier:(NSString *)sessionIdentifier;
+
+/**
  * @brief Stop scanning for BLE peripherals
  * @chinese 停止扫描蓝牙外设
  */

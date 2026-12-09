@@ -1,6 +1,6 @@
 //
 //  TSCameraInterface.h
-//  TopStepFitKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/2/12.
 //  Copyright © 2025 TopStep. All rights reserved.
@@ -90,11 +90,9 @@ typedef void (^TSCameraActionBlock)(TSCameraAction action);
  * CN: 操作完成的回调
  * 
  * @discussion 
- * [EN]: Synchronizes a locally completed camera action to the peripheral; this method does not operate
- *       the phone camera. NPK supports actions 0–16, with video actions gated by isSupportVideoMode.
- *       Other providers may support only a subset and report unsupported actions through completion.
- * [CN]: 将手机已完成的相机动作同步给外设，本方法不操作手机相机。NPK支持0–16，
- *       录像动作受isSupportVideoMode限制；其他平台仅支持各自子集，不支持时通过completion返回错误。
+ * [EN]: Send an action after it has been performed on the phone. Check isSupportVideoMode before sending video actions.
+ *       The completion reports an error if the device does not support the requested action.
+ * [CN]: 手机完成相机动作后再同步给外设。发送录像动作前先检查 isSupportVideoMode，设备不支持所请求的动作时通过 completion 返回错误。
  * 
  * @note
  * [EN]: Do not echo device-originated actions. Success confirms provider transmission, not phone media saving.
@@ -159,10 +157,8 @@ typedef void (^TSCameraActionBlock)(TSCameraAction action);
  * CN: 当前连接设备支持录像模式及开始、结束录像动作时返回YES。
  *
  * @discussion
- * [EN]: Independent of preview streaming and phone zoom. NPK reads raw firmware ability bit43;
- *       missing capability data returns NO. Other providers use their own camera contract.
- * [CN]: 与手表预览和手机变焦独立。NPK读取固件原始能力bit43，能力缺失时返回NO；
- *       其他平台以各自相机协议为准。
+ * [EN]: Video recording, preview streaming and phone zoom are separate capabilities.
+ * [CN]: 遥控录像、预览传输和手机变焦是独立的能力。
  */
 - (BOOL)isSupportVideoMode;
 
@@ -183,10 +179,8 @@ typedef void (^TSCameraActionBlock)(TSCameraAction action);
  * CN: 可选回调，在主队列调用一次；不支持的平台返回错误。
  *
  * @discussion
- * [EN]: Send after camera binding or lens changes. NPK uses 0x02/0x6F with two float fields only;
- *       it does not send current zoom, camera mode, or recording state and requires no business response.
- * [CN]: 镜头绑定或切换后调用。NPK通过0x02/0x6F仅发送两个float字段，不包含当前倍数、
- *       相机模式或录像状态，无业务应答。
+ * [EN]: Call after binding the camera or switching lenses to report the zoom range of the active lens.
+ * [CN]: 绑定相机或切换镜头后调用，向设备同步当前镜头支持的变焦范围。
  */
 - (void)setCameraInfoWithMinimumZoomRatio:(float)minimumZoomRatio
                        maximumZoomRatio:(float)maximumZoomRatio

@@ -46,15 +46,13 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 可选的编码画质档位
  *
  * @discussion
- * [EN]: Defaults to TSDialQualityDefault, preserving the Provider's existing output
- *       strategy; newly supported NPK W30 DanMu uses Standard. Explicit presets must
- *       appear in capability.qualityLevels. Unknown values are invalid, and Lossless
+ * [EN]: TSDialQualityDefault uses the default quality for the device. Explicit presets must appear in
+ *       capability.qualityLevels. Unknown values are invalid, and Lossless
  *       names an SDK preset rather than promising mathematically lossless video.
  *       For video, query videoRequirementsForQuality: again after changing this value;
  *       a supported quality can require different prepared input pixels.
- * [CN]: 默认 TSDialQualityDefault，保留 Provider 既有输出策略；
- *       新支持的 NPK W30 弹幕使用 Standard。显式档位必须在 capability.qualityLevels
- *       中声明；未知值无效，Lossless 是 SDK 档位名，不承诺视频数学无损。
+ * [CN]: TSDialQualityDefault 使用设备适用的默认画质。显式选择的档位必须在 capability.qualityLevels 中声明；
+ *       未知值无效，Lossless 是 SDK 档位名，不承诺视频数学无损。
  *       视频修改本字段后应重新查询 videoRequirementsForQuality:；
  *       不同支持档位可能要求不同的成品输入像素尺寸。
  */

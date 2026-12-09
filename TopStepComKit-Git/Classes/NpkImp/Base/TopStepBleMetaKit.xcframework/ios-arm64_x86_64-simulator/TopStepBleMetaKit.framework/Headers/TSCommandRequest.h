@@ -393,6 +393,11 @@ typedef void(^TSRequestNotificationCompletionBlock)(BOOL success,
  */
 @property (nonatomic, assign, readonly) NSUInteger notificationDeliveryGeneration;
 
+/** @brief Consume a validated fragment in receive order for transactions with a separate end frame.
+ * @chinese 在接收队列处理事务分片；返回 YES 表示已消费，NO 继续标准组包。
+ */
+@property (nonatomic, copy, nullable) BOOL (^notificationFragmentHandler)(TSParsedPacket * _Nullable packet);
+
 /**
  * @brief Accept a packet only for the originally selected listener generation
  * @chinese 仅按原选择的监听代次接纳数据包

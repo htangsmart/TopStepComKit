@@ -1,6 +1,6 @@
 //
 //  TSWearDetectionInterface.h
-//  TopStepBudsKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2026/4/30.
 //

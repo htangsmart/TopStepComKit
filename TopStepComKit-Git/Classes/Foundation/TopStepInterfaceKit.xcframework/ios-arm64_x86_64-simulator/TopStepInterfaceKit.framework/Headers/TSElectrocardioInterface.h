@@ -1,6 +1,6 @@
 //
 //  TSElectrocardioInterface.h
-//  TopStepCRPKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/4/16.
 //

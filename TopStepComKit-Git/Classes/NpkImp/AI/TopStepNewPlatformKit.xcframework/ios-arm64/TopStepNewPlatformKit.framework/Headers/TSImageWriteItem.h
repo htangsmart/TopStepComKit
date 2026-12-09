@@ -7,7 +7,7 @@
 
 #import <Foundation/Foundation.h>
 #import "TSBinImageTableItem.h"
-#import "TSDialDraft.h"
+#import <TopStepInterfaceKit/TSDialDraft.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

@@ -1,6 +1,6 @@
 //
 //  TSKitBaseModel.h
-//  TopStepNewPlatformKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/8/29.
 //

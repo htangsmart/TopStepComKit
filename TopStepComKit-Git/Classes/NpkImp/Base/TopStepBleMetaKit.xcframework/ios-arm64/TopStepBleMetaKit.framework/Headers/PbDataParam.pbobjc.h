@@ -231,6 +231,40 @@ GPB_FINAL @interface TSMetaHeartRateDay : GPBMessage
 
 @end
 
+#pragma mark - TSMetaHeartRateAlarm
+
+typedef GPB_ENUM(TSMetaHeartRateAlarm_FieldNumber) {
+  TSMetaHeartRateAlarm_FieldNumber_Type = 1,
+  TSMetaHeartRateAlarm_FieldNumber_Current = 2,
+  TSMetaHeartRateAlarm_FieldNumber_Threshold = 3,
+};
+
+/**
+ * \@brief Device-originated heart rate alarm (0x05-0x41).
+ * \@chinese 设备主动上报的心率报警，对应固件 _HeartRateAlarm。
+ **/
+GPB_FINAL @interface TSMetaHeartRateAlarm : GPBMessage
+
+/**
+ * \@brief 0 exercise low, 1 exercise high, 2 resting low, 3 resting high.
+ * \@chinese 0 运动过低，1 运动过高，2 静息过低，3 静息过高。
+ **/
+@property(nonatomic, readwrite) int32_t type;
+
+/**
+ * \@brief Heart rate at the time of the alarm in BPM.
+ * \@chinese 报警时的心率，单位 BPM。
+ **/
+@property(nonatomic, readwrite) int32_t current;
+
+/**
+ * \@brief Trigger threshold in BPM.
+ * \@chinese 触发阈值，单位 BPM。
+ **/
+@property(nonatomic, readwrite) int32_t threshold;
+
+@end
+
 #pragma mark - TSMetaStressDay
 
 typedef GPB_ENUM(TSMetaStressDay_FieldNumber) {
@@ -704,6 +738,72 @@ GPB_FINAL @interface TSMetaSportRowingMachine : GPBMessage
 
 /** 平均划桨频率 */
 @property(nonatomic, readwrite) int32_t avgFreq;
+
+@end
+
+#pragma mark - TSMetaHRVDay
+
+typedef GPB_ENUM(TSMetaHRVDay_FieldNumber) {
+  TSMetaHRVDay_FieldNumber_Timestamp = 1,
+  TSMetaHRVDay_FieldNumber_BaselineLower = 2,
+  TSMetaHRVDay_FieldNumber_BaselineUpper = 3,
+  TSMetaHRVDay_FieldNumber_BaselineCenter = 4,
+  TSMetaHRVDay_FieldNumber_AvgData = 5,
+  TSMetaHRVDay_FieldNumber_AutoData = 6,
+  TSMetaHRVDay_FieldNumber_MaxMinDataArray = 7,
+};
+
+/**
+ * 设备 HRV 日数据
+ **/
+GPB_FINAL @interface TSMetaHRVDay : GPBMessage
+
+/** 设备当天零点，自 2000 年起的秒数 */
+@property(nonatomic, readwrite) int32_t timestamp;
+
+@property(nonatomic, readwrite) int32_t baselineLower;
+
+@property(nonatomic, readwrite) int32_t baselineUpper;
+
+@property(nonatomic, readwrite) int32_t baselineCenter;
+
+/** RMSSD，毫秒 */
+@property(nonatomic, readwrite) int32_t avgData;
+
+/** 每格 5 分钟，上限 288 字节 */
+@property(nonatomic, readwrite, copy, null_resettable) NSData *autoData;
+
+/** 最多两个带时间的极值 */
+@property(nonatomic, readwrite, strong, null_resettable) NSMutableArray<TSMetaSingleDataItem*> *maxMinDataArray;
+/** The number of items in @c maxMinDataArray without causing the container to be created. */
+@property(nonatomic, readonly) NSUInteger maxMinDataArray_Count;
+
+@end
+
+#pragma mark - TSMetaGameRecord
+
+typedef GPB_ENUM(TSMetaGameRecord_FieldNumber) {
+  TSMetaGameRecord_FieldNumber_Timestamp = 1,
+  TSMetaGameRecord_FieldNumber_Type = 2,
+  TSMetaGameRecord_FieldNumber_Duration = 3,
+  TSMetaGameRecord_FieldNumber_Score = 4,
+  TSMetaGameRecord_FieldNumber_Level = 5,
+};
+
+/**
+ * 0x05 / 0x09: one game session per list payload.
+ **/
+GPB_FINAL @interface TSMetaGameRecord : GPBMessage
+
+@property(nonatomic, readwrite) int32_t timestamp;
+
+@property(nonatomic, readwrite) int32_t type;
+
+@property(nonatomic, readwrite) int32_t duration;
+
+@property(nonatomic, readwrite) int32_t score;
+
+@property(nonatomic, readwrite) int32_t level;
 
 @end
 

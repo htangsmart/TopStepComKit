@@ -28,24 +28,24 @@ PODS:
   - ReactiveObjC (3.1.1)
   - SocketRocket (0.7.1)
   - SSZipArchive (2.4.3)
-  - TopStepAIKit/AIBuds (1.0.0-beta1):
+  - TopStepAIKit/AIBuds (1.0.0-beta2):
     - TopStepAIKit/Providers/AIBuds
-  - TopStepAIKit/AIWoQi (1.0.0-beta1):
+  - TopStepAIKit/AIWoQi (1.0.0-beta2):
     - TopStepAIKit/Providers/AIWoQi
-  - TopStepAIKit/AIYanJie (1.0.0-beta1):
+  - TopStepAIKit/AIYanJie (1.0.0-beta2):
     - TopStepAIKit/Providers/AIYanJie
-  - TopStepAIKit/Contract (1.0.0-beta1):
-    - TopStepInterfaceKit
-  - TopStepAIKit/Core (1.0.0-beta1):
+  - TopStepAIKit/Contract (1.0.0-beta2):
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
+  - TopStepAIKit/Core (1.0.0-beta2):
     - TopStepAIKit/Contract
     - TopStepToolKit/Core
-  - TopStepAIKit/MZAuth (1.0.0-beta1):
+  - TopStepAIKit/MZAuth (1.0.0-beta2):
     - AFNetworking (~> 4.0)
-  - TopStepAIKit/Providers/AIBuds (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIBuds (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepAIKit/Providers/AIBudsBase
     - TopStepToolKit/MagicHelperSharedMicrosoftSpeech
-  - TopStepAIKit/Providers/AIBudsBase (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIBudsBase (1.0.0-beta2):
     - AFNetworking (~> 4.0)
     - GCDWebServer
     - libogg (= 1.3.5)
@@ -58,48 +58,48 @@ PODS:
     - WCDB.swift (= 2.1.16)
     - YYWebImage
     - zipzap
-  - TopStepAIKit/Providers/AIWoQi (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIWoQi (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepToolKit/LAME
-  - TopStepAIKit/Providers/AIYanJie (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIYanJie (1.0.0-beta2):
     - TopStepAIKit/Core
-    - TopStepAIKit/Providers/AIYanJie/ASR (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/Base (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/CloudHistory (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/Interpreter (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/Meeting (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/NativeChat (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/NativeTTS (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/Text (= 1.0.0-beta1)
-    - TopStepAIKit/Providers/AIYanJie/TextTranslation (= 1.0.0-beta1)
-  - TopStepAIKit/Providers/AIYanJie/ASR (1.0.0-beta1):
-    - TopStepAIKit/Core
-    - TopStepAIKit/Providers/AIYanJie/Base
-    - TopStepToolKit/MicrosoftSpeech
-  - TopStepAIKit/Providers/AIYanJie/Base (1.0.0-beta1):
-    - TopStepAIKit/Core
-  - TopStepAIKit/Providers/AIYanJie/CloudHistory (1.0.0-beta1):
-    - TopStepAIKit/Core
-    - TopStepAIKit/Providers/AIYanJie/Base
-  - TopStepAIKit/Providers/AIYanJie/Interpreter (1.0.0-beta1):
+    - TopStepAIKit/Providers/AIYanJie/ASR (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/Base (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/CloudHistory (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/Interpreter (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/Meeting (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/NativeChat (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/NativeTTS (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/Text (= 1.0.0-beta2)
+    - TopStepAIKit/Providers/AIYanJie/TextTranslation (= 1.0.0-beta2)
+  - TopStepAIKit/Providers/AIYanJie/ASR (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepAIKit/Providers/AIYanJie/Base
     - TopStepToolKit/MicrosoftSpeech
-  - TopStepAIKit/Providers/AIYanJie/Meeting (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIYanJie/Base (1.0.0-beta2):
+    - TopStepAIKit/Core
+  - TopStepAIKit/Providers/AIYanJie/CloudHistory (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepAIKit/Providers/AIYanJie/Base
-  - TopStepAIKit/Providers/AIYanJie/NativeChat (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIYanJie/Interpreter (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepAIKit/Providers/AIYanJie/Base
     - TopStepToolKit/MicrosoftSpeech
-  - TopStepAIKit/Providers/AIYanJie/NativeTTS (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIYanJie/Meeting (1.0.0-beta2):
+    - TopStepAIKit/Core
+    - TopStepAIKit/Providers/AIYanJie/Base
+  - TopStepAIKit/Providers/AIYanJie/NativeChat (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepAIKit/Providers/AIYanJie/Base
     - TopStepToolKit/MicrosoftSpeech
-  - TopStepAIKit/Providers/AIYanJie/Text (1.0.0-beta1):
+  - TopStepAIKit/Providers/AIYanJie/NativeTTS (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepAIKit/Providers/AIYanJie/Base
-  - TopStepAIKit/Providers/AIYanJie/TextTranslation (1.0.0-beta1):
+    - TopStepToolKit/MicrosoftSpeech
+  - TopStepAIKit/Providers/AIYanJie/Text (1.0.0-beta2):
+    - TopStepAIKit/Core
+    - TopStepAIKit/Providers/AIYanJie/Base
+  - TopStepAIKit/Providers/AIYanJie/TextTranslation (1.0.0-beta2):
     - TopStepAIKit/Core
     - TopStepAIKit/Providers/AIYanJie/Base
   - TopStepBleMetaKit (1.0.0-beta2):
@@ -110,16 +110,18 @@ PODS:
     - TopStepInterfaceKit (>= 1.0.2-beta1)
   - TopStepBudsKit/Core (1.0.0-beta2):
     - GCDWebServer
+    - libogg (= 1.3.5)
     - libopus (= 1.1)
     - TopStepInterfaceKit
     - TopStepToolKit
     - TopStepToolKit/AIBuds
     - TopStepToolKit/JieLi
   - TopStepComKit (1.0.0):
-    - TopStepInterfaceKit
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
     - TopStepToolKit
   - TopStepFitKit/AI (1.0.0):
     - TopStepFitKit/Core
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
   - TopStepFitKit/Core (1.0.0):
     - iOSDFULibrary (~> 4.11.0)
     - MJExtension
@@ -134,6 +136,7 @@ PODS:
     - TopStepToolKit
   - TopStepNewPlatformKit/AI (1.0.0-beta5):
     - libopus (= 1.1)
+    - TopStepInterfaceKit (>= 1.0.2-beta1)
     - TopStepNewPlatformKit/Core
   - TopStepNewPlatformKit/Core (1.0.0-beta5):
     - Protobuf
@@ -238,14 +241,14 @@ SPEC CHECKSUMS:
   ReactiveObjC: 011caa393aa0383245f2dcf9bf02e86b80b36040
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
-  TopStepAIKit: 75dc148e20f7875fb24056e94c57f4569638884e
+  TopStepAIKit: 58195a32d660ae6044b89c49652745a504f3d1a0
   TopStepBleMetaKit: 53f2112678bb7aeb5e3ff6fb9e0eb4a7a43f2fdc
-  TopStepBudsKit: 5326bf11d33402a57485c65610d9048faecd10fd
-  TopStepComKit: eb85bfdd069c4fe12e631adf117562bfde34f994
-  TopStepFitKit: ce0d1630649dcaf3575584d7150eac20d2d2652a
+  TopStepBudsKit: bf97392436ee5d5a2c3427b9ac61e4e272110f64
+  TopStepComKit: c40f623bff507217b63eec31210d15517e43f901
+  TopStepFitKit: 895b1413d4e0ff6c1eb68d283aa3670c0cdbbc4b
   TopStepInterfaceKit: 0cdc75cdee1c28656413faa19ecfbe2a66e94000
-  TopStepNewPlatformKit: 1399426226b063622dd2e76e949c5495a77ae453
-  TopStepToolKit: 033ca1f1698f631da4b2d292f0793bbc3608cb62
+  TopStepNewPlatformKit: bff85955a60ab04543e7c8415aa416325382c412
+  TopStepToolKit: 140ad8cbc8451c4b5f88e585f5d590247c70830c
   WCDB.swift: d9c65b12e4ca9c97387c75c2393a50d9649d99e0
   WCDBOptimizedSQLCipher: 871994f7f620302fdf87a2729c099a1efa2223da
   YYCache: 8105b6638f5e849296c71f331ff83891a4942952

@@ -5,7 +5,7 @@
 //  Created by 磐石 on 2025/12/2.
 //
 
-#import "TSBluetoothSystem.h"
+#import <TopStepInterfaceKit/TSBluetoothSystem.h>
 
 @class TSMetaBluetoothInfo;
 

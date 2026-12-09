@@ -5,5 +5,4 @@ framework module TopStepFitKit {
   module * { export * }
   use TopStepToolKit
   use TopStepInterfaceKit
-  use TopStepAIKit
 }

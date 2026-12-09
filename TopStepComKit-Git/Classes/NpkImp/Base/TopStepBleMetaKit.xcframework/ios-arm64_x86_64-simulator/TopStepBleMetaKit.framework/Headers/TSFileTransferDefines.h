@@ -12,6 +12,16 @@
 #define kMaxFileFrameRetryCount 3
 
 /**
+ * @brief Minimum used by legacy PB and TP entry points that omit the battery threshold.
+ * @chinese 供旧 PB、TP 调用省略门槛时使用。NPK 使用任务中显式传入的门槛。
+ * @param firmware YES for a firmware transfer. 固件传输传 YES。
+ * @return Inclusive minimum percentage. 等于此百分比时允许传输。
+ */
+NS_INLINE NSInteger TSMetaLegacyMinimumBatteryPercent(BOOL firmware) {
+    return firmware ? 30 : 10;
+}
+
+/**
  * @brief File transfer status enumeration
  * @chinese 文件传输状态枚举
  */

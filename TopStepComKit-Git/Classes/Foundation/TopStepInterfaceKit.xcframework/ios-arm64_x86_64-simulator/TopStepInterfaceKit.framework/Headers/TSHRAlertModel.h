@@ -102,11 +102,10 @@ typedef NS_OPTIONS(NSUInteger, TSHRAlertType) {
  * @chinese 心率告警阈值
  *
  * @discussion
- * [EN]: The threshold for this alert, in BPM. Fit uses the trigger threshold reported in the event.
- *       Providers without an event threshold may supply the latest confirmed configuration for this type;
- *       that fallback may differ from the trigger threshold.
- * [CN]: 本次告警对应的阈值，单位为每分钟心跳次数（BPM）。Fit 使用事件中设备上报的触发阈值。
- *       未上报阈值的平台可补充最近确认的对应类型的配置值，该补充值不保证等于触发阈值。
+ * [EN]: Trigger threshold reported in the event, in BPM. If it is missing, the latest confirmed threshold
+ *       for this alert type may be supplied and may differ from the actual trigger threshold.
+ * [CN]: 设备在告警事件中上报的触发阈值，单位为 BPM。事件未提供时，可能返回该类型最近确认的配置值，
+ *       其值可能与实际触发阈值不同。
  *
  * @note
  * [EN]: Nil if unavailable or invalid. A supplied value must be a finite positive integer.

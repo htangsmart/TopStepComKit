@@ -111,6 +111,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (NSArray<TSHRVValueItem *> *)allMeasuredItems;
 
+/** @brief Device-reported daily maximum. @chinese 设备上报的当日最高 HRV 及其发生时间。 */
+@property (nonatomic, strong, nullable) TSHRVValueItem *maxHRVItem;
+/** @brief Device-reported daily minimum. @chinese 设备上报的当日最低 HRV 及其发生时间。 */
+@property (nonatomic, strong, nullable) TSHRVValueItem *minHRVItem;
+
 #pragma mark - DB Conversion
 
 /**

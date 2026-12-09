@@ -30,6 +30,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 +(void)registerBatteryDidChanged:(void(^)(TSMetaBatteryModel * _Nullable batteryInfo, NSError * _Nullable error))completion;
 
+/** @brief Remove the battery observer.
+ * @chinese 移除电量变化监听。
+ */
++ (void)unregisterBatteryDidChanged;
 
 /**
  * @brief Get battery information
@@ -44,6 +48,12 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 返回电池电量（1-100）和充电状态
  */
 + (void)getBatteryInfo:(void(^)(TSMetaBatteryModel * _Nullable batteryInfo, NSError * _Nullable error))completion;
+
+/** @brief Reads battery for a transfer. @chinese 协议有效范围 1～100，等于门槛允许发送。
+ * @param minimum Inclusive percentage. 最低百分比。
+ * @param completion Reading, format or low-battery error. 成功返回 nil，读取失败保留原因。
+ */
++ (void)checkMinimumBatteryPercent:(NSInteger)minimum completion:(void (^)(NSError * _Nullable error))completion;
 
 @end
 

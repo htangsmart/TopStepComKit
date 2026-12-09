@@ -185,19 +185,12 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 主项目号
  *
  * @discussion
- * [EN]: Main project identifier mapped by the active device provider.
- *       FitCloud values retain their SDK representation. NPK maps raw iOS manufacturer data bytes
- *       at offsets 8 and 9 in their original order to a four-character uppercase hexadecimal string.
- * [CN]: 由当前设备平台映射的主项目标识符。
- *       FitCloud保留底层SDK的原始格式；NPK将iOS原始制造商广播数据下标8、9的字节按原序
- *       转为四位大写十六进制字符串。
+ * [EN]: The format of the main project identifier depends on the device. Use the string as returned, including any leading zeros.
+ * [CN]: 主项目号的格式取决于设备，请按原字符串使用并保留前导零。
  *
  * @note
- * [EN]: This value can be nil when unknown. NPK requires at least 11 manufacturer bytes, including
- *       the two-byte company ID. Leading zeroes are preserved, for example "01AB";
- *       a valid zero value is "0000".
- * [CN]: 未知时该值可以为nil。NPK制造商数据包含前两字节公司ID，完整数据至少11字节。
- *       保留前导零，如"01AB"；有效的零值为"0000"。
+ * [EN]: Nil when the identifier is unavailable.
+ * [CN]: 无法获取主项目号时为 nil。
  */
 @property (nonatomic, copy, nullable) NSString *mainProjNum;
 
@@ -206,18 +199,12 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 子项目号
  *
  * @discussion
- * [EN]: Sub project identifier mapped by the active device provider.
- *       FitCloud values retain their SDK representation. NPK maps the raw iOS manufacturer data byte
- *       at offset 10 to a two-character uppercase hexadecimal string.
- * [CN]: 由当前设备平台映射的子项目标识符。
- *       FitCloud保留底层SDK的原始格式；NPK将iOS原始制造商广播数据下标10的字节
- *       转为两位大写十六进制字符串。
+ * [EN]: The format of the subproject identifier depends on the device. Use the string as returned, including any leading zeros.
+ * [CN]: 子项目号的格式取决于设备，请按原字符串使用并保留前导零。
  *
  * @note
- * [EN]: This value can be nil when unknown. NPK requires at least 11 manufacturer bytes and preserves
- *       leading zeroes, for example "00", "01", and "0A"; the full byte range is "00" through "FF".
- * [CN]: 未知时该值可以为nil。NPK制造商数据至少11字节，保留前导零，如"00"、"01"、"0A"；
- *       完整字节范围对应"00"至"FF"。
+ * [EN]: Nil when the identifier is unavailable.
+ * [CN]: 无法获取子项目号时为 nil。
  */
 @property (nonatomic, copy, nullable) NSString *subProjNum;
 

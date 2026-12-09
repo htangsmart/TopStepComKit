@@ -115,8 +115,8 @@ FOUNDATION_EXPORT NSString *const kTSMetaHsdFailedFragmentIndexKey;
  * @chinese 设置任务信息（0x5F，列表分包）
  *
  * @discussion
- * [EN]: Items are split into fragments of at most kHsdTaskMaxCount tasks; every fragment carries totalCoins.
- * [CN]: 任务按每包最多 kHsdTaskMaxCount 条切分，每一包都携带 totalCoins。
+ * [EN]: Accepts up to kHsdTaskMaxCount tasks. Each fragment carries up to kHsdTaskItemsPerFragment tasks and totalCoins.
+ * [CN]: 任务总数最多 kHsdTaskMaxCount 条，每包最多 kHsdTaskItemsPerFragment 条，每包都携带 totalCoins。
  */
 + (void)pushTaskInfo:(TSMetaHsdTaskInfo *)taskInfo completion:(nullable TSMetaCompletionBlock)completion;
 

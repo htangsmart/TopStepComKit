@@ -193,8 +193,10 @@ typedef void (^TSBleConnectionStateBlock)(TSBleConnectionState connectionState, 
  *       手动构造的TSPeripheral仅在包含systemInfo.mac等可重新发现标识时有效。
  *
  * @param param
- * [EN]: Connection parameters. See TSPeripheralConnectParam for required field rules.
- * [CN]: 连接参数。字段必填规则见 TSPeripheralConnectParam。
+ * [EN]: Connection parameters. Pass a userId of 1–32 UTF-8 bytes.
+ *       See TSPeripheralConnectParam for other field requirements.
+ * [CN]: 连接参数。请传入 UTF-8 编码长度为 1 至 32 字节的 userId。
+ *       其他字段要求见 TSPeripheralConnectParam。
  *
  * @param completion
  * [EN]: Callback for the final result of this connect request. It is invoked
@@ -224,8 +226,10 @@ typedef void (^TSBleConnectionStateBlock)(TSBleConnectionState connectionState, 
  * [CN]: 目标设备MAC地址。SDK会在内部扫描匹配设备，找到后再发起连接。
  *
  * @param param
- * [EN]: Connection parameters. See TSPeripheralConnectParam for required field rules.
- * [CN]: 连接参数。字段必填规则见 TSPeripheralConnectParam。
+ * [EN]: Connection parameters. Pass a userId of 1–32 UTF-8 bytes.
+ *       See TSPeripheralConnectParam for other field requirements.
+ * [CN]: 连接参数。请传入 UTF-8 编码长度为 1 至 32 字节的 userId。
+ *       其他字段要求见 TSPeripheralConnectParam。
  *
  * @param completion
  * [EN]: Callback for the final result of this connect request. Intermediate states

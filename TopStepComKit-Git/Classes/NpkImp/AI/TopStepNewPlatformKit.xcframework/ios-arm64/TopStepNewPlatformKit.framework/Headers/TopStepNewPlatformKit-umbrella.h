@@ -10,7 +10,7 @@
 #endif
 #endif
 
-#import "TSNpkAIDeviceBridge.h"
+#import "TSNpkComKit+AIBridge.h"
 #import "TSNpkAIDailyGuidance.h"
 #import "TSNpkAIManager.h"
 #import "TSAlarmClockModel+Npk.h"
@@ -44,10 +44,12 @@
 #import "TSDailyActivityItem+Npk.h"
 #import "TSNpkDailyActivityDataSync.h"
 #import "TSNpkECGDataSync.h"
+#import "TSNpkGameDataSync.h"
 #import "TSHRDailyModel+Npk.h"
 #import "TSHRValueItem+Npk.h"
 #import "TSNpkHRDataSync.h"
 #import "TSNpkHRVDataSync.h"
+#import "TSNpkHRVStore.h"
 #import "TSNpkSleepDataSync.h"
 #import "TSSleepDailyModel+Npk.h"
 #import "TSSleepDetailItem+Npk.h"
@@ -89,6 +91,7 @@
 #import "TSNpkHealthBase.h"
 #import "TSNpkHeartRate.h"
 #import "TSNpkHeartRateVar.h"
+#import "TSNpkHRVConfiguration.h"
 #import "TSNpkSleep.h"
 #import "TSNpkSport.h"
 #import "TSNpkStress.h"
@@ -116,8 +119,6 @@
 #import "TSBinFileEditor.h"
 #import "TSNpkFilePath.h"
 #import "TSVideoProcessor.h"
-#import "format.h"
-#import "tsccompressor.h"
 #import "TSTscCompressor.h"
 #import "TSDialModel+NPK.h"
 #import "TSNpkPeripheralDial.h"

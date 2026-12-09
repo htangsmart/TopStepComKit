@@ -10,6 +10,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Cross-protocol file admission guard. @chinese 新旧文件协议的原子准入保护。 */
 @interface TSMetaFileTransferGuard : NSObject
+/** @brief Check for an unclaimed TP registration. @chinese 核对原连接尚未交给上传器的 TP 文件登记。
+ * @param identifier Operation identity / 操作标识。
+ * @param generation Captured connection generation / 捕获的连接代次。
+ * @return Whether the reservation can be claimed / 该登记是否可被接收。 */
+- (BOOL)canClaimUploadOperation:(NSUUID *)identifier generation:(NSUInteger)generation;
+/** @brief Transfer a reservation to one sender. @chinese 将预留的 TP 登记交给唯一上传器。
+ * @param identifier Operation identity / 登记标识。
+ * @param generation Connection generation / 连接代次。
+ * @return Whether this sender acquired the reservation / 是否取得发送权。 */
+- (BOOL)claimUploadOperation:(NSUUID *)identifier generation:(NSUInteger)generation;
 /** @brief Shared guard. @chinese 获取唯一门闩。 @return Shared instance / 唯一实例。 */
 + (instancetype)sharedInstance;
 /** @brief Register a legacy transaction. @chinese 登记旧协议事务，不改变旧协议之间的准入。

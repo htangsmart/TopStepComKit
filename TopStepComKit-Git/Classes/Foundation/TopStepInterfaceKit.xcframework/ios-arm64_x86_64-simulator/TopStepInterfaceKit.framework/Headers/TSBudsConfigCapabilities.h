@@ -8,13 +8,13 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief Buds configuration capability model
- * @chinese Buds 配置能力模型
+ * @brief Available controls for physical inputs, images and video.
+ * @chinese 设备可用的物理操作、图像和录像配置能力。
  *
  * @discussion
  * EN: This immutable model describes the availability of physical operation mappings,
- *     AI image resolution and video frame direction for the current device.
- * CN: 此不可变模型描述当前设备的物理操作映射、AI 识图清晰度和录像画幅方向三组配置能力。
+ *     AI image resolution, video frame direction and voice wake-up for the current device.
+ * CN: 描述当前设备的物理操作映射、AI 识图清晰度、录像画幅方向和语音唤醒能力。
  */
 @interface TSBudsConfigCapabilities : TSKitBaseModel
 
@@ -64,6 +64,20 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign, readonly) BOOL supportsVideoRecordDirection;
 
 /**
+ * @brief On-device voice wake-up configuration availability
+ * @chinese 当前设备是否支持配置语音唤醒
+ *
+ * @discussion
+ * [EN]: The ready device exposes a voice assistant with keyword or common command support.
+ * [CN]: 已就绪设备提供端侧语音助手，支持唤醒词或通用语音指令。
+ *
+ * @note
+ * [EN]: Defaults to NO.
+ * [CN]: 默认值为 NO。
+ */
+@property (nonatomic, assign, readonly) BOOL supportsVoiceWakeUp;
+
+/**
  * @brief Initialize a configuration capability model
  * @chinese 初始化配置能力模型
  *
@@ -85,7 +99,36 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (instancetype)initWithPhysicalOperations:(BOOL)physicalOperations
                  imageResolution:(BOOL)imageResolution
-                  videoDirection:(BOOL)videoDirection NS_DESIGNATED_INITIALIZER;
+                  videoDirection:(BOOL)videoDirection;
+
+/**
+ * @brief Initialize all independent Buds configuration capabilities
+ * @chinese 初始化各项 Buds 设备配置能力
+ *
+ * @param physicalOperations
+ * EN: Physical operation mapping support.
+ * CN: 物理操作映射能力。
+ *
+ * @param imageResolution
+ * EN: AI image resolution support.
+ * CN: AI 识图清晰度能力。
+ *
+ * @param videoDirection
+ * EN: Video frame direction support.
+ * CN: 录像画幅方向能力。
+ *
+ * @param voiceWakeUp
+ * EN: On-device voice wake-up configuration support.
+ * CN: 设备端语音唤醒配置能力。
+ *
+ * @return
+ * EN: Immutable capability snapshot.
+ * CN: 不可变能力快照。
+ */
+- (instancetype)initWithPhysicalOperations:(BOOL)physicalOperations
+                           imageResolution:(BOOL)imageResolution
+                            videoDirection:(BOOL)videoDirection
+                                voiceWakeUp:(BOOL)voiceWakeUp NS_DESIGNATED_INITIALIZER;
 
 @end
 

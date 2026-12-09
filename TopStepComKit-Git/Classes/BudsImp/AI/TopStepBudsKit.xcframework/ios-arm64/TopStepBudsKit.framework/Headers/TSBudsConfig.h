@@ -12,9 +12,9 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese Buds 设备配置适配器
  *
  * @discussion
- * EN: Adapts physical operation mapping, AI image resolution and video frame direction configuration.
+ * EN: Adapts physical operation mapping, AI image resolution, video frame direction and voice wake-up.
  *     Audio work mode uses its dedicated interface.
- * CN: 适配物理操作映射、AI 识图清晰度和录像画幅方向配置，音频工作模式使用独立接口。
+ * CN: 适配物理操作映射、AI 识图清晰度、录像画幅方向和语音唤醒配置，音频工作模式使用独立接口。
  *
  * @note
  * EN: Check each capability separately. Configuration groups without a public SDK API return NotSupport.

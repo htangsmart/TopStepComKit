@@ -363,11 +363,11 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  * CN: 精确的原不可变 Ask 采集，保留原连接及消费者租约。
  *
  * @discussion
- * [EN]: Delivered in order on the consumer queue, with at most one delivery pending.
- *       The consumer validates its final-ASR phase and once-only consumption; this transport
- *       does not cache a signal for a later ASR phase or acknowledge it to firmware.
- * [CN]: 在消费者队列保序交付，至多保留一个待交付事件；消费者校验最终 ASR 阶段及一次消费。
- *       传输层不为未来 ASR 阶段缓存信号，也不向固件发送应答。
+ * [EN]: With bit 39, the original final question's last fragment must have entered transport
+ *       before the signal arrives. At most one confirmation is delivered for that question.
+ *       Local write completion may still be pending. The consumer validates its own ASR phase.
+ * [CN]: 要求 bit39 确认时，原问句的末个分片进入传输后才接收一次确认；
+ *       此时本地写入完成回调可能尚未到达。消费者仍校验自己的 ASR 阶段。
  */
 - (void)speechSession:(TSNpkAISpeechSession *)session didConfirmQuestionForRequest:(TSNpkAISpeechRequest *)request;
 
@@ -663,6 +663,14 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 - (void)closeInputForRequest:(TSNpkAISpeechRequest *)request
               consumerLease:(NSUUID *)lease
                  completion:(nullable void (^)(NSError * _Nullable error))completion;
+
+/**
+ * @brief Record cancellation of a question before ending its original request.
+ * @chinese 在结束原请求前记录问答取消。已写入且未确认的问题须等待物理重连。
+ * @param request EN: Original question request. CN: 本次问答的原请求。
+ * @param lease EN: Original consumer lease. CN: 本次问答的消费者租约。
+ */
+- (void)cancelQuestionConfirmationForRequest:(TSNpkAISpeechRequest *)request consumerLease:(NSUUID *)lease;
 
 /**
  * @brief End the original logical request and await local cleanup

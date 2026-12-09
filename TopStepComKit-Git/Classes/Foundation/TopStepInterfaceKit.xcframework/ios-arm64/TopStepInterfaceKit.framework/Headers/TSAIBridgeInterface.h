@@ -70,7 +70,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Atomically install the recipient on this bridge when it is available.
- * @chinese 空闲时原子认领此桥。已有其他接收方时回报 Busy，保留原代理。
+ * @chinese 空闲时按代理身份认领。此兼容入口每个代理对象只能完成一次接入，重复接入请使用带认领标识的入口。
  *
  * @param delegate
  * EN: Recipient retained by the host or its AI context.
@@ -97,6 +97,31 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)releaseDelegate:(id<TSAIBridgeDelegate>)expectedDelegate
              completion:(TSDeviceAICompletionBlock)completion;
+
+/**
+ * @brief Claim the bridge and receive the identity of this acquisition.
+ * @chinese 认领原桥并取得本次认领标识。同一代理再次接入可用此标识隔离迟到操作。
+ * @param delegate The recipient retained by the caller. / 宿主强持有的事件接收方。
+ * @param completion Receives the claim ID on success or the acquisition error. / 成功返回认领标识，失败返回错误。
+ */
+- (void)claimDelegate:(id<TSAIBridgeDelegate>)delegate
+      claimCompletion:(void (^)(NSUUID * _Nullable claimID, NSError * _Nullable error))completion;
+
+/**
+ * @brief Release only the acquisition identified by the supplied claim.
+ * @chinese 仅释放该标识对应的认领，原代理再次认领后旧标识失效。
+ * @param claimID Original acquisition identifier. / 原认领标识。
+ * @param completion Receives the cleanup result once. / 收到一次清理结果。
+ */
+- (void)releaseClaim:(NSUUID *)claimID completion:(TSDeviceAICompletionBlock)completion;
+
+/**
+ * @brief Report service readiness only for the original acquisition.
+ * @chinese 仅为原认领报告就绪，过期标识不会向设备发送命令。
+ * @param claimID Original acquisition identifier. / 原认领标识。
+ * @param completion Receives the device receipt or ownership error. / 收到设备回执或归属错误。
+ */
+- (void)reportServiceReadyForClaim:(NSUUID *)claimID completion:(nullable TSDeviceAICompletionBlock)completion;
 
 #pragma mark - 设备能力与就绪
 
@@ -284,16 +309,16 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 向设备屏幕写入本次对话的累计提问或回答。
  *
  * @param snapshot
- * EN: Cumulative chat text, its kind and final flag.
- * CN: 累计对话文字、种类及终稿标记。
+ * EN: Cumulative question or answer for its round. A changed final updates the same kind of text.
+ * CN: 本轮的累计提问或回答。同一轮同一类型的终稿如有修订，可再次下发。
  *
  * @param sessionID
  * EN: The interaction ID issued by this bridge.
  * CN: 由此桥分配的原交互 ID。
  *
  * @param completion
- * EN: Receives the result of this operation once on the bridge callback queue.
- * CN: 桥在串行回调队列上交付一次本次调用结果。
+ * EN: Called once on the bridge queue. A duplicate final or a subsequent partial for the same round and kind returns TSDeviceAIErrorSuperseded.
+ * CN: 桥在串行队列回调一次。同轮同类型的重复终稿或终稿之后的非终稿返回 TSDeviceAIErrorSuperseded。
  */
 - (void)sendChatSnapshot:(TSDeviceAITextSnapshot *)snapshot
                sessionID:(NSString *)sessionID

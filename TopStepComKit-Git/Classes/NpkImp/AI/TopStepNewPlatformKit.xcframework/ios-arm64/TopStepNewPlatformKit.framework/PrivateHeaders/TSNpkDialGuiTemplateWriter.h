@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 @class TSDialGuiHeader, TSDialTime, TSNpkDialBuildContext, TSNpkDialDeviceProfile, TSNpkDialStyleResource;
+@class TSNpkDialVideoResult;
 NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Validated GUI template snapshot shared by preview and package writing
@@ -192,6 +193,27 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (nullable NSData *)packageFromPreparedTemplate:(TSNpkDialGuiTemplateSnapshot *)snapshot
     context:(TSNpkDialBuildContext *)context preview:(UIImage *)preview error:(NSError **)error;
+/** @brief Write the prepared background and preview into the original template.
+ * @chinese 将准备好的背景和预览写入原模板副本。
+ * @param snapshot EN: Validated template. CN: 已校验模板。
+ * @param context EN: Owning task. CN: 所属任务。
+ * @param preview EN: Final preview. CN: 成品预览。
+ * @param video EN: Encoded AVI for video drafts. CN: 视频草稿的 AVI 转码结果。
+ * @param error EN: Write error. CN: 写入错误。
+ * @return EN: Completed package bytes. CN: 完整包数据。
+ */
++ (nullable NSData *)packageFromPreparedTemplate:(TSNpkDialGuiTemplateSnapshot *)snapshot
+    context:(TSNpkDialBuildContext *)context preview:(UIImage *)preview
+    video:(nullable TSNpkDialVideoResult *)video error:(NSError **)error;
+/** @brief Validate a rewritten package and its prepared video slot.
+ * @chinese 校验成品包及模板指定的视频槽。
+ * @param data EN: Completed package. CN: 成品包数据。
+ * @param snapshot EN: Source template snapshot. CN: 源模板快照。
+ * @param error EN: Validation error. CN: 校验错误。
+ * @return EN: Validated header. CN: 已校验包头。
+ */
++ (nullable TSDialGuiHeader *)validatedHeaderInPackageData:(NSData *)data
+    templateSnapshot:(TSNpkDialGuiTemplateSnapshot *)snapshot error:(NSError **)error;
 /**
  * @brief Validate the complete TOPSTEP and TBUI structure
  * @chinese 校验完整 TOPSTEP 与 TBUI 结构

@@ -5,7 +5,6 @@
 //  Created by 磐石 on 2026/10/14.
 //
 
-#import <UIKit/UIKit.h>
 #import "TSKitBaseModel.h"
 #import "TSUgreenDefines.h"
 
@@ -54,26 +53,14 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) TSUgreenAlwaysOnPage alwaysOnPages;
 
 /**
- * @brief Lyrics theme
- * @chinese 歌词主题
+ * @brief Player theme
+ * @chinese 播放器主题
  *
  * @discussion
- * [EN]: Default is TSUgreenLyricsThemeCustom.
- * [CN]: 默认 TSUgreenLyricsThemeCustom。
+ * [EN]: Default is TSUgreenPlayerThemeCustom.
+ * [CN]: 默认 TSUgreenPlayerThemeCustom。
  */
-@property (nonatomic, assign) TSUgreenLyricsTheme lyricsTheme;
-
-/**
- * @brief Lyrics color
- * @chinese 歌词颜色
- *
- * @discussion
- * [EN]: Sent to the device as RGBA. Only used when lyricsTheme is TSUgreenLyricsThemeCustom,
- *       but it is always sent and must not be nil. Default is white.
- * [CN]: 以 RGBA 下发。仅在 lyricsTheme 为 TSUgreenLyricsThemeCustom 时生效，
- *       但每次都会下发，不能为 nil。默认白色。
- */
-@property (nonatomic, strong) UIColor *lyricsColor;
+@property (nonatomic, assign) TSUgreenPlayerTheme playerTheme;
 
 @end
 

@@ -1,6 +1,6 @@
 //
 //  TSMusicInterface.h
-//  TopStepNewPlatformKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/12/2.
 //
@@ -476,11 +476,10 @@ typedef void (^TSMediaControlActionBlock)(TSMediaControlAction action, NSInteger
  *
  * @discussion
  * [EN]: Reports phone volume state; it does not change either player's output volume.
- *       NPK supports this independently of music-file capability. Success confirms transmission,
- *       not a device business acknowledgement. Unsupported providers return a Music-domain error.
+ *       Some devices support this even without music-file transfer. Success confirms transmission.
+ *       An unsupported operation returns a Music-domain error.
  * [CN]: 仅同步手机音量状态，不改变手机或设备播放器的输出音量。
- *       NPK 不依赖音乐文件能力位；成功表示发送完成，不代表设备业务确认。
- *       不支持的平台返回 Music 错误域的不支持错误。
+ *       部分设备即使不支持音乐文件传输也能同步音量。成功表示发送完成，不支持时返回 Music 错误域的错误。
  */
 - (void)updatePeripheralMediaVolume:(NSInteger)volume completion:(nullable TSCompletionBlock)completion;
 
@@ -495,11 +494,11 @@ typedef void (^TSMediaControlActionBlock)(TSMediaControlAction action, NSInteger
  * @discussion
  * [EN]: The app executes received requests and reports its actual volume through
  *       updatePeripheralMediaVolume:completion:. Call mute/unmute actions apply to calls only.
- *       NPK accepts registration before connection, independently of music-file capability.
+ *       Devices may accept registration before connecting, independently of music-file transfer.
  *       Pending deliveries are invalidated on replacement, unregistration, clear, or disconnect;
  *       disconnect retains the listener for reconnection. Unsupported providers do not subscribe.
  * [CN]: App 执行收到的请求，并通过 updatePeripheralMediaVolume:completion: 同步实际音量。
- *       通话静音及恢复动作只针对通话。NPK 允许连接前注册，不依赖音乐文件能力位。
+ *       通话静音及恢复动作只针对通话。部分设备允许在连接前注册，监听能力与音乐文件传输相互独立。
  *       替换、注销、clear 或断连时取消尚未交付的事件；断连保留监听以供重连使用。
  *       不支持的平台不订阅此事件。
  */

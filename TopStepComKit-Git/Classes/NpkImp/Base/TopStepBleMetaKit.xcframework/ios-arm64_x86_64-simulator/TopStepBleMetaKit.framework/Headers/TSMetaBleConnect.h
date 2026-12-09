@@ -89,6 +89,20 @@ typedef BOOL (^TSMetaBleConnectionValidator)(void);
       connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
                completion:(nullable TSMetaBleConnectionCompletionBlock)completion;
 
+/**
+ * @brief Connect with a timeout for this request and its active reconnect attempts.
+ * @chinese 为本次物理建连及后续主动重连指定超时时间。
+ * @param peripheral Target peripheral. 目标外设。
+ * @param purpose Bind or login purpose. 绑定或登录目的。
+ * @param connectionTimeout Timeout in seconds, or zero for the platform default. 超时秒数，零表示平台默认值。
+ * @param connectionValidator Optional request owner check. 可选的原请求所有者校验。
+ * @param completion Connection state callback. 连接状态回调。
+ */
++ (void)connectPeripheral:(CBPeripheral *)peripheral
+                  purpose:(TSMetaBleConnectPurpose)purpose
+        connectionTimeout:(NSTimeInterval)connectionTimeout
+      connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+               completion:(nullable TSMetaBleConnectionCompletionBlock)completion;
 
 /**
  * @brief Disconnect from the currently connected peripheral
@@ -177,6 +191,20 @@ typedef BOOL (^TSMetaBleConnectionValidator)(void);
 + (void)beginAuthWithParam:(TSMetaAuthParam *)param
      connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
               completion:(TSMetaCompletionBlock)completion;
+
+/**
+ * @brief Authenticate with a binding confirmation wait scoped to this request.
+ * @chinese 认证时为首次绑定和登录回退绑定指定本次确认时限。
+ * @param param Authentication parameters. 认证参数。
+ * @param pairingConfirmationTimeout Binding response seconds, or zero for the binding preset. 绑定响应秒数，零使用绑定预设。
+ * @param connectionValidator Optional owner check. 可选的请求归属校验。
+ * @param completion Authentication result on the main queue. 主队列返回认证结果。
+ */
++ (void)beginAuthWithParam:(TSMetaAuthParam *)param
+pairingConfirmationTimeout:(NSInteger)pairingConfirmationTimeout
+       connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+                completion:(TSMetaCompletionBlock)completion;
+
 /**
  * @brief Login to BLE device
  * @chinese 登录蓝牙设备
@@ -239,6 +267,51 @@ typedef BOOL (^TSMetaBleConnectionValidator)(void);
 + (void)searchPeripheralWithExistingPeripheral:(CBPeripheral * _Nullable)existingPeripheral
                                     macAddress:(NSString * _Nullable)macAddress
                                     completion:(void(^)(CBPeripheral * _Nullable peripheral, NSError * _Nullable error))completion;
+
+/**
+ * @brief Search for a peripheral while preserving advertisement data and RSSI
+ * @chinese 查找外设并保留广播数据和信号强度
+ *
+ * @param existingPeripheral Existing system peripheral, if available / 已有的系统外设，可为空
+ * @param macAddress Target MAC address / 目标MAC地址
+ * @param userId User ID used for historical lookup / 用于查询历史记录的用户ID
+ * @param completion Discovery result or error / 发现结果或错误
+ */
++ (void)searchScanPeripheralWithExistingPeripheral:(CBPeripheral * _Nullable)existingPeripheral
+                                       macAddress:(NSString * _Nullable)macAddress
+                                           userId:(NSString *)userId
+                                       completion:(void(^)(TSMetaScanPeripheral * _Nullable peripheral,
+                                                          NSError * _Nullable error))completion;
+
+/**
+ * @brief Resolve a device and its advertisement within the original connection attempt
+ * @chinese 在原连接尝试内查找设备并恢复同设备广播
+ * @param seed Selected peripheral, MAC and current advertisement / 已选外设、MAC和当前广播
+ * @param userId User used for historical lookup / 历史查询的用户
+ * @param connectionValidator Original owner predicate, without requiring a physical connection / 原所有者校验，不要求物理连接
+ * @param completion Exactly one result on main; missing metadata does not reject a valid peripheral / 主队列单次结果，缺失广播不拒绝有效外设
+ */
++ (void)searchScanPeripheralWithSeed:(TSMetaScanPeripheral *)seed
+                            userId:(NSString *)userId
+               connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+                        completion:(void (^)(TSMetaScanPeripheral * _Nullable peripheral,
+                                             NSError * _Nullable error))completion;
+
+/**
+ * @brief Resolve the target for binding or login by advertisement MAC or a stored MAC-to-UUID mapping.
+ * @chinese 绑定和登录均按广播 MAC 或已保存的 MAC 与 UUID 映射确认外设，项目号可缺省。
+ * @param seed Selected peripheral, MAC and advertisement / 已选外设、MAC 和广播
+ * @param userId User whose binding record is checked / 用于校验绑定记录的用户
+ * @param purpose Purpose of this connection attempt / 本次连接目的
+ * @param connectionValidator Original connection owner predicate / 原连接归属校验
+ * @param completion Discovery result or error on the main queue / 主队列返回查找结果或错误
+ */
++ (void)searchScanPeripheralWithSeed:(TSMetaScanPeripheral *)seed
+                             userId:(NSString *)userId
+                            purpose:(TSMetaBleConnectPurpose)purpose
+                connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+                         completion:(void (^)(TSMetaScanPeripheral * _Nullable peripheral,
+                                              NSError * _Nullable error))completion;
 
 /**
  * @brief Search only while the original connection attempt still owns discovery

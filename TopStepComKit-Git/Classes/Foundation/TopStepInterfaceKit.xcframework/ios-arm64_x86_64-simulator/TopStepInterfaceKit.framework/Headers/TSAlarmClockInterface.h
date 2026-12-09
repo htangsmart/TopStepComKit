@@ -144,11 +144,8 @@ typedef void(^TSAlarmTypesResultBlock)(NSArray<NSNumber *> * _Nullable types, NS
  * CN: 当前设备上 TSAlarmClockModel.alarmType 生效时返回 YES，否则返回 NO
  *
  * @discussion
- * [EN]: NPK: device ability bit 27. FitCloud: firmware allowScheduleReminder (typed alarms are
- *       stored as watch schedules). Other providers: NO. When NO, alarmType is ignored on write
- *       and read back as 0, and fetchSupportedAlarmTypes: completes with TSERROR_NOTSUPPORT.
- * [CN]: NPK：设备能力位 bit27。FitCloud：固件 allowScheduleReminder（类型闹钟以手表日程存储）。
- *       其他平台：NO。为 NO 时 alarmType 写入被忽略、回读为 0，fetchSupportedAlarmTypes: 回调 TSERROR_NOTSUPPORT。
+ * [EN]: When NO, writing an alarm ignores alarmType, reading returns 0, and fetchSupportedAlarmTypes: reports an unsupported operation.
+ * [CN]: 返回 NO 时，写入闹钟会忽略 alarmType，回读值为 0，fetchSupportedAlarmTypes: 返回不支持错误。
  */
 - (BOOL)isSupportAlarmType;
 
@@ -161,13 +158,10 @@ typedef void(^TSAlarmTypesResultBlock)(NSArray<NSNumber *> * _Nullable types, NS
  * CN: 回调设备支持的 TSAlarmType 取值（升序）或错误。主线程回调，恰好一次。
  *
  * @discussion
- * [EN]: NPK: no query command exists, so bit 27 devices return the full table 0–22.
- *       FitCloud: getSupportedSchedules when the firmware can report it, otherwise the
- *       default set 0–11. Unsupported devices complete with TSERROR_NOTSUPPORT(kTSErrorDomainAlarmName).
- *       Use the result to hide or grey out types in a picker; the SDK does not reject values outside it.
- * [CN]: NPK：协议无查询指令，bit27 设备返回全表 0–22。FitCloud：固件可查询时走 getSupportedSchedules，
- *       否则返回默认集合 0–11。不支持的设备回调 TSERROR_NOTSUPPORT(kTSErrorDomainAlarmName)。
- *       结果用于在选择器中隐藏或置灰类型；SDK 不会拒绝集合之外的取值。
+ * [EN]: Use the returned list to populate the picker. Devices that cannot report individual types may return a default list.
+ *       Unsupported devices return TSERROR_NOTSUPPORT(kTSErrorDomainAlarmName). The SDK does not validate writes against this list.
+ * [CN]: 使用返回的列表展示可选类型。设备无法报告具体类型时可能返回默认列表。
+ *       不支持此功能时返回 TSERROR_NOTSUPPORT(kTSErrorDomainAlarmName)。SDK 不按此列表校验写入值。
  */
 - (void)fetchSupportedAlarmTypes:(TSAlarmTypesResultBlock)completion;
 

@@ -13,6 +13,19 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSConnectedPeripheral (Npk)
 
 /**
+ * @brief Decode stored NPK advertisement data
+ * @chinese 解码NPK持久化广播，兼容原始广播字典
+ * @param storedData
+ * [EN]: Raw or versioned stored advertisement dictionary.
+ * [CN]: 原始广播字典或带版本的存储字典。
+ * @return
+ * [EN]: Advertisement with manufacturer NSData, or nil for invalid storage.
+ * [CN]: 制造商字段恢复为NSData的广播，存储无效时返回nil。
+ */
++ (nullable NSDictionary<NSString *, id> *)npkAdvertisementDataFromStoredData:
+    (nullable NSDictionary<NSString *, id> *)storedData;
+
+/**
  * @brief Create TSConnectedPeripheral instance from TSPeripheral and TSPeripheralConnectParam
  * @chinese 根据TSPeripheral和TSPeripheralConnectParam创建TSConnectedPeripheral实例
  *

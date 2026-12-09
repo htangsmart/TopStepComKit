@@ -1,6 +1,6 @@
 //
 //  TSStressInterface.h
-//  TopStepCRPKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/4/16.
 //
@@ -62,10 +62,8 @@ NS_ASSUME_NONNULL_BEGIN
  *       - error: 数据接收失败时的错误信息，成功时为nil
  *
  * @param endHandler
- * [EN]: For Fit, an SDK-issued stop completes successfully after the device acknowledges it.
- * A device termination event can end an active session before a stop is issued.
- * [CN]: Fit 平台主动发送停止命令后，在收到成功回执时交付成功终态。
- * 手表主动结束通知可以结束尚未发出停止命令的会话。
+ * [EN]: A device may confirm a stop request or end the measurement on its own. The end callback reports the final result.
+ * [CN]: 设备可能确认停止请求，也可能自行结束测量。最终结果通过结束回调交付。
  * [EN]: Block called when measurement ends (normally or abnormally)
  *       - success: Whether the measurement ended normally (YES) or was interrupted (NO)
  *       - error: Error information if measurement ended abnormally, nil if normal end

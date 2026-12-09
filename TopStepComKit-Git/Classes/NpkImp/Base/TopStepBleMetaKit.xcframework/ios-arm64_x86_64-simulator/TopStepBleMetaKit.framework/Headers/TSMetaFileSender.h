@@ -196,13 +196,13 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Start a PB upload with a pre-admitted guard operation
  * @chinese 使用已预留的文件门闩登记启动 PB 上传
- * @param operationIdentifier EN: Guard operation returned by realtime handoff.
- * CN: 实时转换返回的文件门闩登记。
+ * @param operationIdentifier EN: Guard operation returned by realtime handoff, or nil for a regular upload.
+ * CN: 实时转换返回的文件门闩登记，普通上传传 nil。
  */
 - (void)startSendFileWithLocalPath:(NSString *)filePath
                             toPath:(NSString *)toPath
                       prepareToken:(NSInteger)prepareToken
-                  guardOperation:(NSUUID *)operationIdentifier
+                    guardOperation:(nullable NSUUID *)operationIdentifier
                           progress:(TSFileTransferProgressCallback _Nullable)progress
                            success:(TSSendFileSuccessCallback)success
                            failure:(TSSendFileFailureCallback)failure;

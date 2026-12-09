@@ -11,7 +11,7 @@
 // MARK: - 认证参数相关宏定义
 // Auth parameter related macro definitions
 
-/** 用户ID最大长度 */
+/** 用户 ID 的 UTF-8 编码长度上限（字节，含上限）。 */
 #define kAuthUserIdLength 32
 
 // MARK: - 语言配置相关宏定义

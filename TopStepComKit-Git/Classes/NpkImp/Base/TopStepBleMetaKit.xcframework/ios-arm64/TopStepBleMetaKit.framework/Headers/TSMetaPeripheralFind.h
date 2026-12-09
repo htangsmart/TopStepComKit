@@ -71,7 +71,7 @@ typedef void (^TSMetaPeripheralFindPhoneBlock)(void);
  *        has been successfully located by the user.
  * [CN]: 注册一个回调，当用户成功找到外设设备时通知。
  */
-+ (void)registerPeripheralHasBeenFound:(TSMetaPeripheralFindPhoneBlock)peripheralHasBeenFound;
++ (void)registerPeripheralHasBeenFound:(nullable TSMetaPeripheralFindPhoneBlock)peripheralHasBeenFound;
 
 /**
  * @brief Register callback for peripheral finding phone
@@ -86,7 +86,7 @@ typedef void (^TSMetaPeripheralFindPhoneBlock)(void);
  *        starts the process of finding the connected phone.
  * [CN]: 注册一个回调，当外设设备开始查找已连接手机的过程时通知。
  */
-+ (void)registerPeripheralFindPhone:(TSMetaPeripheralFindPhoneBlock)peripheralFindPhoneBlock;
++ (void)registerPeripheralFindPhone:(nullable TSMetaPeripheralFindPhoneBlock)peripheralFindPhoneBlock;
 
 /**
  * @brief Register callback for peripheral stopping phone finding
@@ -101,7 +101,7 @@ typedef void (^TSMetaPeripheralFindPhoneBlock)(void);
  *        stops the process of finding the connected phone.
  * [CN]: 注册一个回调，当外设设备停止查找已连接手机的过程时通知。
  */
-+ (void)registerPeripheralStopFindPhone:(TSMetaPeripheralFindPhoneBlock)peripheralStopFindPhoneBlock;
++ (void)registerPeripheralStopFindPhone:(nullable TSMetaPeripheralFindPhoneBlock)peripheralStopFindPhoneBlock;
 
 /**
  * @brief Notify peripheral that phone has been found

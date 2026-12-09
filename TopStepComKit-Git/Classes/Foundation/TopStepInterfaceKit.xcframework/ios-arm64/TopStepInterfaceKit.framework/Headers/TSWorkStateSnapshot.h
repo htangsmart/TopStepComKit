@@ -23,12 +23,9 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Provider code for compatibility and diagnostics.
  * @chinese 用于兼容和诊断的厂商状态码。
- * @discussion
- * [EN]: Buds uses its documented work-state values.
- * [CN]: Buds 使用其协议定义的工作状态值。
  * @note
- * [EN]: Minus one means unavailable; values are not shared across providers.
- * [CN]: -1 表示不可用，不将该数值协议套用其他 Provider。
+ * [EN]: A value of -1 means unavailable. Interpret other codes in the context of the current device.
+ * [CN]: -1 表示不可用。其他状态码的含义取决于当前设备。
  */
 @property (nonatomic, assign, readonly) NSInteger legacyCode;
 
@@ -39,14 +36,14 @@ NS_ASSUME_NONNULL_BEGIN
  * [EN]: Includes deviceIdentifier, sessionIdentifier, connectionEpoch, revision,
  *       validity, source and observedAt (Unix milliseconds).
  * [CN]: 包含设备、会话、连接代次、版本、有效性、来源和毫秒级观测时间。
- *       Buds 的 recordFileFinalization 为 notObserved、unconfirmed 或 writing；
+ *       录音文件的完成状态可为 notObserved、unconfirmed 或 writing；
  *       lastStopDeviceStatusCode、lastStopErrorDomain、lastStopErrorCode 保留最近写文件回复。
  * @note
  * [EN]: Cached observations are marked cached, never deviceQuery.
  * [CN]: 缓存观测标记为 cached，不冒充 deviceQuery。
  *       notObserved 仅表示本连接未观察到录制，不表示文件已保存；idle 或媒体数量变化
  *       不确认落盘。录制元数据更新保留状态 revision 与 observedAt，不能作为新设备状态确认。
- * [EN]: Buds recordFileFinalization is notObserved, unconfirmed, or writing; last-stop
+ * [EN]: Recording finalization may be notObserved, unconfirmed, or writing. The last-stop
  *       status and error fields retain a writing-file response. notObserved is not a saved-file
  *       guarantee. Idle or media-count changes do not confirm persistence. Metadata-only
  *       deliveries preserve revision and observedAt and are not new device-state evidence.

@@ -17,6 +17,11 @@ typedef NS_ENUM(NSInteger, TSFitDialCoordinateAnchor) {
 
 /** @brief Android 3410b969 scalar rules, independent of device APIs. @chinese 独立于设备接口的 Android 3410b969 数值规则。 */
 @interface TSFitDialRules : NSObject
+/** @brief Parse a caller ID. @chinese 解析调用方表盘编号。
+ * @param customID EN: Decimal ID. CN: 十进制编号。
+ * @return EN: Valid 24-bit ID or nil. CN: 有效 24 位编号，否则为 nil。
+ */
++ (nullable NSNumber *)parsedCustomID:(nullable NSString *)customID;
 /**
  * @brief Resolve a custom signed decimal ID, falling back to the platform/LCD default.
  * @chinese 解析自定义十进制编号，无效时采用平台及 LCD 默认编号。
