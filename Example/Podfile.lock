@@ -79,7 +79,6 @@ PODS:
 DEPENDENCIES:
   - TopStepComKit-Git/BudsAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
   - TopStepComKit-Git/ComKit (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
-  - TopStepComKit-Git/MagicHelper (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
   - TopStepComKit-Git/ToolsAll (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
 
 SPEC REPOS:
@@ -122,6 +121,6 @@ SPEC CHECKSUMS:
   YYWebImage: 5f7f36aee2ae293f016d418c7d6ba05c4863e928
   zipzap: 940162d9c9c60472c2eab341385e4214da0fdf1c
 
-PODFILE CHECKSUM: 76d8e4784b21ed1118514b0f5f961397b1cfd106
+PODFILE CHECKSUM: 0ab46b8f4e3f23ffd02a1eb8671faa45f1149c52
 
 COCOAPODS: 1.16.2

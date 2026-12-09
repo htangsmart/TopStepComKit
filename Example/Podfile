@@ -15,7 +15,7 @@ use_frameworks!
 
  pod 'TopStepComKit-Git', :git => 'https://github.com/htangsmart/TopStepComKit.git',
      :tag => '1.0.0-27',
-     :subspecs => %w[ComKit ToolsAll BudsAIImp MagicHelper]
+     :subspecs => %w[ComKit ToolsAll BudsAIImp]
 
 target 'TopStepComKit-Git_Example' do
   target 'TopStepComKit-Git_Tests' do
