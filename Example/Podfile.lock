@@ -37,21 +37,29 @@ PODS:
     - WCDB.swift (= 2.1.16)
     - YYWebImage
     - zipzap
-  - TopStepComKit-Git/BudsCoreImp (1.0.0-27):
+  - TopStepComKit-Git/BudsAIImp (1.0.0-27):
+    - TopStepComKit-Git/AIImp
+    - TopStepComKit-Git/BudsDeviceAIImp
+  - TopStepComKit-Git/BudsDeviceAIImp (1.0.0-27):
     - GCDWebServer
     - libogg (= 1.3.5)
     - libopus (= 1.1)
     - TopStepComKit-Git/AIBudsCore
     - TopStepComKit-Git/Interface
     - TopStepComKit-Git/ToolsCore
-  - TopStepComKit-Git/BudsImp (1.0.0-27):
-    - TopStepComKit-Git/BudsCoreImp
   - TopStepComKit-Git/ComKit (1.0.0-27):
     - TopStepComKit-Git/Interface
     - TopStepComKit-Git/ToolsCore
   - TopStepComKit-Git/FFmpeg (1.0.0-27)
   - TopStepComKit-Git/Interface (1.0.0-27)
+  - TopStepComKit-Git/MagicHelper (1.0.0-27):
+    - SocketRocket (~> 0.7.1)
   - TopStepComKit-Git/PAR (1.0.0-27)
+  - TopStepComKit-Git/ToolsAll (1.0.0-27):
+    - TopStepComKit-Git/FFmpeg
+    - TopStepComKit-Git/MagicHelper
+    - TopStepComKit-Git/PAR
+    - TopStepComKit-Git/ToolsCore
   - TopStepComKit-Git/ToolsCore (1.0.0-27):
     - SSZipArchive
     - TopStepComKit-Git/FFmpeg
@@ -69,9 +77,10 @@ PODS:
   - zipzap (8.1.1)
 
 DEPENDENCIES:
-  - TopStepComKit-Git/AIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
-  - TopStepComKit-Git/BudsImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
+  - TopStepComKit-Git/BudsAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
   - TopStepComKit-Git/ComKit (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
+  - TopStepComKit-Git/MagicHelper (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
+  - TopStepComKit-Git/ToolsAll (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-27`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
@@ -113,6 +122,6 @@ SPEC CHECKSUMS:
   YYWebImage: 5f7f36aee2ae293f016d418c7d6ba05c4863e928
   zipzap: 940162d9c9c60472c2eab341385e4214da0fdf1c
 
-PODFILE CHECKSUM: b921775ee5e9bcf806c1a3be866f8b3e71277172
+PODFILE CHECKSUM: 76d8e4784b21ed1118514b0f5f961397b1cfd106
 
 COCOAPODS: 1.16.2
