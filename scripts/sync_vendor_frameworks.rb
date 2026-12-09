@@ -15,7 +15,7 @@ PRODUCTS = %w[TopStepFitKit/AI TopStepFitKit/WhatsApp TopStepNewPlatformKit/AI
               TopStepBudsKit/AI TopStepToolKit/All TopStepAIKit/Providers/AIBudsLegacyMicrosoftSpeech].freeze
 GROUPS = %w[FitImp NpkImp Foundation AIImp BudsImp].freeze
 SUBSPECS = %w[FitCoreImp FitAIImp FitWhatsApp NpkCoreImp NpkAIImp NpkImp AIImp
-              BudsImp BudsAIImp AIBudsCore ToolsCore ToolsAll].freeze
+              BudsImp BudsAIImp AIBudsCore ToolsCore ToolsAll FFmpeg PAR MagicHelper].freeze
 SDK_OUTPUTS = %w[Foundation/TopStepToolKit Foundation/TopStepInterfaceKit AIImp/TopStepAIKit
                  NpkImp/Base/TopStepBleMetaKit FitImp/Core/TopStepFitKit FitImp/AI/TopStepFitKit
                  NpkImp/Core/TopStepNewPlatformKit NpkImp/AI/TopStepNewPlatformKit
@@ -82,8 +82,7 @@ def vendor_layout
       src = File.join(src, 'ios-arm64', "#{name}.framework")
       target = "AIImp/#{name}.framework"
       headers = true
-    elsif ["#{PROVIDER}Dependencies/Security/openssl.framework", "#{PROVIDER}Dependencies/Security/MZEncryptSDK.framework",
-           "#{TOOLS}MagicHelper/Runtime/Headers/onnxruntime_objc.framework"].include?(path)
+    elsif ["#{PROVIDER}Dependencies/Security/openssl.framework", "#{PROVIDER}Dependencies/Security/MZEncryptSDK.framework"].include?(path)
       target = "AIImp/#{name}.framework"
       headers = true
     elsif %w[iOSLogBrowserSDK XLFacility].any? { |lib| path == "#{PROVIDER}Dependencies/Log/#{lib}.xcframework" }
@@ -91,9 +90,10 @@ def vendor_layout
       next
     elsif path.start_with?(PROVIDER) && (path.end_with?('.bundle') || path.match?(%r{/Dependencies/(Audio|AI)/}))
       target = 'AIImp/Providers/AIBuds/' + path.delete_prefix(PROVIDER)
-    elsif ["#{TOOLS}MagicHelper/Runtime/MagicHelper.xcframework",
-           "#{TOOLS}MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework"].include?(path)
-      target = "AIImp/Providers/AIBuds/Dependencies/AI/#{File.basename(path)}"
+    elsif ["#{TOOLS}MagicHelper/Runtime/MagicHelper.xcframework", "#{TOOLS}MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework",
+           "#{TOOLS}MagicHelper/Runtime/Headers/onnxruntime_objc.framework"].include?(path)
+      target = "Foundation/MagicHelper/#{File.basename(path)}"
+      headers = path.end_with?('/onnxruntime_objc.framework')
     else
       raise "新增源码依赖缺少发布路径 #{path}"
     end
@@ -122,7 +122,8 @@ def check_podspec(entries)
       declared.merge(paths)
     end
   end
-  unmapped = declared - SDK_OUTPUTS - entries.keys
+  # 已发布的 FitWhatsApp 可含 TdJson，此制品不属于当前源码同步范围。
+  unmapped = declared - SDK_OUTPUTS - entries.keys - ['FitImp/Base/WhatsApp/TdJson.xcframework']
   undeclared = entries.keys.to_set - declared
   raise "发布产物缺少源码映射 #{unmapped.to_a.join(', ')}" unless unmapped.empty?
   raise "源码依赖未在发布 podspec 声明 #{undeclared.to_a.join(', ')}" unless undeclared.empty?
@@ -139,6 +140,10 @@ def validate_source(asset)
   if asset.headers_only
     raise "缺少头文件 #{src}" if Dir.glob(File.join(src, 'Headers', '**', '*.h')).empty?
   elsif src.end_with?('.xcframework')
+    if File.basename(src) == 'MagicHelper.xcframework'
+      model = File.join(src, 'ios-arm64/MagicHelper.framework/MGBundle.bundle/silero_vad.onnx')
+      raise "缺少内置 VAD 模型 #{model}" unless File.file?(model) && File.size?(model)
+    end
     libs = read_info(src).fetch('AvailableLibraries')
     raise "XCFramework 缺少切片 #{src}" if libs.empty?
     libs.each do |lib|

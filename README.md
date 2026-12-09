@@ -40,14 +40,14 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-beta24',
+      :tag => '1.0.0-26',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```
 
 `ComKit` 自动引入接口和工具。Fit 手表需要 AI 功能时，将 `FitCoreImp` 换为 `FitAIImp`。NPK 手表按需选择 `NpkCoreImp` 或 `NpkAIImp`。
 
-需要 Fit 手表的 WhatsApp 功能时，在所选 Fit 变体旁加上 `FitWhatsApp`，例如 `:subspecs => %w[ComKit FitCoreImp FitWhatsApp]`。该子模块同时引入 `FitCloudWhatsApp` 和 `Whatsappcore`。
+需要 Fit 手表的 WhatsApp 功能时，在所选 Fit 变体旁加上 `FitWhatsApp`，例如 `:subspecs => %w[ComKit FitCoreImp FitWhatsApp]`。该子模块引入 `FitCloudWhatsApp`、`Whatsappcore` 和 `TdJson`。
 
 `FitCoreImp` 和 `FitAIImp` 都包含 `TopStepFitKit.framework`，不能同时安装；
 `NpkCoreImp` 和 `NpkAIImp` 同理，都包含 `TopStepNewPlatformKit.framework`，不能同时安装。
@@ -55,9 +55,11 @@ end
 和 `FwImp`，其中 `AIImp` 由 `FitAIImp` / `NpkAIImp` 自动引入。
 旧的 `NpkImp` 仍可用，但只是 `NpkCoreImp` 的兼容别名（已弃用），需要 NPK AI 能力请显式改用 `NpkAIImp`。
 
-集成 Buds 耳机时，使用动态 framework，并在两个设备模块中选择一个。两者都提供蓝牙连接、降噪和 EQ。`BudsAIImp` 会自动安装 `AIImp`，并向 TopStepAIKit 注册耳机设备桥。`BudsImp` 支持真机与模拟器。`BudsAIImp` 随附的 MagicHelper 仅支持 arm64 真机。两个耳机模块均按需安装。
+集成 Buds 耳机时，使用动态 framework，并在两个设备模块中选择一个。两者都提供蓝牙连接、降噪和 EQ。`BudsAIImp` 会自动安装 `AIImp`，并向 TopStepAIKit 注册耳机设备桥。`BudsImp` 支持真机与模拟器。
 
-仅集成耳机时，上例的 `:subspecs` 填 `%w[ComKit BudsImp]`。需要耳机 AI 桥接时，填 `%w[ComKit BudsAIImp]`。
+仅集成耳机时，上例的 `:subspecs` 填 `%w[ComKit BudsImp]`。使用 SDK 提供的耳机 AI 运行库时，填 `%w[ComKit BudsAIImp MagicHelper]`。
+
+`AIImp` 及依赖它的设备变体需要兼容的 MagicHelper 和微软语音动态库。选择 `MagicHelper` 子模块即可安装 SDK 配套的运行库、ONNX 声明和内置 VAD 模型。该 MagicHelper 支持 arm64 真机。`ToolsAll` 和默认安装已包含此子模块。宿主自行提供兼容运行库时，按需选择设备 AI 变体或 `AIImp`，工具入口使用 `ToolsCore`。
 
 本仓库的 Example 通过 `:path => '..'` 加载同一份二进制 SDK。Fit 模块已随 SDK 提供 FitCloud、RTK 框架和配套资源，`iOSDFULibrary`、`zipzap` 等依赖由 CocoaPods 自动安装。从旧版升级时，请移除之前为 SDK 单独添加的四个 FitCloud Pod 声明，以免重复链接。
 
@@ -170,13 +172,16 @@ if ([hrInterface isFuncSupported]) {
 
 | 模块 | 组件 | 说明 |
 |------|------|------|
-| Interface / ToolsCore | TopStepInterfaceKit.xcframework<br>TopStepToolKit.xcframework | 接口定义与基础工具，ToolsAll 是 ToolsCore 的兼容别名 |
+| Interface / ToolsCore | TopStepInterfaceKit.xcframework<br>TopStepToolKit.xcframework | 接口定义与基础工具，ToolsCore 自动引入 FFmpeg 和 PAR |
+| FFmpeg | 7 个 TS 前缀的 FFmpeg XCFramework | 可单独安装 `TopStepComKit-Git/FFmpeg` |
+| PAR | TSParTool.xcframework | 可单独安装 `TopStepComKit-Git/PAR` |
+| ToolsAll | ToolsCore、MagicHelper | 完整工具入口 |
 | ComKit | TopStepComKit.xcframework | 设备通信核心，自动引入 Interface 和 ToolsCore |
 | FitCoreImp | Core 版 TopStepFitKit.xcframework | 纯 Fit 实现 |
 | FitAIImp | AI 版 TopStepFitKit.xcframework | 完整 Fit AI 实现，依赖 AIImp |
 | BudsImp | Core 版 TopStepBudsKit.xcframework | 耳机设备能力，与 BudsAIImp 二选一 |
 | BudsAIImp | AI 版 TopStepBudsKit.xcframework | 耳机设备能力与 TopStepAIKit 设备桥，依赖 AIImp |
-| AIImp | TopStepAIKit.xcframework<br>AIBuds SDK | AI 运行时、Provider 与资源 |
+| AIImp | TopStepAIKit.xcframework<br>AIBuds SDK | AI 运行时、Provider 与资源，包含 TSLAME 音频库 |
 | NpkCoreImp | Core 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | 纯 NPK 实现 |
 | NpkAIImp | AI 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | NPK + AI DeviceBridge，依赖 AIImp |
 | NpkImp | （别名） | 已弃用，等价于 NpkCoreImp |

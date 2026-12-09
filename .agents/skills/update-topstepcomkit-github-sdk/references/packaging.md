@@ -14,6 +14,8 @@
 
 ### 已有归档与局部更新
 
+MagicHelper 由 `ReleasePackages/Foundation/MagicHelper` 迁移，VAD 模型内置于动态库。AIImp 归档保留 AIBudsMagicHelper 适配层。迁移前若发现旧 AIImp 归档含 MagicHelper、微软语音库或 ONNX 声明框架，使用当前 AIKit 打包脚本重新归档。
+
 - 全套产物已经就绪并属于同一批时，使用 `(cd ../TopStepComKit && bash build_all_xcframeworks.sh --migrate-only)`。先按总脚本实际迁移项核对输入；部分目录迁移成功后会被移走。失败重试前逐项检查源、目标及已完成项，避免用上次残留产物补齐。
 - 对于单独的 Fit、Npk 或 Tools，从 `../TopStepComKit` 使用对应的 `build_fitkit_xcframework.sh`、`build_npkkit_xcframework.sh`、`build_toolkit_xcframework.sh`。已有配套快照时直接安装。下例中的 `FitImp` 可按请求换为 `NpkImp` 或 `Foundation`：
 

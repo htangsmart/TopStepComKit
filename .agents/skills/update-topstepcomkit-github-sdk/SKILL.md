@@ -19,8 +19,9 @@ description: 盘点 TopStepComKit-github 的 Classes，追溯 framework 来源�
 | --- | --- |
 | FitImp/Base | FitCloud、RTK 和资源包取自 `TopStepFitKit/Vendor`，WhatsApp 插件取自其 `WhatsApp/` 子目录。LogMate 取自 ToolKit 的 `LogMate/`。 |
 | BudsImp/Base | ABMate 和 AIBudsJieliOTA 取自 `TopStepBudsKit/Vendor`，JL 系列取自 ToolKit 的 `JieLi/`。 |
-| AIImp | 按 `build_aikit_xcframework.sh` 取 `TopStepAIKit/SDK/Providers/AIBuds` 与 ToolKit 的 `LAME/`、`MagicHelper/`。脚本通过 `stage_headers` 处理的库仅交付 Headers 和存在的 Modules。正式迁移使用整组 AIImp。 |
-| Foundation | AIBuds 共享动态库取自 ToolKit 的 `AIBuds/Runtime/`，TS 前缀的 FFmpeg 库和 TSParTool 分别取自 `FFmpeg/`、`PAR/`。 |
+| AIImp | 按 `build_aikit_xcframework.sh` 取 `TopStepAIKit/SDK/Providers/AIBuds` 与 ToolKit 的 `LAME/`。AIBudsMagicHelper 适配层随 AIKit，`stage_headers` 处理的库仅交付 Headers 和存在的 Modules。正式迁移使用整组 AIImp。 |
+| Foundation | AIBuds 共享动态库取自 ToolKit 的 `AIBuds/Runtime/`。发布子模块 `FFmpeg` 和 `PAR` 分别取 ToolKit 的 `FFmpeg/` 中的 7 个 TS 库和 `PAR/TSParTool.xcframework`，`ToolsCore` 依赖这两个子模块。 |
+| Foundation/MagicHelper | 独立子模块 `TopStepComKit-Git/MagicHelper` 从 ToolKit 的 `MagicHelper/` 获取动态运行库、配套微软语音库和 ONNX 头文件。核对运行库内置的 `MGBundle.bundle/silero_vad.onnx`。ToolsAll 自动引入，单选 AIImp 的宿主可自行提供兼容运行库。 |
 | NpkImp/Base | h264encoder.framework 和 libTscCompressor.a 取自 `TopStepNewPlatformKit/SDK/Frameworks`。TopStepBleMetaKit 使用独立构建归档。 |
 
 ## 盘点与同步
@@ -35,7 +36,7 @@ ruby "$update" --check
 - 核对内容或更新依赖时，再运行 `--check`。退出码 `0` 为所选第三方交付项一致，`1` 为有差异，`2` 为检查失败。已授权更新且有差异时，保留预检表，核对目标的本地改动，执行 `ruby "$update" --apply`，再用相同范围执行 `--check`。有映射或校验错误时先核实来源。
 
 - 指定模块或单个库时，每步均传入相同的 `--only`。只同步 FitImp 目录用 `--only FitImp`。核对完整 Fit 交付的本地第三方依赖时，Core 和 AI 均加 `--only Foundation/PAR --only Foundation/FFmpeg`，AI 另加 `--only AIImp --only Foundation/AIBudsCore`。用户指定 FitCloudKit 版本时在检查和应用命令中加 `--expect-fit <版本>`。
-- Npk 目录用 `--only NpkImp`，完整 AIBuds 交付用 `--only AIImp --only BudsImp --only Foundation/AIBudsCore`。只更新工具媒体库用 `--only Foundation/FFmpeg --only Foundation/PAR`。
+- Npk 目录用 `--only NpkImp`。完整交付 AIBuds 及 SDK 提供的 MagicHelper 时用 `--only AIImp --only BudsImp --only Foundation/AIBudsCore --only Foundation/MagicHelper`。宿主自供运行库时省略最后一项。只更新 MagicHelper 用 `--only Foundation/MagicHelper`，只更新工具媒体库用 `--only Foundation/FFmpeg --only Foundation/PAR`。
 - 同步范围包含有效声明中的 framework、XCFramework、资源包及静态库。FitWhatsApp 按当前产品配置同步。
 - 若变更的代码已静态编入自研库，核对包含该代码的归档是否来自同批输入。例如升级 FitCloudKit 后，完整交付需要 Core 和 AI 两个 `TopStepFitKit` 变体。仅要求更新第三方文件时注明待补的自研归档；用户已要求完整更新时继续完成该范围的打包与迁移。
 

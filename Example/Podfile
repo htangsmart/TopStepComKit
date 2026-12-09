@@ -7,17 +7,16 @@ use_frameworks!
 
 target 'TopStepComKit-Git_Example' do
 
-#  # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译 framework。
-#  pod 'TopStepComKit-Git', :path => '..',
-#      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
+  # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译 framework。
+  pod 'TopStepComKit-Git', :path => '..',
+      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
 
-      
-  pod 'TopStepComKit-Git',
-      :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-25',
-      :subspecs => ['nterface', 'ToolsAll', 'ComKit', 'AIImp', 'FitAIImp' ,'NpkAIImp' ,'BudsAIImp']
+  # 从已发布的 Git tag 安装时使用以下配置。
+  # pod 'TopStepComKit-Git',
+  #     :git => 'https://github.com/htangsmart/TopStepComKit.git',
+  #     :tag => '1.0.0-26',
+  #     :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
 
-    
   target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths
   end

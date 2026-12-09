@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-25'
+    s.version          = '1.0.0-26'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -68,24 +68,46 @@ Pod::Spec.new do |s|
         'TopStepComKit-Git/Classes/Foundation/TopStepInterfaceKit.xcframework'
     end
     
-    # 当前 ToolKit 二进制已合入 Core、DialFormat、DialVideo，强依赖 PAR 与 FFmpeg。
-    # 源码 subspec 的可选边界不适用于这一完整二进制，所有入口都必须携带其运行时依赖。
-    tool_frameworks = [
-        'TopStepComKit-Git/Classes/Foundation/TopStepToolKit.xcframework',
-        'TopStepComKit-Git/Classes/Foundation/PAR/TSParTool.xcframework',
-        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TS*.xcframework'
-    ]
-
-    # ToolsCore subspec - the complete ToolKit binary and its runtime dependencies.
+    # ToolKit 二进制包含 DialFormat 和 DialVideo，需要 PAR 和 FFmpeg。
     s.subspec 'ToolsCore' do |tools|
-        tools.vendored_frameworks = tool_frameworks
-        tools.preserve_paths = tool_frameworks
+        tools.vendored_frameworks = 'TopStepComKit-Git/Classes/Foundation/TopStepToolKit.xcframework'
+        tools.preserve_paths = 'TopStepComKit-Git/Classes/Foundation/TopStepToolKit.xcframework'
         tools.dependency 'SSZipArchive'
+        tools.dependency 'TopStepComKit-Git/FFmpeg'
+        tools.dependency 'TopStepComKit-Git/PAR'
+    end
+
+    s.subspec 'FFmpeg' do |ffmpeg|
+        ffmpeg.vendored_frameworks = [
+            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavcodec.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavdevice.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavfilter.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavformat.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavutil.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswresample.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswscale.xcframework'
+        ]
+    end
+
+    s.subspec 'PAR' do |par|
+        par.vendored_frameworks = 'TopStepComKit-Git/Classes/Foundation/PAR/TSParTool.xcframework'
     end
     
-    # ToolsAll subspec - compatibility alias for the complete binary toolkit.
+    # 完整工具入口，包含可选的 MagicHelper 运行库。
     s.subspec 'ToolsAll' do |tools|
         tools.dependency 'TopStepComKit-Git/ToolsCore'
+        tools.dependency 'TopStepComKit-Git/FFmpeg'
+        tools.dependency 'TopStepComKit-Git/PAR'
+        tools.dependency 'TopStepComKit-Git/MagicHelper'
+    end
+
+    s.subspec 'MagicHelper' do |magic|
+        magic.vendored_frameworks = [
+            'TopStepComKit-Git/Classes/Foundation/MagicHelper/MagicHelper.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework'
+        ]
+        magic.preserve_paths = 'TopStepComKit-Git/Classes/Foundation/MagicHelper/onnxruntime_objc.framework'
+        magic.dependency 'SocketRocket', '~> 0.7.1'
     end
     
     # ComKit subspec - contains the main interface
@@ -98,7 +120,7 @@ Pod::Spec.new do |s|
     
     # FitImp/Base 共用本地二进制。
     # FitCloud 系列与 RTK 系列全部以 xcframework 交付，不再通过 CocoaPods 引入同名 Pod。
-    # FitCloudWFKit 通过 ToolsAll 复用提供同一 ParTool 类的 TSParTool。
+    # FitCloudWFKit 通过 ToolsCore 复用提供同一 ParTool 类的 TSParTool。
     fit_base_frameworks = [
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudDFUKit.xcframework',
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudGPSAccelerate.xcframework',
@@ -136,7 +158,7 @@ Pod::Spec.new do |s|
         fitcore.frameworks = ['UIKit', 'Foundation', 'CoreBluetooth', 'CoreGraphics','Accelerate']
 
         fitcore.dependency 'TopStepComKit-Git/Interface'
-        fitcore.dependency 'TopStepComKit-Git/ToolsAll'
+        fitcore.dependency 'TopStepComKit-Git/ToolsCore'
         # 原先由 FitCloudDFUKit / FitCloudNWFKit 这两个 Pod 间接带入，
         # 改为本地 xcframework 后必须显式声明。
         fitcore.dependency 'iOSDFULibrary', '~> 4.13.0'
@@ -160,7 +182,7 @@ Pod::Spec.new do |s|
         fitai.frameworks = ['UIKit', 'Foundation', 'CoreBluetooth', 'CoreGraphics','Accelerate']
 
         fitai.dependency 'TopStepComKit-Git/Interface'
-        fitai.dependency 'TopStepComKit-Git/ToolsAll'
+        fitai.dependency 'TopStepComKit-Git/ToolsCore'
         fitai.dependency 'TopStepComKit-Git/AIImp'
         fitai.dependency 'iOSDFULibrary', '~> 4.13.0'
         fitai.dependency 'zipzap', '~> 8.1.1'
@@ -179,7 +201,11 @@ Pod::Spec.new do |s|
     
     # 耳机设备和 AI 服务共用一份 AIBuds 动态运行库。
     s.subspec 'AIBudsCore' do |core|
-        core.vendored_frameworks = 'TopStepComKit-Git/Classes/Foundation/AIBudsCore/*.xcframework'
+        core.vendored_frameworks = [
+            'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBuds.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBudsFoundation.xcframework',
+            'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBudsLog.xcframework'
+        ]
         core.dependency 'zipzap'
     end
 
@@ -206,8 +232,9 @@ Pod::Spec.new do |s|
         ai.ios.deployment_target = '15.0'
         ai.vendored_frameworks = [
         'TopStepComKit-Git/Classes/AIImp/TopStepAIKit.xcframework',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/*.{framework,xcframework}',
-        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/*.{framework,xcframework}'
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/ten_vad.framework',
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/TSLAME.xcframework',
+        'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/StarburstSdk.framework'
         ]
         ai.preserve_paths = 'TopStepComKit-Git/Classes/AIImp/*.framework'
         
@@ -226,6 +253,7 @@ Pod::Spec.new do |s|
         ai.dependency 'TopStepComKit-Git/Interface'
         ai.dependency 'TopStepComKit-Git/ToolsCore'
         ai.dependency 'TopStepComKit-Git/AIBudsCore'
+        ai.dependency 'zipzap'
         ai.dependency 'SocketRocket'
         ai.dependency 'AFNetworking', '~> 4.0'
         ai.dependency 'WCDB.swift', '2.1.16'
