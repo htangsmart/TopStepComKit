@@ -91,6 +91,18 @@ typedef void(^TSRequestSessionInvalidationBlock)(NSError * _Nonnull error);
                   completion:(void (^_Nonnull)(NSUUID *_Nullable lease, NSError *_Nullable error))completion;
 
 /**
+ * @brief Admit a watch-initiated question during a PB dial transfer.
+ * @chinese 允许手表发起的问答与正在传输的 PB 表盘共享调度器。
+ * @param ownerIdentifier Original session owner / 原会话所有者。
+ * @param context Physical connection and validation / 物理连接及校验条件。
+ * @param allowDialOverlap Whether the session may share the active PB dial transfer / 是否允许会话与当前 PB 表盘传输并行。
+ * @param completion Admission result / 准入结果。
+ */
+- (void)beginRealtimeForOwner:(NSString *_Nonnull)ownerIdentifier context:(TSBleWriteContext *_Nonnull)context
+             allowDialOverlap:(BOOL)allowDialOverlap
+                   completion:(void (^_Nonnull)(NSUUID *_Nullable lease, NSError *_Nullable error))completion;
+
+/**
  * @brief Atomically hand the current realtime owner to a PB or TP file operation
  * @chinese 将当前实时所有者原子交给 PB 或 TP 文件事务
  * @param ownerIdentifier EN: Original realtime owner. CN: 原实时所有者。

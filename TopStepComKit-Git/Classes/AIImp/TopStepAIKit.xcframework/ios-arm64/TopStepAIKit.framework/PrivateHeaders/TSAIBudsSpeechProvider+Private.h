@@ -8,6 +8,7 @@
 #import "TSAIBudsSpeechProvider.h"
 #import "TSAIFileTranscriptAccumulator+Internal.h"
 #import "TSAIFileSpeakerAccumulator+Internal.h"
+#import "TSAIStarBurstFileASRSession+Internal.h"
 
 @class TSAIBudsSessionStore;
 @class TSAIBudsManager;
@@ -66,6 +67,8 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 /** @brief Whether current file ASR is logically cancelled
  * @chinese 当前文件 ASR 是否已请求逻辑取消 */
 @property (nonatomic, assign) BOOL currentASRFileCancellationRequested;
+/** 星芒离线文件转写任务；走既有流式路径时为 nil。 */
+@property (nonatomic, strong, nullable) id<TSAIStarBurstFileASRTask> currentASRFileOfflineTask;
 
 /** @brief Current device-microphone ASR task identifier
  * @chinese 当前设备麦克风 ASR 任务标识 */

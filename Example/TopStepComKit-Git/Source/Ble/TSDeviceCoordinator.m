@@ -771,11 +771,12 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     options.logConfig = logConfig;
     // Demo 源码也供使用旧版二进制 SDK 的工程使用。
     TSFileTransferBatteryConfig *battery = options.fileTransferBatteryConfig;
-    [battery addBatteryLimitForPurpose:TSFileTransferPurposeFirmwareUpgrade minimumPercent:30];
-    [battery addBatteryLimitForPurpose:TSFileTransferPurposeDialInstall minimumPercent:20];
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeFirmwareUpgrade minimumPercent:5];
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeDialInstall minimumPercent:5];
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeAIDialPreview sdkType:eTSSDKTypeTPB minimumPercent:5];
     // 最低值包含边界；严格 >15% 和 >20% 分别填写 16 和 21。
-    [battery addBatteryLimitForPurpose:TSFileTransferPurposeMusicUpload sdkType:eTSSDKTypeFIT minimumPercent:16];
-    [battery addBatteryLimitForPurpose:TSFileTransferPurposeMusicUpload sdkType:eTSSDKTypeTPB minimumPercent:21];
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeMusicUpload sdkType:eTSSDKTypeFIT minimumPercent:5];
+    [battery addBatteryLimitForPurpose:TSFileTransferPurposeMusicUpload sdkType:eTSSDKTypeTPB minimumPercent:5];
     return options;
 }
 

@@ -240,6 +240,7 @@
 		D1A120261014000000000006 /* TSDialSlotSelectionView.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261014000000000005 /* TSDialSlotSelectionView.m */; };
 		D1A120261022000000000003 /* TSDialTemplateSelectionView.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261022000000000002 /* TSDialTemplateSelectionView.m */; };
 		D1A120261022000000000005 /* TSDialEditorTemplateTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261022000000000004 /* TSDialEditorTemplateTests.m */; };
+		D338A9FA26DE4F14B3346961 /* TSCardDeleteConfirmationVC.m in Sources */ = {isa = PBXBuildFile; fileRef = BCE7A8771D114E68B033C336 /* TSCardDeleteConfirmationVC.m */; };
 		D4CA1B134483CE0787C5C3A2 /* TSCardPageVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 61465EC2F9386BECF5F52770 /* TSCardPageVC.m */; };
 		D6331D39DA38B488C6EBFDB1 /* TSAIKitRootSectionHeaderView.m in Sources */ = {isa = PBXBuildFile; fileRef = 18D07E67E6AE4C7A5C8BF45C /* TSAIKitRootSectionHeaderView.m */; };
 		D70A572BDB420F78467E43BE /* TSAIStreamTextView.m in Sources */ = {isa = PBXBuildFile; fileRef = 79EA07FC5C8B80D0661E58A7 /* TSAIStreamTextView.m */; };
@@ -254,7 +255,6 @@
 		EC4105360C1C41C7D00E1357 /* TSAIAudioPlayer.m in Sources */ = {isa = PBXBuildFile; fileRef = 53D25181101715F221C3403F /* TSAIAudioPlayer.m */; };
 		F0654749004449EC27BF95F3 /* TSAISummaryVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 89466A1A2AA0170806BBF793 /* TSAISummaryVC.m */; };
 		F66AB07566D4B0840D25B5B3 /* TSAIInterpreterVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D548C56A10859E3032FF1EA0 /* TSAIInterpreterVC.m */; };
-		D338A9FA26DE4F14B3346961 /* TSCardDeleteConfirmationVC.m in Sources */ = {isa = PBXBuildFile; fileRef = BCE7A8771D114E68B033C336 /* TSCardDeleteConfirmationVC.m */; };
 		F8D6A5B81C01C069A13636F7 /* TSCardTypePickerVC.m in Sources */ = {isa = PBXBuildFile; fileRef = EE3A8DC6438DB85BC1B99371 /* TSCardTypePickerVC.m */; };
 		FB38F688909B14167A516FC4 /* TSMyMapsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 418CEB41A20E73C830F250BD /* TSMyMapsVC.m */; };
 		FB8F5E4F4A6CC109F615F9FB /* TSCardScenarioPreview.html in Resources */ = {isa = PBXBuildFile; fileRef = C4940F5CC8C3169E8E17F1E2 /* TSCardScenarioPreview.html */; };
@@ -297,7 +297,6 @@
 		385274C952B875499CD77102 /* TSOfflineMapCell.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSOfflineMapCell.m; sourceTree = "<group>"; };
 		3E75BB6D9B224A34F3583A02 /* TSAIKitRootHeroView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootHeroView.h; sourceTree = "<group>"; };
 		3E8037197A6168887B4F69B4 /* UIViewController+TSToast.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "UIViewController+TSToast.m"; sourceTree = "<group>"; };
-		FB6D26AD54264A0BA9EA7EAC /* TSCardDeleteConfirmationVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardDeleteConfirmationVC.h; sourceTree = "<group>"; };
 		3E876638656AC8911EA62690 /* TSCardTypePickerVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardTypePickerVC.h; sourceTree = "<group>"; };
 		418CEB41A20E73C830F250BD /* TSMyMapsVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSMyMapsVC.m; sourceTree = "<group>"; };
 		44CE3DF73C34718354CF9400 /* TSAIKitRootVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootVC.h; sourceTree = "<group>"; };
@@ -652,6 +651,7 @@
 		B7FF3BEC1FD9B9B8AED07D05 /* TSAIKitRootCapabilityCell.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootCapabilityCell.h; sourceTree = "<group>"; };
 		B9E5986A12D8D41738FBFD3C /* TSCardCatalog.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardCatalog.m; sourceTree = "<group>"; };
 		BAFAB1775CFD7D297892C5B0 /* TSAIKitRootCapability.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootCapability.h; sourceTree = "<group>"; };
+		BCE7A8771D114E68B033C336 /* TSCardDeleteConfirmationVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardDeleteConfirmationVC.m; sourceTree = "<group>"; };
 		C0552DE258B948C59F70EF71 /* TSHRMonitorConfigVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSHRMonitorConfigVC.h; sourceTree = "<group>"; };
 		C0D3A1000000000000000002 /* TSAIConversationTranslationVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIConversationTranslationVC.h; sourceTree = "<group>"; };
 		C0D3A1000000000000000003 /* TSAIConversationTranslationVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIConversationTranslationVC.m; sourceTree = "<group>"; };
@@ -719,10 +719,10 @@
 		EC202612080A000000000003 /* TSCardQRImageReader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardQRImageReader.m; sourceTree = "<group>"; };
 		ECFB937E6D41382E17406D77 /* Pods-TopStepComKit-Git_Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TopStepComKit-Git_Tests.release.xcconfig"; path = "Target Support Files/Pods-TopStepComKit-Git_Tests/Pods-TopStepComKit-Git_Tests.release.xcconfig"; sourceTree = "<group>"; };
 		ED0D1C57FC93823CB2E01FF7 /* TSCardSession.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardSession.h; sourceTree = "<group>"; };
-		BCE7A8771D114E68B033C336 /* TSCardDeleteConfirmationVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardDeleteConfirmationVC.m; sourceTree = "<group>"; };
 		EE3A8DC6438DB85BC1B99371 /* TSCardTypePickerVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCardTypePickerVC.m; sourceTree = "<group>"; };
 		EF5BCAED6F3634A6F580EF37 /* TSAIInterpreterFormatter.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIInterpreterFormatter.h; sourceTree = "<group>"; };
 		FA4F201B5276030E6C09E306 /* TSAIKitRootCapability.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIKitRootCapability.m; sourceTree = "<group>"; };
+		FB6D26AD54264A0BA9EA7EAC /* TSCardDeleteConfirmationVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardDeleteConfirmationVC.h; sourceTree = "<group>"; };
 		FBFBDD4490E275ED7FC0023C /* Pods-TopStepComKit-Git_Example.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TopStepComKit-Git_Example.release.xcconfig"; path = "Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example.release.xcconfig"; sourceTree = "<group>"; };
 		FCE4659668B7EDF31E06D93D /* TSAIInterpreterUtteranceUI.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterUtteranceUI.m; sourceTree = "<group>"; };
 		FE2A10F1C20FD899442834F1 /* TSECardBagVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSECardBagVC.m; sourceTree = "<group>"; };
@@ -2144,6 +2144,7 @@
 				6003F588195388D20070C39A /* Resources */,
 				563E0937509F2F3E7710BF4B /* Headers */,
 				56B6B76AEC749B3C7F1CE09E /* [CP] Embed Pods Frameworks */,
+				B643B1CCEA4DBB8FC15F9561 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2310,6 +2311,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		B643B1CCEA4DBB8FC15F9561 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */

@@ -12,16 +12,12 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief Resolves a verified NPK Opus framing profile from device identity
- * @chinese 根据设备身份解析已核验的 NPK Opus 分帧配置
+ * @brief Opus packet boundaries for a ProtoTb connection
+ * @chinese ProtoTb 连接的 Opus 包边界
  *
  * @discussion
- * [EN]: The profile key uses the NPK ProtoTb protocol family, project identifier and firmware version.
- *       The current connection snapshot has no separate protocol-version field.
- *       A missing or unknown combination returns Unknown; it never falls back to a guessed mode.
- * [CN]: profile key 使用 NPK ProtoTb 协议族、项目号和固件版本；当前连接快照没有独立协议版本字段。
- *       缺失或未知组合返回 Unknown，
- *       不回退到猜测的分帧模式。
+ * [EN]: Each ProtoTb 0x06/0x12 message carries one complete Opus packet in its data field.
+ * [CN]: ProtoTb 的每条 0x06/0x12 消息在 data 字段中携带一个完整 Opus 包。
  */
 @interface TSNpkOpusFramingProfile : NSObject
 
@@ -32,26 +28,10 @@ NS_ASSUME_NONNULL_BEGIN
  * EN: Authenticated NPK connection snapshot.
  * CN: 已认证的 NPK 连接快照。
  * @return
- * EN: A verified mode, or Unknown when the identity is not mapped.
- * CN: 已核验模式；身份未匹配时返回 Unknown。
+ * EN: CompletePacket for a connection, or Unknown if the snapshot is nil.
+ * CN: 有连接快照时返回 CompletePacket，快照为空时返回 Unknown。
  */
 + (TSNpkOpusFramingMode)framingModeForConnectionInformation:(nullable TSNpkBleConnectionInformation *)connectionInformation;
-
-/**
- * @brief Resolve a framing mode from project and firmware values
- * @chinese 根据项目号和固件版本解析分帧模式
- * @param project
- * EN: NPK project identifier.
- * CN: NPK 项目号。
- * @param firmwareVersion
- * EN: Device firmware version.
- * CN: 设备固件版本。
- * @return
- * EN: A verified mode, or Unknown when the pair is not mapped.
- * CN: 已核验模式；组合未映射时返回 Unknown。
- */
-+ (TSNpkOpusFramingMode)framingModeForProject:(nullable NSString *)project
-                              firmwareVersion:(nullable NSString *)firmwareVersion;
 
 /**
  * @brief Whether an authenticated connection has a verified framing profile
@@ -60,8 +40,8 @@ NS_ASSUME_NONNULL_BEGIN
  * EN: Authenticated NPK connection snapshot.
  * CN: 已认证的 NPK 连接快照。
  * @return
- * EN: YES only for a mapped project and firmware combination.
- * CN: 仅项目号和固件版本均匹配映射时返回 YES。
+ * EN: YES when a connection snapshot is available.
+ * CN: 有连接快照时返回 YES。
  */
 + (BOOL)hasKnownProfileForConnectionInformation:(nullable TSNpkBleConnectionInformation *)connectionInformation;
 

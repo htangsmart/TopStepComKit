@@ -73,7 +73,7 @@ module DistributionUpdate
                  applied ? '本次更新' : '待更新'
                end
       status += '（Headers/Modules）' if asset.headers_only
-      fields = [File.basename(relative), relative.split('/').first, asset.source, File.join(CLASSES, relative), status]
+      fields = [File.basename(relative), relative.split('/').first, asset.source_paths, File.join(CLASSES, relative), status]
       puts '| ' + fields.map { |field| field.gsub('|') { '\\|' } }.join(' | ') + ' |'
     end
   end

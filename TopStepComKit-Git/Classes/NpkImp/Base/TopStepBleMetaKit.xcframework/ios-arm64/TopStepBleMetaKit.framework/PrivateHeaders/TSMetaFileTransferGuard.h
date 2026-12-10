@@ -77,6 +77,16 @@ NS_ASSUME_NONNULL_BEGIN
                               generation:(NSUInteger)generation
                                    error:(NSError * _Nullable * _Nullable)error;
 
+/** @brief Admit a realtime session alongside the specified PB reservation.
+ * @chinese 允许实时会话与指定的 PB 预留事务并存。
+ * @param owner Session owner / 会话所有者。
+ * @param generation Physical connection generation / 物理连接代次。
+ * @param fileOperation Permitted reservation, or nil for exclusive admission / 可并行的登记，nil 表示独占。
+ * @param error Admission error / 准入错误。
+ * @return Realtime lease / 实时租约。 */
+- (nullable NSUUID *)beginRealtimeForOwner:(NSString *)owner generation:(NSUInteger)generation
+                        sharingPBOperation:(nullable NSUUID *)fileOperation error:(NSError * _Nullable * _Nullable)error;
+
 /**
  * @brief Validate the exact realtime lease and physical generation
  * @chinese 核验原实时租约及其物理代次
@@ -164,6 +174,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Private cancellation observation. @chinese 旧发送器取消清场的内部观察入口。 */
 @interface TSMetaFileSender (FileTransferGuard)
+/** @brief Active pre-admitted PB dial installation.
+ * @chinese 正在安装的预留 PB 表盘事务。 */
+@property (atomic, copy, readonly, nullable) NSUUID *activeDialOperation;
 /**
  * @brief Current legacy sender registration identity
  * @chinese 旧发送器当前的文件准入登记标识

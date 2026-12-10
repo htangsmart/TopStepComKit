@@ -77,18 +77,14 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 @interface TSNpkAISpeechConfiguration : NSObject <NSCopying>
 
 /**
- * @brief Explicitly verified Opus framing mode
- * @chinese 显式核验的 Opus 分帧模式
+ * @brief Opus packet framing mode
+ * @chinese Opus 音频分帧模式
  *
  * @discussion
- * [EN]: May be supplied explicitly by the device integration, or resolved from a verified
- *       firmware profile after OpusHead arrives.
- * [CN]: 可以由设备集成方显式提供，也可以在收到 OpusHead 后根据已核验固件 profile 解析。
- *
- * @note
- * [EN]: Defaults to Unknown; a verified connection profile resolves it after OpusHead.
- *       An unknown profile never configures or starts the decoder.
- * [CN]: 默认为 Unknown；已核验连接 profile 会在收到 OpusHead 后解析，未知 profile 不会配置或启动解码器。
+ * [EN]: Defaults to Unknown. On an authenticated ProtoTb connection, the session resolves it
+ *       to CompletePacket after OpusHead arrives. An explicit mode takes precedence.
+ * [CN]: 默认为 Unknown。已认证的 ProtoTb 连接收到 OpusHead 后使用 CompletePacket。
+ *       显式指定的模式优先。
  */
 @property (nonatomic, assign) TSNpkOpusFramingMode framingMode;
 
@@ -632,9 +628,24 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  * @discussion
  * [EN]: The consumer still receives Cancelled as the business end reason. No device cleanup ACK is implied.
  * [CN]: 消费者仍收到 Cancelled 业务结束原因；此结果不代表设备清场应答。
+ * [EN]: Same-connection reuse requires both a successful local close and the original device scene's final exit.
+ * [CN]: 本地关闭写入成功且原设备场景最终退出后，才可在同一连接复用。
  */
 - (void)rejectRequest:(TSNpkAISpeechRequest *)request
         consumerLease:(NSUUID *)lease
+           completion:(nullable void (^)(NSError * _Nullable error))completion;
+
+/**
+ * @brief Reject a pending opening with the applicable App-side close reason.
+ * @chinese 使用对应的 App 关闭原因拒绝待处理的设备开启请求。
+ * @param request Original pending request / 原待处理请求。
+ * @param lease Original consumer lease / 原消费者租约。
+ * @param authenticationFailed Whether authorization failed / 是否已确认授权失败。
+ * @param completion Local delivery result, called once / 本地发送结果，仅回调一次。
+ */
+- (void)rejectRequest:(TSNpkAISpeechRequest *)request
+        consumerLease:(NSUUID *)lease
+ authenticationFailed:(BOOL)authenticationFailed
            completion:(nullable void (^)(NSError * _Nullable error))completion;
 
 /**

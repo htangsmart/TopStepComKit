@@ -5,6 +5,10 @@ require 'find'
 module DistributionUpdate
   module_function
 
+  REPOSITORY_FRAMEWORKS = {
+    'AIImp/WQAITranslateSDK.xcframework' => File.join(SOURCES, 'TopStepAIKit/SDK/Providers/AIWoQi/Frameworks/WQAITranslateSDK.xcframework')
+  }.freeze
+
   def disk_frameworks(classes)
     paths = Set.new
     Find.find(classes, ignore_error: false) do |path|
@@ -42,7 +46,9 @@ module DistributionUpdate
   def inventory_source(relative, layout)
     if (asset = layout[relative])
       mode = asset.headers_only ? '仅取 Headers/Modules' : '取同批依赖'
-      [mode, asset.source]
+      [mode, asset.source_paths]
+    elsif (source = REPOSITORY_FRAMEWORKS[relative])
+      ['仓库保留，未单独声明安装入口', source]
     elsif SDK_OUTPUTS.include?(relative) || relative == 'ComKit/TopStepComKit.xcframework'
       archive = distribution_archive(relative)
       status = File.directory?(archive) ? '归档在场，待核对批次和内容' : '归档不在场，未验证二进制'
@@ -59,7 +65,7 @@ module DistributionUpdate
 
   def print_inventory(layout, scopes)
     disk = disk_frameworks(CLASSES)
-    paths = disk | layout.keys | SDK_OUTPUTS | ['ComKit/TopStepComKit.xcframework']
+    paths = disk | layout.keys | SDK_OUTPUTS | REPOSITORY_FRAMEWORKS.keys | ['ComKit/TopStepComKit.xcframework']
     selected = select_targets(paths.to_h { |path| [path, nil] }, scopes).keys.sort
     frameworks = selected.count { |path| disk.include?(path) }
     companions = selected.count { |path| path.end_with?('.bundle', '.a') }

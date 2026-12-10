@@ -1452,6 +1452,11 @@ static const NSTimeInterval kTSAIQAListeningTickInterval = 0.25;
 
 #pragma mark - UITableViewDelegate
 
+/** 问答轮次使用列表的自适应行高，覆盖基类的固定行高 */
+- (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
+    return tableView.rowHeight;
+}
+
 - (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView {
     (void)scrollView;
     [self.composerView dismissKeyboard];

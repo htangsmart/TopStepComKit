@@ -3781,6 +3781,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsSdkErrorCode, "SdkErrorCode", open) {
   AIBudsSdkErrorCodeMediaFileImportCanceled = 6019,
 /// Device transfer has ended; cancellation is not allowed during local processing
   AIBudsSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
+/// Media file import is suspended because the device connection is unavailable
+  AIBudsSdkErrorCodeMediaFileImportSuspended = 6021,
+/// Media file import did not resume because the device did not reconnect in time
+  AIBudsSdkErrorCodeMediaFileImportSuspendedTimeout = 6022,
 /// Prompt script is invalid or empty
   AIBudsSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending
@@ -7922,6 +7926,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsSdkErrorCode, "SdkErrorCode", open) {
   AIBudsSdkErrorCodeMediaFileImportCanceled = 6019,
 /// Device transfer has ended; cancellation is not allowed during local processing
   AIBudsSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
+/// Media file import is suspended because the device connection is unavailable
+  AIBudsSdkErrorCodeMediaFileImportSuspended = 6021,
+/// Media file import did not resume because the device did not reconnect in time
+  AIBudsSdkErrorCodeMediaFileImportSuspendedTimeout = 6022,
 /// Prompt script is invalid or empty
   AIBudsSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending

@@ -110,6 +110,14 @@ NS_ASSUME_NONNULL_BEGIN
          forCardType:(NSInteger)cardType name:(nullable NSString *)name
               userId:(NSString *)userId deviceIdentifier:(NSString *)deviceIdentifier;
 
+/** @brief Remove cached data for one verified deletion. @chinese 删除一张已确认清除的卡片缓存。
+ * @param cardType Unified card type. / 卡片类型。
+ * @param name Original custom name. / 原始自定义名称。
+ * @param userId User identifier. / 用户标识。
+ * @param deviceIdentifier Device identifier. / 设备标识。 */
++ (void)removeContentForCardType:(NSInteger)cardType name:(nullable NSString *)name
+                          userId:(NSString *)userId deviceIdentifier:(NSString *)deviceIdentifier;
+
 @end
 
 NS_ASSUME_NONNULL_END
