@@ -87,10 +87,10 @@ static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪�
 @property (nonatomic, copy) NSString *aiAuthenticationRequestedMacAddress;
 // 已完成最终 AI 鉴权的设备 MAC
 @property (nonatomic, copy) NSString *authenticatedAIMacAddress;
-// 最近处理的设备连接会话代次，避免同一快照重复启动 AI
+// 最近已展示首页的设备会话代次
 @property (nonatomic, assign) NSUInteger handledConnectionGeneration;
-// 是否曾进入设备就绪态，用于断连时释放会话层监听
-@property (nonatomic, assign) BOOL hadReadyDeviceSession;
+// 当前 BLE 连接是否已触发 AI 准备流程
+@property (nonatomic, assign) BOOL hasConnectedAIDevice;
 // 网络路径监听，网络恢复后重新探测公网并续做 AI 鉴权
 @property (nonatomic, strong) nw_path_monitor_t networkPathMonitor;
 // 最近一次网络路径是否可用
@@ -203,7 +203,7 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
                 TSLog(@"[TSAppDelegate] 公网访问授权探测完成");
                 if (strongSelf.shouldStartAIWhenNetworkReady) {
                     strongSelf.shouldStartAIWhenNetworkReady = NO;
-                    [strongSelf ts_startAIForConnectedDevice];
+                    [strongSelf ts_prepareAIForConnectedDevice];
                 }
             });
         }];
@@ -401,15 +401,6 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
         return;
     }
 
-    TSAIContext *activeContext = [TSAIKit sharedInstance].activeContext;
-    [[TSAIChatDeviceSessionCoordinator sharedInstance] unbindContext:activeContext];
-    [[TSAIQADeviceSessionCoordinator sharedInstance] unbindContext:activeContext];
-    [[TSAIAudioRecordSessionCoordinator sharedInstance] unbindContext:activeContext];
-    self.aiAuthenticationGeneration += 1;
-    self.aiAuthenticationRetryCount = 0;
-    self.isAIAuthenticationRetryScheduled = NO;
-    self.aiAuthenticationRequestedMacAddress = nil;
-    self.authenticatedAIMacAddress = nil;
     [self ts_prepareAIForConnectedDevice];
 }
 
@@ -417,6 +408,11 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
  * 连接成功后按设备平台与设备建议的厂商准备 AI Context
  */
 - (void)ts_prepareAIForConnectedDevice {
+    if (!self.hasConnectedAIDevice) return;
+    if (self.isAIContextActivating) {
+        self.shouldPrepareAIWhenReady = YES;
+        return;
+    }
     TSDeviceConnectionSnapshot *snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
     TSPeripheral *peripheral = snapshot.peripheral;
     if (!peripheral) {
@@ -465,11 +461,6 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
         [self ts_authenticatePeripheral:peripheral withContext:activeContext];
         return;
     }
-    if (self.isAIContextActivating) {
-        self.shouldPrepareAIWhenReady = YES;
-        return;
-    }
-    
     [self ts_activateAIContextForPeripheral:peripheral
                          platformIdentifier:platformIdentifier
                                      vendor:vendor];
@@ -512,10 +503,10 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
             }
             strongSelf.activeAIContextIdentifier = activeContext.contextIdentifier;
             strongSelf.activeAIVendor = vendor;
-            [[TSAIAudioRecordSessionCoordinator sharedInstance]
-             bindActiveContext:activeContext];
             [strongSelf ts_registerAuthorizationStateObserverForContext:activeContext];
             TSLog(@"[TSAppDelegate] AI Context 激活成功");
+            if (!strongSelf.hasConnectedAIDevice) return;
+            [[TSAIAudioRecordSessionCoordinator sharedInstance] bindActiveContext:activeContext];
             if (strongSelf.shouldPrepareAIWhenReady) {
                 strongSelf.shouldPrepareAIWhenReady = NO;
                 [strongSelf ts_prepareAIForConnectedDevice];
@@ -551,6 +542,8 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
  * 处理 AI Context 的最终鉴权状态
  */
 - (void)ts_handleAuthorizationState:(TSAIAuthorizationState)state context:(TSAIContext *)context {
+    if (!self.hasConnectedAIDevice || self.aiAuthenticationRequestedMacAddress == nil ||
+        state != context.authorizationState) return;
     switch (state) {
         case TSAIAuthorizationStateAuthenticated:
             self.authenticatedAIMacAddress = self.aiAuthenticationRequestedMacAddress;
@@ -657,7 +650,8 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
     TSAIDeviceAuthenticationInfo *deviceInfo = [self ts_aiDeviceInfoWithPeripheral:connectedPeripheral
                                                                       productKind:productKind];
     NSString *contextIdentifier = context.contextIdentifier;
-    self.aiAuthenticationRequestedMacAddress = requestedMac;
+    NSUInteger authenticationGeneration = self.aiAuthenticationGeneration;
+    self.aiAuthenticationRequestedMacAddress = requestedMac ?: @"";
     self.isAIAuthenticationInProgress = YES;
     
     __weak typeof(self) weakSelf = self;
@@ -672,17 +666,25 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
             NSString *currentPeripheralMac = currentPeripheral.systemInfo.mac.length > 0 ?
             currentPeripheral.systemInfo.mac : savedMac;
             NSString *currentMac = [strongSelf ts_normalizedMacAddress:currentPeripheralMac];
-            BOOL isCurrentRequest = [currentContext.contextIdentifier isEqualToString:contextIdentifier] &&
+            BOOL isCurrentRequest = strongSelf.hasConnectedAIDevice &&
+            strongSelf.aiAuthenticationGeneration == authenticationGeneration &&
+            [currentContext.contextIdentifier isEqualToString:contextIdentifier] &&
             (requestedMac.length == 0 || [requestedMac isEqualToString:currentMac]);
             if (isCurrentRequest) {
                 if (success) {
-                    TSLog(@"[TSAppDelegate] AI 鉴权请求已受理，等待最终鉴权状态");
+                    if (currentContext.authorizationState == TSAIAuthorizationStateAuthenticated) {
+                        // 复用有效授权时，SDK 可能不会再次通知状态变化。
+                        [strongSelf ts_handleAuthorizationState:TSAIAuthorizationStateAuthenticated
+                                                        context:currentContext];
+                    } else {
+                        TSLog(@"[TSAppDelegate] AI 鉴权请求已受理，等待最终鉴权状态");
+                    }
                 } else {
                     TSLog(@"[TSAppDelegate] AI 鉴权请求失败: %@", error.localizedDescription);
                     [strongSelf ts_scheduleAIAuthenticationRetryForContext:currentContext];
                 }
             } else {
-                TSLog(@"[TSAppDelegate] 忽略已失效的 AI 鉴权结果");
+                TSLog(@"[TSAppDelegate] 忽略已处理或已失效的 AI 鉴权回调");
             }
             
             if (strongSelf.shouldPrepareAIWhenReady) {
@@ -718,12 +720,13 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
 }
 
 /**
- * 网络恢复或 App 回到前台时，若设备已就绪但 AI 尚未完成最终鉴权，则重新走探测/鉴权流程
+ * 网络恢复或 App 回到前台时，继续已连接设备的 AI 准备流程
  */
 - (void)ts_resumeAIIfNeeded {
     TSDeviceConnectionSnapshot *snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
     TSPeripheral *peripheral = snapshot.peripheral;
-    if (!snapshot.isReady || !peripheral) return;
+    if (!self.hasConnectedAIDevice || !peripheral ||
+        self.isAIContextActivating || self.isAIAuthenticationInProgress) return;
     
     TSAIContext *activeContext = [TSAIKit sharedInstance].activeContext;
     NSString *connectedMac = [self ts_normalizedMacAddress:peripheral.systemInfo.mac];
@@ -847,11 +850,28 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
     if (!snapshot) {
         return;
     }
+    BOOL connected = snapshot.connectionState == eTSBleStateConnected && snapshot.peripheral != nil;
+    if (connected && !self.hasConnectedAIDevice) {
+        self.hasConnectedAIDevice = YES;
+        [self ts_startAIForConnectedDevice];
+    } else if (!connected && self.hasConnectedAIDevice) {
+        self.hasConnectedAIDevice = NO;
+        self.shouldStartAIWhenNetworkReady = NO;
+        self.shouldPrepareAIWhenReady = NO;
+        self.aiAuthenticationGeneration += 1;
+        self.aiAuthenticationRetryCount = 0;
+        self.isAIAuthenticationRetryScheduled = NO;
+        self.aiAuthenticationRequestedMacAddress = nil;
+        self.authenticatedAIMacAddress = nil;
+        TSAIContext *activeContext = [TSAIKit sharedInstance].activeContext;
+        [[TSAIChatDeviceSessionCoordinator sharedInstance] unbindContext:activeContext];
+        [[TSAIQADeviceSessionCoordinator sharedInstance] unbindContext:activeContext];
+        [[TSAIAudioRecordSessionCoordinator sharedInstance] unbindContext:activeContext];
+    }
+
     if (snapshot.isReady &&
         snapshot.connectionGeneration != self.handledConnectionGeneration) {
         self.handledConnectionGeneration = snapshot.connectionGeneration;
-        self.hadReadyDeviceSession = YES;
-        [self ts_startAIForConnectedDevice];
 
         if (self.pendingInitialRoot || !self.minimumDisplayElapsed) {
             self.pendingInitialRoot = self.mainTabBarController;
@@ -863,21 +883,12 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
                        dispatch_get_main_queue(), ^{
             [self triggerHomeRefresh];
         });
-        return;
-    }
-    if (!snapshot.isReady && self.hadReadyDeviceSession) {
-        self.hadReadyDeviceSession = NO;
-        TSAIContext *activeContext = [TSAIKit sharedInstance].activeContext;
-        [[TSAIChatDeviceSessionCoordinator sharedInstance] unbindContext:activeContext];
-        [[TSAIQADeviceSessionCoordinator sharedInstance] unbindContext:activeContext];
-        [[TSAIAudioRecordSessionCoordinator sharedInstance] unbindContext:activeContext];
     }
 }
 
 /** 处理绑定记录清除 */
 - (void)handleDeviceBindingCleared:(NSNotification *)notification {
     self.handledConnectionGeneration = 0;
-    self.hadReadyDeviceSession = NO;
     [self showDeviceScanInterface];
 }
 

@@ -1,0 +1,6 @@
+framework module WQAITranslateSDK {
+  umbrella header "WQAITranslateSDK.h"
+  export *
+
+  module * { export * }
+}

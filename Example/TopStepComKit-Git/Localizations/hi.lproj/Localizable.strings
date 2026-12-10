@@ -3198,3 +3198,15 @@
 "ecard.noQR" = "QR कोड नहीं मिला। अधिक स्पष्ट फ़ोटो चुनें।";
 "ecard.multipleQR" = "कई QR कोड मिले। फ़ोटो को काटकर केवल वांछित कोड रखें।";
 "ecard.unreadablePhoto" = "फ़ोटो पढ़ी नहीं जा सकी। दूसरी फ़ोटो चुनें।";
+"ecard.manage" = "संपादित करें";
+"ecard.selectedCount" = "%lu चयनित";
+"ecard.deleteCount" = "हटाएँ (%lu)";
+"ecard.emptySelectionGroup" = "इस श्रेणी में चुनने के लिए कोई कार्ड नहीं है।";
+"ecard.reloadAfterDelete" = "डिवाइस की सूची रीफ़्रेश करें";
+"ecard.deleting" = "हटाया जा रहा है…";
+"ecard.deleteQuestion" = "घड़ी से %lu कार्ड हटाएँ?";
+"ecard.deleteHint" = "हटाए गए कार्ड का फिर से उपयोग करने के लिए उसका QR कोड दोबारा जोड़ें।";
+"ecard.confirmDelete" = "हटाने की पुष्टि करें";
+"ecard.deletedCount" = "घड़ी से %lu कार्ड हटाए गए।";
+"ecard.deleteUnknown" = "हटाने की पुष्टि नहीं हो सकी। डिवाइस की सूची रीफ़्रेश करें।";
+"ecard.deleteStopped" = "%lu हटाए गए। “%@” हटाया नहीं जा सका। शेष कार्ड अब भी चयनित हैं।";

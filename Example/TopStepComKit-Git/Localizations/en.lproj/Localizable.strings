@@ -3295,3 +3295,15 @@
 "ecard.noQR" = "No QR code found. Choose a clearer image.";
 "ecard.multipleQR" = "Several QR codes found. Crop the image to the one you want.";
 "ecard.unreadablePhoto" = "Could not read the image. Choose another photo.";
+"ecard.manage" = "Edit";
+"ecard.selectedCount" = "%lu selected";
+"ecard.deleteCount" = "Delete (%lu)";
+"ecard.emptySelectionGroup" = "No cards to select in this category.";
+"ecard.reloadAfterDelete" = "Refresh device list";
+"ecard.deleting" = "Deleting…";
+"ecard.deleteQuestion" = "Delete %lu card(s) from the watch?";
+"ecard.deleteHint" = "To use a deleted card again, add its QR code again.";
+"ecard.confirmDelete" = "Confirm deletion";
+"ecard.deletedCount" = "Deleted %lu card(s) from the watch.";
+"ecard.deleteUnknown" = "Deletion could not be confirmed. Refresh the device list.";
+"ecard.deleteStopped" = "Deleted %lu. Could not delete “%@”. The remaining cards are still selected.";

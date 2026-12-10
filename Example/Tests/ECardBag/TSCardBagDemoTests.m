@@ -6,6 +6,7 @@
 #import "../../TopStepComKit-Git/Source/Device/ECardBag/TSECardBagVC.h"
 #import "../../TopStepComKit-Git/Source/Device/ECardBag/TSCardEditorVC.h"
 #import "../../TopStepComKit-Git/Source/Device/ECardBag/TSCardDetailVC.h"
+#import "../../TopStepComKit-Git/Source/Device/ECardBag/TSCardDeleteConfirmationVC.h"
 #import "../../TopStepComKit-Git/Source/Device/ECardBag/TSCardListViews.h"
 #import "../../TopStepComKit-Git/Source/Device/ECardBag/TSCardTypePickerVC.h"
 #import "../../TopStepComKit-Git/Source/Ble/TSDeviceCoordinator.h"
@@ -31,6 +32,12 @@ typedef void (^TSFixtureRead)(NSArray<TSECardModel *> *, NSError *);
 @property (nonatomic, assign) BOOL titanUnavailable;
 @property (nonatomic, copy) TSFixtureRead pendingRead;
 @property (nonatomic, strong) TSECardModel *writtenCard;
+#ifdef TS_ECARD_HAS_DELETION_CAPABILITY_API
+@property (nonatomic, assign) BOOL deletionUnavailable;
+@property (nonatomic, assign) BOOL lacksDeletionQuery;
+@property (nonatomic, assign) BOOL lacksBatchDeletion;
+@property (nonatomic, copy) void (^onDelete)(NSArray<TSECardModel *> *, TSECardDeletionCompletion);
+#endif
 @end
 
 @implementation TSFixtureCardBag
@@ -56,6 +63,19 @@ typedef void (^TSFixtureRead)(NSArray<TSECardModel *> *, NSError *);
 - (void)getAllBusinessCardsCompletion:(TSFixtureRead)completion {
     completion(self.contacts ?: @[], self.contactError);
 }
+#ifdef TS_ECARD_HAS_DELETION_CAPABILITY_API
+- (BOOL)isSupportCardDeletion {
+    return !self.deletionUnavailable;
+}
+- (BOOL)respondsToSelector:(SEL)selector {
+    if (self.lacksDeletionQuery && selector == @selector(isSupportCardDeletion)) { return NO; }
+    if (self.lacksBatchDeletion && selector == @selector(deleteCards:completion:)) { return NO; }
+    return [super respondsToSelector:selector];
+}
+- (void)deleteCards:(NSArray<TSECardModel *> *)cards completion:(TSECardDeletionCompletion)completion {
+    self.onDelete(cards, completion);
+}
+#endif
 - (void)setPaymentCard:(TSECardModel *)card completion:(TSCompletionBlock)completion {
     self.writtenCard = card;
     completion(!self.writeError, self.writeError);
@@ -747,6 +767,25 @@ typedef void (^TSFixtureRead)(NSArray<TSECardModel *> *, NSError *);
     XCTAssertEqual(list.arrangedSubviews.count, 1u);
 }
 
+// 使用前台场景承载真实 UIKit 面板及其动画。
+- (UIWindow *)windowShowing:(UIViewController *)controller {
+    UIWindow *window = nil;
+    if (@available(iOS 13.0, *)) {
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if ([scene isKindOfClass:UIWindowScene.class]) {
+                window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+                break;
+            }
+        }
+    }
+    if (!window) {
+        window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+    }
+    window.rootViewController = controller;
+    [window makeKeyAndVisible];
+    return window;
+}
+
 - (void)testNativeHomeAndPickerShowAllMappedChoices {
     TSCardSession *session = [self sessionForProvider:eTSSDKTypeTPB];
     self.bag.wallet = @[
@@ -767,20 +806,7 @@ typedef void (^TSFixtureRead)(NSArray<TSECardModel *> *, NSError *);
     devicePage.title = @"设备";
     UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:devicePage];
     [nav pushViewController:home animated:NO];
-    UIWindow *window = nil;
-    if (@available(iOS 13.0, *)) {
-        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-            if ([scene isKindOfClass:UIWindowScene.class]) {
-                window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
-                break;
-            }
-        }
-    }
-    if (!window) {
-        window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
-    }
-    window.rootViewController = nav;
-    [window makeKeyAndVisible];
+    UIWindow *window = [self windowShowing:nav];
     [home loadViewIfNeeded];
     [self waitForExpectations:@[ ready ] timeout:10];
     XCTAssertTrue(home.primaryButton.enabled);
@@ -826,6 +852,234 @@ typedef void (^TSFixtureRead)(NSArray<TSECardModel *> *, NSError *);
     [home dismissViewControllerAnimated:NO completion:nil];
     window.hidden = YES;
 }
+
+#ifdef TS_ECARD_HAS_DELETION_CAPABILITY_API
+// 通过首页按钮和卡片行驱动真实的选择交互。
+- (UIButton *)buttonNamed:(NSString *)title inView:(UIView *)view {
+    if ([view isKindOfClass:UIButton.class] && [[(UIButton *)view currentTitle] isEqualToString:title]) {
+        return (UIButton *)view;
+    }
+    for (UIView *child in view.subviews) {
+        UIButton *match = [self buttonNamed:title inView:child];
+        if (match) { return match; }
+    }
+    return nil;
+}
+
+- (void)testInlineSelectionSurvivesFilterAndCancelSendsNothing {
+    self.bag.wallet = @[[TSECardModel cardWithType:TSECardTypeAlipay url:@"demo:pay"]];
+    self.bag.contacts = @[[TSECardModel cardWithType:TSECardTypeEmail url:@"demo:mail"]];
+    self.bag.onDelete = ^(NSArray *cards, TSECardDeletionCompletion finish) { XCTFail(@"取消编辑时不应发送设备命令"); };
+    TSFixtureWalletVC *home = [TSFixtureWalletVC new];
+    home.fixture = [self sessionForProvider:eTSSDKTypeTPB];
+    XCTestExpectation *ready = [self expectationWithDescription:@"加载钱包与名片"];
+    home.onReady = ^{ [ready fulfill]; };
+    [home loadViewIfNeeded];
+    [self waitForExpectations:@[ready] timeout:2];
+    UIButton *edit = [self buttonNamed:NSLocalizedString(@"ecard.manage", nil) inView:home.view];
+    XCTAssertNotNil(edit);
+    [edit sendActionsForControlEvents:UIControlEventTouchUpInside];
+    XCTAssertNil(home.presentedViewController);
+    XCTAssertFalse(home.primaryButton.enabled);
+    TSCardRowControl *walletRow = (id)[self firstViewOfClass:TSCardRowControl.class inView:home.contentStack];
+    [walletRow sendActionsForControlEvents:UIControlEventTouchUpInside];
+    XCTAssertTrue(walletRow.accessibilityTraits & UIAccessibilityTraitSelected);
+    UISegmentedControl *filter = (id)[self firstViewOfClass:UISegmentedControl.class inView:home.contentStack];
+    filter.selectedSegmentIndex = 2;
+    [filter sendActionsForControlEvents:UIControlEventValueChanged];
+    TSCardRowControl *contact = (id)[self firstViewOfClass:TSCardRowControl.class inView:home.contentStack];
+    XCTAssertEqual(contact.card.cardType, TSECardTypeEmail);
+    [contact sendActionsForControlEvents:UIControlEventTouchUpInside];
+    NSString *twoSelected = [NSString stringWithFormat:NSLocalizedString(@"ecard.deleteCount", nil), 2UL];
+    XCTAssertEqualObjects(home.primaryButton.currentTitle, twoSelected);
+    [[self buttonNamed:NSLocalizedString(@"general.cancel", nil) inView:home.view] sendActionsForControlEvents:UIControlEventTouchUpInside];
+    XCTAssertEqualObjects(home.primaryButton.currentTitle, NSLocalizedString(@"ecard.addButton", nil));
+    XCTAssertEqual([home.fixture recordsForGroup:TSCardGroupAll].count, 2u);
+}
+
+- (void)testConfirmationListsSelectionAndOnlyConfirmSendsDelete {
+    TSECardModel *target = [TSECardModel cardWithType:TSECardTypeWechatPay url:@"demo:wallet"];
+    self.bag.wallet = @[target];
+    TSFixtureWalletVC *home = [TSFixtureWalletVC new];
+    home.fixture = [self sessionForProvider:eTSSDKTypeTPB];
+    XCTestExpectation *ready = [self expectationWithDescription:@"加载可删除卡片"];
+    home.onReady = ^{ [ready fulfill]; };
+    UIWindow *window = [self windowShowing:[[UINavigationController alloc] initWithRootViewController:home]];
+    [self waitForExpectations:@[ready] timeout:3];
+    [[self buttonNamed:NSLocalizedString(@"ecard.manage", nil) inView:home.view] sendActionsForControlEvents:UIControlEventTouchUpInside];
+    TSCardRowControl *row = (id)[self firstViewOfClass:TSCardRowControl.class inView:home.contentStack];
+    [row sendActionsForControlEvents:UIControlEventTouchUpInside];
+    __block NSUInteger writes = 0;
+    self.bag.onDelete = ^(NSArray *sent, TSECardDeletionCompletion finish) {
+        writes++;
+        XCTAssertEqualObjects(sent, @[target]);
+        finish(1, TSECardDeletionCompleted, nil);
+    };
+    for (NSUInteger attempt = 0; attempt < 2; attempt++) {
+        [home.primaryButton sendActionsForControlEvents:UIControlEventTouchUpInside];
+        TSCardDeleteConfirmationVC *sheet = (id)home.presentedViewController;
+        XCTAssertTrue([sheet isKindOfClass:TSCardDeleteConfirmationVC.class]);
+        if (![sheet isKindOfClass:TSCardDeleteConfirmationVC.class]) { break; }
+        NSPredicate *visible = [NSPredicate predicateWithBlock:^BOOL(id candidate, NSDictionary *bindings) {
+            return sheet.view.window != nil && !sheet.isBeingPresented;
+        }];
+        [self waitForExpectations:@[[self expectationForPredicate:visible evaluatedWithObject:sheet handler:nil]] timeout:3];
+        XCTAssertEqual([sheet.sourceTableview numberOfRowsInSection:0], 1);
+        UITableViewCell *cell = [sheet tableView:sheet.sourceTableview cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+        XCTAssertEqualObjects(cell.textLabel.text, [TSCardCatalog titleForCard:target]);
+        XCTAssertEqual(writes, 0u);
+        BOOL confirm = attempt == 1;
+        NSString *key = confirm ? @"ecard.confirmDelete" : @"general.cancel";
+        [[self buttonNamed:NSLocalizedString(key, nil) inView:sheet.view] sendActionsForControlEvents:UIControlEventTouchUpInside];
+        NSPredicate *finished = [NSPredicate predicateWithBlock:^BOOL(id candidate, NSDictionary *bindings) {
+            return home.presentedViewController == nil && (!confirm || [home.fixture recordsForGroup:TSCardGroupAll].count == 0);
+        }];
+        [self waitForExpectations:@[[self expectationForPredicate:finished evaluatedWithObject:home handler:nil]] timeout:3];
+        XCTAssertEqual(writes, confirm ? 1u : 0u);
+        if (!confirm) { XCTAssertTrue(row.accessibilityTraits & UIAccessibilityTraitSelected); }
+    }
+    window.hidden = YES;
+}
+
+- (void)testFitKeepsCardsAndDisablesDeletionEvenWhenSelectorExists {
+    self.bag.deletionUnavailable = YES;
+    TSECardModel *card = [TSECardModel cardWithType:TSECardTypeAlipay url:@"test-payment"];
+    self.bag.wallet = @[card];
+    TSCardSession *session = [self sessionForProvider:eTSSDKTypeFIT];
+    [self refreshSession:session];
+    XCTAssertTrue([self.bag respondsToSelector:@selector(deleteCards:completion:)]);
+    XCTAssertFalse(session.supportsDeletion);
+    self.bag.onDelete = ^(NSArray *cards, TSECardDeletionCompletion finish) { XCTFail(@"Fit 页面不应提交删除"); };
+    XCTestExpectation *done = [self expectationWithDescription:@"Fit 保留卡片"];
+    [session deleteCards:@[card] didDelete:^(TSECardModel *deleted) {
+        XCTFail(@"Fit 卡片不能从列表移除");
+    } completion:^(TSCardWriteResult result, TSECardModel *stopped) {
+        XCTAssertEqual(result, TSCardWriteResultRejected);
+        XCTAssertEqual(stopped, card);
+        XCTAssertEqualObjects([session recordsForGroup:TSCardGroupWallet], (@[card]));
+        [done fulfill];
+    }];
+    [self waitForExpectations:@[done] timeout:2];
+}
+
+- (void)testDeletionAvailabilityFollowsTheProviderAndCurrentConnection {
+    TSCardSession *session = [self sessionForProvider:eTSSDKTypeSJ];
+    XCTAssertTrue(session.supportsDeletion);
+    self.bag.deletionUnavailable = YES;
+    XCTAssertFalse(session.supportsDeletion);
+    self.bag.deletionUnavailable = NO;
+    self.bag.lacksDeletionQuery = YES;
+    XCTAssertFalse(session.supportsDeletion);
+    self.bag.lacksDeletionQuery = NO;
+    XCTAssertTrue(session.supportsDeletion);
+    self.latest = [self snapshotForProvider:eTSSDKTypeSJ generation:2];
+    XCTAssertFalse(session.supportsDeletion);
+}
+
+- (void)testOlderProviderKeepsCardListWithoutDeletion {
+    TSECardModel *card = [TSECardModel cardWithType:TSECardTypeAlipay url:@"demo:pay"];
+    self.bag.wallet = @[card];
+    self.bag.lacksBatchDeletion = YES;
+    TSCardSession *session = [self sessionForProvider:eTSSDKTypeTPB];
+    [self refreshSession:session];
+    XCTAssertFalse(session.supportsDeletion);
+    self.bag.onDelete = ^(NSArray *sent, TSECardDeletionCompletion finish) { XCTFail(@"旧 Provider 不接收删除命令"); };
+    XCTestExpectation *done = [self expectationWithDescription:@"旧 Provider 保留列表"];
+    [session deleteCards:@[card] didDelete:^(TSECardModel *removed) {
+        XCTFail(@"未发送的卡片不能移除");
+    } completion:^(TSCardWriteResult result, TSECardModel *stopped) {
+        XCTAssertEqual(result, TSCardWriteResultRejected);
+        XCTAssertEqual(stopped, card);
+        XCTAssertEqualObjects([session recordsForGroup:TSCardGroupWallet], (@[card]));
+        [done fulfill];
+    }];
+    [self waitForExpectations:@[done] timeout:2];
+}
+
+- (void)testBatchStopsAtRejectionAndRemovesOnlyVerifiedCard {
+    TSECardModel *first = [TSECardModel cardWithType:TSECardTypeAlipay url:@"one"];
+    TSECardModel *second = [TSECardModel cardWithType:TSECardTypeWechatPay url:@"two"];
+    TSECardModel *third = [TSECardModel cardWithType:TSECardTypeEmail url:@"three"];
+    self.bag.wallet = @[first, second];
+    self.bag.contacts = @[third];
+    TSCardSession *session = [self sessionForProvider:eTSSDKTypeTPB];
+    [self refreshSession:session];
+    NSMutableArray *sent = [NSMutableArray array];
+    NSMutableArray *verified = [NSMutableArray array];
+    self.bag.onDelete = ^(NSArray *batch, TSECardDeletionCompletion finish) {
+        [sent addObject:batch];
+        finish(1, TSECardDeletionFailed, [NSError errorWithDomain:kTSErrorDomainECardBagName code:eTSErrorDataSetFailed userInfo:nil]);
+    };
+    XCTestExpectation *stopped = [self expectationWithDescription:@"第二张被拒绝后停止"];
+    [session deleteCards:@[first, second, third] didDelete:^(TSECardModel *card) {
+        [verified addObject:card];
+    } completion:^(TSCardWriteResult result, TSECardModel *failed) {
+        XCTAssertEqual(result, TSCardWriteResultRejected);
+        XCTAssertEqual(failed, second);
+        XCTAssertEqualObjects(sent, (@[@[first, second, third]]));
+        XCTAssertEqualObjects(verified, (@[first]));
+        XCTAssertEqualObjects([session recordsForGroup:TSCardGroupAll], (@[second, third]));
+        [stopped fulfill];
+    }];
+    [self waitForExpectations:@[stopped] timeout:2];
+}
+
+- (void)testUnconfirmedDeleteRequiresRefreshBeforeRetry {
+    TSECardModel *card = [TSECardModel cardWithType:TSECardTypeAlipay url:@"one"];
+    self.bag.wallet = @[card];
+    TSCardSession *session = [self sessionForProvider:eTSSDKTypeTPB];
+    [self refreshSession:session];
+    __block NSInteger sends = 0;
+    self.bag.onDelete = ^(NSArray *batch, TSECardDeletionCompletion finish) {
+        XCTAssertEqualObjects(batch, @[card]);
+        sends++;
+        NSError *timeout = [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorTimedOut userInfo:nil];
+        NSError *uncertain = [NSError errorWithDomain:kTSErrorDomainECardBagName code:eTSErrorDataSetFailed
+                                             userInfo:@{NSUnderlyingErrorKey:timeout}];
+        finish(sends > 1 ? 1 : 0, sends > 1 ? TSECardDeletionCompleted : TSECardDeletionUnconfirmed, sends > 1 ? nil : uncertain);
+    };
+    for (NSInteger attempt = 0; attempt < 3; attempt++) {
+        if (attempt == 2) { [self refreshSession:session]; }
+        BOOL afterRefresh = attempt == 2;
+        XCTestExpectation *done = [self expectationWithDescription:@"刷新前后删除结果"];
+        [session deleteCards:@[card] didDelete:^(TSECardModel *deleted) {
+            XCTAssertTrue(afterRefresh);
+            XCTAssertEqual(deleted, card);
+        } completion:^(TSCardWriteResult result, TSECardModel *failed) {
+            XCTAssertEqual(result, afterRefresh ? TSCardWriteResultVerified : TSCardWriteResultUnconfirmed);
+            XCTAssertEqual([session recordsForGroup:TSCardGroupAll].count, afterRefresh ? 0u : 1u);
+            XCTAssertEqual(sends, afterRefresh ? 2 : 1);
+            [done fulfill];
+        }];
+        [self waitForExpectations:@[done] timeout:2];
+    }
+}
+
+- (void)testDeviceSwitchStopsBatchBeforeNextCommand {
+    TSECardModel *first = [TSECardModel cardWithType:TSECardTypeAlipay url:@"one"];
+    TSECardModel *second = [TSECardModel cardWithType:TSECardTypeEmail url:@"two"];
+    self.bag.wallet = @[first];
+    self.bag.contacts = @[second];
+    TSCardSession *session = [self sessionForProvider:eTSSDKTypeTPB];
+    [self refreshSession:session];
+    self.bag.onDelete = ^(NSArray *batch, TSECardDeletionCompletion finish) {
+        XCTAssertEqualObjects(batch, (@[first, second]));
+        self.latest = [self snapshotForProvider:eTSSDKTypeTPB generation:2];
+        finish(1, TSECardDeletionFailed, TSERROR_SYNC_CANCELLED(kTSErrorDomainECardBagName));
+    };
+    XCTestExpectation *done = [self expectationWithDescription:@"忽略旧设备的迟到应答"];
+    [session deleteCards:@[first, second] didDelete:^(TSECardModel *deleted) {
+        XCTFail(@"切换连接后不能确认旧会话的删除");
+    } completion:^(TSCardWriteResult result, TSECardModel *stoppedAt) {
+        XCTAssertEqual(result, TSCardWriteResultUnconfirmed);
+        XCTAssertEqual(stoppedAt, first);
+        XCTAssertEqual([session recordsForGroup:TSCardGroupAll].count, 2u);
+        [done fulfill];
+    }];
+    [self waitForExpectations:@[done] timeout:2];
+    self.bag.onDelete = nil;
+}
+#endif
 
 // 附件来自实际页面渲染，可在测试结果中核对列表、固定标题和类型数量。
 - (void)attachRenderingOfView:(UIView *)view name:(NSString *)name {

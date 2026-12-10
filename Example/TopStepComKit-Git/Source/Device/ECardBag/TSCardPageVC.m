@@ -2,7 +2,7 @@
 
 @interface TSCardPageVC ()
 @property (nonatomic, strong, readwrite) UIStackView *contentStack;
-@property (nonatomic, strong) UIScrollView *scrollView;
+@property (nonatomic, strong, readwrite) UIScrollView *scrollView;
 @property (nonatomic, strong, readwrite) UIButton *primaryButton;
 @property (nonatomic, strong) NSLayoutConstraint *footerBottom;
 @end
@@ -90,6 +90,11 @@
 
 + (UIColor *)accentColor {
     return [UIColor colorWithRed:.126 green:.31 blue:.227 alpha:1];
+}
+
+// 与列表编辑按钮和确认按钮共用同一危险操作色。
++ (UIColor *)destructiveColor {
+    return [UIColor colorWithRed:174 / 255.0 green:48 / 255.0 blue:43 / 255.0 alpha:1];
 }
 
 + (UILabel *)labelWithText:(NSString *)text style:(UIFontTextStyle)style {

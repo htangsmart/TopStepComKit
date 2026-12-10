@@ -7,15 +7,32 @@ use_frameworks!
 
 target 'TopStepComKit-Git_Example' do
 
-  # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译 framework。
-  pod 'TopStepComKit-Git', :path => '..',
-      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
+#  # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译 framework。
+#  pod 'TopStepComKit-Git', :path => '..',
+#      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
 
-  # 从已发布的 Git tag 安装时使用以下配置。
-  # pod 'TopStepComKit-Git',
-  #     :git => 'https://github.com/htangsmart/TopStepComKit.git',
-  #     :tag => '1.0.0-26',
-  #     :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp NpkAIImp BudsAIImp]
+
+pod 'TopStepComKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepComKit'
+pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepAIKit', :subspecs => ['AIBuds', 'AIWoQi']
+pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepInterfaceKit'
+pod 'TopStepToolKit/All', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepToolKit'
+
+pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepFitKit'
+pod 'TopStepBudsKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBudsKit'
+# Persimwear(Fw) 暂不接入：persimwearSDK.framework 与 TopStepAIKit(AIBuds) 内置的 openssl.framework
+# 存在 1200+ 个重复 C 符号（静态链接下 ld 报 duplicate symbols），且 Demo 源码未引用该平台。
+#pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepPersimwearKit'
+# NPK develop 暂不启用 AI 桥接与会话模块，仅接入 Core。
+pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepNewPlatformKit'
+pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBleMetaKit'
+
+
+
+  #pod 'TopStepComKit-Git',
+   #   :git => 'https://github.com/htangsmart/TopStepComKit.git',
+   #   :tag => '1.0.0-26',
+   #   :subspecs => ['Interface', 'ToolsAll', 'ComKit', 'AIImp', 'FitAIImp' ,'NpkAIImp' ,'BudsAIImp']
+
 
   target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths

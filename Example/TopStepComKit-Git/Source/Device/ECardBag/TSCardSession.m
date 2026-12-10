@@ -12,6 +12,8 @@ typedef void (^TSCardReadBlock)(NSArray<TSECardModel *> *records, NSError *error
 @property (nonatomic, strong) NSMutableSet<NSNumber *> *failedGroups;
 @property (nonatomic, assign, readwrite, getter=isReading) BOOL reading;
 @property (nonatomic, assign) BOOL writing;
+// 最近一次删除的结果未知时，必须重新取得该分类的设备状态。
+@property (nonatomic, strong) NSNumber *groupAwaitingReadback;
 @end
 
 @implementation TSCardSession
@@ -186,6 +188,76 @@ typedef void (^TSCardReadBlock)(NSArray<TSECardModel *> *records, NSError *error
     }
 }
 
+- (BOOL)supportsDeletion {
+#ifdef TS_ECARD_HAS_DELETION_CAPABILITY_API
+    return self.isCurrent &&
+           [self.bag respondsToSelector:@selector(isSupportCardDeletion)] &&
+           [self.bag respondsToSelector:@selector(deleteCards:completion:)] &&
+           [self.bag isSupportCardDeletion];
+#else
+    return NO;
+#endif
+}
+
+// 只接受最近一次设备回包中的记录，防止外部旧快照触发删除。
+- (void)deleteCards:(NSArray<TSECardModel *> *)cards didDelete:(void (^)(TSECardModel *))didDelete
+         completion:(void (^)(TSCardWriteResult, TSECardModel *))completion {
+    if (!self.isCurrent || !self.supportsDeletion || self.reading || self.writing || !cards.count) {
+        completion(TSCardWriteResultRejected, cards.firstObject);
+        return;
+    }
+    if (self.groupAwaitingReadback) {
+        completion(TSCardWriteResultUnconfirmed, cards.firstObject);
+        return;
+    }
+    self.writing = YES;
+    NSArray<TSECardModel *> *selection = [cards copy];
+    for (TSECardModel *card in selection) {
+        TSCardGroup group = [TSCardCatalog groupForType:card.cardType];
+        if (!card.cardURL.length || ![[self recordsForGroup:group] containsObject:card]) {
+            self.writing = NO;
+            completion(TSCardWriteResultRejected, card);
+            return;
+        }
+    }
+#ifdef TS_ECARD_HAS_BATCH_DELETE_API
+    [self.bag deleteCards:selection completion:^(NSUInteger confirmed, TSECardDeletionOutcome outcome, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.writing = NO;
+            if (!self.isCurrent) {
+                completion(TSCardWriteResultUnconfirmed, selection.firstObject);
+                return;
+            }
+            // 只移除设备已确认的前缀；停止项和后续条目继续保持选中。
+            for (NSUInteger index = 0; index < confirmed && index < selection.count; index++) {
+                TSECardModel *card = selection[index];
+                NSNumber *group = @([TSCardCatalog groupForType:card.cardType]);
+                NSMutableArray *remaining = [self.records[group] mutableCopy];
+                [remaining removeObjectIdenticalTo:card];
+                self.records[group] = [remaining copy];
+                didDelete(card);
+            }
+            TSLog(@"[ECardBag] delete confirmed=%lu/%lu outcome=%ld error=%ld", (unsigned long)confirmed,
+                  (unsigned long)selection.count, (long)outcome, (long)error.code);
+            if (outcome == TSECardDeletionCompleted && confirmed == selection.count) {
+                completion(TSCardWriteResultVerified, nil);
+                return;
+            }
+            TSECardModel *stopped = confirmed < selection.count ? selection[confirmed] : selection.lastObject;
+            if (outcome == TSECardDeletionUnconfirmed) {
+                self.groupAwaitingReadback = @([TSCardCatalog groupForType:stopped.cardType]);
+                completion(TSCardWriteResultUnconfirmed, stopped);
+            } else {
+                completion(TSCardWriteResultRejected, stopped);
+            }
+        });
+    }];
+#else
+    self.writing = NO;
+    completion(TSCardWriteResultRejected, selection.firstObject);
+#endif
+}
+
 #pragma mark - 私有方法
 
 // 仅将 Provider 包装的回读错误标记为“已应答但未确认”，避免按错误文案猜测。
@@ -223,13 +295,19 @@ typedef void (^TSCardReadBlock)(NSArray<TSECardModel *> *records, NSError *error
                 [self.failedGroups addObject:key];
             } else {
                 self.records[key] = [records copy];
+                if ([key isEqual:self.groupAwaitingReadback]) { self.groupAwaitingReadback = nil; }
             }
             TSLog(@"[ECardBag] read group=%@ success=%d count=%lu error=%ld", key, records != nil && error == nil,
                   (unsigned long)records.count, (long)error.code);
             [self readGroupAtIndex:index + 1 completion:completion];
         });
     };
-    switch ((TSCardGroup)key.integerValue) {
+    [self fetchGroup:key.integerValue completion:finished];
+}
+
+// 分类读取由同一入口路由，刷新与提交前的快照使用完全相同的设备查询。
+- (void)fetchGroup:(TSCardGroup)group completion:(TSCardReadBlock)finished {
+    switch (group) {
     case TSCardGroupWallet:
         [self.bag getAllPaymentCardsCompletion:finished];
         break;

@@ -1,15 +1,23 @@
 #import "TSECardBagVC.h"
+#import "TSCardDeleteConfirmationVC.h"
 #import "TSCardDetailVC.h"
 #import "TSCardEditorVC.h"
 #import "TSCardListViews.h"
 #import "TSCardPreviewVC.h"
 #import "TSCardTypePickerVC.h"
 #import "TSDeviceCoordinator.h"
+#import "UIViewController+TSToast.h"
 
 @interface TSECardBagVC ()
 @property (nonatomic, strong) TSCardSession *session;
 @property (nonatomic, assign) TSCardGroup group;
 @property (nonatomic, copy) NSArray<NSNumber *> *filterGroups;
+// 编辑期间固定使用本次回读的记录，同一张卡切换分类后仍对应同一对象。
+@property (nonatomic, strong) NSMutableSet<TSECardModel *> *selectedCards;
+@property (nonatomic, strong) UILabel *selectionCountLabel;
+@property (nonatomic, assign) BOOL deleting;
+@property (nonatomic, assign) BOOL needsDeleteRefresh;
+@property (nonatomic, copy) NSString *deletionMessage;
 @end
 
 @implementation TSECardBagVC
@@ -58,6 +66,7 @@
 #pragma mark - 私有方法
 
 - (void)bindSession {
+    [self resetSelection];
     self.session = [self sessionForCurrentDevice];
     self.filterGroups = [@[ @(TSCardGroupAll) ] arrayByAddingObjectsFromArray:self.session.groups];
     if (![self.filterGroups containsObject:@(self.group)]) {
@@ -94,7 +103,7 @@
 }
 
 - (void)refreshAfterWriting:(TSECardModel *)card result:(TSCardWriteResult)result {
-    if (!self.session.isCurrent || self.session.isReading) {
+    if (!self.session.isCurrent || self.session.isReading || self.deleting) {
         return;
     }
     __weak typeof(self) weakSelf = self;
@@ -133,16 +142,22 @@
     NSArray<NSString *> *failed = [self failedCategoryTitles];
     BOOL allFailed = failed.count == self.session.groups.count;
     BOOL loading = self.session.isReading;
-    self.navigationItem.rightBarButtonItem.enabled = !loading;
+    self.navigationItem.rightBarButtonItem.enabled = !loading && !self.selectedCards;
     [self addOverviewWithFailures:failed.count];
     [self addCategoryFilter];
     [self addListHeadingRetry:allFailed loading:loading];
+    if (self.deletionMessage.length) { [self addMessage:self.deletionMessage]; }
     [self renderRecordsWithFailedCategories:failed];
+    if (self.selectedCards) {
+        [self updateSelectionControls];
+        return;
+    }
+    self.primaryButton.backgroundColor = TSCardPageVC.accentColor;
+    [self.primaryButton setTitleColor:[UIColor colorWithWhite:1 alpha:.5] forState:UIControlStateDisabled];
     BOOL writable = self.session.contentLimit > 0;
     self.primaryButton.enabled = writable && !loading && (!self.session.usesReportedSlots || !allFailed);
     self.primaryButton.alpha = self.primaryButton.enabled ? 1 : .55;
-    [self.primaryButton setTitle:NSLocalizedString(writable ? @"ecard.addButton" : @"ecard.readOnly", nil)
-                        forState:UIControlStateNormal];
+    [self setPrimaryTitle:NSLocalizedString(writable ? @"ecard.addButton" : @"ecard.readOnly", nil) action:@selector(chooseType)];
 }
 
 - (NSArray<NSString *> *)failedCategoryTitles {
@@ -198,7 +213,7 @@
     if (records.count) {
         [self addRows:records];
     } else if (!relevantFailure) {
-        [self addMessage:NSLocalizedString(@"ecard.empty", nil)];
+        [self addMessage:NSLocalizedString(self.selectedCards ? @"ecard.emptySelectionGroup" : @"ecard.empty", nil)];
     }
 }
 
@@ -234,6 +249,7 @@
     }
     UISegmentedControl *filter = [[UISegmentedControl alloc] initWithItems:titles];
     filter.selectedSegmentIndex = [self.filterGroups indexOfObject:@(self.group)];
+    filter.enabled = !self.deleting && !self.needsDeleteRefresh;
     [filter.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     [filter addTarget:self action:@selector(filterChanged:) forControlEvents:UIControlEventValueChanged];
     [self.contentStack addArrangedSubview:filter];
@@ -248,14 +264,36 @@
     NSString *title = self.group == TSCardGroupAll ? NSLocalizedString(@"ecard.myCards", nil)
                                                    : [TSCardCatalog titleForGroup:self.group];
     UILabel *heading = [TSCardPageVC labelWithText:title style:UIFontTextStyleHeadline];
-    UIButton *refresh = [UIButton buttonWithType:UIButtonTypeSystem];
-    [refresh setTitle:NSLocalizedString(retry ? @"ecard.retry" : @"ecard.refresh", nil) forState:UIControlStateNormal];
-    [refresh.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
-    [refresh.widthAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
-    refresh.enabled = !loading;
-    [refresh addTarget:self action:@selector(refresh) forControlEvents:UIControlEventTouchUpInside];
-    UIStackView *line = [[UIStackView alloc] initWithArrangedSubviews:@[ heading, refresh ]];
+    UIStackView *line = [[UIStackView alloc] initWithArrangedSubviews:@[heading]];
+    line.alignment = UIStackViewAlignmentCenter;
+    line.spacing = 8;
+    if (self.selectedCards) {
+        self.selectionCountLabel = [TSCardPageVC labelWithText:nil style:UIFontTextStyleFootnote];
+        [self.selectionCountLabel setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [line addArrangedSubview:self.selectionCountLabel];
+        UIButton *cancel = [self listButton:@"general.cancel" action:@selector(cancelSelection)];
+        cancel.enabled = !self.deleting;
+        [line addArrangedSubview:cancel];
+    } else {
+        UIButton *refresh = [self listButton:retry ? @"ecard.retry" : @"ecard.refresh" action:@selector(refresh)];
+        refresh.enabled = !loading;
+        [line addArrangedSubview:refresh];
+        if (!loading && self.session.supportsDeletion && [self displayableCardsForGroup:self.group].count) {
+            [line addArrangedSubview:[self listButton:@"ecard.manage" action:@selector(beginSelection)]];
+        }
+    }
     [self.contentStack addArrangedSubview:line];
+}
+
+// 列表标题旁的操作共用触控区域和字号。
+- (UIButton *)listButton:(NSString *)key action:(SEL)action {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    [button setTitle:NSLocalizedString(key, nil) forState:UIControlStateNormal];
+    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    [button.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
+    [button.widthAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
+    [button setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    return button;
 }
 - (void)addRows:(NSArray<TSECardModel *> *)records {
     UIStackView *list = [UIStackView new];
@@ -273,6 +311,8 @@
             [list addArrangedSubview:line];
         }
         TSCardRowControl *row = [[TSCardRowControl alloc] initWithCard:card];
+        [row showEditing:self.selectedCards != nil checked:[self.selectedCards containsObject:card]];
+        row.enabled = !self.deleting && !self.needsDeleteRefresh;
         [row addTarget:self action:@selector(rowTapped:) forControlEvents:UIControlEventTouchUpInside];
         [list addArrangedSubview:row];
     }
@@ -287,7 +327,115 @@
 }
 
 - (void)rowTapped:(TSCardRowControl *)row {
-    [self showDetail:row.card feedback:nil];
+    if (!self.selectedCards) {
+        [self showDetail:row.card feedback:nil];
+        return;
+    }
+    if (self.deleting || self.needsDeleteRefresh) { return; }
+    BOOL checked = ![self.selectedCards containsObject:row.card];
+    if (checked) { [self.selectedCards addObject:row.card]; }
+    else { [self.selectedCards removeObject:row.card]; }
+    [row showEditing:YES checked:checked];
+    [self updateSelectionControls];
+}
+
+// 复用同一滚动容器和分类筛选。
+- (void)beginSelection {
+    if (self.selectedCards || self.session.isReading || !self.session.isCurrent || !self.session.supportsDeletion ||
+        ![self displayableCardsForGroup:self.group].count) { return; }
+    self.selectedCards = [NSMutableSet set];
+    [self renderKeepingScrollPosition];
+}
+
+// 切换模式时保留浏览位置。若最后几行已删除，最多滚到新的列表底部。
+- (void)renderKeepingScrollPosition {
+    UIScrollView *scroll = self.scrollView;
+    CGPoint offset = scroll.contentOffset;
+    [self renderList];
+    [self.view layoutIfNeeded];
+    CGFloat top = -scroll.adjustedContentInset.top;
+    CGFloat bottom = MAX(top, scroll.contentSize.height - CGRectGetHeight(scroll.bounds) + scroll.adjustedContentInset.bottom);
+    offset.y = MIN(MAX(top, offset.y), bottom);
+    [scroll setContentOffset:offset animated:NO];
+}
+
+- (void)resetSelection {
+    self.selectedCards = nil;
+    self.selectionCountLabel = nil;
+    self.deleting = NO;
+    self.needsDeleteRefresh = NO;
+    self.deletionMessage = nil;
+}
+
+- (void)cancelSelection {
+    if (self.deleting) { return; }
+    BOOL refresh = self.needsDeleteRefresh;
+    [self resetSelection];
+    if (refresh) { [self refresh]; }
+    else { [self renderKeepingScrollPosition]; }
+}
+
+// 勾选变化仅更新当前行、已选数量与底部操作。
+- (void)updateSelectionControls {
+    unsigned long count = (unsigned long)self.selectedCards.count;
+    self.selectionCountLabel.text = [NSString stringWithFormat:NSLocalizedString(@"ecard.selectedCount", nil), count];
+    NSString *title = NSLocalizedString(@"general.delete", nil);
+    if (self.needsDeleteRefresh) { title = NSLocalizedString(@"ecard.reloadAfterDelete", nil); }
+    else if (self.deleting) { title = NSLocalizedString(@"ecard.deleting", nil); }
+    else if (count) { title = [NSString stringWithFormat:NSLocalizedString(@"ecard.deleteCount", nil), count]; }
+    [self setPrimaryTitle:title action:self.needsDeleteRefresh ? @selector(cancelSelection) : @selector(reviewDeletion)];
+    self.primaryButton.enabled = !self.deleting && (self.needsDeleteRefresh || count > 0);
+    UIColor *activeColor = self.needsDeleteRefresh ? TSCardPageVC.accentColor : TSCardPageVC.destructiveColor;
+    self.primaryButton.backgroundColor = self.primaryButton.enabled ? activeColor : TSColor_Separator;
+    [self.primaryButton setTitleColor:TSColor_Gray forState:UIControlStateDisabled];
+    self.primaryButton.alpha = 1;
+}
+
+// 确认面板列出所有分类的勾选项，之后按设备列表顺序执行。
+- (void)reviewDeletion {
+    if (!self.session.isCurrent || self.deleting || self.needsDeleteRefresh || !self.selectedCards.count ||
+        self.presentedViewController) { return; }
+    NSMutableArray *ordered = [NSMutableArray array];
+    for (TSECardModel *card in [self displayableCardsForGroup:TSCardGroupAll]) {
+        if ([self.selectedCards containsObject:card]) { [ordered addObject:card]; }
+    }
+    if (!ordered.count) { return; }
+    NSArray *cards = [ordered copy];
+    TSCardSession *session = self.session;
+    __weak typeof(self) weakSelf = self;
+    TSCardDeleteConfirmationVC *sheet = [[TSCardDeleteConfirmationVC alloc] initWithCards:cards confirm:^{
+        if (weakSelf.session == session && session.isCurrent) { [weakSelf deleteSelection:cards]; }
+    }];
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+// 一次提交整个选择；批次结束时移除已确认项并保留尚未完成的选择。
+- (void)deleteSelection:(NSArray<TSECardModel *> *)cards {
+    if (!self.selectedCards || self.deleting || self.needsDeleteRefresh || !self.session.isCurrent) { return; }
+    TSCardSession *session = self.session;
+    self.deleting = YES;
+    self.deletionMessage = nil;
+    [self renderList];
+    __weak typeof(self) weakSelf = self;
+    [session deleteCards:cards didDelete:^(TSECardModel *card) {
+        if (weakSelf.session != session || !session.isCurrent) { return; }
+        [weakSelf.selectedCards removeObject:card];
+    } completion:^(TSCardWriteResult result, TSECardModel *stoppedAt) {
+        if (weakSelf.session != session || !session.isCurrent) { return; }
+        weakSelf.deleting = NO;
+        if (result == TSCardWriteResultVerified) {
+            [weakSelf resetSelection];
+            NSString *message = [NSString stringWithFormat:NSLocalizedString(@"ecard.deletedCount", nil), (unsigned long)cards.count];
+            [weakSelf ts_showToast:message];
+            UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, message);
+        } else {
+            weakSelf.needsDeleteRefresh = result == TSCardWriteResultUnconfirmed;
+            weakSelf.deletionMessage = weakSelf.needsDeleteRefresh ? NSLocalizedString(@"ecard.deleteUnknown", nil) :
+                [NSString stringWithFormat:NSLocalizedString(@"ecard.deleteStopped", nil),
+                    (unsigned long)[cards indexOfObjectIdenticalTo:stoppedAt], [TSCardCatalog titleForCard:stoppedAt]];
+        }
+        [weakSelf renderKeepingScrollPosition];
+    }];
 }
 
 - (void)showDetail:(TSECardModel *)card feedback:(NSString *)feedback {

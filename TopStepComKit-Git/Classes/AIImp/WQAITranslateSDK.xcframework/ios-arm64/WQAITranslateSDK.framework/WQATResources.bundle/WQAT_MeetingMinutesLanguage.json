@@ -1,0 +1,182 @@
+[
+  {
+    "localeKey": "中文",
+    "trueName": "中文",
+    "microsoftAbbr": "zh",
+    "index": 0
+  },
+  {
+    "localeKey": "英文",
+    "trueName": "英文",
+    "microsoftAbbr": "en",
+    "index": 1
+  },
+  {
+    "localeKey": "日语",
+    "trueName": "日语",
+    "microsoftAbbr": "ja",
+    "index": 2
+  },
+  {
+    "localeKey": "韩语",
+    "trueName": "韩语",
+    "microsoftAbbr": "ko",
+    "index": 3
+  },
+  {
+    "localeKey": "越南语",
+    "trueName": "越南语",
+    "microsoftAbbr": "vi",
+    "index": 4
+  },
+  {
+    "localeKey": "泰语",
+    "trueName": "泰语",
+    "microsoftAbbr": "th",
+    "index": 5
+  },
+  {
+    "localeKey": "印尼语",
+    "trueName": "印尼语",
+    "microsoftAbbr": "id",
+    "index": 6
+  },
+  {
+    "localeKey": "马来语",
+    "trueName": "马来语",
+    "microsoftAbbr": "ms",
+    "index": 7
+  },
+  {
+    "localeKey": "菲律宾语",
+    "trueName": "菲律宾语",
+    "microsoftAbbr": "tl",
+    "index": 8
+  },
+  {
+    "localeKey": "印地语",
+    "trueName": "印地语",
+    "microsoftAbbr": "hi",
+    "index": 9
+  },
+  {
+    "localeKey": "阿拉伯语",
+    "trueName": "阿拉伯语",
+    "microsoftAbbr": "ar",
+    "index": 10
+  },
+  {
+    "localeKey": "法语",
+    "trueName": "法语",
+    "microsoftAbbr": "fr",
+    "index": 11
+  },
+  {
+    "localeKey": "德语",
+    "trueName": "德语",
+    "microsoftAbbr": "de",
+    "index": 12
+  },
+  {
+    "localeKey": "西班牙语",
+    "trueName": "西班牙语",
+    "microsoftAbbr": "es",
+    "index": 13
+  },
+  {
+    "localeKey": "葡萄牙语",
+    "trueName": "葡萄牙语",
+    "microsoftAbbr": "pt",
+    "index": 14
+  },
+  {
+    "localeKey": "俄语",
+    "trueName": "俄语",
+    "microsoftAbbr": "ru",
+    "index": 15
+  },
+  {
+    "localeKey": "意大利语",
+    "trueName": "意大利语",
+    "microsoftAbbr": "it",
+    "index": 16
+  },
+  {
+    "localeKey": "荷兰语",
+    "trueName": "荷兰语",
+    "microsoftAbbr": "nl",
+    "index": 17
+  },
+  {
+    "localeKey": "瑞典语",
+    "trueName": "瑞典语",
+    "microsoftAbbr": "sv",
+    "index": 18
+  },
+  {
+    "localeKey": "丹麦语",
+    "trueName": "丹麦语",
+    "microsoftAbbr": "da",
+    "index": 19
+  },
+  {
+    "localeKey": "芬兰语",
+    "trueName": "芬兰语",
+    "microsoftAbbr": "fi",
+    "index": 20
+  },
+  {
+    "localeKey": "挪威语",
+    "trueName": "挪威语",
+    "microsoftAbbr": "no",
+    "index": 21
+  },
+  {
+    "localeKey": "希腊语",
+    "trueName": "希腊语",
+    "microsoftAbbr": "el",
+    "index": 22
+  },
+  {
+    "localeKey": "波兰语",
+    "trueName": "波兰语",
+    "microsoftAbbr": "pl",
+    "index": 23
+  },
+  {
+    "localeKey": "捷克语",
+    "trueName": "捷克语",
+    "microsoftAbbr": "cs",
+    "index": 24
+  },
+  {
+    "localeKey": "匈牙利语",
+    "trueName": "匈牙利语",
+    "microsoftAbbr": "hu",
+    "index": 25
+  },
+  {
+    "localeKey": "罗马尼亚语",
+    "trueName": "罗马尼亚语",
+    "microsoftAbbr": "ro",
+    "index": 26
+  },
+  {
+    "localeKey": "保加利亚语",
+    "trueName": "保加利亚语",
+    "microsoftAbbr": "bg",
+    "index": 27
+  },
+  {
+    "localeKey": "克罗地亚语",
+    "trueName": "克罗地亚语",
+    "microsoftAbbr": "hr",
+    "index": 28
+  },
+  {
+    "localeKey": "斯洛伐克语",
+    "trueName": "斯洛伐克语",
+    "microsoftAbbr": "sk",
+    "index": 29
+  }
+]

@@ -29,4 +29,9 @@
  * @return Configured row / 卡片列表行。
  */
 - (instancetype)initWithCard:(TSECardModel *)card;
+
+/** @brief Show a selection indicator in this row. @chinese 切换本行的勾选样式。
+ * @param editing Whether selection mode is active. / 是否正在多选。
+ * @param checked Whether this record is selected. / 此卡片是否已选。 */
+- (void)showEditing:(BOOL)editing checked:(BOOL)checked;
 @end

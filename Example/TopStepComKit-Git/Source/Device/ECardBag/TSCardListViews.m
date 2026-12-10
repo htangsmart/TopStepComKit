@@ -52,6 +52,11 @@
 }
 @end
 
+@interface TSCardRowControl ()
+@property (nonatomic, strong) UILabel *checkmark;
+@property (nonatomic, strong) UILabel *disclosure;
+@end
+
 @implementation TSCardRowControl
 
 #pragma mark - 生命周期
@@ -80,7 +85,22 @@
     UILabel *chevron = [TSCardPageVC labelWithText:@"›" style:UIFontTextStyleHeadline];
     [chevron setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     chevron.textColor = TSColor_Gray;
+    self.disclosure = chevron;
     [row addArrangedSubview:chevron];
+    self.checkmark = [UILabel new];
+    self.checkmark.textAlignment = NSTextAlignmentCenter;
+    self.checkmark.font = [UIFont boldSystemFontOfSize:15];
+    self.checkmark.textColor = UIColor.whiteColor;
+    self.checkmark.layer.borderWidth = 1;
+    self.checkmark.layer.cornerRadius = 11;
+    self.checkmark.clipsToBounds = YES;
+    self.checkmark.hidden = YES;
+    NSLayoutConstraint *checkWidth = [self.checkmark.widthAnchor constraintEqualToConstant:22];
+    // 普通模式下 UIStackView 将标记折叠至零宽。
+    checkWidth.priority = UILayoutPriorityRequired - 1;
+    checkWidth.active = YES;
+    [self.checkmark.heightAnchor constraintEqualToConstant:22].active = YES;
+    [row insertArrangedSubview:self.checkmark atIndex:0];
     row.userInteractionEnabled = NO;
     row.translatesAutoresizingMaskIntoConstraints = NO;
     [self addSubview:row];
@@ -95,5 +115,18 @@
     self.accessibilityTraits = UIAccessibilityTraitButton;
     self.accessibilityLabel = [NSString stringWithFormat:@"%@, %@", name.text, subtitle];
     return self;
+}
+
+#pragma mark - 公开方法
+
+// 选择变化只更新行内标记，保留触控及辅助功能焦点。
+- (void)showEditing:(BOOL)editing checked:(BOOL)checked {
+    self.disclosure.hidden = editing;
+    self.checkmark.hidden = !editing;
+    self.checkmark.layer.borderColor = (checked ? TSCardPageVC.accentColor : TSColor_Gray).CGColor;
+    self.checkmark.backgroundColor = checked ? TSCardPageVC.accentColor : UIColor.clearColor;
+    self.checkmark.text = checked ? @"✓" : @"";
+    self.backgroundColor = checked ? [TSCardPageVC.accentColor colorWithAlphaComponent:.09] : UIColor.clearColor;
+    self.accessibilityTraits = UIAccessibilityTraitButton | (checked ? UIAccessibilityTraitSelected : 0);
 }
 @end

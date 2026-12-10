@@ -3296,3 +3296,15 @@
 "ecard.noQR" = "未识别到二维码，请选择更清晰的图片。";
 "ecard.multipleQR" = "图片中有多个二维码，请裁剪至只保留需要的一个。";
 "ecard.unreadablePhoto" = "无法读取图片，请重新选择。";
+"ecard.manage" = "编辑";
+"ecard.selectedCount" = "已选 %lu 张";
+"ecard.deleteCount" = "删除（%lu）";
+"ecard.emptySelectionGroup" = "此分类暂无可选择的卡片。";
+"ecard.reloadAfterDelete" = "刷新设备列表";
+"ecard.deleting" = "正在删除…";
+"ecard.deleteQuestion" = "从手表删除 %lu 张卡片？";
+"ecard.deleteHint" = "删除后如需使用，请重新添加二维码。";
+"ecard.confirmDelete" = "确认删除";
+"ecard.deletedCount" = "已从手表删除 %lu 张卡片";
+"ecard.deleteUnknown" = "删除结果尚未确认。请刷新设备列表。";
+"ecard.deleteStopped" = "已删除 %lu 张。「%@」删除失败，其余所选卡片已保留。";
