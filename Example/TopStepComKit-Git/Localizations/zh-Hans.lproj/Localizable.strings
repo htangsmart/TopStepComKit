@@ -2346,7 +2346,7 @@
 "realtime_danmu.shape.circle"       = "圆形";
 
 "realtime_danmu.preview.date"       = "周日 9月20日";
-"realtime_danmu.preview.note"       = "本地示意，不代表设备实际渲染效果";
+"realtime_danmu.preview.note"       = "本地预览文字和动效，颜色以手表内置色表为准。";
 "realtime_danmu.backdrop.default"   = "默认图";
 "realtime_danmu.backdrop.black"     = "纯黑";
 "realtime_danmu.backdrop.white"     = "纯白";
@@ -2371,10 +2371,9 @@
 "realtime_danmu.owner.mine"          = "我的";
 "realtime_danmu.owner.friend"        = "好友";
 
-"realtime_danmu.appearance.color"     = "颜色";
+"realtime_danmu.appearance.color"     = "色表索引";
 "realtime_danmu.appearance.font_size" = "字号";
 "realtime_danmu.appearance.speed"     = "速度";
-"realtime_danmu.color.subtitle"       = "弹幕 %ld 文字颜色";
 
 "realtime_danmu.position.random"     = "随机";
 "realtime_danmu.position.fixed"      = "指定";
@@ -2412,7 +2411,7 @@
 "device.menu.huashengda.sub"          = "家长管控 · 任务习惯 · 使用统计 · ICE";
 "device.menu.huashengda.sub_unsupported" = "当前设备不支持（未上报任何华盛达定制能力）";
 "device.menu.ugreen" = "绿联定制";
-"device.menu.ugreen.sub" = "桌搭模式 · 三击 · 常亮页面 · 歌词主题";
+"device.menu.ugreen.sub" = "桌搭模式 · 三击 · 常亮页面 · 播放器主题";
 "device.menu.ugreen.sub_nil" = "当前设备不支持（comKit.ugreen == nil）";
 "device.menu.ugreen.sub_unsupported" = "当前设备不支持（未上报任何绿联定制能力）";
 "hsd.cap.available"                   = "项定制能力可用";
@@ -3020,14 +3019,14 @@
 "ugreen.sec.display" = "屏幕显示";
 "ugreen.sec.aon" = "常亮页面";
 "ugreen.sec.triple" = "充电盒三击";
-"ugreen.sec.lyrics" = "歌词";
+"ugreen.sec.lyrics" = "播放器主题";
 "ugreen.sec.readback" = "设备回读值";
 "ugreen.readback.time_format" = "上次读取 %@";
 "ugreen.synced_format" = "已与设备同步 · %@";
 "ugreen.field.desk" = "桌搭模式";
 "ugreen.field.triple" = "三击功能";
 "ugreen.field.aon" = "常亮页面";
-"ugreen.field.theme" = "歌词主题";
+"ugreen.field.theme" = "播放器主题";
 "ugreen.field.color" = "歌词颜色";
 "ugreen.desk.sub" = "支架立起时自动进入状态页并保持常亮，可能更耗电";
 "ugreen.desk.foot" = "进入、退出由设备检测支架决定，App 只负责开关；设备不上报支架状态。";
@@ -3052,7 +3051,7 @@
 "ugreen.color.custom_only" = "仅「自定义」主题使用";
 "ugreen.color.unused" = "当前主题不用此颜色，仍随整包下发";
 "ugreen.color.more" = "更多颜色";
-"ugreen.lyrics.foot" = "预设主题用设备内置配色，图中为示意。颜色以 RGBA 下发，Alpha 固定 FF。";
+"ugreen.lyrics.foot" = "选择手表的播放器主题，预览仅供参考。";
 "ugreen.was_switch_format" = " · 设备上为%@";
 "ugreen.was_format" = " · 设备上为 %@";
 "ugreen.value.on" = "开";
@@ -3092,7 +3091,7 @@
 "ugreen.shape.transverse" = "横向长方形";
 "ugreen.shape.unknown" = "未上报";
 "ugreen.dock.dirty_format" = "%lu 项修改未保存";
-"ugreen.dock.small" = "保存时整包写入全部 5 项";
+"ugreen.dock.small" = "保存时一并写入全部 4 项设置";
 "ugreen.dock.offline" = "设备已断开";
 "ugreen.dock.offline_small" = "修改已保留，重连后可保存";
 "ugreen.dock.revert" = "还原";

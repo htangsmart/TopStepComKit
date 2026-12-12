@@ -130,7 +130,6 @@ static CAShapeLayer *TSUgControlIcon(NSInteger kind, CGRect frame) {
     self = [super initWithFrame:frame];
     if (!self) { return nil; }
     _spec = [TSUgreenScreenSpec specWithScreen:nil];
-    _lyricsColor = [UIColor whiteColor];
     _bezel = 9.f;
     _maxScreenSize = CGSizeMake(250.f, 176.f);
     _maxScale = 0.5f;
@@ -262,7 +261,7 @@ static CAShapeLayer *TSUgControlIcon(NSInteger kind, CGRect frame) {
 /** 歌词页：主题底色 + 歌曲名 + 三行歌词（中间行为当前行） */
 - (void)ts_buildLyricsIn:(UIView *)screen u:(CGFloat)u circle:(BOOL)circle {
     CGFloat w = screen.bounds.size.width, h = screen.bounds.size.height;
-    [TSUgreenDisplay applyTheme:self.theme toLayer:screen.layer starScale:2.2f * u];
+    [TSUgreenDisplay applyTheme:self.theme toLayer:screen.layer];
 
     UILabel *meta = TSUgLabel([UIFont systemFontOfSize:19.f * u weight:UIFontWeightSemibold], [[UIColor whiteColor] colorWithAlphaComponent:0.55f]);
     meta.text = TSLocalizedString(@"ugreen.preview.song");
@@ -281,8 +280,8 @@ static CAShapeLayer *TSUgControlIcon(NSInteger kind, CGRect frame) {
     CGFloat smallH = 22.f * u * 1.25f, bigH = 36.f * u * 1.25f, gap = 14.f * u;
     CGFloat total = smallH * 2 + bigH + gap * 2;
     CGFloat y = (26.f * u + h) / 2.f - total / 2.f;   // 内容区从 26u 开始，垂直居中
-    UIColor *accent = [TSUgreenDisplay themeAccent:self.theme customColor:self.lyricsColor];
-    UIColor *dim = [TSUgreenDisplay themeDimText:self.theme];
+    UIColor *accent = [TSUgreenDisplay themeAccent:self.theme];
+    UIColor *dim = [[UIColor whiteColor] colorWithAlphaComponent:0.36f];
     for (NSUInteger i = 0; i < lines.count; i++) {
         BOOL current = (i == 1);
         UILabel *line = TSUgLabel(current ? big : small, current ? accent : dim);
@@ -572,8 +571,7 @@ static const CGFloat kTSUgPreviewTabsH = 34.f;
 
     TSUgreenDeviceView *device = self.deviceView;
     device.spec = self.spec;
-    device.theme = m.lyricsTheme;
-    device.lyricsColor = m.lyricsColor ?: [UIColor whiteColor];
+    device.theme = m.playerTheme;
     device.overlayFunction = self.tripleOverlay;
     device.showsLeg = (self.page == TSUgreenPreviewPageStand);
     NSString *caption = nil;
@@ -623,19 +621,14 @@ static const CGFloat kTSUgPreviewTabsH = 34.f;
 
 #pragma mark - 私有方法
 
-/** 歌词视图的说明：自定义主题带等宽颜色值 */
+/** 预览当前播放器主题 */
 - (NSAttributedString *)ts_lyricsCaption {
     TSUgreenConfigModel *m = self.model;
     UIFont *font = self.captionLabel.font;
     UIColor *color = [TSUgreenDisplay heroInk2];
-    if (m.lyricsTheme != TSUgreenLyricsThemeCustom) {
-        NSString *text = [NSString stringWithFormat:TSLocalizedString(@"ugreen.preview.caption.lyrics_preset_format"), [TSUgreenDisplay themeName:m.lyricsTheme]];
-        return TSUgParagraph(text, font, color, 1.2f, NSTextAlignmentCenter);
-    }
-    NSMutableAttributedString *text = [TSUgParagraph(TSLocalizedString(@"ugreen.preview.caption.lyrics_custom"), font, color, 1.2f, NSTextAlignmentCenter) mutableCopy];
-    [text appendAttributedString:[[NSAttributedString alloc] initWithString:@" "]];
-    [text appendAttributedString:TSUgParagraph([TSUgreenDisplay hexRGBAOfColor:m.lyricsColor], [TSHsdDisplay monoFontOfSize:12.f], color, 1.2f, NSTextAlignmentCenter)];
-    return text;
+    NSString *text = [NSString stringWithFormat:TSLocalizedString(@"ugreen.preview.caption.lyrics_preset_format"),
+                      [TSUgreenDisplay themeName:m.playerTheme]];
+    return TSUgParagraph(text, font, color, 1.2f, NSTextAlignmentCenter);
 }
 
 /** 点视图标签 */
@@ -932,8 +925,7 @@ static const CGFloat kTSUgPreviewTabsH = 34.f;
 #pragma mark - 主题色块（.th）
 
 @interface TSUgreenThemeSwatch : UIControl
-@property (nonatomic, assign) TSUgreenLyricsTheme theme;
-@property (nonatomic, strong) UIColor *customColor;
+@property (nonatomic, assign) TSUgreenPlayerTheme theme;
 @property (nonatomic, strong) UIColor *hue;
 @property (nonatomic, assign) BOOL on;
 @property (nonatomic, assign) BOOL showsDeviceMark;
@@ -1001,7 +993,7 @@ static const CGFloat kTSUgPreviewTabsH = 34.f;
     self.checkBadge.hidden = !self.on;
     self.checkBadge.backgroundColor = self.hue;
     self.checkBadge.layer.borderColor = [[TSHsdDisplay card] resolvedColorWithTraitCollection:traits].CGColor;
-    self.sampleLabel.textColor = [TSUgreenDisplay themeAccent:self.theme customColor:self.customColor];
+    self.sampleLabel.textColor = [TSUgreenDisplay themeAccent:self.theme];
     self.nameLabel.text = [TSUgreenDisplay themeName:self.theme];
     self.nameLabel.textColor = self.on ? [TSHsdDisplay ink] : [TSHsdDisplay textSecondary];
     self.deviceLabel.textColor = self.hue;
@@ -1032,7 +1024,7 @@ static const CGFloat kTSUgPreviewTabsH = 34.f;
     for (CALayer *layer in [self.fillView.layer.sublayers copy]) {
         if ([layer isKindOfClass:[CAGradientLayer class]]) { [layer removeFromSuperlayer]; }
     }
-    [TSUgreenDisplay applyTheme:self.theme toLayer:self.fillView.layer starScale:1.f];
+    [TSUgreenDisplay applyTheme:self.theme toLayer:self.fillView.layer];
     self.sampleLabel.frame = self.fillView.bounds;
     self.ring.frame = CGRectInset(self.fillView.frame, -4.f, -4.f);
     self.checkBadge.frame = CGRectMake(side - 19.f + 5.f, side - 19.f + 5.f, 19.f, 19.f);
@@ -1042,115 +1034,12 @@ static const CGFloat kTSUgPreviewTabsH = 34.f;
 
 @end
 
-#pragma mark - 色板圆点（.pal button）
-
-@interface TSUgreenPaletteDot : UIControl
-@property (nonatomic, copy, nullable) NSString *hex;
-@property (nonatomic, assign) BOOL on;
-@property (nonatomic, strong) UIView *ring;
-@property (nonatomic, strong) UIView *dot;
-@property (nonatomic, strong, nullable) CAGradientLayer *conic;
-@property (nonatomic, strong, nullable) UIImageView *plus;
-/// 设为「更多颜色」按钮
-- (void)makeMoreButton;
-/// 刷新外观
-- (void)ts_apply;
-@end
-
-@implementation TSUgreenPaletteDot
-
-- (instancetype)initWithFrame:(CGRect)frame {
-    self = [super initWithFrame:frame];
-    if (!self) { return nil; }
-    _ring = [[UIView alloc] init];
-    _ring.layer.borderWidth = 2.f;
-    _ring.layer.cornerRadius = 18.f;
-    _ring.userInteractionEnabled = NO;
-    [self addSubview:_ring];
-    _dot = [[UIView alloc] init];
-    _dot.layer.cornerRadius = 14.f;
-    _dot.layer.borderWidth = 1.f;
-    _dot.layer.borderColor = [[UIColor blackColor] colorWithAlphaComponent:0.14f].CGColor;
-    _dot.clipsToBounds = YES;
-    _dot.userInteractionEnabled = NO;
-    [self addSubview:_dot];
-    return self;
-}
-
-/** 设为「更多颜色」：彩虹锥形渐变 + 加号 */
-- (void)makeMoreButton {
-    NSArray<NSNumber *> *hexes = @[@0xFF5A5A, @0xFFD84A, @0x5AFF8C, @0x4AD8FF, @0x7A5AFF, @0xFF5AD8, @0xFF5A5A];
-    NSMutableArray *colors = [NSMutableArray array];
-    for (NSNumber *hex in hexes) { [colors addObject:(__bridge id)TSUgRGB(hex.integerValue).CGColor]; }
-    self.conic = [CAGradientLayer layer];
-    self.conic.type = kCAGradientLayerConic;
-    self.conic.colors = colors;
-    self.conic.startPoint = CGPointMake(0.5f, 0.5f);
-    self.conic.endPoint = CGPointMake(0.5f, 0.f);
-    [self.dot.layer addSublayer:self.conic];
-    self.plus = [[UIImageView alloc] initWithImage:TSHsdSymbol(@"plus", 12.f, UIImageSymbolWeightHeavy)];
-    self.plus.tintColor = [UIColor whiteColor];
-    self.plus.contentMode = UIViewContentModeCenter;
-    self.plus.layer.shadowColor = [UIColor blackColor].CGColor;
-    self.plus.layer.shadowOpacity = 0.5f;
-    self.plus.layer.shadowRadius = 2.f;
-    self.plus.layer.shadowOffset = CGSizeZero;
-    [self.dot addSubview:self.plus];
-    self.accessibilityLabel = TSLocalizedString(@"ugreen.color.more");
-}
-
-- (void)ts_apply {
-    self.ring.hidden = !self.on;
-    self.ring.layer.borderColor = [[TSHsdDisplay ink] resolvedColorWithTraitCollection:self.traitCollection].CGColor;
-    if (self.hex) {
-        self.dot.backgroundColor = [TSUgreenDisplay colorFromHex:self.hex];
-        self.accessibilityLabel = self.hex;
-    }
-    self.accessibilityTraits = self.on ? (UIAccessibilityTraitButton | UIAccessibilityTraitSelected) : UIAccessibilityTraitButton;
-}
-
-- (void)setHighlighted:(BOOL)highlighted {
-    [super setHighlighted:highlighted];
-    [UIView animateWithDuration:0.12 animations:^{
-        self.dot.transform = highlighted ? CGAffineTransformMakeScale(0.9f, 0.9f) : CGAffineTransformIdentity;
-    }];
-}
-
-- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
-    [super traitCollectionDidChange:previousTraitCollection];
-    [self ts_apply];
-}
-
-- (void)layoutSubviews {
-    [super layoutSubviews];
-    CGFloat side = self.bounds.size.width;
-    self.dot.transform = CGAffineTransformIdentity;
-    self.dot.frame = CGRectMake(0, 0, side, side);
-    self.dot.layer.cornerRadius = side / 2.f;
-    self.conic.frame = self.dot.bounds;
-    self.plus.frame = self.dot.bounds;
-    self.ring.frame = CGRectInset(self.dot.frame, -4.f, -4.f);
-    self.ring.layer.cornerRadius = side / 2.f + 4.f;
-}
-
-@end
-
 #pragma mark - TSUgreenLyricsPanel
 
-static const CGFloat kTSUgPaletteDot = 28.f;
 
 @interface TSUgreenLyricsPanel ()
-// 五个主题
+// 设备支持的播放器主题
 @property (nonatomic, strong) NSArray<TSUgreenThemeSwatch *> *swatches;
-// 颜色行
-@property (nonatomic, strong) UIControl *colorRow;
-@property (nonatomic, strong) UIView *colorSwatch;
-@property (nonatomic, strong) UILabel *colorTitleLabel;
-@property (nonatomic, strong) UILabel *colorSubtitleLabel;
-@property (nonatomic, strong) UILabel *colorValueLabel;
-@property (nonatomic, strong) UIImageView *chevron;
-// 色板（8 色 + 更多）
-@property (nonatomic, strong) NSArray<TSUgreenPaletteDot *> *paletteDots;
 @end
 
 @implementation TSUgreenLyricsPanel
@@ -1159,8 +1048,6 @@ static const CGFloat kTSUgPaletteDot = 28.f;
     self = [super initWithFrame:frame];
     if (!self) { return nil; }
     _hue = [TSUgreenDisplay hue];
-    _color = [UIColor whiteColor];
-    _deviceColor = [UIColor whiteColor];
 
     NSMutableArray<TSUgreenThemeSwatch *> *swatches = [NSMutableArray array];
     for (NSNumber *theme in [TSUgreenDisplay allThemes]) {
@@ -1173,41 +1060,6 @@ static const CGFloat kTSUgPaletteDot = 28.f;
     }
     _swatches = swatches;
 
-    _colorRow = [[UIControl alloc] init];
-    [_colorRow addTarget:self action:@selector(ts_colorRowTapped) forControlEvents:UIControlEventTouchUpInside];
-    [self addSubview:_colorRow];
-    _colorSwatch = [[UIView alloc] init];
-    _colorSwatch.layer.cornerRadius = 10.f;
-    _colorSwatch.layer.borderWidth = 1.f;
-    _colorSwatch.layer.borderColor = [[UIColor blackColor] colorWithAlphaComponent:0.12f].CGColor;
-    _colorSwatch.userInteractionEnabled = NO;
-    [_colorRow addSubview:_colorSwatch];
-    _colorTitleLabel = TSUgLabel([UIFont systemFontOfSize:16.f weight:UIFontWeightMedium], [TSHsdDisplay ink]);
-    [_colorRow addSubview:_colorTitleLabel];
-    _colorSubtitleLabel = TSUgLabel([UIFont systemFontOfSize:12.5f], [TSHsdDisplay textSecondary]);
-    _colorSubtitleLabel.numberOfLines = 2;
-    [_colorRow addSubview:_colorSubtitleLabel];
-    _colorValueLabel = TSUgLabel([TSHsdDisplay monoFontOfSize:13.f], [TSHsdDisplay textSecondary]);
-    [_colorRow addSubview:_colorValueLabel];
-    _chevron = [[UIImageView alloc] initWithImage:TSHsdSymbol(@"chevron.right", 13.f, UIImageSymbolWeightSemibold)];
-    _chevron.tintColor = [TSHsdDisplay textTertiary];
-    _chevron.contentMode = UIViewContentModeCenter;
-    [_colorRow addSubview:_chevron];
-
-    NSMutableArray<TSUgreenPaletteDot *> *dots = [NSMutableArray array];
-    for (NSString *hex in [TSUgreenDisplay paletteHexes]) {
-        TSUgreenPaletteDot *dot = [[TSUgreenPaletteDot alloc] init];
-        dot.hex = hex;
-        [dot addTarget:self action:@selector(ts_paletteTapped:) forControlEvents:UIControlEventTouchUpInside];
-        [self addSubview:dot];
-        [dots addObject:dot];
-    }
-    TSUgreenPaletteDot *more = [[TSUgreenPaletteDot alloc] init];
-    [more makeMoreButton];
-    [more addTarget:self action:@selector(ts_colorRowTapped) forControlEvents:UIControlEventTouchUpInside];
-    [self addSubview:more];
-    [dots addObject:more];
-    _paletteDots = dots;
     return self;
 }
 
@@ -1215,124 +1067,40 @@ static const CGFloat kTSUgPaletteDot = 28.f;
 
 /** 按当前属性刷新 */
 - (void)reload {
-    BOOL custom = (self.theme == TSUgreenLyricsThemeCustom);
     BOOL themeModified = (self.theme != self.deviceTheme);
-    NSString *hex = [TSUgreenDisplay hexRGBAOfColor:self.color];
-    NSString *deviceHex = [TSUgreenDisplay hexRGBAOfColor:self.deviceColor];
-    BOOL colorModified = ![hex isEqualToString:deviceHex];
-
     for (TSUgreenThemeSwatch *swatch in self.swatches) {
         swatch.hue = self.hue;
-        swatch.customColor = self.color;
         swatch.on = (swatch.theme == self.theme);
         swatch.showsDeviceMark = themeModified && swatch.theme == self.deviceTheme;
         [swatch ts_apply];
     }
 
-    self.colorSwatch.backgroundColor = [TSUgreenDisplay colorFromHex:[hex substringToIndex:7]];
-    self.colorSwatch.alpha = custom ? 1.f : 0.4f;
-    UIColor *titleColor = custom ? [TSHsdDisplay ink] : [TSHsdDisplay textTertiary];
-    self.colorTitleLabel.attributedText = [TSUgreenDisplay title:TSLocalizedString(@"ugreen.field.color") font:self.colorTitleLabel.font
-                                                           color:titleColor modifiedDotColor:colorModified ? self.hue : nil];
-    NSMutableAttributedString *subtitle = [[NSMutableAttributedString alloc]
-        initWithString:custom ? TSLocalizedString(@"ugreen.color.custom_only") : TSLocalizedString(@"ugreen.color.unused")
-            attributes:@{NSFontAttributeName: self.colorSubtitleLabel.font, NSForegroundColorAttributeName: [TSHsdDisplay textSecondary]}];
-    if (colorModified) {
-        NSString *was = [NSString stringWithFormat:TSLocalizedString(@"ugreen.was_format"), deviceHex];
-        [subtitle appendAttributedString:[[NSAttributedString alloc] initWithString:was attributes:@{
-            NSFontAttributeName: [UIFont systemFontOfSize:12.5f weight:UIFontWeightSemibold], NSForegroundColorAttributeName: self.hue}]];
-    }
-    self.colorSubtitleLabel.attributedText = subtitle;
-    self.colorValueLabel.text = hex;
-    self.colorValueLabel.textColor = custom ? [TSHsdDisplay textSecondary] : [TSHsdDisplay textTertiary];
-    self.chevron.hidden = !custom;
-    self.colorRow.accessibilityLabel = [NSString stringWithFormat:@"%@ %@", TSLocalizedString(@"ugreen.field.color"), hex];
-    self.colorRow.isAccessibilityElement = YES;
-
-    NSString *rgb = [hex substringToIndex:7];
-    BOOL inPalette = [[TSUgreenDisplay paletteHexes] containsObject:rgb];
-    for (TSUgreenPaletteDot *dot in self.paletteDots) {
-        dot.hidden = !custom;
-        dot.on = dot.hex ? [dot.hex isEqualToString:rgb] : !inPalette;
-        [dot ts_apply];
-    }
     [self setNeedsLayout];
 }
 
 #pragma mark - 私有方法
 
 - (void)ts_themeTapped:(TSUgreenThemeSwatch *)swatch {
-    if (self.onSelectTheme) { self.onSelectTheme((TSUgreenLyricsTheme)swatch.tag); }
-}
-
-- (void)ts_paletteTapped:(TSUgreenPaletteDot *)dot {
-    if (dot.hex && self.onSelectColor) { self.onSelectColor(dot.hex); }
-}
-
-- (void)ts_colorRowTapped {
-    if (self.onOpenColorSheet) { self.onOpenColorSheet(); }
+    if (self.onSelectTheme) { self.onSelectTheme((TSUgreenPlayerTheme)swatch.tag); }
 }
 
 /** 主题色块边长 */
-- (CGFloat)ts_swatchSide:(CGFloat)width { return floor((width - 28.f - 32.f) / 5.f); }
+- (CGFloat)ts_swatchSide:(CGFloat)width { return floor((width - 28.f - 8.f * (self.swatches.count - 1)) / self.swatches.count); }
 
 /** 主题区高度 */
 - (CGFloat)ts_themesHeight:(CGFloat)width { return 16.f + [self ts_swatchSide:width] + 6.f + 15.f + 2.f + 12.f + 12.f; }
 
-/** 颜色行文字宽 */
-- (CGFloat)ts_colorTextWidth:(CGFloat)width {
-    CGFloat right = width - 16.f;
-    if (!self.chevron.hidden) { right -= 19.f; }
-    CGFloat valueW = ceil([self.colorValueLabel.text sizeWithAttributes:@{NSFontAttributeName: self.colorValueLabel.font}].width);
-    return right - valueW - 13.f - 59.f;
-}
-
-/** 颜色行高度 */
-- (CGFloat)ts_colorRowHeight:(CGFloat)width {
-    CGFloat textW = [self ts_colorTextWidth:width];
-    CGFloat titleH = ceil(self.colorTitleLabel.font.lineHeight);
-    CGFloat subH = MIN(ceil([self.colorSubtitleLabel sizeThatFits:CGSizeMake(textW, CGFLOAT_MAX)].height), 36.f);
-    return MAX(60.f, titleH + 3.f + subH + 24.f);
-}
-
 - (CGSize)sizeThatFits:(CGSize)size {
-    BOOL custom = (self.theme == TSUgreenLyricsThemeCustom);
-    CGFloat h = [self ts_themesHeight:size.width] + [self ts_colorRowHeight:size.width] + (custom ? 2.f + kTSUgPaletteDot + 16.f : 0);
-    return CGSizeMake(size.width, h);
+    return CGSizeMake(size.width, [self ts_themesHeight:size.width]);
 }
 
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat w = self.bounds.size.width;
     CGFloat side = [self ts_swatchSide:w];
-    CGFloat gap = (w - 28.f - side * 5) / 4.f;
+    CGFloat gap = 8.f;
     [self.swatches enumerateObjectsUsingBlock:^(TSUgreenThemeSwatch *swatch, NSUInteger idx, BOOL *stop) {
         swatch.frame = CGRectMake(14.f + idx * (side + gap), 16.f, side, side + 6.f + 15.f + 2.f + 12.f);
-    }];
-
-    CGFloat rowY = [self ts_themesHeight:w];
-    CGFloat rowH = [self ts_colorRowHeight:w];
-    self.colorRow.frame = CGRectMake(0, rowY, w, rowH);
-    self.colorSwatch.frame = CGRectMake(16.f, (rowH - 30.f) / 2.f, 30.f, 30.f);
-    CGFloat right = w - 16.f;
-    if (!self.chevron.hidden) {
-        self.chevron.frame = CGRectMake(right - 11.f, (rowH - 16.f) / 2.f, 16.f, 16.f);
-        right -= 19.f;
-    }
-    CGFloat valueW = ceil([self.colorValueLabel.text sizeWithAttributes:@{NSFontAttributeName: self.colorValueLabel.font}].width);
-    self.colorValueLabel.frame = CGRectMake(right - valueW, (rowH - 18.f) / 2.f, valueW, 18.f);
-    CGFloat textW = [self ts_colorTextWidth:w];
-    CGFloat titleH = ceil(self.colorTitleLabel.font.lineHeight);
-    CGFloat subH = MIN(ceil([self.colorSubtitleLabel sizeThatFits:CGSizeMake(textW, CGFLOAT_MAX)].height), 36.f);
-    CGFloat textY = (rowH - titleH - 3.f - subH) / 2.f;
-    self.colorTitleLabel.frame = CGRectMake(59.f, textY, textW, titleH);
-    self.colorSubtitleLabel.frame = CGRectMake(59.f, textY + titleH + 3.f, textW, subH);
-
-    CGFloat paletteY = rowY + rowH + 2.f;
-    NSUInteger count = self.paletteDots.count;
-    CGFloat dotGap = count > 1 ? (w - 32.f - kTSUgPaletteDot * count) / (count - 1) : 0;
-    [self.paletteDots enumerateObjectsUsingBlock:^(TSUgreenPaletteDot *dot, NSUInteger idx, BOOL *stop) {
-        dot.frame = CGRectMake(16.f + idx * (kTSUgPaletteDot + dotGap), paletteY, kTSUgPaletteDot, kTSUgPaletteDot);
     }];
 }
 
@@ -1581,364 +1349,6 @@ static const CGFloat kTSUgPaletteDot = 28.f;
     CGFloat rh = ceil([self.resultLabel sizeThatFits:CGSizeMake(rw, CGFLOAT_MAX)].height);
     self.resultLabel.frame = CGRectMake(rx, 12.f, rw, rh);
     self.timeLabel.frame = CGRectMake(rx, 12.f + rh + 2.f, rw, 13.f);
-}
-
-@end
-
-#pragma mark - TSUgreenColorPreviewBlock
-
-@interface TSUgreenColorPreviewBlock ()
-@property (nonatomic, strong) UIView *container;
-@property (nonatomic, strong) CAGradientLayer *background;
-@property (nonatomic, strong) TSUgreenDeviceView *deviceView;
-@property (nonatomic, strong) UILabel *captionLabel;
-@end
-
-@implementation TSUgreenColorPreviewBlock
-
-- (instancetype)initWithFrame:(CGRect)frame {
-    self = [super initWithFrame:frame];
-    if (!self) { return nil; }
-    _spec = [TSUgreenScreenSpec specWithScreen:nil];
-    _color = [UIColor whiteColor];
-    _container = [[UIView alloc] init];
-    _container.layer.cornerRadius = 20.f;
-    _container.clipsToBounds = YES;
-    [self addSubview:_container];
-    _background = [CAGradientLayer layer];
-    [TSUgreenDisplay applyCSSAngle:160.f toGradient:_background];
-    [_container.layer addSublayer:_background];
-    _deviceView = [[TSUgreenDeviceView alloc] init];
-    _deviceView.bezel = 6.f;
-    _deviceView.maxScreenSize = CGSizeMake(280.f, 140.f);
-    _deviceView.maxScale = 0.4f;
-    _deviceView.content = TSUgreenScreenContentLyrics;
-    _deviceView.theme = TSUgreenLyricsThemeCustom;
-    [_container addSubview:_deviceView];
-    _captionLabel = TSUgLabel([UIFont systemFontOfSize:11.f], [TSUgreenDisplay heroInk2]);
-    _captionLabel.textAlignment = NSTextAlignmentCenter;
-    _captionLabel.text = TSLocalizedString(@"ugreen.color.preview_caption");
-    [_container addSubview:_captionLabel];
-    return self;
-}
-
-- (void)setSpec:(TSUgreenScreenSpec *)spec { _spec = spec; self.deviceView.spec = spec; [self.deviceView reload]; [self setNeedsLayout]; }
-- (void)setColor:(UIColor *)color { _color = color; self.deviceView.lyricsColor = color; [self.deviceView reload]; }
-
-- (CGSize)sizeThatFits:(CGSize)size {
-    return CGSizeMake(size.width, 16.f + [self.deviceView deviceSize].height + 10.f + 14.f + 12.f);
-}
-
-- (void)layoutSubviews {
-    [super layoutSubviews];
-    UITraitCollection *traits = self.traitCollection;
-    self.container.frame = self.bounds;
-    self.background.frame = self.bounds;
-    self.background.colors = @[(__bridge id)[[TSUgreenDisplay heroColor2] resolvedColorWithTraitCollection:traits].CGColor,
-                               (__bridge id)[[TSUgreenDisplay heroColor] resolvedColorWithTraitCollection:traits].CGColor];
-    CGSize device = [self.deviceView deviceSize];
-    self.deviceView.frame = CGRectMake((self.bounds.size.width - device.width) / 2.f, 16.f, device.width, device.height);
-    self.captionLabel.frame = CGRectMake(16.f, 16.f + device.height + 10.f, self.bounds.size.width - 32.f, 14.f);
-}
-
-- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
-    [super traitCollectionDidChange:previousTraitCollection];
-    [self setNeedsLayout];
-}
-
-@end
-
-#pragma mark - 色相滑杆（.hue）
-
-@interface TSUgreenHueSlider : UIControl
-/// 色相 0–359
-@property (nonatomic, assign) CGFloat value;
-@property (nonatomic, strong) CAGradientLayer *track;
-@property (nonatomic, strong) UIView *thumb;
-@end
-
-@implementation TSUgreenHueSlider
-
-- (instancetype)initWithFrame:(CGRect)frame {
-    self = [super initWithFrame:frame];
-    if (!self) { return nil; }
-    _track = [CAGradientLayer layer];
-    NSMutableArray *colors = [NSMutableArray array];
-    for (NSInteger hue = 0; hue <= 360; hue += 60) { [colors addObject:(__bridge id)[TSUgreenDisplay colorWithHueDegrees:hue].CGColor]; }
-    _track.colors = colors;
-    _track.startPoint = CGPointMake(0, 0.5f);
-    _track.endPoint = CGPointMake(1, 0.5f);
-    _track.cornerRadius = 7.f;
-    [self.layer addSublayer:_track];
-    _thumb = [[UIView alloc] init];
-    _thumb.backgroundColor = [UIColor whiteColor];
-    _thumb.layer.cornerRadius = 12.f;
-    _thumb.layer.shadowColor = [UIColor blackColor].CGColor;
-    _thumb.layer.shadowOpacity = 0.4f;
-    _thumb.layer.shadowRadius = 2.5f;
-    _thumb.layer.shadowOffset = CGSizeMake(0, 1.f);
-    _thumb.userInteractionEnabled = NO;
-    [self addSubview:_thumb];
-    self.accessibilityLabel = TSLocalizedString(@"ugreen.color.hue");
-    self.accessibilityTraits = UIAccessibilityTraitAdjustable;
-    return self;
-}
-
-- (void)setValue:(CGFloat)value { _value = MIN(MAX(value, 0), 359.f); [self setNeedsLayout]; }
-
-/** 触点 → 色相 */
-- (void)ts_updateWithTouch:(UITouch *)touch {
-    CGFloat x = [touch locationInView:self].x;
-    CGFloat usable = MAX(self.bounds.size.width - 24.f, 1);
-    self.value = (x - 12.f) / usable * 359.f;
-    [self sendActionsForControlEvents:UIControlEventValueChanged];
-}
-
-- (BOOL)beginTrackingWithTouch:(UITouch *)touch withEvent:(UIEvent *)event {
-    [self ts_updateWithTouch:touch];
-    return YES;
-}
-
-- (BOOL)continueTrackingWithTouch:(UITouch *)touch withEvent:(UIEvent *)event {
-    [self ts_updateWithTouch:touch];
-    return YES;
-}
-
-- (void)accessibilityIncrement { self.value = self.value + 10.f; [self sendActionsForControlEvents:UIControlEventValueChanged]; }
-- (void)accessibilityDecrement { self.value = self.value - 10.f; [self sendActionsForControlEvents:UIControlEventValueChanged]; }
-
-- (void)layoutSubviews {
-    [super layoutSubviews];
-    CGFloat w = self.bounds.size.width, h = self.bounds.size.height;
-    self.track.frame = CGRectMake(0, (h - 14.f) / 2.f, w, 14.f);
-    CGFloat x = 12.f + self.value / 359.f * MAX(w - 24.f, 0);
-    self.thumb.frame = CGRectMake(x - 12.f, (h - 24.f) / 2.f, 24.f, 24.f);
-}
-
-@end
-
-#pragma mark - TSUgreenColorPickerBlock
-
-static const NSInteger kTSUgGridColumns = 6;
-
-@interface TSUgreenColorPickerBlock () <UITextFieldDelegate, UIColorPickerViewControllerDelegate>
-@property (nonatomic, strong) NSArray<TSUgreenPaletteDot *> *gridDots;
-@property (nonatomic, strong) TSUgreenHueSlider *slider;
-@property (nonatomic, strong) UIView *separator;
-@property (nonatomic, strong) UILabel *fieldLabel;
-@property (nonatomic, strong) UILabel *alphaLabel;
-@property (nonatomic, strong) UITextField *textField;
-@end
-
-@implementation TSUgreenColorPickerBlock
-
-- (instancetype)initWithFrame:(CGRect)frame {
-    self = [super initWithFrame:frame];
-    if (!self) { return nil; }
-    _hex = @"#FFFFFF";
-    NSMutableArray<TSUgreenPaletteDot *> *dots = [NSMutableArray array];
-    for (NSString *hex in [TSUgreenDisplay gridHexes]) {
-        TSUgreenPaletteDot *dot = [[TSUgreenPaletteDot alloc] init];
-        dot.hex = hex;
-        [dot addTarget:self action:@selector(ts_gridTapped:) forControlEvents:UIControlEventTouchUpInside];
-        [self addSubview:dot];
-        [dots addObject:dot];
-    }
-    _gridDots = dots;
-
-    _slider = [[TSUgreenHueSlider alloc] init];
-    [_slider addTarget:self action:@selector(ts_hueChanged) forControlEvents:UIControlEventValueChanged];
-    [self addSubview:_slider];
-
-    _separator = [[UIView alloc] init];
-    _separator.backgroundColor = TSUgLine();
-    [self addSubview:_separator];
-    _fieldLabel = TSUgLabel([UIFont systemFontOfSize:12.f weight:UIFontWeightMedium], [TSHsdDisplay textTertiary]);
-    _fieldLabel.text = TSLocalizedString(@"ugreen.color.hex_label");
-    [self addSubview:_fieldLabel];
-    _alphaLabel = TSUgLabel([UIFont systemFontOfSize:12.f weight:UIFontWeightMedium], [TSHsdDisplay textTertiary]);
-    _alphaLabel.text = TSLocalizedString(@"ugreen.color.alpha_fixed");
-    _alphaLabel.textAlignment = NSTextAlignmentRight;
-    [self addSubview:_alphaLabel];
-    _textField = [[UITextField alloc] init];
-    _textField.font = [UIFont monospacedSystemFontOfSize:16.f weight:UIFontWeightRegular];
-    _textField.textColor = [TSHsdDisplay ink];
-    _textField.autocapitalizationType = UITextAutocapitalizationTypeAllCharacters;
-    _textField.autocorrectionType = UITextAutocorrectionTypeNo;
-    _textField.spellCheckingType = UITextSpellCheckingTypeNo;
-    _textField.keyboardType = UIKeyboardTypeASCIICapable;
-    _textField.returnKeyType = UIReturnKeyDone;
-    _textField.delegate = self;
-    _textField.accessibilityLabel = TSLocalizedString(@"ugreen.color.hex_label");
-    [_textField addTarget:self action:@selector(ts_textChanged) forControlEvents:UIControlEventEditingChanged];
-    [self addSubview:_textField];
-    [self ts_syncFromHex:YES slider:YES];
-    return self;
-}
-
-- (void)setHex:(NSString *)hex {
-    UIColor *color = [TSUgreenDisplay colorFromHex:hex];
-    _hex = color ? [TSUgreenDisplay hexRGBOfColor:color] : @"#FFFFFF";
-    [self ts_syncFromHex:YES slider:YES];
-}
-
-#pragma mark - 私有方法
-
-/** 按 hex 同步网格选中、滑杆与输入框 */
-- (void)ts_syncFromHex:(BOOL)updateField slider:(BOOL)updateSlider {
-    for (TSUgreenPaletteDot *dot in self.gridDots) {
-        dot.on = [dot.hex isEqualToString:self.hex];
-        [dot ts_apply];
-    }
-    if (updateSlider) { self.slider.value = [TSUgreenDisplay hueDegreesOfColor:[TSUgreenDisplay colorFromHex:self.hex]]; }
-    if (updateField) { self.textField.text = [self.hex substringFromIndex:1]; }
-}
-
-/** 通知外部 */
-- (void)ts_emit {
-    if (self.onChange) { self.onChange(self.hex); }
-}
-
-- (void)ts_gridTapped:(TSUgreenPaletteDot *)dot {
-    _hex = dot.hex;
-    [self ts_syncFromHex:YES slider:YES];
-    [self ts_emit];
-}
-
-- (void)ts_hueChanged {
-    _hex = [TSUgreenDisplay hexRGBOfColor:[TSUgreenDisplay colorWithHueDegrees:self.slider.value]];
-    [self ts_syncFromHex:YES slider:NO];
-    [self ts_emit];
-}
-
-- (void)ts_textChanged {
-    NSString *text = [[self.textField.text stringByReplacingOccurrencesOfString:@"#" withString:@""] uppercaseString];
-    if (![self.textField.text isEqualToString:text]) { self.textField.text = text; }
-    UIColor *color = (text.length == 6) ? [TSUgreenDisplay colorFromHex:text] : nil;
-    if (!color) { return; }
-    _hex = [@"#" stringByAppendingString:text];
-    [self ts_syncFromHex:NO slider:YES];
-    [self ts_emit];
-}
-
-#pragma mark - 系统取色器
-
-/** 打开系统取色器 */
-- (void)presentSystemPickerFrom:(UIViewController *)presenter {
-    UIColorPickerViewController *picker = [[UIColorPickerViewController alloc] init];
-    picker.supportsAlpha = NO;
-    picker.selectedColor = [TSUgreenDisplay colorFromHex:self.hex] ?: [UIColor whiteColor];
-    picker.delegate = self;
-    [self.textField resignFirstResponder];
-    [presenter presentViewController:picker animated:YES completion:nil];
-}
-
-/** 系统取色器选中颜色（拖动中也会回调） */
-- (void)colorPickerViewController:(UIColorPickerViewController *)viewController didSelectColor:(UIColor *)color continuously:(BOOL)continuously API_AVAILABLE(ios(15.0)) {
-    _hex = [TSUgreenDisplay hexRGBOfColor:color];
-    [self ts_syncFromHex:YES slider:YES];
-    [self ts_emit];
-}
-
-#pragma mark - UITextFieldDelegate
-
-/** 只允许 0-9 A-F，最多 6 位（# 自动去掉） */
-- (BOOL)textField:(UITextField *)textField shouldChangeCharactersInRange:(NSRange)range replacementString:(NSString *)string {
-    NSString *next = [[textField.text stringByReplacingCharactersInRange:range withString:string] stringByReplacingOccurrencesOfString:@"#" withString:@""];
-    NSCharacterSet *invalid = [[NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefABCDEF"] invertedSet];
-    return next.length <= 6 && [next rangeOfCharacterFromSet:invalid].location == NSNotFound;
-}
-
-- (BOOL)textFieldShouldReturn:(UITextField *)textField {
-    [textField resignFirstResponder];
-    return YES;
-}
-
-#pragma mark - 布局
-
-/** 网格单元边长 */
-- (CGFloat)ts_cell:(CGFloat)width { return floor((width - 32.f - 12.f * (kTSUgGridColumns - 1)) / kTSUgGridColumns); }
-
-/** 网格区高度 */
-- (CGFloat)ts_gridHeight:(CGFloat)width {
-    NSInteger rows = (self.gridDots.count + kTSUgGridColumns - 1) / kTSUgGridColumns;
-    return 16.f + rows * [self ts_cell:width] + (rows - 1) * 12.f + 16.f;
-}
-
-- (CGSize)sizeThatFits:(CGSize)size {
-    return CGSizeMake(size.width, [self ts_gridHeight:size.width] + 40.f + 66.f);
-}
-
-- (void)layoutSubviews {
-    [super layoutSubviews];
-    CGFloat w = self.bounds.size.width, cell = [self ts_cell:w];
-    CGFloat gap = (w - 32.f - cell * kTSUgGridColumns) / (kTSUgGridColumns - 1);
-    [self.gridDots enumerateObjectsUsingBlock:^(TSUgreenPaletteDot *dot, NSUInteger idx, BOOL *stop) {
-        NSInteger row = idx / kTSUgGridColumns, column = idx % kTSUgGridColumns;
-        dot.frame = CGRectMake(16.f + column * (cell + gap), 16.f + row * (cell + 12.f), cell, cell);
-    }];
-    CGFloat y = [self ts_gridHeight:w] + 2.f;
-    self.slider.frame = CGRectMake(16.f, y, w - 32.f, 24.f);
-    y += 24.f + 14.f;
-    self.separator.frame = CGRectMake(16.f, y, w - 32.f, 1.f / [UIScreen mainScreen].scale);
-    self.fieldLabel.frame = CGRectMake(16.f, y + 13.f, (w - 32.f) / 2.f, 15.f);
-    self.alphaLabel.frame = CGRectMake(w / 2.f, y + 13.f, w / 2.f - 16.f, 15.f);
-    self.textField.frame = CGRectMake(16.f, y + 13.f + 15.f + 6.f, w - 32.f, 22.f);
-}
-
-@end
-
-#pragma mark - TSUgreenLinkFootView
-
-@interface TSUgreenLinkFootView ()
-@property (nonatomic, strong) UILabel *label;
-@end
-
-@implementation TSUgreenLinkFootView
-
-- (instancetype)initWithFrame:(CGRect)frame {
-    self = [super initWithFrame:frame];
-    if (!self) { return nil; }
-    _hue = [TSUgreenDisplay hue];
-    _label = TSUgLabel([UIFont systemFontOfSize:12.5f], [TSHsdDisplay textTertiary]);
-    _label.numberOfLines = 0;
-    _label.userInteractionEnabled = NO;
-    [self addSubview:_label];
-    self.hsd_spacingBefore = @(8);
-    self.accessibilityTraits = UIAccessibilityTraitLink;
-    return self;
-}
-
-- (void)setText:(NSString *)text { _text = [text copy]; [self ts_apply]; }
-- (void)setLinkText:(NSString *)linkText { _linkText = [linkText copy]; [self ts_apply]; }
-- (void)setHue:(UIColor *)hue { _hue = hue; [self ts_apply]; }
-
-/** 拼出「普通文字 + 色相链接」 */
-- (void)ts_apply {
-    NSMutableParagraphStyle *style = [[NSMutableParagraphStyle alloc] init];
-    style.lineHeightMultiple = 1.25f;
-    NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:self.text ?: @"" attributes:@{
-        NSFontAttributeName: self.label.font, NSForegroundColorAttributeName: [TSHsdDisplay textTertiary], NSParagraphStyleAttributeName: style}];
-    [text appendAttributedString:[[NSAttributedString alloc] initWithString:self.linkText ?: @"" attributes:@{
-        NSFontAttributeName: [UIFont systemFontOfSize:12.5f weight:UIFontWeightSemibold], NSForegroundColorAttributeName: self.hue ?: [TSUgreenDisplay hue],
-        NSParagraphStyleAttributeName: style}]];
-    self.label.attributedText = text;
-    self.accessibilityLabel = text.string;
-    [self setNeedsLayout];
-}
-
-- (void)setHighlighted:(BOOL)highlighted {
-    [super setHighlighted:highlighted];
-    self.alpha = highlighted ? 0.6f : 1.f;
-}
-
-- (CGSize)sizeThatFits:(CGSize)size {
-    return CGSizeMake(size.width, ceil([self.label sizeThatFits:CGSizeMake(size.width - 12.f, CGFLOAT_MAX)].height));
-}
-
-- (void)layoutSubviews {
-    [super layoutSubviews];
-    self.label.frame = CGRectMake(6.f, 0, self.bounds.size.width - 12.f, self.bounds.size.height);
 }
 
 @end

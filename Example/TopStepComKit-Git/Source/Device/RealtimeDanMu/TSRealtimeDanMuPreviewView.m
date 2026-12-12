@@ -367,6 +367,11 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     }
 
     BOOL light = self.backdrop == TSRealtimeDanMuBackdropWhite;
+    // 设备色表由固件定义，本地预览根据背景选用对比色。
+    self.trackView.tintColor = light ? UIColor.blackColor : UIColor.whiteColor;
+    for (TSRealtimeDanMuBullet *bullet in self.bullets) {
+        bullet.label.textColor = self.trackView.tintColor;
+    }
     self.clockLabel.textColor = [UIColor colorWithWhite:light ? 0 : 1 alpha:light ? 0.13 : 0.18];
     self.dateLabel.textColor = [UIColor colorWithWhite:light ? 0 : 1 alpha:light ? 0.11 : 0.14];
 }
@@ -425,7 +430,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
         }
         UILabel *label = [[UILabel alloc] init];
         label.text = [draft.text stringByAppendingString:[self animationSymbol:draft.animation]];
-        label.textColor = draft.color;
+        label.textColor = self.trackView.tintColor;
         label.font = [UIFont systemFontOfSize:MAX(8.f, draft.fontSize * scale) weight:UIFontWeightMedium];
         label.layer.shadowColor = UIColor.blackColor.CGColor;
         label.layer.shadowOpacity = 0.35;

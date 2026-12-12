@@ -2345,7 +2345,7 @@
 "realtime_danmu.shape.circle"       = "Circle";
 
 "realtime_danmu.preview.date"       = "Sun, Sep 20";
-"realtime_danmu.preview.note"       = "Local approximation, not the device's actual rendering";
+"realtime_danmu.preview.note"       = "Text and motion preview. Colors depend on the watch.";
 "realtime_danmu.backdrop.default"   = "Sample";
 "realtime_danmu.backdrop.black"     = "Black";
 "realtime_danmu.backdrop.white"     = "White";
@@ -2370,10 +2370,9 @@
 "realtime_danmu.owner.mine"          = "Mine";
 "realtime_danmu.owner.friend"        = "Friend";
 
-"realtime_danmu.appearance.color"     = "Color";
+"realtime_danmu.appearance.color"     = "Palette #";
 "realtime_danmu.appearance.font_size" = "Size";
 "realtime_danmu.appearance.speed"     = "Speed";
-"realtime_danmu.color.subtitle"       = "Danmaku No.%ld text color";
 
 "realtime_danmu.position.random"     = "Random";
 "realtime_danmu.position.fixed"      = "Fixed";
@@ -2411,7 +2410,7 @@
 "device.menu.huashengda.sub"          = "Parental control · Tasks & habits · Usage · ICE";
 "device.menu.huashengda.sub_unsupported" = "Not supported on this device (no Huashengda features reported)";
 "device.menu.ugreen" = "UGREEN Kit";
-"device.menu.ugreen.sub" = "Desk mode · Triple press · Always-on · Lyrics theme";
+"device.menu.ugreen.sub" = "Desk mode · Triple press · Always-on · Player theme";
 "device.menu.ugreen.sub_nil" = "Not supported on this device (comKit.ugreen == nil)";
 "device.menu.ugreen.sub_unsupported" = "Not supported on this device (no UGREEN features reported)";
 "hsd.cap.available"                   = "custom features available";
@@ -3019,14 +3018,14 @@
 "ugreen.sec.display" = "Display";
 "ugreen.sec.aon" = "Always-on pages";
 "ugreen.sec.triple" = "Case triple press";
-"ugreen.sec.lyrics" = "Lyrics";
+"ugreen.sec.lyrics" = "Player theme";
 "ugreen.sec.readback" = "Read back from device";
 "ugreen.readback.time_format" = "Last read %@";
 "ugreen.synced_format" = "In sync with device · %@";
 "ugreen.field.desk" = "Desk mode";
 "ugreen.field.triple" = "Triple press";
 "ugreen.field.aon" = "Always-on pages";
-"ugreen.field.theme" = "Lyrics theme";
+"ugreen.field.theme" = "Player theme";
 "ugreen.field.color" = "Lyrics color";
 "ugreen.desk.sub" = "When the stand is up, show the status page and keep it on; may use more battery";
 "ugreen.desk.foot" = "The device detects the stand to enter or exit; the app only toggles the switch. The device does not report stand state.";
@@ -3051,7 +3050,7 @@
 "ugreen.color.custom_only" = "Used by the Custom theme only";
 "ugreen.color.unused" = "Not used by this theme; still sent with the full config";
 "ugreen.color.more" = "More colors";
-"ugreen.lyrics.foot" = "Preset themes use the device's built-in colors; the preview is illustrative. Color is sent as RGBA with Alpha fixed at FF.";
+"ugreen.lyrics.foot" = "Choose a player theme for the watch. The preview shows an example.";
 "ugreen.was_switch_format" = " · On device: %@";
 "ugreen.was_format" = " · On device: %@";
 "ugreen.value.on" = "On";
@@ -3091,7 +3090,7 @@
 "ugreen.shape.transverse" = "Horizontal rectangle";
 "ugreen.shape.unknown" = "Not reported";
 "ugreen.dock.dirty_format" = "%lu unsaved changes";
-"ugreen.dock.small" = "Saving writes all 5 fields at once";
+"ugreen.dock.small" = "Saving writes all four settings together";
 "ugreen.dock.offline" = "Device disconnected";
 "ugreen.dock.offline_small" = "Edits kept; save after reconnecting";
 "ugreen.dock.revert" = "Revert";

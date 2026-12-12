@@ -62,6 +62,17 @@ pod 'TopStepComKit-Git',
 和 `FwImp`，其中 `AIImp` 由 `FitAIImp` / `NpkAIImp` 自动引入。
 旧的 `NpkImp` 仍可用，但只是 `NpkCoreImp` 的兼容别名（已弃用），需要 NPK AI 能力请显式改用 `NpkAIImp`。
 
+第三方 SDK 可以在自己的 podspec 中单独依赖 Starburst。
+
+```ruby
+s.dependency 'TopStepComKit-Git/Tools/Starburst'
+```
+
+第三方 SDK 应链接该动态库，并从自己的发布包中移除原先静态合入或单独附带的 Starburst。
+与 `AIImp` 同时安装时，两者共用一份 `StarburstSdk.framework`。该二进制仅支持 arm64 真机。
+宿主需要以动态框架方式构建并嵌入 `AFNetworking` 和 `SocketRocket`（如使用上面的 `use_frameworks!`）。
+如果第三方 SDK 通过 CocoaPods 从源码构建，使用上述配置时，请在其 podspec 中设置 `s.static_framework = true`，以满足 CocoaPods 对静态传递依赖的校验。
+
 `FitCoreImp` 和 `FitAIImp` 通过 Pod 获取 FitCloudKit、DFU、NWF；主 podspec 不限制其版本。
 `OfflineMaps` 需要显式启用，主库默认只包含 Core。`FitImp/Base` 内置 GPSAccelerate、
 OTAGenKit、LogMate、FitCloudWFKit 四个框架和 WF 资源包，随所选 Fit 变体自动集成。
@@ -195,6 +206,7 @@ if ([hrInterface isFuncSupported]) {
 |------|------|------|
 | Interface | TopStepInterfaceKit.xcframework | 公共接口与模型 |
 | ToolsCore / ToolsAll | TopStepToolKit.xcframework、ABParTool、FFmpeg | 完整工具二进制及运行时依赖，ToolsAll 为兼容别名 |
+| Tools/Starburst | StarburstSdk.framework | 可独立集成的动态库，由 AIImp 和第三方 SDK 共用 |
 | ComKit | TopStepComKit.xcframework | 设备通信核心，依赖 Interface 与 ToolsCore |
 | FitCoreImp | Core 版 TopStepFitKit.xcframework | 纯 Fit 实现 |
 | FitAIImp | AI 版 TopStepFitKit.xcframework | 完整 Fit AI 实现，依赖 AIImp |

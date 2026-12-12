@@ -15,13 +15,8 @@ NSString *const kTSRealtimeDanMuFieldFontSize = @"fontSize";
 NSString *const kTSRealtimeDanMuFieldSpeed = @"speed";
 NSString *const kTSRealtimeDanMuFieldAnimation = @"animation";
 NSString *const kTSRealtimeDanMuFieldYCoordinate = @"yCoordinate";
-NSString *const kTSRealtimeDanMuFieldColor = @"color";
+NSString *const kTSRealtimeDanMuFieldColorIndex = @"colorIndex";
 NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
-
-/** 快捷色板，末位之后是打开共用选色器的色轮 */
-static NSArray<NSNumber *> *TSRealtimeDanMuPalette(void) {
-    return @[@0xFFFFFF, @0xFF6B6B, @0xFFB454, @0xFFE66D, @0x7BD88F, @0x5AC8FA, @0xA78BFA, @0xFF8AC4];
-}
 
 @interface TSRealtimeDanMuEditorView () <UITextFieldDelegate>
 
@@ -262,59 +257,17 @@ static NSArray<NSNumber *> *TSRealtimeDanMuPalette(void) {
 
 /** 04 外观：颜色、字号、速度 */
 - (CGFloat)renderAppearanceSectionAtY:(CGFloat)y draft:(TSRealtimeDanMuDraft *)draft {
-    CGFloat width = CGRectGetWidth(self.bounds);
     y = [self addHeading:4 title:TSLocalizedString(@"realtime_danmu.section.appearance") atY:y];
     y += 32;
 
-    UILabel *colorLabel = [TSDialEditorAppearance label:TSLocalizedString(@"realtime_danmu.appearance.color")
-                                                   size:11 color:0x8A9381];
-    colorLabel.frame = CGRectMake(0, y, 44, 30);
-    [self addSubview:colorLabel];
-
-    NSArray<NSNumber *> *palette = TSRealtimeDanMuPalette();
-    NSString *currentHex = [TSDialEditorAppearance hexFromColor:draft.color];
-    BOOL custom = YES;
-    CGFloat available = width - 50;
-    CGFloat spacing = MAX(4.f, (available - (CGFloat)(palette.count + 1) * 26.f) / (CGFloat)palette.count);
-
-    for (NSUInteger index = 0; index < palette.count; index++) {
-        NSString *hex = [NSString stringWithFormat:@"%06lX", (unsigned long)palette[index].unsignedIntegerValue];
-        BOOL selected = [hex isEqualToString:currentHex];
-        if (selected) {
-            custom = NO;
-        }
-        UIButton *swatch = [self actionButton:@"" frame:CGRectMake(50 + index * (26 + spacing), y + 2, 26, 26)
-                                       action:@selector(selectPaletteColor:)];
-        swatch.tag = index;
-        swatch.backgroundColor = [TSDialEditorAppearance color:palette[index].unsignedIntegerValue];
-        swatch.layer.cornerRadius = 13;
-        swatch.layer.borderWidth = selected ? 2 : 0.5;
-        swatch.layer.borderColor = selected ? [TSDialEditorAppearance color:0xF16D43].CGColor
-                                            : [UIColor colorWithWhite:0 alpha:0.1].CGColor;
-    }
-
-    // 色轮：当前色不在快捷色板内时显示该色并描边，否则看不出自定义色是否生效
-    UIButton *wheel = [self actionButton:@"" frame:CGRectMake(50 + palette.count * (26 + spacing), y + 2, 26, 26)
-                                  action:@selector(chooseColor)];
-    wheel.layer.cornerRadius = 13;
-    wheel.clipsToBounds = NO;
-    UIImageView *wheelImage = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 26, 26)];
-    wheelImage.image = [TSDialEditorAppearance colorWheel];
-    wheelImage.layer.cornerRadius = 13;
-    wheelImage.clipsToBounds = YES;
-    wheelImage.userInteractionEnabled = NO;
-    [wheel addSubview:wheelImage];
-    if (custom) {
-        wheel.layer.borderWidth = 2;
-        wheel.layer.borderColor = [TSDialEditorAppearance color:0xF16D43].CGColor;
-        UIView *dot = [[UIView alloc] initWithFrame:CGRectMake(6, 6, 14, 14)];
-        dot.backgroundColor = draft.color;
-        dot.layer.cornerRadius = 7;
-        dot.layer.borderWidth = 1.5;
-        dot.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.82].CGColor;
-        dot.userInteractionEnabled = NO;
-        [wheel addSubview:dot];
-    }
+    [self addSliderRowAtY:y
+                    title:TSLocalizedString(@"realtime_danmu.appearance.color")
+                  minimum:0
+                  maximum:UINT8_MAX
+                    value:draft.colorIndex
+                      tag:3
+                   action:@selector(changeColorIndex:)
+                valueText:[NSString stringWithFormat:@"#%u", (unsigned)draft.colorIndex]];
     y += 38;
 
     [self addSliderRowAtY:y
@@ -442,13 +395,6 @@ static NSArray<NSNumber *> *TSRealtimeDanMuPalette(void) {
     }
 }
 
-- (void)chooseColor {
-    [self endTextEditing];
-    if (self.onChooseColor) {
-        self.onChooseColor();
-    }
-}
-
 /** 输入法组词期间不处理，避免截断组合字符 */
 - (void)changeText {
     if (self.textField.markedTextRange) {
@@ -491,13 +437,12 @@ static NSArray<NSNumber *> *TSRealtimeDanMuPalette(void) {
     [self notifyField:kTSRealtimeDanMuFieldPositionRandom value:@(sender.selectedSegmentIndex == 0)];
 }
 
-- (void)selectPaletteColor:(UIButton *)sender {
-    NSArray<NSNumber *> *palette = TSRealtimeDanMuPalette();
-    if ((NSUInteger)sender.tag >= palette.count) {
-        return;
-    }
-    [self notifyField:kTSRealtimeDanMuFieldColor
-                value:[TSDialEditorAppearance color:palette[sender.tag].unsignedIntegerValue]];
+/** 传入设备色表索引，按整数步进。 */
+- (void)changeColorIndex:(UISlider *)sender {
+    NSInteger colorIndex = lround(sender.value);
+    sender.value = colorIndex;
+    [self updateSliderOutput:sender.tag text:[NSString stringWithFormat:@"#%ld", (long)colorIndex]];
+    [self notifyField:kTSRealtimeDanMuFieldColorIndex value:@(colorIndex)];
 }
 
 - (void)changeAnimation:(UIButton *)sender {

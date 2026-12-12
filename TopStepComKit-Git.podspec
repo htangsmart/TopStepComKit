@@ -85,6 +85,14 @@ Pod::Spec.new do |s|
     s.subspec 'ToolsAll' do |tools|
         tools.dependency 'TopStepComKit-Git/ToolsCore'
     end
+
+    s.subspec 'Tools' do |tools|
+        tools.subspec 'Starburst' do |starburst|
+            starburst.vendored_frameworks = 'TopStepComKit-Git/Classes/Foundation/Starburst/StarburstSdk.framework'
+            starburst.dependency 'AFNetworking', '~> 4.0'
+            starburst.dependency 'SocketRocket'
+        end
+    end
     
     # ComKit subspec - contains the main interface
     s.subspec 'ComKit' do |comkit|
@@ -179,10 +187,9 @@ Pod::Spec.new do |s|
         
         ai.dependency 'TopStepComKit-Git/Interface'
         ai.dependency 'TopStepComKit-Git/ToolsCore'
+        ai.dependency 'TopStepComKit-Git/Tools/Starburst'
         ai.dependency 'zipzap'
         ai.dependency 'iOSLogBrowserSDK'
-        ai.dependency 'SocketRocket'
-        ai.dependency 'AFNetworking', '~> 4.0'
         ai.dependency 'onnxruntime-objc', '1.18.0'
         ai.dependency 'WCDB.swift', '2.1.16'
         ai.dependency 'libogg', '1.3.5'

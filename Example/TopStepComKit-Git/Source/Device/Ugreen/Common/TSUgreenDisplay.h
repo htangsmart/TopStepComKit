@@ -11,7 +11,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// 绿联配置的 5 个字段，与 TSUgreenConfigModel 的属性一一对应
+/// 绿联配置的 4 个字段，与 TSUgreenConfigModel 的属性一一对应
 typedef NS_ENUM(NSInteger, TSUgreenField) {
     /// desktopModeEnabled
     TSUgreenFieldDesktopMode = 0,
@@ -19,10 +19,8 @@ typedef NS_ENUM(NSInteger, TSUgreenField) {
     TSUgreenFieldTriplePress,
     /// alwaysOnPages
     TSUgreenFieldAlwaysOnPages,
-    /// lyricsTheme
-    TSUgreenFieldLyricsTheme,
-    /// lyricsColor
-    TSUgreenFieldLyricsColor,
+    /// playerTheme
+    TSUgreenFieldPlayerTheme,
 };
 
 /// 屏端预览的四个视图（原型 .pvtabs）
@@ -72,7 +70,7 @@ typedef NS_ENUM(NSInteger, TSUgreenScreenContent) {
 
 /**
  * @brief Display helpers for the UGREEN page
- * @chinese 绿联定制页的展示工具：色相、字段与枚举文案、颜色换算、主题配色、错误文案
+ * @chinese 绿联定制页的展示工具：色相、字段与枚举文案、主题配色、错误文案
  */
 @interface TSUgreenDisplay : NSObject
 
@@ -90,13 +88,13 @@ typedef NS_ENUM(NSInteger, TSUgreenScreenContent) {
 
 #pragma mark - 字段
 
-/// 5 个字段（按页面顺序）
+/// 4 个字段（按页面顺序）
 + (NSArray<NSNumber *> *)allFields;
-/// 字段中文名：桌搭模式 / 三击功能 / 常亮页面 / 歌词主题 / 歌词颜色
+/// 字段中文名：桌搭模式 / 三击功能 / 常亮页面 / 播放器主题
 + (NSString *)fieldName:(TSUgreenField)field;
 /// SDK 属性名：desktopModeEnabled …
 + (NSString *)sdkFieldName:(TSUgreenField)field;
-/// 用于比较的字段取值（颜色按 #RRGGBBAA 比较，避免浮点误差）
+/// 用于比较的字段取值
 + (NSString *)compareValueOfField:(TSUgreenField)field model:(TSUgreenConfigModel *)model;
 /// 给用户看的取值：开 / 现场录音 / 音乐控制页、状态页 / 深海 / #7CF2B0FF
 + (NSString *)displayValueOfField:(TSUgreenField)field model:(TSUgreenConfigModel *)model;
@@ -119,42 +117,23 @@ typedef NS_ENUM(NSInteger, TSUgreenScreenContent) {
 + (NSString *)tripleEnumName:(TSUgreenTriplePressFunction)function;
 /// 全部三击功能
 + (NSArray<NSNumber *> *)allTripleFunctions;
-/// 歌词主题名：自定义 / 深海 / 极光 / 星空 / 活力
-+ (NSString *)themeName:(TSUgreenLyricsTheme)theme;
-/// 歌词主题枚举英文名（Custom / DeepSea …）
-+ (NSString *)themeEnumName:(TSUgreenLyricsTheme)theme;
-/// 全部歌词主题
+/// 播放器主题名：自定义 / 深海 / 极光
++ (NSString *)themeName:(TSUgreenPlayerTheme)theme;
+/// 播放器主题枚举英文名（Custom / DeepSea …）
++ (NSString *)themeEnumName:(TSUgreenPlayerTheme)theme;
+/// 全部播放器主题
 + (NSArray<NSNumber *> *)allThemes;
 /// 常亮页面文案：音乐控制页、状态页 / 无
 + (NSString *)alwaysOnPagesText:(TSUgreenAlwaysOnPage)pages;
 
-#pragma mark - 歌词主题配色（示意，实际以设备内置为准）
+#pragma mark - 播放器主题配色（示意，实际以设备内置为准）
 
-/// 主题当前行颜色；自定义主题返回 customColor
-+ (UIColor *)themeAccent:(TSUgreenLyricsTheme)theme customColor:(UIColor *)customColor;
-/// 主题非当前行颜色
-+ (UIColor *)themeDimText:(TSUgreenLyricsTheme)theme;
-/// 给图层套上主题底色（渐变 + 星空的星点），scale 为星点半径倍数
-+ (void)applyTheme:(TSUgreenLyricsTheme)theme toLayer:(CALayer *)layer starScale:(CGFloat)starScale;
+/// 主题当前行颜色
++ (UIColor *)themeAccent:(TSUgreenPlayerTheme)theme;
+/// 给图层套上主题底色渐变
++ (void)applyTheme:(TSUgreenPlayerTheme)theme toLayer:(CALayer *)layer;
 /// 按 CSS 线性渐变角度设置起止点（0° 向上、90° 向右）
 + (void)applyCSSAngle:(CGFloat)degrees toGradient:(CAGradientLayer *)gradient;
-
-#pragma mark - 颜色换算
-
-/// #RRGGBBAA
-+ (NSString *)hexRGBAOfColor:(UIColor *)color;
-/// #RRGGBB
-+ (NSString *)hexRGBOfColor:(UIColor *)color;
-/// 解析 RRGGBB / RRGGBBAA（可带 #），失败返回 nil
-+ (nullable UIColor *)colorFromHex:(NSString *)hex;
-/// 行内色板 8 色（#RRGGBB）
-+ (NSArray<NSString *> *)paletteHexes;
-/// 颜色面板 12 色（#RRGGBB）
-+ (NSArray<NSString *> *)gridHexes;
-/// 色相滑杆对应的颜色：hsl(hue, 90%, 66%)
-+ (UIColor *)colorWithHueDegrees:(CGFloat)degrees;
-/// 颜色的色相（0–359）
-+ (CGFloat)hueDegreesOfColor:(UIColor *)color;
 
 #pragma mark - 文案与错误
 

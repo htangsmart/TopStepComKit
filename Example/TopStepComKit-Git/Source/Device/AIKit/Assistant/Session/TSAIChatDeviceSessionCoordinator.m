@@ -364,7 +364,10 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
     TSAIChatAudioPreference *preference = [TSAIChatAudioPreference preferenceForConversationMode:mode];
     TSAIAudioInputChannel input = [preference inputChannelWithHeadset:headset];
     TSAIAudioOutputChannel output = [preference outputChannelWithHeadset:headset];
-    if (input == TSAIAudioInputChannelBuiltInMic && output == TSAIAudioOutputChannelA2DP) {
+    if (input == TSAIAudioInputChannelSCO && output == TSAIAudioOutputChannelA2DP) {
+        // 同一副耳机采音并播放时使用双向通话路由。
+        output = TSAIAudioOutputChannelSCO;
+    } else if (input == TSAIAudioInputChannelBuiltInMic && output == TSAIAudioOutputChannelA2DP) {
         output = TSAIAudioOutputChannelSystemDefault;
     }
     return [TSAIAudioRouteConfiguration configurationWithInputChannel:input

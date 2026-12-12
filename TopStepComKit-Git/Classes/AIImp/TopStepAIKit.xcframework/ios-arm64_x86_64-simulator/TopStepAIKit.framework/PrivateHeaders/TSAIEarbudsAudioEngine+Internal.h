@@ -64,6 +64,17 @@ typedef NS_ENUM(NSInteger, TSAIEarbudsAudioEngineState) {
  */
 @protocol TSAIEarbudsAudioIO <NSObject>
 
+/** @brief Whether the current graph is running @chinese 当前音频图是否运行中 */
+@property (nonatomic, assign, readonly, getter=isRunning) BOOL running;
+
+/**
+ * @brief Restart the stopped graph with its existing I/O unit, tap and connections
+ * @chinese 保留 I/O 单元、采集 tap 与连接，在原图上重新启动
+ * @param error Receives the restart error on failure / 失败时返回启动错误
+ * @return YES on success / 启动成功时返回 YES
+ */
+- (BOOL)restartWithError:(NSError * _Nullable * _Nullable)error;
+
 /** @brief Hardware input sample rate (8000 for CVSD, 16000 for mSBC) @chinese 硬件输入采样率（CVSD 为 8000，mSBC 为 16000） */
 @property (nonatomic, assign, readonly) double inputSampleRate;
 

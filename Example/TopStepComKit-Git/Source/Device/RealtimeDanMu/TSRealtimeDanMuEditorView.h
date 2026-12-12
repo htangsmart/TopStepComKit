@@ -17,7 +17,7 @@ FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldFontSize;
 FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldSpeed;
 FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldAnimation;
 FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldYCoordinate;
-FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldColor;
+FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldColorIndex;
 /** @brief Random/fixed switch; value is a boxed BOOL meaning "random". @chinese 随机/指定切换，值为装箱 BOOL，表示是否随机。 */
 FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldPositionRandom;
 
@@ -44,8 +44,6 @@ FOUNDATION_EXPORT NSString *const kTSRealtimeDanMuFieldPositionRandom;
 @property (nonatomic, copy, nullable) void (^onRemoveDraft)(void);
 /** @brief A field of the selected draft changed. @chinese 选中草稿的某个字段发生变化。 */
 @property (nonatomic, copy, nullable) void (^onValueChanged)(NSString *field, id value);
-/** @brief Open the shared color picker. @chinese 打开共用选色器。 */
-@property (nonatomic, copy, nullable) void (^onChooseColor)(void);
 
 /**
  * @brief Renders the queue and the selected draft.
