@@ -121,7 +121,10 @@ def check_podspec(entries)
       # 从源码和发布目录两端展开，缺失的目标和通配符下残留的旧库都可见。
       paths = candidates.select { |p| File.fnmatch?(path, p, GLOB_FLAGS) } | Dir.glob(path, base: CLASSES)
       raise "发布声明没有对应产物 #{pattern}" if paths.empty?
-      declared.merge(paths)
+      # 搜索路径内的头文件别名与目标模块共用同一份源码交付项。
+      declared.merge(paths.map do |entry|
+        File.symlink?(File.join(CLASSES, entry)) ? File.realpath(entry, CLASSES).delete_prefix("#{CLASSES}/") : entry
+      end)
     end
   end
   # 已发布的 FitWhatsApp 可含 TdJson，此制品不属于当前源码同步范围。

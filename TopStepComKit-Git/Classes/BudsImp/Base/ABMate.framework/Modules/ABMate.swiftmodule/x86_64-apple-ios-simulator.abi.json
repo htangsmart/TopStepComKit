@@ -6790,6 +6790,90 @@
           },
           {
             "kind": "Var",
+            "name": "mediaFileImportSuspended",
+            "printedName": "mediaFileImportSuspended",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(ABMate.SdkErrorCode.Type) -> ABMate.SdkErrorCode",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SdkErrorCode",
+                    "printedName": "ABMate.SdkErrorCode",
+                    "usr": "c:@M@ABMate@E@ABMateSdkErrorCode"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "ABMate.SdkErrorCode.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "SdkErrorCode",
+                        "printedName": "ABMate.SdkErrorCode",
+                        "usr": "c:@M@ABMate@E@ABMateSdkErrorCode"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@ABMate@E@ABMateSdkErrorCode@ABMateSdkErrorCodeMediaFileImportSuspended",
+            "mangledName": "$s6ABMate12SdkErrorCodeO24mediaFileImportSuspendedyA2CmF",
+            "moduleName": "ABMate",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 53
+          },
+          {
+            "kind": "Var",
+            "name": "mediaFileImportSuspendedTimeout",
+            "printedName": "mediaFileImportSuspendedTimeout",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(ABMate.SdkErrorCode.Type) -> ABMate.SdkErrorCode",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SdkErrorCode",
+                    "printedName": "ABMate.SdkErrorCode",
+                    "usr": "c:@M@ABMate@E@ABMateSdkErrorCode"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "ABMate.SdkErrorCode.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "SdkErrorCode",
+                        "printedName": "ABMate.SdkErrorCode",
+                        "usr": "c:@M@ABMate@E@ABMateSdkErrorCode"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@ABMate@E@ABMateSdkErrorCode@ABMateSdkErrorCodeMediaFileImportSuspendedTimeout",
+            "mangledName": "$s6ABMate12SdkErrorCodeO31mediaFileImportSuspendedTimeoutyA2CmF",
+            "moduleName": "ABMate",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 54
+          },
+          {
+            "kind": "Var",
             "name": "promptScriptInvalidOrEmpty",
             "printedName": "promptScriptInvalidOrEmpty",
             "children": [
@@ -6828,7 +6912,7 @@
               "RawDocComment",
               "ObjC"
             ],
-            "fixedbinaryorder": 53
+            "fixedbinaryorder": 55
           },
           {
             "kind": "Var",
@@ -6870,7 +6954,7 @@
               "RawDocComment",
               "ObjC"
             ],
-            "fixedbinaryorder": 54
+            "fixedbinaryorder": 56
           },
           {
             "kind": "Var",
@@ -6912,7 +6996,7 @@
               "RawDocComment",
               "ObjC"
             ],
-            "fixedbinaryorder": 55
+            "fixedbinaryorder": 57
           },
           {
             "kind": "Var",
@@ -6954,7 +7038,7 @@
               "RawDocComment",
               "ObjC"
             ],
-            "fixedbinaryorder": 56
+            "fixedbinaryorder": 58
           },
           {
             "kind": "Constructor",
@@ -10484,21 +10568,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.27\""
+      "value": "\"1.0.1-beta.30\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20261208001\""
+      "value": "\"20261212001\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-12-08\""
+      "value": "\"2026-12-12\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/CameraOTA(摄像头固件升级)\/CameraOtaPhase.swift",
@@ -13863,28 +13947,42 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Defines(定义)\/SDKError(错误)\/Errors.swift",
       "kind": "IntegerLiteral",
-      "offset": 7209,
+      "offset": 7245,
+      "length": 4,
+      "value": "6021"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Defines(定义)\/SDKError(错误)\/Errors.swift",
+      "kind": "IntegerLiteral",
+      "offset": 7380,
+      "length": 4,
+      "value": "6022"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Defines(定义)\/SDKError(错误)\/Errors.swift",
+      "kind": "IntegerLiteral",
+      "offset": 7470,
       "length": 4,
       "value": "7001"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Defines(定义)\/SDKError(错误)\/Errors.swift",
       "kind": "IntegerLiteral",
-      "offset": 7285,
+      "offset": 7546,
       "length": 4,
       "value": "7002"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Defines(定义)\/SDKError(错误)\/Errors.swift",
       "kind": "IntegerLiteral",
-      "offset": 7369,
+      "offset": 7630,
       "length": 4,
       "value": "7003"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Defines(定义)\/SDKError(错误)\/Errors.swift",
       "kind": "IntegerLiteral",
-      "offset": 7497,
+      "offset": 7758,
       "length": 4,
       "value": "7004"
     },
@@ -14466,48 +14564,48 @@
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Device(设备)\/Device.swift",
       "kind": "StringLiteral",
       "offset": 22936,
-      "length": 33777,
+      "length": 34159,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Device(设备)\/Device.swift",
       "kind": "Array",
-      "offset": 220759,
+      "offset": 221341,
       "length": 13,
       "value": "[1, 3, 9, 12]"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Device(设备)\/Device.swift",
       "kind": "Array",
-      "offset": 221077,
+      "offset": 221659,
       "length": 13,
       "value": "[30, 60, 120]"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Device(设备)\/Device.swift",
       "kind": "IntegerLiteral",
-      "offset": 221374,
+      "offset": 221956,
       "length": 2,
       "value": "30"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Device(设备)\/Device.swift",
       "kind": "BooleanLiteral",
-      "offset": 240181,
+      "offset": 240763,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Device(设备)\/Device.swift",
       "kind": "StringLiteral",
-      "offset": 498404,
+      "offset": 500803,
       "length": 77,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/Device(设备)\/Device.swift",
       "kind": "StringLiteral",
-      "offset": 498425,
+      "offset": 500824,
       "length": 3,
       "value": "\" OTA protocol capability is nil, default to use abmate.\""
     },
@@ -15234,22 +15332,43 @@
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/MediaFileImport(媒体文件导入)\/MediaFileImportTask.swift",
+      "kind": "IntegerLiteral",
+      "offset": 4402,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/MediaFileImport(媒体文件导入)\/MediaFileImportTask.swift",
+      "kind": "BooleanLiteral",
+      "offset": 4566,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/MediaFileImport(媒体文件导入)\/MediaFileImportTask.swift",
       "kind": "Array",
-      "offset": 6065,
+      "offset": 4640,
+      "length": 2,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/MediaFileImport(媒体文件导入)\/MediaFileImportTask.swift",
+      "kind": "Array",
+      "offset": 9377,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/MediaFileImport(媒体文件导入)\/MediaFileImportTask.swift",
       "kind": "IntegerLiteral",
-      "offset": 27076,
+      "offset": 32898,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/ABMate\/MediaFileImport(媒体文件导入)\/MediaFileImportTask.swift",
       "kind": "IntegerLiteral",
-      "offset": 27099,
+      "offset": 32921,
       "length": 2,
       "value": "10"
     },

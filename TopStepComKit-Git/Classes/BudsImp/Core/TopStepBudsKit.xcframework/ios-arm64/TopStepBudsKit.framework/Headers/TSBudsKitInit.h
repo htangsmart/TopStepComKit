@@ -22,6 +22,7 @@ typedef NS_ENUM(NSInteger, TSBudsAIEventKind) {
     TSBudsAIEventKindAudio,
     TSBudsAIEventKindAudioOverflow,
     TSBudsAIEventKindChatAudioChannel,
+    TSBudsAIEventKindOnSiteRecordingStopRequested,
 };
 
 /**

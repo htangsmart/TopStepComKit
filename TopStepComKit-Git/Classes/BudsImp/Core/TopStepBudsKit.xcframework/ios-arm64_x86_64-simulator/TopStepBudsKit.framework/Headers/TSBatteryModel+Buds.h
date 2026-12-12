@@ -40,11 +40,10 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: AIBuds SDK 返回的电池状态模型
  *
  * @return
- * EN: The first available part following the priority order
- *     (left -> right -> case -> glass -> main speaker -> side speaker),
- *     or nil if no part is available
- * CN: 按优先级（左耳 -> 右耳 -> 充电仓 -> Glass -> 主扬声器 -> 副扬声器）
- *     返回第一个可用部件；无可用部件时返回 nil
+ * EN: For dual-battery glasses, the available temple with the lowest percentage.
+ *     For other devices, the first available part in priority order. Returns nil if none is available.
+ * CN: 双电池眼镜返回可用镜腿中电量较低的一侧，其他设备按优先级返回第一个可用部件。
+ *     没有可用读数时返回 nil。
  */
 + (nullable instancetype)representativeModelWithBudsBatteryStatus:(nullable AIBudsBatteryStatusModel *)statusModel;
 
@@ -58,10 +57,12 @@ NS_ASSUME_NONNULL_BEGIN
  *
  * @return
  * EN: Array of battery models for every available part, ordered by priority
- *     (left -> right -> case -> glass -> main speaker -> side speaker).
+ *     (left earbud, right earbud, case, glass, main speaker, side speaker, headphones, main device,
+ *     left glasses temple, right glasses temple).
  *     Empty array if statusModel is nil or no part is available.
  * CN: 所有可用部件对应的电池模型数组，顺序与优先级一致（左耳 -> 右耳 -> 充电仓
- *     -> Glass -> 主扬声器 -> 副扬声器）。statusModel 为空或无可用部件时返回空数组。
+ *     -> 眼镜本体 -> 主扬声器 -> 副扬声器 -> 头戴耳机 -> 主设备 -> 左镜腿 -> 右镜腿）。
+ *     statusModel 为空或无可用部件时返回空数组。
  */
 + (NSArray<TSBatteryModel *> *)modelsWithBudsBatteryStatus:(nullable AIBudsBatteryStatusModel *)statusModel;
 

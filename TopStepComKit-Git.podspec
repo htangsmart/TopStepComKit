@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-27'
+    s.version          = '1.0.0-29'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -238,14 +238,29 @@ Pod::Spec.new do |s|
         ]
     end
 
-    # AIImp subspec - contains TopStepAIKit, AIBuds provider binaries and resources.
+    # 普通版与沃奇版各自提供一个 TopStepAIKit，按需二选一。
     s.subspec 'AIImp' do |ai|
+        ai.vendored_frameworks = 'TopStepComKit-Git/Classes/AIImp/TopStepAIKit.xcframework'
+        ai.dependency 'TopStepComKit-Git/AIBudsDependencies'
+    end
+
+    s.subspec 'AIWoQiImp' do |woqi|
+        woqi.vendored_frameworks = [
+            'TopStepComKit-Git/Classes/AIImp/WoQi/TopStepAIKit.xcframework',
+            'TopStepComKit-Git/Classes/AIImp/WoQi/WQAITranslateSDK.xcframework'
+        ]
+        # WoQi 公开头导入 AIBudsAIFoundation，在 CocoaPods 的 framework 搜索目录保留同一模块的相对链接。
+        woqi.preserve_paths = 'TopStepComKit-Git/Classes/AIImp/WoQi/AIBudsAIFoundation.framework'
+        woqi.dependency 'TopStepComKit-Git/AIBudsDependencies'
+    end
+
+    # 两种 AIKit 共享的 AIBuds 运行库、资源及头文件。
+    s.subspec 'AIBudsDependencies' do |ai|
         ai.pod_target_xcconfig = device_only_architectures
         ai.ios.deployment_target = '15.0'
         # MagicHelper 由宿主的兼容动态库或可选 MagicHelper 子包提供，不吸收进 AIKit。
         # AIBuds 适配层仍由 AIKit 实现；ONNX、DscrowSdk、QPlay 随 MagicHelper 管理。
         ai.vendored_frameworks = [
-        'TopStepComKit-Git/Classes/AIImp/TopStepAIKit.xcframework',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/ten_vad.framework',
         # LAME 已改名为 TSLAME，与宿主或其他 SDK 自带的 LAME.framework 互不覆盖。
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/TSLAME.xcframework',

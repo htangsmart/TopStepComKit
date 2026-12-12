@@ -17371,6 +17371,90 @@
             "fixedbinaryorder": 8
           },
           {
+            "kind": "Var",
+            "name": "leftGlassesTemple",
+            "printedName": "leftGlassesTemple",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.BatteryComponent.Type) -> AIBudsFoundation.BatteryComponent",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "BatteryComponent",
+                    "printedName": "AIBudsFoundation.BatteryComponent",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.BatteryComponent.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "BatteryComponent",
+                        "printedName": "AIBudsFoundation.BatteryComponent",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent@AIBudsBatteryComponentLeftGlassesTemple",
+            "mangledName": "$s16AIBudsFoundation16BatteryComponentO17leftGlassesTempleyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 9
+          },
+          {
+            "kind": "Var",
+            "name": "rightGlassesTemple",
+            "printedName": "rightGlassesTemple",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.BatteryComponent.Type) -> AIBudsFoundation.BatteryComponent",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "BatteryComponent",
+                    "printedName": "AIBudsFoundation.BatteryComponent",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.BatteryComponent.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "BatteryComponent",
+                        "printedName": "AIBudsFoundation.BatteryComponent",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent@AIBudsBatteryComponentRightGlassesTemple",
+            "mangledName": "$s16AIBudsFoundation16BatteryComponentO18rightGlassesTempleyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 10
+          },
+          {
             "kind": "Constructor",
             "name": "init",
             "printedName": "init(rawValue:)",
@@ -17484,6 +17568,49 @@
                 "accessorKind": "get"
               }
             ]
+          },
+          {
+            "kind": "Var",
+            "name": "debugDescription",
+            "printedName": "debugDescription",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvp",
+            "mangledName": "$s16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvg",
+                "mangledName": "$s16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvg",
+                "moduleName": "AIBudsFoundation",
+                "isFromExtension": true,
+                "accessorKind": "get"
+              }
+            ]
           }
         ],
         "declKind": "Enum",
@@ -17504,6 +17631,13 @@
             "printedName": "Copyable",
             "usr": "s:s8CopyableP",
             "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
           },
           {
             "kind": "Conformance",
@@ -76476,21 +76610,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.27\""
+      "value": "\"1.0.1-beta.30\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20261208001\""
+      "value": "\"20261212001\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-12-08\""
+      "value": "\"2026-12-12\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/Battery(电量)\/BatteryInfoModel.swift",
@@ -78381,6 +78515,20 @@
       "offset": 823,
       "length": 1,
       "value": "7"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Battery(电量)\/BatteryComponent.swift",
+      "kind": "IntegerLiteral",
+      "offset": 930,
+      "length": 1,
+      "value": "8"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Battery(电量)\/BatteryComponent.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1039,
+      "length": 1,
+      "value": "9"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Battery(电量)\/ChargingState.swift",

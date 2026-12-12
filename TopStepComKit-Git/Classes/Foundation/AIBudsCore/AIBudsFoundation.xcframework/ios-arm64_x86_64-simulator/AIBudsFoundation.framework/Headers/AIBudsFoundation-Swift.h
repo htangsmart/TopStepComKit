@@ -473,6 +473,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsBatteryComponent, "BatteryComponent", 
   AIBudsBatteryComponentHeadphones = 6,
 /// Main battery of a single-battery wearable device.
   AIBudsBatteryComponentMainDevice = 7,
+/// Battery in the left glasses temple, from the wearer’s perspective.
+  AIBudsBatteryComponentLeftGlassesTemple = 8,
+/// Battery in the right glasses temple, from the wearer’s perspective.
+  AIBudsBatteryComponentRightGlassesTemple = 9,
 };
 
 @class NSNumber;
@@ -2439,6 +2443,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsBatteryComponent, "BatteryComponent", 
   AIBudsBatteryComponentHeadphones = 6,
 /// Main battery of a single-battery wearable device.
   AIBudsBatteryComponentMainDevice = 7,
+/// Battery in the left glasses temple, from the wearer’s perspective.
+  AIBudsBatteryComponentLeftGlassesTemple = 8,
+/// Battery in the right glasses temple, from the wearer’s perspective.
+  AIBudsBatteryComponentRightGlassesTemple = 9,
 };
 
 @class NSNumber;

@@ -578,6 +578,8 @@ extension AIBudsFoundation::RecordingScene : Swift::CustomDebugStringConvertible
   case sideSpeaker = 5
   case headphones = 6
   case mainDevice = 7
+  case leftGlassesTemple = 8
+  case rightGlassesTemple = 9
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public var rawValue: Swift::Int {
@@ -586,6 +588,11 @@ extension AIBudsFoundation::RecordingScene : Swift::CustomDebugStringConvertible
 }
 extension AIBudsFoundation::BatteryComponent : Swift::CustomStringConvertible {
   public var description: Swift::String {
+    get
+  }
+}
+extension AIBudsFoundation::BatteryComponent : Swift::CustomDebugStringConvertible {
+  public var debugDescription: Swift::String {
     get
   }
 }

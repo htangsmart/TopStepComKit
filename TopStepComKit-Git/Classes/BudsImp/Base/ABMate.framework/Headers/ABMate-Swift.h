@@ -695,6 +695,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, ABMateSdkErrorCode, "SdkErrorCode", open) {
   ABMateSdkErrorCodeMediaFileImportCanceled = 6019,
 /// Device transfer has ended; cancellation is not allowed during local processing
   ABMateSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
+/// Media file import is suspended because the device connection is unavailable
+  ABMateSdkErrorCodeMediaFileImportSuspended = 6021,
+/// Media file import did not resume because the device did not reconnect in time
+  ABMateSdkErrorCodeMediaFileImportSuspendedTimeout = 6022,
 /// Prompt script is invalid or empty
   ABMateSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending
@@ -1452,6 +1456,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, ABMateSdkErrorCode, "SdkErrorCode", open) {
   ABMateSdkErrorCodeMediaFileImportCanceled = 6019,
 /// Device transfer has ended; cancellation is not allowed during local processing
   ABMateSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
+/// Media file import is suspended because the device connection is unavailable
+  ABMateSdkErrorCodeMediaFileImportSuspended = 6021,
+/// Media file import did not resume because the device did not reconnect in time
+  ABMateSdkErrorCodeMediaFileImportSuspendedTimeout = 6022,
 /// Prompt script is invalid or empty
   ABMateSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending
@@ -2215,6 +2223,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, ABMateSdkErrorCode, "SdkErrorCode", open) {
   ABMateSdkErrorCodeMediaFileImportCanceled = 6019,
 /// Device transfer has ended; cancellation is not allowed during local processing
   ABMateSdkErrorCodeMediaFileImportCancellationNotAllowed = 6020,
+/// Media file import is suspended because the device connection is unavailable
+  ABMateSdkErrorCodeMediaFileImportSuspended = 6021,
+/// Media file import did not resume because the device did not reconnect in time
+  ABMateSdkErrorCodeMediaFileImportSuspendedTimeout = 6022,
 /// Prompt script is invalid or empty
   ABMateSdkErrorCodePromptScriptInvalidOrEmpty = 7001,
 /// Prompt script is sending

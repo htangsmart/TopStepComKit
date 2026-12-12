@@ -3,7 +3,7 @@
 #import "TSAIAudioRecordSessionResult.h"
 #import "TSAudioRecordInterface.h"
 
-@class TSAIAudioRecordInputReadiness;
+@class TSAIAudioRecordInputReadiness, TSAIBudsRecordingTranscriptionController;
 @protocol TSAINetworkStatusProvider;
 @protocol TSAISystemAudioDriver;
 @protocol AIBudsAIAudioRecordingServiceAPI;
@@ -18,6 +18,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @return EN: Whether the cloud recording is occupied. CN: 云端录音是否仍被占用。
  */
 + (BOOL)isCloudRecordingOccupied;
+
+/** @brief Recording-scoped controller for recovery-enabled capture.
+ * @chinese 开启恢复策略时本轮录音绑定的转写控制器。
+ */
+@property (nonatomic, strong, readonly, nullable) TSAIBudsRecordingTranscriptionController *transcriptionController;
 
 /** @brief Whether local input is active @chinese 本地输入是否仍在收音 */
 @property (nonatomic, assign, readonly) BOOL isCapturing;

@@ -53,8 +53,10 @@ typedef void (^TSBudsAICommandCompletion)(BOOL success, NSError * _Nullable erro
 @property (atomic, assign) BOOL inputSealed;
 /** @brief Whether the native onsite microphone serves this request. @chinese 现场采音使用独立开关麦命令，关麦后仍保留会话等待业务结果。 */
 @property (nonatomic, readonly) BOOL usesOnSiteMicrophone;
-/** @brief Whether the input-end notification was delivered. @chinese 当前录音的输入结束通知是否已交付。 */
-@property (nonatomic, assign) BOOL inputEndDelivered;
+/** @brief Called once when recording input closes after the last PCM. @chinese 停录确认后，在末段音频之后通知一次输入结束。 */
+@property (nonatomic, copy, nullable) dispatch_block_t recordingInputEndHandler;
+/** @brief Whether the device has already requested a recording stop. @chinese 原绑定是否已受理过设备停录请求。 */
+@property (nonatomic, assign) BOOL receivedRecordingStopRequest;
 /** @brief Whether the native claim was released. @chinese 已确认物理占用可释放。 */
 @property (atomic, assign) BOOL closed;
 /** @brief Whether the end event was delivered. @chinese 防止重复通知业务终态。 */

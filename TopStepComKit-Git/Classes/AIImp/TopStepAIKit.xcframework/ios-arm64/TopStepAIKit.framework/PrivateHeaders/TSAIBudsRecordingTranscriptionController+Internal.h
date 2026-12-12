@@ -7,6 +7,14 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Recording-wide cloud recovery and transcript ledger @chinese 整次录音的云端恢复与转写账本 */
 @interface TSAIBudsRecordingTranscriptionController : NSObject
+/** @brief Preserve initial PCM while the connection becomes ready.
+ * @chinese 设备连接交接期间保留本轮开头的 PCM，启动前设置。
+ */
+@property (nonatomic, assign) BOOL buffersConnectionHandoff;
+/** @brief End recognition for this disconnected device recording.
+ * @chinese 确认设备断链后结束本轮识音，也适用于本地已经停录的会话。
+ */
+- (void)finishAfterDeviceDisconnect;
 /** @brief Injectable monotonic clock @chinese 可注入的单调时钟，默认使用系统运行时间 */
 @property (nonatomic, copy) NSTimeInterval (^clock)(void);
 /** @brief Resolve the original owner's currently authorized service @chinese 解析原归属当前已鉴权的服务 */

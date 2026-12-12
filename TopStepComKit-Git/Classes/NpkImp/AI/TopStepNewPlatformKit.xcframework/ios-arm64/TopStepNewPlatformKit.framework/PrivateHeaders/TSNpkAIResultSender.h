@@ -79,14 +79,14 @@ typedef NS_ENUM(NSInteger, TSNpkAIResultErrorCode) {
 @property (nonatomic, copy, readonly) NSString *text;
 
 /**
- * @brief Whether the entire snapshot is final
- * @chinese 整份快照是否已经定稿
+ * @brief Whether the producer has finalized this result type
+ * @chinese 业务层是否已将此类型的结果定稿
  * @discussion
- * [EN]: Every multipart AiResult carries the same completion flag.
- * [CN]: 同组每份 AiResult 均携带相同的完成标志。
+ * [EN]: The sender uses this value when admitting subsequent snapshots.
+ * [CN]: 发送器根据此值决定是否接纳后续快照。
  * @note
- * [EN]: This is independent of the multipart index.
- * [CN]: 此标志与多包序号无关。
+ * [EN]: The wire field isCompleted marks the last fragment of each submitted snapshot.
+ * [CN]: 协议字段 isCompleted 标记每次提交的快照的最后一片。
  */
 @property (nonatomic, assign, readonly, getter=isCompleted) BOOL completed;
 
@@ -153,16 +153,17 @@ typedef NS_ENUM(NSInteger, TSNpkAIResultErrorCode) {
  * @brief Submit a full cumulative snapshot
  * @chinese 提交完整累计快照
  * @param snapshot
- * EN: Immutable snapshot; pending partials of the same type may be superseded.
- * CN: 不可变快照；同类型等待中的未定稿快照可能被替换。
+ * EN: Immutable snapshot. Chat and question-answer sessions deliver each accepted update in order.
+ * CN: 不可变快照。聊天和语音问答按序发送每次接纳的更新。
  * @param completion
  * EN: Called once on callbackQueue, including supersession, cancellation and local send failure.
  * CN: 在 callbackQueue 回调一次，包含替换、取消及本地发送失败。
  *
  * @discussion
- * [EN]: At most eight pending groups are retained. A group has a fifteen-second local deadline.
+ * [EN]: Other scenes coalesce pending partials of the same type and allow up to eight pending groups.
+ *       Each group has a fifteen-second local deadline.
  *       Once a final snapshot is accepted, later partials of that type are rejected.
- * [CN]: 最多保留八个等待组，每组本地期限为十五秒。
+ * [CN]: 其他场景会合并同类型的待发中间稿，最多保留八个等待组。每组本地期限为十五秒。
  *       接纳定稿快照后，拒绝同类型后来的未定稿快照。
  */
 - (void)sendSnapshot:(TSNpkAIResultSnapshot *)snapshot

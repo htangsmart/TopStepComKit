@@ -49,6 +49,11 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterEventType) {
      *          未收到末包的异常结束由 completion 通知；音频实际播完以播放器回调为准。
      */
     TSAIInterpreterEventTypeResultStreamEnded         = 9,
+    /**
+     * @brief A provider delivered a complete translated sentence in translatedText.
+     * @chinese 供应商已返回一句完整译文，正文见 translatedText。
+     */
+    TSAIInterpreterEventTypeTranslationFinalized      = 10,
 };
 
 /**
@@ -67,6 +72,7 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterEventType) {
  *         language of the speaker (after `sourceLanguage = Auto`).
  *       - `UtteranceStarted` / `UtteranceEnded` → `utteranceIndex`
  *         identifies the utterance.
+ *       - `TranslationFinalized` → `translatedText` contains one complete sentence.
  *
  * [CN]: 通过 `onEvent` 回调下发。
  *       与 `onContent` 区分：事件为低频状态变更，内容为高频流式数据。
@@ -78,6 +84,7 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterEventType) {
  *         （`sourceLanguage = Auto` 时由后端解析得到）。
  *       - `UtteranceStarted` / `UtteranceEnded`：`utteranceIndex`
  *         标识所属 utterance。
+ *       - `TranslationFinalized`：`translatedText` 为句末完整译文。
  */
 @interface TSAIInterpreterEvent : NSObject
 
@@ -98,6 +105,14 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterEventType) {
  * @chinese 事件发生时间
  */
 @property (nonatomic, copy) NSDate *timestamp;
+
+/**
+ * @brief Complete target text for TranslationFinalized, suitable for host speech when native playback is disabled.
+ * @chinese TranslationFinalized 事件携带的整句译文，关闭原生自播时可用于宿主朗读。
+ * @discussion The event timestamp is the arrival time of the sentence. Providers without a record identifier use index -1.
+ *             事件时间为句末译文的到达时间。供应商未提供记录标识时，utteranceIndex 为 -1。
+ */
+@property (nonatomic, copy, nullable) NSString *translatedText;
 
 /**
  * @brief 0-based utterance ordinal this event refers to (utterance-scoped events only)
