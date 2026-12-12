@@ -116,6 +116,7 @@
     self.peripheral = peripheral;
     self.deviceNameLabel.text = peripheral.systemInfo.bleName ?: TSLocalizedString(@"ble.unknown_device");
     self.macAddressLabel.text = peripheral.systemInfo.mac ?: @"--:--:--:--:--:--";
+    self.accessibilityLabel = [NSString stringWithFormat:@"%@, %@", self.deviceNameLabel.text, self.macAddressLabel.text];
 
     // 根据信号强度显示不同图标
     NSInteger rssi = peripheral.systemInfo.RSSI.integerValue;
@@ -627,6 +628,7 @@
     }
 
     if (indexPath.row < self.discoveredDevices.count) {
+        cell.accessibilityIdentifier = [NSString stringWithFormat:@"ble_scan_result_%ld", (long)indexPath.row];
         [cell updateWithPeripheral:self.discoveredDevices[indexPath.row]];
     }
 

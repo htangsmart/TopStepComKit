@@ -1,0 +1,88 @@
+# sdk-test / ios / Ble / TC-01 · REQ-SCAN-01、REQ-SCAN-04
+# 真机准备：蓝牙已授权，Buds 平台，保留当前绑定 C，进入「添加设备」页。
+# 当前 Demo 有绑定记录时会启动到首页；若无法保留 C 并进入扫描页，记为前置阻塞。
+# A、B 未绑定并持续同名广播，C 也在广播范围内。B 的初始音量高于最低档。
+# -e GLASSES_NAME=同名广播名 -e MAC_A=… -e MAC_B=… -e MAC_C=…
+# 地址可用完整 MAC 或末两字节。现场另记 A、B 初始音量，以及操作后 B 的设备读回与 A 的响应。
+appId: com.topstep.topstepdemo
+name: ios/Ble/TC-01 · 同名眼镜选择与音量控制（Demo 界面步骤）
+---
+- launchApp:
+    stopApp: false
+- runScript: |
+    function addressKey(value) {
+      const key = String(value || "").replace(/[:-]/g, "").toUpperCase();
+      if (!/^(?:[0-9A-F]{4}|[0-9A-F]{12})$/.test(key)) {
+        throw new Error("TC-01 需要 A、B、C 的地址或各自的末两字节");
+      }
+      return key;
+    }
+    if (typeof GLASSES_NAME !== "string" || !GLASSES_NAME.trim()) {
+      throw new Error("TC-01 需要同名广播的实物 A、B 和已绑定的 C，请提供 GLASSES_NAME、MAC_A、MAC_B、MAC_C");
+    }
+    const keys = [addressKey(typeof MAC_A !== "undefined" && MAC_A),
+                  addressKey(typeof MAC_B !== "undefined" && MAC_B),
+                  addressKey(typeof MAC_C !== "undefined" && MAC_C)];
+    if (keys.some((key, index) => keys.some((other, pos) => index !== pos && key.endsWith(other)))) {
+      throw new Error("A、B、C 的地址必须能唯一地区分三台设备");
+    }
+    output.keys = keys;
+- assertVisible: '^(添加设备|Add Device)$'
+- assertVisible: '^Buds ▾$'
+- tapOn: '^(开始扫描|重新扫描|Start Scan|Rescan)$'
+- assertVisible: '^(扫描中…|Scanning…)$'
+- wait: 15000
+- tapOn: '^(停止扫描|Stop Scan)$'
+- copyTextFrom: '^(发现 [0-9]+ 个设备|Found [0-9]+ devices)$'
+- runScript: |
+    output.rowCount = Number(maestro.copiedText.match(/[0-9]+/)[0]);
+    output.rows = [];
+- repeat:
+    times: ${output.rowCount}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: '^ble_scan_result_${output.rows.length}$'
+          direction: DOWN
+      - copyTextFrom:
+          id: '^ble_scan_result_${output.rows.length}$'
+      - evalScript: ${output.rows.push(maestro.copiedText)}
+- runScript: |
+    const devices = output.rows.map((label, index) => {
+      const match = /^(.*), ((?:[0-9a-f]{2}[:-]?){5}[0-9a-f]{2})$/i.exec(label);
+      if (!match) throw new Error("扫描结果第 " + (index + 1) + " 行无法辨识名称或地址");
+      return { name: match[1], mac: match[2].replace(/[:-]/g, "").toUpperCase(), index: index };
+    });
+    const [first, target, bound] = output.keys.map(key => devices.filter(row => row.mac.endsWith(key)));
+    if (first.length !== 1 || target.length !== 1 || bound.length !== 0) {
+      throw new Error("扫描列表要求 A/B/C 各出现 1/1/0 次，实际 " + [first.length, target.length, bound.length].join("/"));
+    }
+    if (first[0].name !== GLASSES_NAME || target[0].name !== GLASSES_NAME) {
+      throw new Error("A、B 的列表名称与现场记录的同名广播不符");
+    }
+    output.targetIndex = target[0].index;
+    output.connectedMac = "(?i)^" + target[0].mac.match(/../g).join("[:-]?") + "$";
+- scrollUntilVisible:
+    element:
+      id: '^ble_scan_result_${output.targetIndex}$'
+    direction: UP
+- takeScreenshot: TC-01-selected-row
+- tapOn:
+    id: '^ble_scan_result_${output.targetIndex}$'
+- extendedWaitUntil:
+    visible: '^(设备|Device)$'
+    timeout: 45000
+- tapOn: '^(设备|Device)$'
+- assertVisible: '^(已连接|Connected)$'
+- assertVisible:
+    text: ${output.connectedMac}
+- takeScreenshot: TC-01-connected-device
+- scrollUntilVisible:
+    element:
+      text: '^(音乐|Music)(,.*)?$'
+    direction: DOWN
+- tapOn: '^(音乐|Music)(,.*)?$'
+- tapOn:
+    text: '^−$'
+    enabled: true
+# 至此已向 B 发起一次降音量。完整验收需对照 B 的设备端前后值和 A 未收到本次控制的证据。
