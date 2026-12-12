@@ -49,6 +49,40 @@ typedef void(^TSVolumeResultBlock)(NSInteger volume, NSError * _Nullable error);
 typedef void(^TSVolumeModelResultBlock)(TSVolumeModel * _Nullable volumeModel, NSError * _Nullable error);
 
 /**
+ * @brief Phone call state reported by the connected device.
+ * @chinese 当前设备上报的电话状态。
+ */
+typedef NS_ENUM(NSInteger, TSDevicePhoneCallState) {
+    TSDevicePhoneCallStateUnknown = -1,
+    TSDevicePhoneCallStateIdle = 0,
+    TSDevicePhoneCallStateRinging,
+    TSDevicePhoneCallStateInCall,
+    TSDevicePhoneCallStateThreeWayRinging
+};
+
+/**
+ * @brief Optional phone call status provided by a device volume service.
+ * @chinese 设备音量服务可选提供的电话状态能力。
+ */
+@protocol TSDevicePhoneCallProviding <NSObject>
+
+/**
+ * @brief Latest phone call state, or unknown before the device reports it.
+ * @chinese 当前设备的电话状态，尚未获取时为 Unknown。
+ */
+@property (nonatomic, assign, readonly) TSDevicePhoneCallState phoneCallState;
+
+/**
+ * @brief Observe changes to the phone call state on the main thread.
+ * @chinese 在主线程接收设备电话状态的变化。
+ * @param handler Receives the new state. Pass nil to unsubscribe. 接收新状态，传 nil 取消监听。
+ */
+- (void)registerPhoneCallStateChanged:(nullable void (^)(TSDevicePhoneCallState state))handler
+    NS_SWIFT_NAME(observePhoneCallState(_:));
+
+@end
+
+/**
  * @brief Device volume management interface
  * @chinese 设备音量管理接口
  *

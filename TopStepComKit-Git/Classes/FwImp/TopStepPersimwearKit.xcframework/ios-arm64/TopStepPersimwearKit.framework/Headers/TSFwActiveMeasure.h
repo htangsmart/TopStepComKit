@@ -66,7 +66,7 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 测量过程中约每秒回调一次，并带上解析后的 `TSHealthValueItem`。
  */
 - (void)registerMeasurement:(nonnull TSActivityMeasureParam *)param
-             dataDidChanged:(nonnull void (^)(TSHealthValueItem * _Nullable realtimeData, NSError * _Nullable error))dataDidChanged;
+             dataDidChanged:(nullable void (^)(TSHealthValueItem * _Nullable realtimeData, NSError * _Nullable error))dataDidChanged;
 
 /**
  * @brief Start measurement (instance API; class method calls this).

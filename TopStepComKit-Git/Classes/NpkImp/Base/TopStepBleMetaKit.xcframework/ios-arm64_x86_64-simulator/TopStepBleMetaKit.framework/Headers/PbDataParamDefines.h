@@ -44,6 +44,10 @@
 /** 心率最大最小值数据最大数量 */
 #define kHeartRateMaxMinDataCount 2
 
+/** HRV 日包的自动槽数和时间极值条数上限。 */
+#define kHRVAutoDataSize 288
+#define kHRVMaxMinDataCount 2
+
 // MARK: - 压力数据相关宏定义
 // Stress related macro definitions
 

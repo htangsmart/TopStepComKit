@@ -24,6 +24,7 @@
 #import "TSKitBaseModel.h"
 #import "TSComEnumDefines.h"
 #import "TSLogConfig.h"
+#import "TSFileTransferBatteryConfig.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -50,6 +51,30 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) NSString *license;
 
+/**
+ * @brief Default connection wait in whole seconds, captured during SDK initialization.
+ * @chinese 初始化时采用的默认连接等待时间，单位为整秒。
+ * @discussion
+ * [EN]: A positive value applies to supported connection requests.
+ * [CN]: 正数作为设备连接请求的默认等待时间。
+ * @note
+ * [EN]: Unset or nonpositive values read as 10 seconds.
+ * [CN]: 未设置或设置为非正数时读取为 10 秒。
+ */
+@property (nonatomic, assign) NSInteger defaultConnectTimeout;
+
+/**
+ * @brief Default device binding confirmation wait in whole seconds.
+ * @chinese 初始化时采用的设备绑定确认等待时间，单位为整秒。
+ * @discussion
+ * [EN]: Applies when the device supports waiting for binding confirmation.
+ * [CN]: 适用于支持等待设备确认的绑定流程。
+ * @note
+ * [EN]: Unset or nonpositive values read as 10 seconds.
+ * [CN]: 未设置或设置为非正数时读取为 10 秒。
+ */
+@property (nonatomic, assign) NSInteger defaultPairingConfirmationTimeout;
+
 #pragma mark - 日志相关配置 (Log Configuration)
 
 /**
@@ -58,18 +83,34 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, strong) TSLogConfig *logConfig;
 
+#pragma mark - 文件传输配置 (File Transfers)
+
+/**
+ * @brief Battery configuration for file transfers
+ * @chinese 文件传输的电量配置
+ *
+ * @discussion
+ * [EN]: Configure minimum percentages by purpose and platform. Each provider reads the rules when accepting a transfer.
+ * [CN]: 可按传输用途和平台设置最低电量。各平台在受理传输任务时读取相应规则。
+ *
+ * @note
+ * [EN]: When omitted or reset to nil, the next read creates an editable default configuration for this options instance.
+ *       Its rules come from TSFileTransferBatteryConfig.defaultConfig.
+ * [CN]: 未设置或赋值为 nil 时，下次读取会为当前 options 创建一份独立、可编辑的默认配置。
+ *       出厂门槛统一来自 TSFileTransferBatteryConfig.defaultConfig。
+ */
+@property (nonatomic, strong, null_resettable) TSFileTransferBatteryConfig *fileTransferBatteryConfig;
+
 /**
  * @brief Get default configuration options
  * @chinese 获取默认配置选项
  *
  * @return
  * [EN]: Returns a TSKitConfigOptions object with default values:
- *       - SDK Type: eTSSDKTypeFIT
  *       - Development Mode: NO
  *       - Bluetooth Authority Check: NO
  *
  * [CN]: 返回具有默认值的TSKitConfigOptions对象：
- *       - SDK类型：eTSSDKTypeFIT
  *       - 开发模式：NO
  *       - 蓝牙权限检查：NO
  */

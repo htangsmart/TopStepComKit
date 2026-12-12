@@ -12,8 +12,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief Default connection timeout in seconds. Current value: 30 seconds.
- * @chinese 默认连接超时时间，单位秒。当前值：30秒。
+ * @brief Default connection timeout in seconds. Current value: 10 seconds.
+ * @chinese 默认连接超时时间，单位秒。当前值为 10 秒。
  */
 FOUNDATION_EXPORT NSTimeInterval const TSDefaultPeripheralConnectTimeout;
 
@@ -24,16 +24,16 @@ FOUNDATION_EXPORT NSTimeInterval const TSDefaultPeripheralConnectTimeout;
 FOUNDATION_EXPORT NSInteger const TSDefaultPeripheralMaxReconnectCount;
 
 /**
- * @brief Extra connection parameters used by specific SDK implementations.
- * @chinese 具体 SDK 实现使用的连接补充参数。
+ * @brief Optional settings for a device connection.
+ * @chinese 设备连接的可选参数。
  */
 @interface TSConnectExtraParam : NSObject
 
 @end
 
 /**
- * @brief Fit specific extra connection parameters.
- * @chinese Fit 连接补充参数。
+ * @brief Classic Bluetooth connection options.
+ * @chinese 经典蓝牙连接选项。
  */
 @interface TSFitConnectExtraParam : TSConnectExtraParam
 
@@ -46,64 +46,162 @@ FOUNDATION_EXPORT NSInteger const TSDefaultPeripheralMaxReconnectCount;
 @end
 
 /**
- * @brief NewPlatform specific extra connection parameters.
- * @chinese NewPlatform 连接补充参数。
+ * @brief Optional user profile for authentication.
+ * @chinese 鉴权时可提供的用户资料。
  */
 @interface TSNpkConnectExtraParam : TSConnectExtraParam
 
 /**
- * @brief User gender sent during NPK authentication.
- * @chinese NPK 鉴权时下发的用户性别。
+ * @brief User gender supplied for authentication.
+ * @chinese 鉴权使用的用户性别。
+ *
+ * @note
+ * [EN]: Defaults to Unknown. User information remains optional.
+ * [CN]: 默认为 Unknown；鉴权用户资料仍为可选信息。
  */
 @property (nonatomic, assign) TSUserGender gender;
 
 /**
- * @brief User age sent during NPK authentication.
- * @chinese NPK 鉴权时下发的用户年龄。
+ * @brief User age supplied for authentication.
+ * @chinese 鉴权使用的用户年龄。
  */
 @property (nonatomic, assign) UInt8 age;
 
 /**
- * @brief User height in centimeters sent during NPK authentication.
- * @chinese NPK 鉴权时下发的用户身高，单位厘米。
+ * @brief User height in centimeters.
+ * @chinese 用户身高，单位为厘米。
  */
 @property (nonatomic, assign) CGFloat height;
 
 /**
- * @brief User weight in kilograms sent during NPK authentication.
- * @chinese NPK 鉴权时下发的用户体重，单位千克。
+ * @brief User weight in kilograms.
+ * @chinese 用户体重，单位为千克。
  */
 @property (nonatomic, assign) CGFloat weight;
+
+/**
+ * @brief User birthday supplied for authentication.
+ * @chinese 鉴权使用的用户生日。
+ *
+ * @discussion
+ * [EN]: A calendar date string, for example "1990/01/01".
+ * [CN]: 日历日期字符串，例如 "1990/01/01"。
+ *
+ * @note
+ * [EN]: Defaults to nil. Nil, an empty string, or "0" means the birthday is unspecified.
+ * [CN]: 默认为 nil。nil、空字符串或「0」均表示未提供生日。
+ */
+@property (nonatomic, copy, nullable) NSString *birthday;
+
+/**
+ * @brief Last update time of the user profile.
+ * @chinese 用户资料的上次更新时间。
+ *
+ * @discussion
+ * [EN]: Seconds since 1970-01-01 00:00:00 UTC; fractional seconds are allowed.
+ * [CN]: 自 1970-01-01 00:00:00 UTC 起的秒数，允许小数秒。
+ *
+ * @note
+ * [EN]: Defaults to 0, which uses the current whole second when sending valid
+ *       optional user information without changing this parameter object.
+ * [CN]: 默认为 0；发送有效的可选用户资料时自动使用当前整秒，
+ *       不修改本参数对象。
+ */
+@property (nonatomic, assign) NSTimeInterval updateTime;
 
 @end
 
 /**
- * @brief Buds specific extra connection parameters.
- * @chinese Buds 连接补充参数。
+ * @brief AI authorization options for the connected device.
+ * @chinese 设备连接时的 AI 授权选项。
  */
 @interface TSBudsConnectExtraParam : TSConnectExtraParam
 
 /**
- * @brief AI vendor license ID for Buds device authentication
- * @chinese Buds 设备 AI 方案商授权 ID
+ * @brief StarBurst authentication SDK mode
+ * @chinese StarBurst 鉴权模式
  *
  * @discussion
- * [EN]: The license ID issued by the AI solution provider for this specific device.
- *       Only required for Buds-type devices; can be nil for other device types.
- * [CN]: AI 方案商针对该设备下发的授权 ID。
- *       仅 Buds 类设备需要传入，其他设备类型可忽略（传 nil）。
+ * [EN]: Uses the vendor public values 1 through 5; no mode is inferred.
+ * [CN]: 使用厂商公开的 1 至 5 枚举值，不根据设备名称推断。
+ *
+ * @note
+ * [EN]: Defaults to nil; required with an explicit StarBurst product.
+ * [CN]: 默认为 nil；显式配置 StarBurst 项目时必须提供。
+ */
+@property (nonatomic, copy, nullable) NSNumber *starBurstAuthSDK;
+
+/**
+ * @brief StarBurst authorization product identifier
+ * @chinese StarBurst 授权项目标识
+ *
+ * @discussion
+ * [EN]: Separate from the device firmware project number and chat prompt.
+ * [CN]: 与设备固件项目号和对话 prompt 分离。
+ *
+ * @note
+ * [EN]: Defaults to nil; explicit values must be nonempty.
+ * [CN]: 默认为 nil；显式传入时不能为空。
+ */
+@property (nonatomic, copy, nullable) NSString *starBurstProductId;
+
+/**
+ * @brief StarBurst authorization environment
+ * @chinese StarBurst 授权环境
+ *
+ * @note
+ * [EN]: Defaults to nil; nil leaves the environment unspecified.
+ * [CN]: 默认为 nil；nil 表示未指定环境。
+ */
+@property (nonatomic, copy, nullable) NSString *starBurstPPEEnvironment;
+
+/**
+ * @brief MltCloud authorization channel
+ * @chinese MltCloud 授权渠道
+ *
+ * @note
+ * [EN]: Defaults to nil; explicit values must be nonempty.
+ * [CN]: 默认为 nil；显式传入时不能为空。
+ */
+@property (nonatomic, copy, nullable) NSString *mltCloudChannelId;
+
+/**
+ * @brief MltCloud staging environment selection
+ * @chinese MltCloud 测试环境选择
+ *
+ * @note
+ * [EN]: Defaults to NO.
+ * [CN]: 默认为 NO。
+ */
+@property (nonatomic, assign) BOOL mltCloudStagingEnvironment;
+
+/**
+ * @brief Validate explicitly supplied AI authorization parameters
+ * @chinese 校验显式提供的 AI 授权参数
+ *
+ * @return
+ * EN: An error for incomplete or invalid configuration; nil also permits BLE-only connections.
+ * CN: 配置不完整或非法时返回错误；nil 也允许未配置 AI 的纯蓝牙连接。
+ */
+- (nullable NSError *)validateAIAuthenticationParameters;
+
+/**
+ * @brief AI license ID for device authentication.
+ * @chinese 设备鉴权使用的 AI 授权 ID。
+ *
+ * @discussion
+ * [EN]: Supply the license issued for this device when AI authorization is required. Otherwise this can be nil.
+ * [CN]: 设备需要 AI 授权时传入为它签发的授权 ID，否则可传 nil。
  */
 @property (nonatomic, copy, nullable) NSString *aiLicense;
 
 /**
- * @brief AI vendor type for Buds device authentication
- * @chinese Buds 设备使用的 AI 方案商类型
+ * @brief AI service used for device authentication.
+ * @chinese 设备鉴权使用的 AI 服务。
  *
  * @discussion
- * [EN]: Specifies which AI solution provider is used by the target Buds device.
- *       Defaults to TSAIVendorUnknown; only required for Buds-type devices.
- * [CN]: 指定目标 Buds 设备使用的 AI 方案商。
- *       默认为 TSAIVendorUnknown，仅 Buds 类设备需要设置。
+ * [EN]: Select the service associated with the device's AI license. Defaults to TSAIVendorUnknown.
+ * [CN]: 根据设备的 AI 授权选择对应服务，默认为 TSAIVendorUnknown。
  */
 @property (nonatomic, assign) TSAIVendor aiVendor;
 
@@ -124,6 +222,12 @@ FOUNDATION_EXPORT NSInteger const TSDefaultPeripheralMaxReconnectCount;
  *       Must not be nil or empty.
  * [CN]: 必传。用于标识当前连接、绑定或登录设备的 App 用户。
  *       不能为空。
+ *
+ * @note
+ * [EN]: Pass 1–32 UTF-8 bytes, inclusive. If the connection completion reports
+ *       eTSBleErrorInvalidParam (9003), check the encoded length of the user ID.
+ * [CN]: 请传入 UTF-8 编码长度为 1 至 32 字节（含边界）的用户 ID。
+ *       若连接回调返回 eTSBleErrorInvalidParam（9003），请检查用户 ID 的编码长度。
  */
 @property (nonatomic,strong,nonnull) NSString * userId;
 
@@ -143,16 +247,25 @@ FOUNDATION_EXPORT NSInteger const TSDefaultPeripheralMaxReconnectCount;
  * @chinese 连接超时时间（秒）
  *
  * @discussion
- * [EN]: Maximum duration to wait for this connection (including authentication) to complete.
- *       If 0 or negative, the SDK uses TSDefaultPeripheralConnectTimeout (30 seconds).
- * [CN]: 等待本次连接（含鉴权）完成的最大时长。
- *       为0或负数时，SDK 使用 TSDefaultPeripheralConnectTimeout（30秒）。
- *
+ * [EN]: Overrides defaultConnectTimeout for devices supporting per-request timeouts.
+ * [CN]: 对支持单次配置的设备，本次连接使用指定秒数。
  * @note
- * [EN]: Default is TSDefaultPeripheralConnectTimeout (30 seconds).
- * [CN]: 默认值为 TSDefaultPeripheralConnectTimeout（30秒）。
+ * [EN]: An unset or nonpositive value reads as zero and inherits the initialization value.
+ * [CN]: 未设置或设为非正数时读取为 0，继承初始化配置。
  */
-@property (nonatomic,assign) NSInteger connectTimeout;
+@property (nonatomic, assign) NSInteger connectTimeout;
+
+/**
+ * @brief Device binding confirmation timeout for this request, in whole seconds.
+ * @chinese 本次请求等待设备确认绑定的秒数。
+ * @discussion
+ * [EN]: Overrides defaultPairingConfirmationTimeout when per-request confirmation is supported.
+ * [CN]: 对支持单次配对配置的设备，本次绑定使用指定秒数。
+ * @note
+ * [EN]: An unset or nonpositive value reads as zero and inherits the initialization value.
+ * [CN]: 未设置或设为非正数时读取为 0，继承初始化配置。
+ */
+@property (nonatomic, assign) NSInteger pairingConfirmationTimeout;
 
 /**
  * @brief Maximum auto-reconnect attempts after an unexpected disconnection
@@ -194,43 +307,68 @@ FOUNDATION_EXPORT NSInteger const TSDefaultPeripheralMaxReconnectCount;
 
 
 /**
- * @brief Extra parameters used by specific SDK implementations.
- * @chinese 具体 SDK 实现使用的连接补充参数。
+ * @brief Optional settings for the target device.
+ * @chinese 目标设备的可选连接设置。
  *
  * @discussion
- * [EN]: Optional. Use the concrete extra parameter type required by the target
- *       SDK implementation, such as TSFitConnectExtraParam,
- *       TSNpkConnectExtraParam or TSBudsConnectExtraParam.
- * [CN]: 可选。需要时按目标 SDK 实现传入对应的补充参数类型，例如
- *       TSFitConnectExtraParam、TSNpkConnectExtraParam 或 TSBudsConnectExtraParam。
+ * [EN]: Supply the extra parameters required by the device, such as user information for authentication.
+ * [CN]: 按设备需要传入补充参数，例如鉴权所需的用户资料。
  */
 @property (nonatomic,strong,nullable) TSConnectExtraParam * extraParam;
 
 
 /**
- * @brief Designated initializer with user ID
- * @chinese 指定的用户ID初始化方法
+ * @brief Create connection parameters for a user.
+ * @chinese 使用用户 ID 创建连接参数。
  *
- * @param userId 
- * [EN]: User ID for device connection, must not be empty
- * [CN]: 设备连接的用户ID，不能为空
+ * @param userId
+ * EN: Required user ID, 1–32 bytes in UTF-8.
+ * CN: 必填的用户 ID，UTF-8 编码长度为 1 至 32 字节。
  *
- * @return 
- * [EN]: An initialized TSPeripheralConnectParam instance
- * [CN]: 初始化后的TSPeripheralConnectParam实例
- *
- * @discussion
- * [EN]: Creates a connection parameter object with the specified user ID.
- * This is the only valid way to initialize this class.
- * Other properties can be set after initialization.
- *
- * [CN]: 使用指定的用户ID创建连接参数对象。
- * 这是初始化此类的唯一有效方式。
- * 其他属性可以在初始化后设置。
+ * @return
+ * EN: Connection parameters that can be configured before connecting.
+ * CN: 连接前可继续设置的参数对象。
  */
-
 + (instancetype)paramWithUserId:(NSString *)userId;
+
+/**
+ * @brief Create connection parameters with a binding code.
+ * @chinese 使用用户 ID 和绑定码创建连接参数。
+ *
+ * @param userId
+ * EN: Required user ID, 1–32 bytes in UTF-8.
+ * CN: 必填的用户 ID，UTF-8 编码长度为 1 至 32 字节。
+ *
+ * @param authCode
+ * EN: Binding code for QR-code binding, or nil when optional.
+ * CN: 扫码绑定时使用的绑定码，选填时可传 nil。
+ *
+ * @return
+ * EN: The connection parameters.
+ * CN: 创建的连接参数对象。
+ */
 + (instancetype)paramWithUserId:(NSString *)userId authCode:(nullable NSString *)authCode;
+
+/**
+ * @brief Create connection parameters with platform-specific options.
+ * @chinese 使用平台补充选项创建连接参数。
+ *
+ * @param userId
+ * EN: Required user ID, 1–32 bytes in UTF-8.
+ * CN: 必填的用户 ID，UTF-8 编码长度为 1 至 32 字节。
+ *
+ * @param authCode
+ * EN: Binding code for QR-code binding, or nil when optional.
+ * CN: 扫码绑定时使用的绑定码，选填时可传 nil。
+ *
+ * @param extraParam
+ * EN: Optional parameters for the target platform.
+ * CN: 目标平台的可选补充参数。
+ *
+ * @return
+ * EN: The connection parameters.
+ * CN: 创建的连接参数对象。
+ */
 + (instancetype)paramWithUserId:(NSString *)userId
                        authCode:(nullable NSString *)authCode
                      extraParam:(nullable TSConnectExtraParam *)extraParam;

@@ -32,15 +32,13 @@ typedef void (^TSUgreenConfigResultBlock)(TSUgreenConfigModel *_Nullable config,
  *
  * @discussion
  * EN: Customer-specific, not part of the public SDK features. Currently groups:
- *     1. Device configuration (desktop-stand mode, triple-press function, always-on pages, lyrics theme / color)
+ *     1. Device configuration (desktop-stand mode, triple-press function, always-on pages, player theme)
  *     Each feature has its own isSupportXxx; isSupport is YES when any feature is supported.
- *     Only the FitCloud SDK implements it; other SDK types report every feature as unsupported.
  *     All completions run on the main thread exactly once. Unsupported features complete with
  *     TSERROR_NOTSUPPORT(kTSErrorDomainUgreenName) without sending anything to the device.
  * CN: 客户定制能力，不属于公版能力。当前包括：
- *     1. 设备配置（桌搭模式、按键三击功能、常亮页面、歌词主题 / 颜色）
+ *     1. 设备配置（桌搭模式、按键三击功能、常亮页面、播放器主题）
  *     每个能力自带 isSupportXxx；任一能力支持时 isSupport 为YES。
- *     仅 FitCloud 提供实现，其他 SDK 类型各能力均返回不支持。
  *     所有回调在主线程且恰好一次；不支持的能力直接回调 TSERROR_NOTSUPPORT(kTSErrorDomainUgreenName)，不发送蓝牙包。
  */
 @protocol TSUgreenInterface <TSKitBaseInterface>
@@ -54,11 +52,6 @@ typedef void (^TSUgreenConfigResultBlock)(TSUgreenConfigModel *_Nullable config,
  * @return
  * EN: YES if the connected device supports fetchConfig: / setConfig:completion:, otherwise NO.
  * CN: 当前设备支持 fetchConfig: / setConfig:completion: 时返回YES，否则返回NO。
- *
- * @discussion
- * EN: FitCloudKit has no dedicated firmware flag for this command yet. FitCloud treats a firmware
- *     that reports withUgreenDanmaku as UGREEN firmware and returns YES for it.
- * CN: FitCloudKit 目前没有该指令的专用固件标志位。FitCloud 以固件 withUgreenDanmaku 判定为绿联固件并返回YES。
  */
 - (BOOL)isSupportConfig;
 

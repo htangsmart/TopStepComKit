@@ -70,8 +70,14 @@ Pod::Spec.new do |s|
     # 源码 subspec 的可选边界不适用于这一完整二进制，所有入口都必须携带其运行时依赖。
     tool_frameworks = [
         'TopStepComKit-Git/Classes/Foundation/TopStepToolKit.xcframework',
-        'TopStepComKit-Git/Classes/Foundation/PAR/ABParTool.xcframework',
-        'TopStepComKit-Git/Classes/Foundation/FFmpeg/*.xcframework'
+        'TopStepComKit-Git/Classes/Foundation/PAR/TSParTool.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavcodec.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavdevice.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavfilter.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavformat.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavutil.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswresample.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswscale.xcframework'
     ]
 
     # ToolsCore subspec - the complete ToolKit binary and its runtime dependencies.
@@ -102,7 +108,7 @@ Pod::Spec.new do |s|
         comkit.preserve_paths = 'TopStepComKit-Git/Classes/ComKit/TopStepComKit.xcframework'
     end
     
-    # WF 和三个辅助框架随 SDK 提供；ABParTool 统一由 ToolsCore 提供。
+    # WF 和三个辅助框架随 SDK 提供，TSParTool 由 ToolsCore 提供。
     fit_vendor_frameworks = [
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudGPSAccelerate.xcframework',
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudOTAGenKit.xcframework',

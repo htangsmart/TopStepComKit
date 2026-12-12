@@ -39,6 +39,26 @@ NS_ASSUME_NONNULL_BEGIN
             completion:(void(^)(BOOL success, NSError *_Nullable error))completion;
 
 /**
+ * @brief Apply changes to the current daily activity configuration
+ * @chinese 读取设备当前配置并串行写入每日活动目标或提醒的变更
+ *
+ * @param changes
+ * EN: Optional edits to goal values in the device configuration.
+ * CN: 对设备配置中目标值的修改，可为空。
+ *
+ * @param reminderFlags
+ * EN: New reminder bits, or nil to keep the device's current switches.
+ * CN: 新的提醒开关位，传 nil 保留设备当前开关。
+ *
+ * @param completion
+ * EN: Reports the result. The SDK updates the timestamp only when goal values change.
+ * CN: 返回写入结果。仅在目标值发生变化时由 SDK 更新时间。
+ */
++ (void)updateDailyActivityGoals:(void (^_Nullable)(TSMetaDailyConfig *config))changes
+                   reminderFlags:(nullable NSNumber *)reminderFlags
+                      completion:(nullable TSMetaCompletionBlock)completion;
+
+/**
  * @brief Register daily exercise config change notification
  * @chinese 注册每日活动目标变更通知
  *

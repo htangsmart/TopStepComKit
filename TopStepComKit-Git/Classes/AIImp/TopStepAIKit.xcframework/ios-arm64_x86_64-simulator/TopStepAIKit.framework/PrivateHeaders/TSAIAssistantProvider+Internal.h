@@ -53,6 +53,13 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 
 /**
+ * @brief Whether the current chat service handles explicit SCO input and output itself
+ * @chinese 用户明确选择耳机 SCO 拾音和播放时，当前对话服务是否自行采播
+ * @return YES when the Provider owns both directions of the SCO route.
+ */
+- (BOOL)prefersNativeDuplexSCO;
+
+/**
  * @brief Append PCM of a given chat task without blocking the caller
  * @chinese 向指定对话任务追加 PCM，不阻塞调用线程
  *

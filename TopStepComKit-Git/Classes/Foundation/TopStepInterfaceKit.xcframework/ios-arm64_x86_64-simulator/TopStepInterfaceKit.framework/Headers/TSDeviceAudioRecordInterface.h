@@ -60,10 +60,10 @@ typedef void(^TSDeviceAudioRecordDurationBlock)(NSUInteger maximumDuration, NSEr
  * @chinese 停止普通录音。
  * @param completion
  * EN: Command acceptance or a confirmed stopped state, not file persistence confirmation.
- *     Buds waits for a new inactive report after a stop response indicating a file write in progress,
- *     within the original 15-second command timeout. Other errors are returned normally.
+ *     If the device is still writing a file, the callback may wait for it to report that recording has stopped.
+ *     This wait is included in the 15-second command timeout.
  * CN: 命令确认或停止状态确认，不表示文件已保存。
- *     Buds 停止回复为正在写文件时，等待本次请求后的有效未录音上报，仍受原 15 秒命令超时限制。
+ *     如果设备仍在写文件，回调可能等待设备报告录音已停止。等待时间包含在本次命令的 15 秒时限内。
  *     其他错误正常返回。
  */
 - (void)stopAudioRecording:(TSCompletionBlock)completion;

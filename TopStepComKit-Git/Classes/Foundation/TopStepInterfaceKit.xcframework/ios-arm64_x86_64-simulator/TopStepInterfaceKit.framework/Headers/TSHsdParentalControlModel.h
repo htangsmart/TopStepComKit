@@ -110,13 +110,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 家长模式模型（进阶版：按功能动作 + 时段控制）
  *
  * @discussion
- * [EN]: Huashengda customer-specific feature (NPK ability bit 29). Maps to _HsdParentalControl.
- *      Read with TSHuashengdaInterface.fetchParentalControl: and written with setParentalControl:completion:,
- *      available when isSupportParentalControl is YES. The whole item list is written on every set and the
- *      device replaces its configuration; the SDK splits items into protocol fragments of 7 transparently.
- * [CN]: 华盛达定制能力（NPK 能力位 bit29），对应 _HsdParentalControl。
- *      通过 TSHuashengdaInterface.fetchParentalControl: 读取，setParentalControl:completion: 设置，
- *      isSupportParentalControl 为 YES 时可用。每次设置下发完整功能列表、设备整体替换；SDK 按每包 7 条自动分包。
+ * [EN]: Available when isSupportParentalControl is YES. Read with fetchParentalControl: and update with
+ *       setParentalControl:completion:. Each update replaces the entire list, so include all items to keep.
+ * [CN]: isSupportParentalControl 为 YES 时可用。使用 fetchParentalControl: 读取，使用 setParentalControl:completion: 设置。
+ *       每次设置都会整体替换功能列表，请一并传入需要保留的条目。
  */
 @interface TSHsdParentalControlModel : TSKitBaseModel <NSCopying>
 

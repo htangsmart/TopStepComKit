@@ -55,8 +55,8 @@ typedef NS_ENUM(NSUInteger, TSSportDisplayMetric) {
  * @chinese 运动类型枚举
  *
  * @discussion
- * [EN]: All supported sport types defined according to the FitCloud 2.0 protocol.
- * [CN]: 根据FitCloud 2.0协议定义的所有支持的运动类型。
+ * [EN]: Sport types that can identify a recorded workout.
+ * [CN]: 用于标识运动记录的运动类型。
  */
 typedef NS_ENUM(NSInteger, TSSportTypeEnum) {
     TSSportTypeOutdoorCycling     = 0x01,         // 户外骑行 Outdoor Cycling

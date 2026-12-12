@@ -50,6 +50,7 @@
 
 // 心率变异性 HRV
 #import <TopStepInterfaceKit/TSHeartRateVarInterface.h>
+#import <TopStepInterfaceKit/TSAutoMonitorHRVConfigs.h>
 #import <TopStepInterfaceKit/TSHRVValueItem.h>
 #import <TopStepInterfaceKit/TSHRVDailyModel.h>
 
@@ -67,6 +68,7 @@
 #import <TopStepInterfaceKit/TSSportInterface.h>
 #import <TopStepInterfaceKit/TSSportModel.h>
 #import <TopStepInterfaceKit/TSSportItemModel.h>
+#import <TopStepInterfaceKit/TSSportGPSItem.h>
 #import <TopStepInterfaceKit/TSSportSummaryModel.h>
 
 // 设备运动功能
@@ -104,6 +106,7 @@
 // 通用接口
 #import <TopStepInterfaceKit/TSComKitInterface.h>
 #import <TopStepInterfaceKit/TSKitConfigOptions.h>
+#import <TopStepInterfaceKit/TSFileTransferBatteryConfig.h>
 #import <TopStepInterfaceKit/TSLogConfig.h>
 
 // 蓝牙连接
@@ -150,6 +153,7 @@
 
 // 固件升级
 #import <TopStepInterfaceKit/TSFirmwareUpgradeInterface.h>
+#import <TopStepInterfaceKit/TSFirmwareUpgradeEventModel.h>
 
 // 文件传输
 #import <TopStepInterfaceKit/TSFileTransferInterface.h>
@@ -160,6 +164,10 @@
 #import <TopStepInterfaceKit/TSMediaFileInterface.h>
 #import <TopStepInterfaceKit/TSMediaFileDefines.h>
 #import <TopStepInterfaceKit/TSMediaFileModel.h>
+#import <TopStepInterfaceKit/TSMediaFileImportSessionModel.h>
+#import <TopStepInterfaceKit/TSMediaFileImportResultModel.h>
+#import <TopStepInterfaceKit/TSMediaFileImportEventModel.h>
+#import <TopStepInterfaceKit/TSMediaFileImportBatchResultModel.h>
 
 // 天气
 #import <TopStepInterfaceKit/TSWeatherInterface.h>
@@ -215,6 +223,7 @@
 
 // 数据同步
 #import <TopStepInterfaceKit/TSDataSyncInterface.h>
+#import <TopStepInterfaceKit/TSGameRecordModel.h>
 
 // 基础数据存储
 #import <TopStepInterfaceKit/TSComDataStorageInterface.h>
@@ -272,6 +281,7 @@
 #import <TopStepInterfaceKit/TSRespondModel.h>
 
 // 设备日志
+#import <TopStepInterfaceKit/TSPeripheralRealtimeLogDefines.h>
 #import <TopStepInterfaceKit/TSPeripheralLogInterface.h>
 
 //
@@ -328,6 +338,15 @@
 // 完整设备工作状态
 #import <TopStepInterfaceKit/TSWorkStateInterface.h>
 #import <TopStepInterfaceKit/TSWorkStateSnapshot.h>
+
+// 直连设备音频工作模式
+#import <TopStepInterfaceKit/TSWorkModeInterface.h>
+#import <TopStepInterfaceKit/TSWorkModeDefines.h>
+
+// 设备输入和拍摄配置
+#import <TopStepInterfaceKit/TSBudsConfigInterface.h>
+#import <TopStepInterfaceKit/TSBudsConfigDefines.h>
+#import <TopStepInterfaceKit/TSBudsConfigCapabilities.h>
 
 
 #endif /* TopStepInterfaceKit_h */

@@ -46,15 +46,13 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 可选的编码画质档位
  *
  * @discussion
- * [EN]: Defaults to TSDialQualityDefault, preserving the Provider's existing output
- *       strategy; newly supported NPK W30 DanMu uses Standard. Explicit presets must
- *       appear in capability.qualityLevels. Unknown values are invalid, and Lossless
+ * [EN]: TSDialQualityDefault uses the default quality for the device. Explicit presets must appear in
+ *       capability.qualityLevels. Unknown values are invalid, and Lossless
  *       names an SDK preset rather than promising mathematically lossless video.
  *       For video, query videoRequirementsForQuality: again after changing this value;
  *       a supported quality can require different prepared input pixels.
- * [CN]: 默认 TSDialQualityDefault，保留 Provider 既有输出策略；
- *       新支持的 NPK W30 弹幕使用 Standard。显式档位必须在 capability.qualityLevels
- *       中声明；未知值无效，Lossless 是 SDK 档位名，不承诺视频数学无损。
+ * [CN]: TSDialQualityDefault 使用设备适用的默认画质。显式选择的档位必须在 capability.qualityLevels 中声明；
+ *       未知值无效，Lossless 是 SDK 档位名，不承诺视频数学无损。
  *       视频修改本字段后应重新查询 videoRequirementsForQuality:；
  *       不同支持档位可能要求不同的成品输入像素尺寸。
  */
@@ -110,10 +108,13 @@ NS_ASSUME_NONNULL_BEGIN
  * [EN]: Defaults to nil. The SDK then composes a preview from the first resource,
  *       adding its time only when the Provider's preview policy permits it.
  *       A supplied image must match TSPeripheralScreen.dialPreviewSize in pixels
- *       and is treated as a completed preview, without another time overlay.
+ *       and is used as the completed source for both the returned app preview and
+ *       the package's embedded preview, without another time overlay. Package
+ *       encoding may adapt its dimensions, rotation and pixel format as required.
  * [CN]: 默认 nil，由 SDK 从首个资源合成预览，仅在 Provider 预览策略允许时叠加时间。
  *       提供时像素尺寸必须等于 TSPeripheralScreen.dialPreviewSize，
- *       并作为已合成预览使用，不再次叠加时间。
+ *       手机端返回的预览与包内预览均以此图为成品来源，不再次叠加时间。
+ *       包内编码可按目标格式要求适配尺寸、旋转与像素格式。
  */
 @property (nonatomic, strong, nullable) UIImage *previewImage;
 

@@ -25,16 +25,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,assign) TSDataSyncOption option;
 
 /**
- * @brief Health value list in ascending time order (daily aggregated)
- * @chinese 健康数据列表（按时间升序，按天聚合）
- *
- * @discussion
- * [EN]: Each element represents one day's aggregated data within the requested range.
- *       For example, querying the past 7 days of heart rate will return 7 elements,
- *       each describing one day's collection. When no data is available, this array is empty.
- * [CN]: 每个元素代表请求时间范围内的“某一天”的数据集合。
- *       例如查询过去 7 天的心率数据，将返回 7 个元素，每个元素代表一天的数据集合。
- *       当没有数据时，该数组为空。
+ * @brief Values in ascending time order for the selected type.
+ * @chinese 当前类型的记录，按时间升序排列。
+ * @discussion Game returns one TSGameRecordModel per session in both Raw and Day.
+ * 游戏在 Raw、Day 下都按局返回，空窗口返回空数组。
  */
 @property (nonatomic,strong) NSArray <TSHealthValueModel *>* healthValues;
 

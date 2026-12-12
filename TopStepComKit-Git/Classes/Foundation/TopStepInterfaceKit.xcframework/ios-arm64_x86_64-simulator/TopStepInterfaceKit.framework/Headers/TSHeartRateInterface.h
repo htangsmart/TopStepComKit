@@ -1,6 +1,6 @@
 //
 //  TSHeartRateInterface.h
-//  TopStepCRPKit
+//  TopStepInterfaceKit
 //
 //  Created by 磐石 on 2025/4/16.
 //
@@ -79,15 +79,13 @@ NS_ASSUME_NONNULL_BEGIN
  * @discussion
  * [EN]: Only the latest listener is retained. Passing nil unregisters it.
  *       Registration requires support for at least one alert type and receives all device alert types through one callback.
- *       Fit delivers notification results on the main queue. Replacing the listener, unregistering,
- *       or clearing the module cancels pending deliveries; a disconnect cancels pending deliveries but retains the listener.
- *       Unregister the old interface before switching providers or accounts.
+ *       Pending notifications may be cancelled when the listener is replaced or removed, or when the device disconnects.
+ *       Unregister the old listener before switching devices or accounts.
  *       Unsupported providers or devices invoke a non-nil callback immediately on the calling thread
  *       with nil alert data and a not-supported error. Passing nil has no effect.
  * [CN]: 仅保留最近注册的监听，传 nil 注销。
  *       至少支持一种告警类型即可注册，通过同一回调接收设备上报的各种告警。
- *       Fit 在主队列交付通知结果；替换监听、注销或清理模块会取消尚未交付的回调，
- *       断连会取消尚未交付的回调但保留监听。切换平台或账号前应先注销旧接口。
+ *       替换或注销监听、设备断开时，待交付通知可能取消。切换设备或账号前应先注销旧监听。
  *       不支持的平台或设备在当前调用线程直接回调，告警数据为 nil，并返回不支持错误。
  *       传 nil 时不执行任何操作。
  */
@@ -137,6 +135,8 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 测量开始或失败时调用的回调块
  *       - success: 测量是否成功开始
  *       - error: 失败时的错误信息，成功时为nil
+ * If a session is starting, active or stopping, another request may report a busy error through its startHandler.
+ * 已有会话正在启动、测量或停止时，新的请求可能通过 startHandler 返回忙碌错误。
  *
  * @param dataHandler
  * [EN]: Block to receive real-time measurement data
@@ -147,6 +147,8 @@ NS_ASSUME_NONNULL_BEGIN
  *       - error: 数据接收失败时的错误信息，成功时为nil
  *
  * @param endHandler
+ * [EN]: A device may confirm a stop request or end the measurement on its own. The end callback reports the final result.
+ * [CN]: 设备可能确认停止请求，也可能自行结束测量。最终结果通过结束回调交付。
  * [EN]: Block called when measurement ends (normally or abnormally)
  *       - success: Whether the measurement ended normally (YES) or was interrupted (NO)
  *       - error: Error information if measurement ended abnormally, nil if normal end

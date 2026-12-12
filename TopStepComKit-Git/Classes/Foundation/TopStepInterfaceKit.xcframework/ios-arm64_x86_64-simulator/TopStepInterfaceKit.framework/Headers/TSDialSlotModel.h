@@ -14,12 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 表盘槽位模型
  *
  * @discussion
- * [EN]: Returned by TSPeripheralDialInterface.fetchDialSlots:. Provider semantics:
- *      - NPK (platform GUI_579X): empty comes from the device; installable is always YES.
- *      - Fit: a non-built-in slot whose watch face number is 0 is empty (dialId is nil); installable is YES only for pushable slots.
- * [CN]: 由 TSPeripheralDialInterface.fetchDialSlots: 返回。各平台语义：
- *      - NPK（GUI_579X 平台）：empty 来自设备；installable 恒为YES。
- *      - Fit：非内置槽位的表盘编号为 0 时为空槽（dialId 为 nil）；只有可推送类型的槽位 installable 为YES。
+ * [EN]: Returned by TSPeripheralDialInterface.fetchDialSlots:. Check empty for occupancy and installable before choosing a target.
+ * [CN]: 由 TSPeripheralDialInterface.fetchDialSlots: 返回。用 empty 判断槽位是否为空，选择安装位置前检查 installable。
  */
 @interface TSDialSlotModel : NSObject <NSCopying>
 
@@ -58,12 +54,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 槽位是否为空
  *
  * @discussion
- * [EN]: Initially NO until populated by a provider. NPK uses the device's empty flag;
- *       Fit treats a non-built-in slot with watch face number 0 as empty. An empty
- *       slot is not necessarily installable; check installable separately.
- * [CN]: 新建模型时为 NO，由 Provider 填充。NPK 使用设备上报的空槽标记；
- *       Fit 将表盘编号为 0 的非内置槽位视为空槽。空槽不一定允许安装，
- *       还需单独检查 installable。
+ * [EN]: Defaults to NO. Check installable separately, including for empty slots.
+ * [CN]: 默认值为 NO。即使槽位为空，也需单独检查 installable。
  */
 @property (nonatomic, assign, getter=isEmpty) BOOL empty;
 

@@ -42,6 +42,13 @@ NS_ASSUME_NONNULL_BEGIN
  * @note
  * [EN]: Game index overrides require storage_addr == 0; other container paths are unchanged.
  * [CN]: 游戏索引覆盖要求 storage_addr 为 0；其他容器入口行为保持不变。
+ * [EN]: A single TOPSTEP-packed game item (types 7/8/12) preserves name bytes,
+ *       including non-UTF-8 data and embedded NUL. Metadata and CRC checks remain required.
+ * [CN]: 单条目 TOPSTEP 游戏（类型 7/8/12）原样保留名称字节，允许非 UTF-8 和内嵌 NUL；
+ *       条目元数据、长度、范围及 CRC 校验继续执行，不转码、截断或重写名称。
+ * [EN]: Single TOPSTEP WATCHFACE items retain legacy encoding support but reject
+ *       embedded NUL; other container item names still require UTF-8 and reject embedded NUL.
+ * [CN]: 单条目 TOPSTEP 表盘继续兼容旧编码但拒绝内嵌 NUL；其他容器名称仍要求 UTF-8 并拒绝内嵌 NUL。
  */
 @property (nonatomic, copy, readonly) NSData *header;
 
@@ -50,11 +57,12 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 完整传输正文的校验值
  *
  * @discussion
- * [EN]: Unsigned 16-bit CRC excluding the 1024-byte header. Raw input uses CRC-16/ARC;
- *       existing Container input uses CRC-16/BUYPASS and must match its stored checksum.
- *       Zero is a valid checksum, not an indication that validation was skipped.
- * [CN]: 不含 1024 字节头的无符号 16 位 CRC。Raw 输入使用 CRC-16/ARC；已有 Container
- *       使用 CRC-16/BUYPASS，且须与头内值一致。零是有效校验值，不表示跳过校验。
+ * [EN]: Unsigned 16-bit CRC for the body after the 1024-byte header. Raw uses CRC-16/ARC.
+ *       Firmware containers use the checksum declared in their header for resume matching.
+ *       Other containers verify the stored value with CRC-16/BUYPASS, including a stored zero.
+ * [CN]: 1024 字节头之后正文的无符号 16 位 CRC。Raw 使用 CRC-16/ARC。
+ *       固件容器读取头内声明值用于续传比对。其他容器用 CRC-16/BUYPASS 校验头内值，
+ *       头内值为零时也校验。
  */
 @property (nonatomic, assign, readonly) uint16_t allCRC;
 

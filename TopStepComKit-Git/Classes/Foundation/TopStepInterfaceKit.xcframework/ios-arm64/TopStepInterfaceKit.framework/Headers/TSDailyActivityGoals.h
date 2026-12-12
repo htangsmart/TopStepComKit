@@ -120,6 +120,20 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign) NSInteger activityTimesGoal;
 
+/**
+ * @brief Last change to the daily goal values
+ * @chinese 每日运动目标值的最近修改时间
+ *
+ * @discussion
+ * [EN]: Unix timestamp in seconds. Updating only the reminder switches preserves this time.
+ * [CN]: 自 1970-01-01 UTC 起的秒数。仅修改提醒开关时保留原时间。
+ *
+ * @note
+ * [EN]: Zero means the time is unavailable. The SDK manages this value when writing goals.
+ * [CN]: 0 表示更新时间未知。写入运动目标时由 SDK 维护此值。
+ */
+@property (nonatomic, assign) NSTimeInterval updateTime;
+
 @end
 
 NS_ASSUME_NONNULL_END

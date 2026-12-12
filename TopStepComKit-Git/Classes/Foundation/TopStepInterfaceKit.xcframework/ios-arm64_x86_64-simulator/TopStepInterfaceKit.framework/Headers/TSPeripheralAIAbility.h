@@ -85,6 +85,20 @@ typedef NS_OPTIONS(NSUInteger, TSPeripheralAIScene) {
 @property (nonatomic, assign, readonly) TSAIVendor preferredAIVendor;
 
 /**
+ * @brief Whether the peripheral reports support for device-side acoustic echo cancellation.
+ * @chinese 外设是否声明支持设备侧声学回声消除。
+ *
+ * @discussion
+ * [EN]: Describes the peripheral's audio capability independently of the current audio route.
+ * [CN]: 此属性描述外设的音频能力，与当前音频路由独立。
+ *
+ * @note
+ * [EN]: Defaults to NO when support was not reported.
+ * [CN]: 外设未声明支持时默认为 NO。
+ */
+@property (nonatomic, assign, readonly) BOOL isSupportDeviceSideAEC;
+
+/**
  * @brief Initialize an ability with no supported scenes
  * @chinese 初始化一个不支持任何场景的能力对象
  * @return EN: Initialized ability. CN: 初始化后的能力对象。
@@ -111,7 +125,32 @@ typedef NS_OPTIONS(NSUInteger, TSPeripheralAIScene) {
  */
 - (instancetype)initWithDeviceInitiatedScenes:(TSPeripheralAIScene)deviceInitiatedScenes
                            appInitiatedScenes:(TSPeripheralAIScene)appInitiatedScenes
-                            preferredAIVendor:(TSAIVendor)preferredAIVendor NS_DESIGNATED_INITIALIZER;
+                            preferredAIVendor:(TSAIVendor)preferredAIVendor;
+
+/**
+ * @brief Initialize with AI scenes, preferred vendor and device-side echo cancellation capability.
+ * @chinese 使用 AI 场景、首选方案商和设备侧回声消除能力初始化。
+ *
+ * @param deviceInitiatedScenes
+ * EN: Peripheral-initiated scenes.
+ * CN: 外设发起的场景。
+ * @param appInitiatedScenes
+ * EN: App-initiated scenes.
+ * CN: App 发起的场景。
+ * @param preferredAIVendor
+ * EN: Preferred vendor reported by the peripheral.
+ * CN: 外设建议的首选方案商。
+ * @param supportsDeviceSideAEC
+ * EN: YES if the peripheral declares support for device-side echo cancellation.
+ * CN: 外设声明支持设备侧回声消除时传 YES。
+ * @return
+ * EN: The initialized capability snapshot.
+ * CN: 初始化后的能力快照。
+ */
+- (instancetype)initWithDeviceInitiatedScenes:(TSPeripheralAIScene)deviceInitiatedScenes
+                           appInitiatedScenes:(TSPeripheralAIScene)appInitiatedScenes
+                            preferredAIVendor:(TSAIVendor)preferredAIVendor
+                        supportsDeviceSideAEC:(BOOL)supportsDeviceSideAEC NS_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Check whether all requested peripheral-initiated scenes are supported

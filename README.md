@@ -41,7 +41,7 @@ use_frameworks!
 
 fitcloud_source = {
   :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-  :commit => '593d4937a834986ffa41fed8dbb3035f3457381f'
+  :commit => '4749a81d95c671438c5eb3a9440e8142b093364c'
 }
 pod 'FitCloudKit', fitcloud_source
 pod 'FitCloudKit/OfflineMaps', fitcloud_source
@@ -85,8 +85,8 @@ OTAGenKit、LogMate、FitCloudWFKit 四个框架和 WF 资源包，随所选 Fit
 | FitCloudNWFKit | zipzap |
 | ReactiveObjC、MJExtension | 内置 GPSAccelerate 的源码依赖 |
 
-源码 ToolKit/PAR 和预编译 ToolsCore 保留自带的 ABParTool，不依赖 WF。
-FitKit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的唯一一份 ABParTool。
+源码 ToolKit/PAR 和预编译 ToolsCore 都提供 `TSParTool.framework`。
+FitKit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 PAR 实现。
 宿主应移除独立的 `pod 'FitCloudWFKit'`；不再需要 WF 兼容 podspec。
 单独使用 ToolKit 或 NPK 不会因此安装 WF。
 完整接入与版本管理见 [接入指南](FITCLOUDKIT_POD_INTEGRATION.md)。
@@ -205,7 +205,7 @@ if ([hrInterface isFuncSupported]) {
 | 模块 | 组件 | 说明 |
 |------|------|------|
 | Interface | TopStepInterfaceKit.xcframework | 公共接口与模型 |
-| ToolsCore / ToolsAll | TopStepToolKit.xcframework、ABParTool、FFmpeg | 完整工具二进制及运行时依赖，ToolsAll 为兼容别名 |
+| ToolsCore / ToolsAll | TopStepToolKit.xcframework、TSParTool、FFmpeg | 完整工具二进制及运行时依赖，ToolsAll 为兼容别名 |
 | Tools/Starburst | StarburstSdk.framework | 可独立集成的动态库，由 AIImp 和第三方 SDK 共用 |
 | ComKit | TopStepComKit.xcframework | 设备通信核心，依赖 Interface 与 ToolsCore |
 | FitCoreImp | Core 版 TopStepFitKit.xcframework | 纯 Fit 实现 |

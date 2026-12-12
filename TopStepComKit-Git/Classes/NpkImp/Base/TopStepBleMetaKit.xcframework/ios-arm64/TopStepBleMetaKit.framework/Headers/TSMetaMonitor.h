@@ -8,6 +8,8 @@
 #import "TSBusinessBase.h"
 #import "PbConfigParam.pbobjc.h"
 
+@class TSMetaHeartRateAlarm;
+
 NS_ASSUME_NONNULL_BEGIN
 
 typedef void(^TSMetaHeartRateConfigCompletion)(TSMetaHeartRateConfig * _Nullable config, NSError * _Nullable error);
@@ -15,7 +17,20 @@ typedef void(^TSMetaBloodPressureConfigCompletion)(TSMetaBloodPressureConfig * _
 typedef void(^TSMetaBloodOxygenConfigCompletion)(TSMetaBloodOxygenConfig * _Nullable config, NSError * _Nullable error);
 typedef void(^TSMetaStressConfigCompletion)(TSMetaStressConfig * _Nullable config, NSError * _Nullable error);
 
+typedef void(^TSMetaHRVConfigCompletion)(TSMetaHRVConfig * _Nullable config, NSError * _Nullable error);
+
 @interface TSMetaMonitor : TSBusinessBase
+
+/** @brief Read HRV settings for a connection. @chinese 获取指定连接的 HRV 配置。
+ * @param generation Original connection / 原连接代次。 @param completion Result / 结果。 */
++ (void)fetchHRVConfigForGeneration:(NSUInteger)generation completion:(TSMetaHRVConfigCompletion)completion;
+/** @brief Write complete HRV settings for a connection. @chinese 向原连接写入完整 HRV 配置。
+ * @param config Settings / 配置。 @param generation Original connection / 原连接代次。 @param completion Result / 结果。 */
++ (void)pushHRVConfig:(TSMetaHRVConfig *)config generation:(NSUInteger)generation completion:(TSMetaCompletionBlock)completion;
+/** @brief Observe settings notifications. @chinese 注册表端配置通知。 @param completion Updated settings / 最新配置。 */
++ (void)registerHRVConfigDidChanged:(TSMetaHRVConfigCompletion)completion;
+/** @brief Stop observing settings. @chinese 取消 HRV 配置通知。 */
++ (void)unregisterHRVConfigDidChanged;
 
 /**
  * @brief 获取心率监测配置信息
@@ -62,6 +77,21 @@ typedef void(^TSMetaStressConfigCompletion)(TSMetaStressConfig * _Nullable confi
  * [CN]: 完成回调，返回变更后的心率监测配置与错误信息。
  */
 + (void)registerHeartRateConfigDidChanged:(void(^)(TSMetaHeartRateConfig * _Nullable config, NSError * _Nullable error))completion;
+
+/**
+ * @brief Observe heart rate alarms reported by the device on the main queue.
+ * @chinese 在主队列接收设备主动上报的心率报警。
+ * @param completion Parsed alarm or receive error / 解析后的报警或接收错误。
+ * @return Identifier for removing this observation / 用于移除此监听的标识。
+ */
++ (NSString *)observeHeartRateAlarms:(void (^)(TSMetaHeartRateAlarm * _Nullable alarm, NSError * _Nullable error))completion;
+
+/**
+ * @brief Remove one heart rate alarm observer.
+ * @chinese 移除指定的心率报警监听。
+ * @param identifier Identifier returned by observeHeartRateAlarms: / 注册时返回的监听标识。
+ */
++ (void)removeHeartRateAlarmObserver:(NSString *)identifier;
 
 /**
  * @brief 获取血压监测配置信息

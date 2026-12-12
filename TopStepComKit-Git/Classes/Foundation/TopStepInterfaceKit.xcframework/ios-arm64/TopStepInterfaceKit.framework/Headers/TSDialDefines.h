@@ -183,8 +183,8 @@ typedef NS_ENUM(NSInteger, TSDialErrorCode) {
     TSDialErrorVideoAudioNotSupported = 31027
 };
 
-/** @brief Optional encoding quality; Default retains the Provider's encoding preset and uses Standard for newly supported W30 DanMu.
- * @chinese 可选编码档位；Default 保留 Provider 编码档位，新增 W30 弹幕使用 Standard；不是第三种设备质量档位。
+/** @brief Optional encoding quality. Default uses the quality appropriate for the device.
+ * @chinese 可选编码画质。Default 表示使用设备适用的默认画质。
  */
 typedef NS_ENUM(NSInteger, TSDialQuality) {
     TSDialQualityDefault = 0,
