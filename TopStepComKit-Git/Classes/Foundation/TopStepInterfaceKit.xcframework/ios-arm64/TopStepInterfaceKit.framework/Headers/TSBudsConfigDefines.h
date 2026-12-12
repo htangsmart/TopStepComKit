@@ -63,8 +63,10 @@ typedef NS_ENUM(NSInteger, TSBudsPhysicalOperation) {
     TSBudsPhysicalOperationRightSecondaryButtonDoubleClick = 0x1F, ///< 右副按键双击
     TSBudsPhysicalOperationLeftSecondaryButtonLongPress = 0x20, ///< 左副按键长按
     TSBudsPhysicalOperationRightSecondaryButtonLongPress = 0x21, ///< 右副按键长按
-    TSBudsPhysicalOperationTouchSlideForward = 0x22, ///< 触摸由后向前滑动
-    TSBudsPhysicalOperationTouchSlideBackward = 0x23, ///< 触摸由前向后滑动
+    TSBudsPhysicalOperationTouchSlideForward = 0x22, ///< 左侧触摸由后向前滑动
+    TSBudsPhysicalOperationTouchSlideBackward = 0x23, ///< 左侧触摸由前向后滑动
+    TSBudsPhysicalOperationRightTouchSlideForward = 0x24, ///< 右侧触摸由后向前滑动
+    TSBudsPhysicalOperationRightTouchSlideBackward = 0x25, ///< 右侧触摸由前向后滑动
 };
 
 /**
@@ -87,6 +89,7 @@ typedef NS_ENUM(NSInteger, TSBudsPhysicalFunction) {
     TSBudsPhysicalFunctionVideoRecordToggle = 12, ///< 录像启停
     TSBudsPhysicalFunctionAudioRecordToggle = 13, ///< 录音启停
     TSBudsPhysicalFunctionLocalBluetoothToggle = 14, ///< 本地与蓝牙播放切换
+    TSBudsPhysicalFunctionWhisperModeToggle = 15, ///< 进入或退出私语模式
 };
 
 NS_ASSUME_NONNULL_END
