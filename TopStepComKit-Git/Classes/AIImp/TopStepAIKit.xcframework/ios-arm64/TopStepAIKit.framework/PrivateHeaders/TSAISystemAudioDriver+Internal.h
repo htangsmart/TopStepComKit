@@ -149,6 +149,13 @@ typedef NS_ENUM(NSInteger, TSAIAudioDriverOwner) {
 @optional
 
 /**
+ * @brief Create a task-scoped driver for phone microphone chat with A2DP or system output
+ * @chinese 为手机麦和 A2DP 或系统输出的畅聊创建本次任务专用驱动
+ * @return EN: Driver for this chat. CN: 当前畅聊的驱动。
+ */
+- (id<TSAISystemAudioDriver>)phoneMicrophoneChatDriver;
+
+/**
  * @brief Whether callers use the asynchronous lease API
  * @chinese 是否走异步启动（耳机驱动恒为 YES；手机麦驱动受回退开关控制）；替代所有 selector 判断
  *

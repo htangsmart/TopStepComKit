@@ -216,6 +216,14 @@ FOUNDATION_EXPORT BOOL TSAIIsOnAudioSessionExecutor(void);
  */
 - (void)leaseWillDeliverInputLive;
 
+/**
+ * @brief Error to deliver when this start reaches its deadline
+ * @chinese 启动超过期限时交付的错误
+ * @param timeout EN: Startup budget in seconds. CN: 启动时限（秒）。
+ * @return EN: Terminal startup error. CN: 本次启动终态错误。
+ */
+- (NSError *)startTimeoutErrorWithTimeout:(NSTimeInterval)timeout;
+
 @end
 
 /**

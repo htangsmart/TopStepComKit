@@ -52,7 +52,7 @@ pod 'FitCloudNWFKit', fitcloud_source
 # 按需加入 NpkCoreImp 或 NpkAIImp；FwImp 仅支持 arm64 真机。
 pod 'TopStepComKit-Git',
     :git => 'https://github.com/htangsmart/TopStepComKit.git',
-    :branch => 'develop_fitcloudkit_pod',
+    :tag => '1.0.0-31',
     :subspecs => ['ComKit', 'FitCoreImp']
 ```
 
@@ -75,7 +75,7 @@ s.dependency 'TopStepComKit-Git/Tools/Starburst'
 
 `FitCoreImp` 和 `FitAIImp` 均要求 FitCloudKit 和 OfflineMaps 为 `1.3.3-beta.20`。
 请按上述提交引入 FitCloudKit、DFU 和 NWF。编译时会检查实际版本、FitCloudKit 提交和弹幕入页通知符号。
-项目内 Demo 默认使用本仓库的预编译包。调试各 Kit 源码时，在 `Example` 目录执行 `TOPSTEP_SOURCE_ROOT=/path/to/TopStepComKit pod install`。
+项目内 Demo 默认使用本仓库的预编译包。在 `Example` 目录执行 `pod install`。
 `OfflineMaps` 需要显式启用，主库默认只包含 Core。`FitImp/Base` 内置 GPSAccelerate、
 OTAGenKit、LogMate、FitCloudWFKit 四个框架和 WF 资源包，随所选 Fit 变体自动集成。
 官方 Pod 和内置框架使用同一官方提交，与当前 TopStepFitKit 保持一致。
@@ -239,6 +239,12 @@ if ([hrInterface isFuncSupported]) {
 ---
 
 ## 版本历史
+
+### 1.0.0-31 (2026-12-15)
+
+- 本版基于 `develop_fitcloudkit_pod` 分支，适用于通过 CocoaPods 共用 FitCloudKit 的项目。接入前请核对 [FitCloudKit 依赖和安装配置](FITCLOUDKIT_POD_INTEGRATION.md)。
+- Fit 实时弹幕支持查询完整列表、按索引删除单条弹幕和监听设备进入弹幕页。颜色由 `TSUgreenConfigModel.danMuColorIndex` 统一设置。
+- FitCoreImp 和 FitAIImp 固定使用 FitCloudKit 与 OfflineMaps `1.3.3-beta.20`，构建时校验版本、提交和入页通知符号。
 
 ### 1.0.0-beta12 (2026-10-15)
 

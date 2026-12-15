@@ -30,6 +30,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)stop;
 - (void)appendInt16PCM:(NSData *)pcmData voiceId:(NSString *)voiceId isFinal:(BOOL)isFinal;
 - (void)interruptCurrentVoicePlayback;
+@optional
+/** @brief The session is active and the selected input is pending @chinese 录放会话已激活，正在等待首选输入端口生效 */
+@property (nonatomic, readonly) BOOL waitingForPreferredInput;
 @end
 
 /** 厂商仅采音引擎 */
@@ -119,6 +122,11 @@ typedef NS_ENUM(NSInteger, TSAIBudsVoiceResumeResult) {
 @property (nonatomic, assign, readonly) BOOL usesSynchronousFallback;
 /** 厂商音频对象工厂 */
 @property (nonatomic, strong) id<TSAIBudsAudioEngineFactory> engineFactory;
+/** 手机麦畅聊专用驱动，每个任务一个实例 */
+@property (nonatomic, assign) BOOL handlesPhoneMicrophoneChat;
+/** 为本次实际录放路由创建双工引擎 */
+- (id<TSAIBudsDuplexAudioEngine>)makeDuplexEngineForInput:(TSAIAudioInputChannel)input
+                                                  output:(TSAIAudioOutputChannel)output;
 
 #pragma mark 引擎（异步路径只在执行器上读写）
 
@@ -223,7 +231,7 @@ typedef NS_ENUM(NSInteger, TSAIBudsVoiceResumeResult) {
 /** 路由不匹配错误（带真实端口与会话配置） */
 - (NSError *)routeMismatchErrorWithDescription:(NSString *)description;
 /** 启动失败的错误：补上 audioFailurePhase = start 与 audioFailureScope */
-- (NSError *)startErrorFromError:(nullable NSError *)error lease:(TSAIBudsAudioLease *)lease;
+- (NSError *)startErrorFromError:(nullable NSError *)error needsInput:(BOOL)needsInput;
 /** 系统输出不可用 */
 - (NSError *)outputUnavailableError;
 /** 启动看门狗时长 */

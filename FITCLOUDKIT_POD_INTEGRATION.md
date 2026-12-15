@@ -2,7 +2,7 @@
 
 适用于已经通过 CocoaPods 集成 FitCloudKit、现在需要增加 TopStepComKit 的 iOS 项目。
 
-请使用 **`develop_fitcloudkit_pod`** 分支。该分支通过 Pod 依赖 FitCloud 组件，使宿主 App 与 TopStepComKit 共用这些依赖，避免再次通过 TopStepComKit 引入同名框架。
+请使用 **`1.0.0-31`** 标签。该版本从 `develop_fitcloudkit_pod` 分支发布，宿主 App 与 TopStepComKit 通过 CocoaPods 共用 FitCloud 组件，避免重复引入同名框架。
 
 | 项目 | 配置 |
 | --- | --- |
@@ -10,7 +10,7 @@
 | 接入分支 | `develop_fitcloudkit_pod` |
 | CocoaPods 名称 | `TopStepComKit-Git` |
 | Objective-C 导入 | `#import <TopStepComKit/TopStepComKit.h>` |
-| 本文对应版本 | `1.0.0-beta19`，以锁文件中的实际交付提交为准 |
+| 本文对应版本 | `1.0.0-31` |
 | 文档日期 | 2026-12-15 |
 
 ## 1. 接入前确认
@@ -31,7 +31,7 @@
 
 已有同名 FitCloud Pod 时合并声明，核对旧版本与当前二进制的兼容性。
 FitCloudWFKit、GPSAccelerate、OTAGenKit、LogMate 已内置于 SDK，WF 资源包随 Fit 变体复制。
-ABParTool 统一由工具模块提供；需移除宿主中独立的 `pod 'FitCloudWFKit'`，
+`TSParTool` 统一由工具模块提供。需移除宿主中独立的 `pod 'FitCloudWFKit'`，
 以及上述内置组件对应的独立 Pod 声明或手动重复框架引用。
 
 ```ruby
@@ -52,7 +52,7 @@ target 'YourAppTarget' do
 
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :branch => 'develop_fitcloudkit_pod',
+      :tag => '1.0.0-31',
       :subspecs => ['ComKit', 'FitCoreImp']
 end
 ```
@@ -62,8 +62,8 @@ end
 ### 2.2 FitCloud 依赖与配套组件
 
 `FitCoreImp` 和 `FitAIImp` 都通过 Pod 获取下列组件。FitCloudKit 主库和 OfflineMaps 精确依赖 `1.3.3-beta.20`，DFU、NWF 按上面的官方提交配套安装。
-源码 ToolKit/PAR 与预编译 ToolsCore 保留自带的 ABParTool，不依赖 WF。
-Fit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 ABParTool；不再需要 WF Pod 或兼容 podspec。
+源码 ToolKit/PAR 与预编译 ToolsCore 都提供 `TSParTool.framework`。
+Fit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 `TSParTool`。
 单独使用 NPK 或工具模块不会因此安装 WF。
 
 | Pod | 用途与配套组件 |
@@ -105,18 +105,18 @@ pod install
 
 检查 `Podfile.lock`：
 
-- `TopStepComKit-Git` 的 `EXTERNAL SOURCES` 指向本文仓库和 `develop_fitcloudkit_pod` 分支。
+- `TopStepComKit-Git` 的 `EXTERNAL SOURCES` 指向本文仓库和 `1.0.0-31` 标签。
 - `CHECKOUT OPTIONS` 下的 FitCloudKit 提交必须为 `fa5b7be4ee807c88458ce84f184df242f6da030e`。
 - FitCloud Pod 的版本和来源符合本次接入方案；内置四个框架及 WF 资源包与配套官方提交一致。
 - 基础方案包含 `ComKit`、`Interface`、`ToolsAll/ToolsCore`、`FitCoreImp`，不同时出现 `FitAIImp`。
 
-后续需要获取分支上的新提交时，执行定向更新：
+后续升级时，先修改 Podfile 中的版本标签，再执行定向更新。
 
 ```bash
 pod update TopStepComKit-Git
 ```
 
-分支会继续变化；验证后将更新后的 `Podfile.lock` 纳入项目版本管理。不要为新增 TopStepComKit 删除整个锁文件或执行不带 Pod 名称的全量更新。[安装与更新的区别](https://guides.cocoapods.org/using/pod-install-vs-update.html)
+验证后将更新后的 `Podfile.lock` 纳入项目版本管理。不要为新增 TopStepComKit 删除整个锁文件或执行不带 Pod 名称的全量更新。[安装与更新的区别](https://guides.cocoapods.org/using/pod-install-vs-update.html)
 
 ## 4. 工程配置
 
@@ -292,7 +292,7 @@ id<TSBleConnectInterface> connector = [TopStepComKit sharedInstance].bleConnecto
 （LogMate 官方 podspec 标记为 `1.0.1-beta.3`）；它们不再作为独立 Pod 出现在锁文件中。
 FitCloudKit、DFU、NWF 的 Pod 来源固定到官方提交 `fa5b7be4ee807c88458ce84f184df242f6da030e`。
 
-需要固定 TopStepComKit 交付内容时，可将其 Pod 声明的 `:branch` 替换为 SDK 提供方确认的 `:commit`，并通过锁文件固定各官方 FitCloud Pod 的实际提交。不能混用 TopStepComKit 与 FitCloud 仓库的提交号；同时保留锁文件。
+TopStepComKit 使用 `:tag` 固定版本，FitCloud 组件使用各自的 `:commit`。请保留锁文件，分别核对两个仓库的提交号。
 
 例如，上述 `FitCloudDFUKit` 声明 `iOSDFULibrary ~> 4.11.0`，不能与宿主的 `~> 4.13.0` 同时满足。应先确认双方可以使用的依赖组合，再调整约束；只有确认旧约束多余时才移除，并按冲突涉及的 Pod 定向更新。
 
@@ -300,7 +300,7 @@ FitCloudKit、DFU、NWF 的 Pod 来源固定到官方提交 `fa5b7be4ee807c88458
 
 | 现象 | 排查与处理 |
 | --- | --- |
-| `duplicate symbols` 或同名 framework 冲突 | 移除宿主独立的 `pod 'FitCloudWFKit'`，WF 已随 SDK 提供，ABParTool 归属工具模块；同时检查宿主手动引用和 Fit Core/AI 是否混用 |
+| `duplicate symbols` 或同名 framework 冲突 | 移除宿主独立的 `pod 'FitCloudWFKit'`，WF 已随 SDK 提供，`TSParTool` 归属工具模块。检查宿主手动引用和 Fit Core/AI 是否混用 |
 | 提示同一 Pod 存在不同 external sources | 合并该 Pod 的声明，统一 Git 地址、分支或提交；检查不同 target、公共依赖块中的声明 |
 | 找不到 `FitCloudDFUKit` 等 Podspec | 检查对应 Pod 的来源是否已声明、Git 仓库是否可访问；SDK Git 仓库应使用 `:git`，不应配置为 Specs 源 |
 | `could not find compatible versions` | 对照冲突链和原锁文件核对版本；例如 `iOSDFULibrary` 的约束，按第 8 节处理 |

@@ -1,6 +1,6 @@
 # 实时弹幕与绿联全局颜色
 
-**iOS SDK 开发文档 · FitCloudKit 1.3.3-beta.19 · 2026-12-15 · 已完成代码与自动化回归**
+**iOS SDK 1.0.0-31 · FitCloudKit 1.3.3-beta.20 · 2026-12-15**
 
 [方法定义](#api) · [弹幕字段核对](#itemfields) · [配置字段核对](#configfields) · [流程图与时序图](#flows) · [错误处理](#errors) · [落地清单](#changes) · [50 条测试用例](tests/realtime-danmu-test-cases.md)
 
@@ -18,9 +18,9 @@
 | [FitCloudKit beta.19](https://github.com/htangsmart/FitCloudPro-SDK-iOS/commit/ee3700516f6bef2550ad478494a2e4c9520e17fe) | 移除 `FitCloudDanmakuModel.colorIndex`，新增 `FitCloudUgreenConfig.danmakuColorIndex`、列表查询、按全量索引删除和进入页面通知 | 删除 Fit 适配层的旧 setter 调用。配置的读取、复制、写入都要带上新字段 |
 | Android WearKit `origin/develop` | `c89e6d7f` 调整弹幕与配置，`04a31db3` 增加入页事件。当前检出的 `master` 还是旧协议 | 对齐设备行为。保留 iOS 的两个入口、清除枚举和参数校验方式 |
 
-**依赖现状。** TopStepFitKit 打包工程和发布 Demo 均使用 beta.19。Demo 默认从本地 Podspec 加载本仓库的预编译包，源码联调时可设置 `TOPSTEP_SOURCE_ROOT`。Fit Core、AI 各架构均已移除弹幕单条颜色的旧 setter，改为写入 `FitCloudUgreenConfig.danmakuColorIndex`。请同步更新接口和实现，避免混装旧包。
+**发布依赖**　Demo 从本地 Podspec 加载本仓库的预编译包。Fit Core 和 AI 均使用 `FitCloudUgreenConfig.danmakuColorIndex` 设置全局颜色。下文 beta.19 的模型实测记录保留作接口演进参考。
 
-**交付前检查。** 本次 Fit Core、AI、Demo 与接入示例统一使用 `1.3.3-beta.19`，对应提交 `ee3700516f6bef2550ad478494a2e4c9520e17fe`。核对实际解析的 Core 和 OfflineMaps 版本与提交。源码集成、预编译包集成均须在构建前拒绝错配，并给出期望版本与实际版本。只检查运行时方法无法解决编译时缺少属性或链接时缺少通知常量的问题。
+**交付前检查**　Fit Core、AI、Demo 与接入示例统一使用 `1.3.3-beta.20`，对应提交 `fa5b7be4ee807c88458ce84f184df242f6da030e`。构建时校验 Core 和 OfflineMaps 的版本、Git 提交及入页通知符号。详见[接入指南](FITCLOUDKIT_POD_INTEGRATION.md)。
 
 | 已完成的最小检查 | beta.18 | beta.19 |
 |---|---|---|
@@ -30,7 +30,7 @@
 
 ### 已确认的接口调整
 
-本功能尚未发布，本次直接移除单条颜色和弹幕专用错误枚举。
+`1.0.0-31` 移除单条颜色和弹幕专用错误枚举。
 
 | 项目 | 修改内容 | 验收标准 |
 |---|---|---|
@@ -775,7 +775,7 @@ sequenceDiagram
 
 | 顺序 | 位置 | 改动与验收内容 |
 |---|---|---|
-| 0 | 依赖与构建 · 两个工程的 Podfile 和锁文件、`TopStepFitKit.podspec`、`TopStepComKit-Git.podspec`、`FITCLOUDKIT_POD_INTEGRATION.md` | 将源码、预编译包和接入示例统一到本次验证的 beta.19。增加版本检查，分别验证配套包与拒绝旧依赖 |
+| 0 | 依赖与构建 · 两个工程的 Podfile 和锁文件、`TopStepFitKit.podspec`、`TopStepComKit-Git.podspec`、`FITCLOUDKIT_POD_INTEGRATION.md` | 发布包和接入示例使用 beta.20。验证配套包通过检查且旧依赖被拒绝 |
 | 1 | TopStepInterfaceKit · `TSRealtimeDanMuInterface.h`、`TSDanMuItem.h/.m`、`TSRealtimeDanMuDefines.h` | 增加三个方法和查询 Block。删除单条颜色属性及初始化、复制逻辑。移除弹幕错误枚举，模型校验改用 `eTSErrorInvalidParam`，补固定纵坐标上限 |
 | 2 | TopStepInterfaceKit · `TSUgreenConfigModel.h/.m`、`TSUgreenInterface.h` | 增加颜色属性，更新默认值、复制、描述和整包读写说明 |
 | 3 | TopStepFitKit · `TSFitRealtimeDanMu.m` | 移除单条颜色，显式转换六个字段。复用业务就绪及 `withUgreenDanmaku` 判断。接入查询、单删和入页通知。处理会话失效、注销观察者、写失败兜底与单次回调 |

@@ -68,8 +68,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (atomic, strong, nullable) TSAIDeviceEarbudsStatus *earbudsStatus;
 
 /**
- * @brief Audio session read when computing the earbuds microphone status (tests inject one)
- * @chinese 计算耳机麦克风状态时读取的音频会话（默认系统会话，单测注入）
+ * @brief Audio session used to observe system output ports and earbuds microphone status
+ * @chinese 查询当前系统输出端口及耳机麦克风状态时读取的音频会话
  */
 @property (atomic, strong) id<TSAIAudioSessionControlling> earbudsAudioSession;
 

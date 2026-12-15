@@ -11,8 +11,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief Playback-only source-node engine with a bounded render-reference handoff
- * @chinese 使用有界渲染参考交接的纯播放 SourceNode 引擎
+ * @brief Streaming source node for a standalone or shared audio graph
+ * @chinese 可接入独立播放图或共享录放图的流式音频源节点
  *
  * @discussion
  * [EN]: Never accesses an input node or changes AVAudioSession. PCM state and observer delivery
@@ -96,8 +96,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 创建绑定单个处理代次的渲染器
  *
  * @param source
- * EN: Observer-facing source identity.
- * CN: 观察者看到的源身份。
+ * EN: Observer-facing source identity, or nil for playback without a reference observer.
+ * CN: 观察者看到的源身份。无需发送渲染参考时可为空。
  *
  * @param observer
  * EN: Weak reference observer.
@@ -111,7 +111,7 @@ NS_ASSUME_NONNULL_BEGIN
  * EN: A stopped playback engine.
  * CN: 尚未启动的播放引擎。
  */
-- (instancetype)initWithReferenceSource:(id<TSAIPlaybackReferenceSource>)source
+- (instancetype)initWithReferenceSource:(nullable id<TSAIPlaybackReferenceSource>)source
                                observer:(nullable id<TSAIPlaybackReferenceObserver>)observer
                              generation:(NSUInteger)generation NS_DESIGNATED_INITIALIZER;
 /**
@@ -123,6 +123,26 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 不可调用，请使用指定的播放参考源初始化方法。
  */
 - (instancetype)init NS_UNAVAILABLE;
+
+/**
+ * @brief Connect the playback source to a stopped duplex graph on its owner's executor
+ * @chinese 在图所有者的执行器上，将播放源连接到已停止的双工图
+ *
+ * @param engine
+ * EN: The caller starts and stops this graph and handles graph configuration exceptions.
+ * CN: 调用方负责启停该图并处理建图异常。
+ */
+- (void)attachToStoppedEngine:(AVAudioEngine *)engine;
+
+/**
+ * @brief Accept PCM and deliver playback events after the shared graph has started
+ * @chinese 在共享图启动后开始接收 PCM 并交付播放事件
+ *
+ * @discussion
+ * [EN]: On teardown the owner stops its graph before calling the player's stop method.
+ * [CN]: 拆除时，所有者先停图，再调用播放器的 stop 方法。
+ */
+- (void)beginRendering;
 @end
 
 NS_ASSUME_NONNULL_END

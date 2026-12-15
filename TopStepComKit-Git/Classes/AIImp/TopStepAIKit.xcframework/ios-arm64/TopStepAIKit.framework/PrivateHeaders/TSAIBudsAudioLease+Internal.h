@@ -46,6 +46,9 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief System uptime when the engine started (0 before) @chinese 引擎启动完成时刻（之前为 0） */
 @property (atomic, assign) NSTimeInterval engineStartedUptime;
 
+/** @brief Latest port mismatch while input selection settles @chinese 等待首选输入期间的最近端口错误，沿用本次启动期限 */
+@property (atomic, strong, nullable) NSError *pendingInputRouteError;
+
 /** @brief Create a lease of the driver @chinese 创建驱动的一次启动 */
 - (instancetype)initWithDriver:(TSAIBudsSystemAudioDriver *)driver
                   inputChannel:(TSAIAudioInputChannel)inputChannel
