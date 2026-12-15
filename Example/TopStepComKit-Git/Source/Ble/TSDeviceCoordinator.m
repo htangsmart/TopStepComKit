@@ -23,6 +23,7 @@ static NSString * const kTSLastInitializedSDKTypeKey = @"TSLastInitializedSDKTyp
 static NSString * const kTSPreferredSDKTypeKey = @"TSPreferredSDKType";
 static NSString * const kTSDemoSDKLicense = @"abcdef1234567890abcdef1234567890";
 
+// 协调 SDK 初始化、设备连接和每次连接的业务准备。
 @interface TSDeviceCoordinator ()
 
 /** 最近一次设备连接快照 */
@@ -541,16 +542,25 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
     __weak typeof(self) weakSelf = self;
     [self.connector registerConnectionStateDidChanged:^(TSBleConnectionState connectionState, NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
+        // 在主线程收到重连事件时立即作废旧快照，避免排队的删除或保存先执行。
+        dispatch_block_t publish = ^{
             [weakSelf handleConnectionState:connectionState
                                       error:error
                               sdkGeneration:sdkGeneration];
-        });
+        };
+        if (NSThread.isMainThread) {
+            publish();
+        } else {
+            dispatch_async(dispatch_get_main_queue(), publish);
+        }
     }];
+    NSUInteger initialStateGeneration = self.connectionStateGeneration;
     [self.connector getConnectState:^(TSBleConnectionState connectionState, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
-            if (!strongSelf) {
+            // 初始化查询不能覆盖监听已收到的更新。
+            if (!strongSelf || strongSelf.sdkGeneration != sdkGeneration ||
+                strongSelf.connectionStateGeneration != initialStateGeneration) {
                 return;
             }
             [strongSelf handleConnectionState:connectionState
@@ -574,6 +584,11 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 #pragma mark - 连接状态与会话
 
+// 连接完成时优先采用 SDK 的当前设备，尚未更新时保留本次请求的目标。
+- (nullable TSPeripheral *)connectedPeripheralOrTarget:(nullable TSPeripheral *)target {
+    return [TopStepComKit sharedInstance].connectedPeripheral ?: target;
+}
+
 /** 处理连接状态并丢弃旧 SDK 初始化代次事件 */
 - (void)handleConnectionState:(TSBleConnectionState)connectionState
                         error:(NSError *)error
@@ -583,7 +598,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         return;
     }
     TSPeripheral *peripheral = connectionState == eTSBleStateConnected ?
-        ([TopStepComKit sharedInstance].connectedPeripheral ?: self.pendingPeripheral) : self.pendingPeripheral;
+        [self connectedPeripheralOrTarget:self.pendingPeripheral] : self.pendingPeripheral;
     BOOL preserveSession = connectionState == eTSBleStateConnected && self.snapshot.sessionReady;
     [self publishConnectionState:connectionState
                       peripheral:connectionState == eTSBleStateDisconnected ? nil : peripheral
@@ -611,6 +626,11 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     TSLog(@"[TSDeviceCoordinator] TSPeripheral: %@", peripheral.debugDescription);
 }
 
+// 发起本轮设备校时，完成后在主线程核对连接代次。
+- (void)prepareDeviceWithCompletion:(dispatch_block_t)completion {
+    [TSDeviceConnectionWorkflow prepareConnectedDeviceWithCompletion:completion];
+}
+
 /** 完成连接后的统一会话准备并提交绑定记录 */
 - (void)prepareConnectedSessionIfNeeded {
     if (self.sessionPreparationInProgress || self.snapshot.sessionReady ||
@@ -625,15 +645,16 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     TSPeripheralConnectParam *connectParam = self.pendingConnectParam;
 
     __weak typeof(self) weakSelf = self;
-    [TSDeviceConnectionWorkflow prepareConnectedDeviceWithCompletion:^{
+    [self prepareDeviceWithCompletion:^{
         __strong typeof(weakSelf) strongSelf = weakSelf;
-        if (!strongSelf) {
+        // 旧连接结束后，新连接可能已经开始准备，旧结果不能清理新任务或结束新请求。
+        if (!strongSelf || strongSelf.sdkGeneration != sdkGeneration ||
+            strongSelf.connectionStateGeneration != connectionStateGeneration ||
+            !strongSelf.sessionPreparationInProgress) {
             return;
         }
         strongSelf.sessionPreparationInProgress = NO;
         BOOL stillCurrent = strongSelf.snapshot.sdkState == TSDemoSDKStateReady &&
-            strongSelf.sdkGeneration == sdkGeneration &&
-            strongSelf.connectionStateGeneration == connectionStateGeneration &&
             strongSelf.snapshot.connectionState == eTSBleStateConnected &&
             [strongSelf.connector isConnected];
         if (!stillCurrent) {
@@ -643,7 +664,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
             return;
         }
 
-        TSPeripheral *peripheral = [TopStepComKit sharedInstance].connectedPeripheral ?: requestedPeripheral;
+        TSPeripheral *peripheral = [strongSelf connectedPeripheralOrTarget:requestedPeripheral];
         if (peripheral.systemInfo.mac.length > 0 && connectParam.userId.length > 0) {
             TSDeviceBindingRecord *record = [[TSDeviceBindingRecord alloc] init];
             record.schemaVersion = 1;
@@ -679,6 +700,8 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
                          error:(NSError *)error {
     if (self.snapshot.connectionState != connectionState) {
         self.connectionStateGeneration += 1;
+        // 释放旧连接的准备占用，新连接无需等待上一次校时回调。
+        self.sessionPreparationInProgress = NO;
     }
     self.snapshot = [self snapshotWithSDKState:self.snapshot.sdkState
                                  activeSDKType:self.snapshot.activeSDKType

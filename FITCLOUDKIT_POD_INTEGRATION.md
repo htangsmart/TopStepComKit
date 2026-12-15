@@ -10,8 +10,8 @@
 | 接入分支 | `develop_fitcloudkit_pod` |
 | CocoaPods 名称 | `TopStepComKit-Git` |
 | Objective-C 导入 | `#import <TopStepComKit/TopStepComKit.h>` |
-| 本文对应版本 | `1.0.0-beta12`，以锁文件中的实际交付提交为准 |
-| 文档日期 | 2026-10-24 |
+| 本文对应版本 | `1.0.0-beta19`，以锁文件中的实际交付提交为准 |
+| 文档日期 | 2026-12-15 |
 
 ## 1. 接入前确认
 
@@ -43,7 +43,7 @@ use_frameworks!
 target 'YourAppTarget' do
   fitcloud_source = {
     :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-    :commit => '593d4937a834986ffa41fed8dbb3035f3457381f'
+    :commit => 'fa5b7be4ee807c88458ce84f184df242f6da030e'
   }
   pod 'FitCloudKit', fitcloud_source
   pod 'FitCloudKit/OfflineMaps', fitcloud_source
@@ -61,7 +61,7 @@ end
 
 ### 2.2 FitCloud 依赖与配套组件
 
-`FitCoreImp` 和 `FitAIImp` 都通过 Pod 获取下列组件；主 podspec 不限制这些依赖的版本。
+`FitCoreImp` 和 `FitAIImp` 都通过 Pod 获取下列组件。FitCloudKit 主库和 OfflineMaps 精确依赖 `1.3.3-beta.20`，DFU、NWF 按上面的官方提交配套安装。
 源码 ToolKit/PAR 与预编译 ToolsCore 保留自带的 ABParTool，不依赖 WF。
 Fit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 ABParTool；不再需要 WF Pod 或兼容 podspec。
 单独使用 NPK 或工具模块不会因此安装 WF。
@@ -106,7 +106,7 @@ pod install
 检查 `Podfile.lock`：
 
 - `TopStepComKit-Git` 的 `EXTERNAL SOURCES` 指向本文仓库和 `develop_fitcloudkit_pod` 分支。
-- `CHECKOUT OPTIONS` 记录实际安装的 Git 提交；以这个提交判断安装内容，不能只看 `1.0.0-beta12`。
+- `CHECKOUT OPTIONS` 下的 FitCloudKit 提交必须为 `fa5b7be4ee807c88458ce84f184df242f6da030e`。
 - FitCloud Pod 的版本和来源符合本次接入方案；内置四个框架及 WF 资源包与配套官方提交一致。
 - 基础方案包含 `ComKit`、`Interface`、`ToolsAll/ToolsCore`、`FitCoreImp`，不同时出现 `FitAIImp`。
 
@@ -278,11 +278,11 @@ id<TSBleConnectInterface> connector = [TopStepComKit sharedInstance].bleConnecto
 
 ## 8. 依赖版本核对
 
-本文对应提交的 `Example/Podfile.lock` 记录如下版本，供排查版本差异时参考。这是示例工程的解析记录，不是对所有历史 FitCloud 版本的兼容承诺，也不要求无条件替换用户已有版本。
+本仓库的 [Example/Podfile.lock](Example/Podfile.lock) 记录如下版本。引入 Fit 后，构建阶段的 `Verify FitCloudKit` 会核对已安装的 Core 和 OfflineMaps 版本、FitCloudKit 的 Git 提交和真机、模拟器库的入页通知符号。若报错，请对照期望值和实际值修正 Podfile 并重新安装。旧版不具备弹幕列表接口，不能与本次发布包混用。
 
 | 依赖 | 示例锁文件中的版本 |
 | --- | --- |
-| `FitCloudKit` | `1.3.2-beta.122` |
+| `FitCloudKit` / `FitCloudKit/OfflineMaps` | `1.3.3-beta.20` |
 | `FitCloudDFUKit` | `1.3.4-beta.3` |
 | `FitCloudNWFKit` | `1.0.2-beta.1` |
 | `iOSDFULibrary` | `4.11.1` |
@@ -290,7 +290,7 @@ id<TSBleConnectInterface> connector = [TopStepComKit sharedInstance].bleConnecto
 
 内置框架版本为 WF `1.2.1-beta.6`、GPSAccelerate `1.0.1-beta.4`、OTAGenKit `1.0.0-beta.8`、LogMate `1.0.0`
 （LogMate 官方 podspec 标记为 `1.0.1-beta.3`）；它们不再作为独立 Pod 出现在锁文件中。
-全部 FitCloud 制品来源固定到官方提交 `593d4937a834986ffa41fed8dbb3035f3457381f`。
+FitCloudKit、DFU、NWF 的 Pod 来源固定到官方提交 `fa5b7be4ee807c88458ce84f184df242f6da030e`。
 
 需要固定 TopStepComKit 交付内容时，可将其 Pod 声明的 `:branch` 替换为 SDK 提供方确认的 `:commit`，并通过锁文件固定各官方 FitCloud Pod 的实际提交。不能混用 TopStepComKit 与 FitCloud 仓库的提交号；同时保留锁文件。
 
@@ -347,6 +347,6 @@ end
 ## 配套资料
 
 - [接入分支](https://github.com/htangsmart/TopStepComKit/tree/develop_fitcloudkit_pod)
-- [本文对应的 Podspec](https://github.com/htangsmart/TopStepComKit/blob/4c237f4744442b89bc7f2869246da8986928546e/TopStepComKit-Git.podspec)
-- [对应提交的 Example/Podfile](https://github.com/htangsmart/TopStepComKit/blob/4c237f4744442b89bc7f2869246da8986928546e/Example/Podfile)
-- [对应提交的依赖锁文件](https://github.com/htangsmart/TopStepComKit/blob/4c237f4744442b89bc7f2869246da8986928546e/Example/Podfile.lock)
+- [本版本 Podspec](TopStepComKit-Git.podspec)
+- [Demo 依赖配置](Example/Podfile)
+- [Demo 锁文件](Example/Podfile.lock)

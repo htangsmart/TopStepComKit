@@ -41,7 +41,7 @@ use_frameworks!
 
 fitcloud_source = {
   :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-  :commit => '4749a81d95c671438c5eb3a9440e8142b093364c'
+  :commit => 'fa5b7be4ee807c88458ce84f184df242f6da030e'
 }
 pod 'FitCloudKit', fitcloud_source
 pod 'FitCloudKit/OfflineMaps', fitcloud_source
@@ -73,7 +73,9 @@ s.dependency 'TopStepComKit-Git/Tools/Starburst'
 宿主需要以动态框架方式构建并嵌入 `AFNetworking` 和 `SocketRocket`（如使用上面的 `use_frameworks!`）。
 如果第三方 SDK 通过 CocoaPods 从源码构建，使用上述配置时，请在其 podspec 中设置 `s.static_framework = true`，以满足 CocoaPods 对静态传递依赖的校验。
 
-`FitCoreImp` 和 `FitAIImp` 通过 Pod 获取 FitCloudKit、DFU、NWF；主 podspec 不限制其版本。
+`FitCoreImp` 和 `FitAIImp` 均要求 FitCloudKit 和 OfflineMaps 为 `1.3.3-beta.20`。
+请按上述提交引入 FitCloudKit、DFU 和 NWF。编译时会检查实际版本、FitCloudKit 提交和弹幕入页通知符号。
+项目内 Demo 默认使用本仓库的预编译包。调试各 Kit 源码时，在 `Example` 目录执行 `TOPSTEP_SOURCE_ROOT=/path/to/TopStepComKit pod install`。
 `OfflineMaps` 需要显式启用，主库默认只包含 Core。`FitImp/Base` 内置 GPSAccelerate、
 OTAGenKit、LogMate、FitCloudWFKit 四个框架和 WF 资源包，随所选 Fit 变体自动集成。
 官方 Pod 和内置框架使用同一官方提交，与当前 TopStepFitKit 保持一致。

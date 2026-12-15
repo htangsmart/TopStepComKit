@@ -160,15 +160,15 @@ static TSValueModel *TSDeviceMenuItem(NSString *title,
                          sdk.huashengda.isSupport ? TSLocalizedString(@"device.menu.huashengda.sub")
                                                   : TSLocalizedString(@"device.menu.huashengda.sub_unsupported"),
                          ready && sdk.huashengda.isSupport),
-        // 绿联定制：任一绿联能力支持（isSupport 为 YES）才可进入，否则置灰；副标题区分 facade 为 nil 与未上报能力两种不支持
+        // 绿联页只操作整包配置，按配置能力判断，并区分入口缺失和不支持。
         TSDeviceMenuItem(TSLocalizedString(@"device.menu.ugreen"), eTSKitDefault,
                          @"TSUgreenVC", @"earbuds.case.fill",
                          TSAdaptiveColor([UIColor colorWithRed:19/255.f green:161/255.f blue:80/255.f alpha:1.f],
                                          [UIColor colorWithRed:79/255.f green:213/255.f blue:138/255.f alpha:1.f]),
                          sdk.ugreen == nil ? TSLocalizedString(@"device.menu.ugreen.sub_nil")
-                                           : (sdk.ugreen.isSupport ? TSLocalizedString(@"device.menu.ugreen.sub")
-                                                                   : TSLocalizedString(@"device.menu.ugreen.sub_unsupported")),
-                         ready && sdk.ugreen.isSupport),
+                                           : (sdk.ugreen.isSupportConfig ? TSLocalizedString(@"device.menu.ugreen.sub")
+                                                                         : TSLocalizedString(@"device.menu.ugreen.sub_unsupported")),
+                         ready && sdk.ugreen.isSupportConfig),
     ];
 
     NSArray<TSValueModel *> *dangerItems = @[

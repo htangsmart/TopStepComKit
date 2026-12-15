@@ -2331,7 +2331,7 @@
 
 // ─── 实时弹幕 ───────────────────────────────────────────────────────────────
 "device.menu.realtime_danmu"        = "实时弹幕";
-"device.menu.realtime_danmu.sub"    = "向表盘即时推送滚动弹幕";
+"device.menu.realtime_danmu.sub"    = "发送草稿，查看和管理设备弹幕";
 
 "realtime_danmu.title"              = "实时弹幕";
 "realtime_danmu.back"               = "〈 返回";
@@ -2346,12 +2346,12 @@
 "realtime_danmu.shape.circle"       = "圆形";
 
 "realtime_danmu.preview.date"       = "周日 9月20日";
-"realtime_danmu.preview.note"       = "本地预览文字和动效，颜色以手表内置色表为准。";
+"realtime_danmu.preview.note"       = "仅预览文字和动效，颜色由设备配置统一设置。";
 "realtime_danmu.backdrop.default"   = "默认图";
 "realtime_danmu.backdrop.black"     = "纯黑";
 "realtime_danmu.backdrop.white"     = "纯白";
 
-"realtime_danmu.section.queue"      = "弹幕队列";
+"realtime_danmu.section.queue"      = "本地草稿";
 "realtime_danmu.section.content"    = "内容";
 "realtime_danmu.section.owner"      = "归属";
 "realtime_danmu.section.appearance" = "外观";
@@ -2361,8 +2361,8 @@
 
 "realtime_danmu.queue.add"          = "＋ 添加一条";
 "realtime_danmu.queue.item"         = "弹幕 %ld";
-"realtime_danmu.queue.remove"       = "删除当前弹幕";
-"realtime_danmu.queue.hint"         = "最多 5 条，一次批量下发";
+"realtime_danmu.queue.remove"       = "删除当前草稿";
+"realtime_danmu.queue.hint"         = "最多同时编辑 5 条草稿";
 
 "realtime_danmu.content.placeholder" = "写一句要飞过表盘的话";
 "realtime_danmu.content.hint"        = "UTF-8 字节数，与 SDK 校验口径一致";
@@ -2371,7 +2371,6 @@
 "realtime_danmu.owner.mine"          = "我的";
 "realtime_danmu.owner.friend"        = "好友";
 
-"realtime_danmu.appearance.color"     = "色表索引";
 "realtime_danmu.appearance.font_size" = "字号";
 "realtime_danmu.appearance.speed"     = "速度";
 
@@ -2385,9 +2384,7 @@
 "realtime_danmu.animation.birthday2" = "生日二";
 
 "realtime_danmu.action.send"         = "发送 %ld 条弹幕";
-"realtime_danmu.action.send_anyway"  = "仍然调用一次（验证错误返回）";
 "realtime_danmu.action.clear"        = "清除";
-"realtime_danmu.send.success"        = "弹幕发送成功";
 
 "realtime_danmu.clear.title"         = "清除设备上的弹幕";
 "realtime_danmu.clear.all"           = "全部";
@@ -2399,21 +2396,51 @@
 "realtime_danmu.log.empty"           = "暂无调用记录";
 "realtime_danmu.log.action.send"     = "发送 %ld 条";
 "realtime_danmu.log.action.clear"    = "清除 · %@";
-"realtime_danmu.log.unknown_error"   = "未知错误";
 
-"realtime_danmu.unsupported.title"   = "当前 Provider 不支持实时弹幕";
-"realtime_danmu.unsupported.detail"  = "该平台没有弹幕通道，接口会直接返回不支持错误。";
 
 "realtime_danmu.sample.text"         = "今天也要元气满满";
+"realtime_danmu.section.device"          = "设备弹幕";
+"realtime_danmu.action.color"            = "全局颜色";
+"realtime_danmu.action.refresh"          = "刷新列表";
+"realtime_danmu.action.verify"           = "刷新并核对";
+"realtime_danmu.action.delete"           = "删除";
+"realtime_danmu.delete.title"            = "删除设备上的第 %ld 条弹幕？";
+"realtime_danmu.invalid.style"           = "字号和速度都必须在 1 至 255 之间。";
+"realtime_danmu.list.filtered_empty"     = "当前筛选条件下没有弹幕";
+"realtime_danmu.state.preparing"         = "准备中";
+"realtime_danmu.state.unavailable"       = "无弹幕入口";
+"realtime_danmu.state.loading"           = "正在读取设备弹幕…";
+"realtime_danmu.state.writing"           = "正在写入设备…";
+"realtime_danmu.state.verifying"         = "正在回读设备列表…";
+"realtime_danmu.state.verified"          = "设备列表已核对，内容一致。";
+"realtime_danmu.state.pending"           = "指令已完成，列表待核对。请点击下方按钮刷新。";
+"realtime_danmu.state.batch_matches"     = "列表末尾与本次发送的弹幕一致。";
+"realtime_danmu.state.scope_empty"       = "所选范围的弹幕已清空。";
+"realtime_danmu.state.scope_not_empty"   = "所选范围内仍有弹幕，请检查设备列表。";
+"realtime_danmu.state.unverifiable"      = "指令已完成，设备不支持查询。";
+"realtime_danmu.state.no_query"          = "设备不支持查询，仍可发送和按范围清除。";
+"realtime_danmu.state.no_delete"         = "设备不支持单条删除，仍可按范围清除。";
+"realtime_danmu.state.read_failed"       = "读取失败，请在设备弹幕页刷新列表。";
+"realtime_danmu.state.write_failed"      = "写入未确认，请检查设备上的记录。";
+"realtime_danmu.state.different_item"    = "第 %ld 条与预期不符。已显示设备实值，请重新选择。";
+"realtime_danmu.state.different_count"   = "预计 %ld 条，设备实际 %ld 条。请重新选择。";
+"realtime_danmu.action.differences"      = "点此查看差异";
+"realtime_danmu.differences.title"       = "预期值 → 设备实值";
+"realtime_danmu.differences.close"       = "关闭";
+"realtime_danmu.state.loaded"            = "设备上共有 %ld 条弹幕";
+"realtime_danmu.log.completed"           = "指令已完成";
+"realtime_danmu.log.verify"              = "列表核对";
+"realtime_danmu.state.empty"             = "设备上暂无弹幕";
+"realtime_danmu.state.reselect"          = "连接或列表已变化，请重新选择。";
 
 // MARK: - 华盛达定制（TSHuashengdaVC）
 "device.menu.huashengda"              = "华盛达定制";
 "device.menu.huashengda.sub"          = "家长管控 · 任务习惯 · 使用统计 · ICE";
 "device.menu.huashengda.sub_unsupported" = "当前设备不支持（未上报任何华盛达定制能力）";
 "device.menu.ugreen" = "绿联定制";
-"device.menu.ugreen.sub" = "桌搭模式 · 三击 · 常亮页面 · 播放器主题";
+"device.menu.ugreen.sub" = "桌搭模式 · 三击 · 常亮页面 · 播放器主题 · 弹幕颜色";
 "device.menu.ugreen.sub_nil" = "当前设备不支持（comKit.ugreen == nil）";
-"device.menu.ugreen.sub_unsupported" = "当前设备不支持（未上报任何绿联定制能力）";
+"device.menu.ugreen.sub_unsupported" = "当前设备不支持绿联配置";
 "hsd.cap.available"                   = "项定制能力可用";
 "hsd.cap.details"                        = "详情";
 "hsd.cap.connected"                   = "已连接 · 新平台";
@@ -3015,7 +3042,14 @@
 // MARK: - 绿联定制（TSUgreenVC）
 "ugreen.title" = "绿联定制";
 "ugreen.loading" = "正在读取设备配置…";
-"ugreen.offline_banner" = "设备已断开。页面保留上次读取的值和你的修改，重连后可以保存。";
+"ugreen.offline_banner" = "请在连接就绪后重新读取配置并确认修改。旧草稿不会自动写入设备。";
+"ugreen.session_changed" = "设备连接已变化";
+"ugreen.field.danmu_color" = "全局弹幕颜色";
+"ugreen.danmu_color.index" = "设备色表索引";
+"ugreen.danmu_color.hint" = "所有实时弹幕共用此颜色。请输入 0 至 255 的整数，实际可用的编号和颜色以设备色表为准。";
+"ugreen.unknown_settings" = "设备返回了未知配置值。下方保留原始数据，暂停保存。请检查设备设置后重新读取。";
+"ugreen.hud.waiting" = "正在等待上一项保存完成…";
+"ugreen.save.uncertain" = "写入结果尚未确认，请重新读取设备配置。";
 "ugreen.sec.display" = "屏幕显示";
 "ugreen.sec.aon" = "常亮页面";
 "ugreen.sec.triple" = "充电盒三击";
@@ -3060,7 +3094,7 @@
 "ugreen.list_separator" = "、";
 "ugreen.preview.title" = "屏端预览";
 "ugreen.preview.tag.dirty" = "含未保存的修改";
-"ugreen.preview.tag.synced" = "与设备一致";
+"ugreen.preview.tag.synced" = "设备回读";
 "ugreen.preview.tab.lyrics" = "歌词";
 "ugreen.preview.tab.music" = "音乐";
 "ugreen.preview.tab.status" = "状态";
@@ -3091,9 +3125,9 @@
 "ugreen.shape.transverse" = "横向长方形";
 "ugreen.shape.unknown" = "未上报";
 "ugreen.dock.dirty_format" = "%lu 项修改未保存";
-"ugreen.dock.small" = "保存时一并写入全部 4 项设置";
+"ugreen.dock.small" = "保存时一并写入全部 5 项设置";
 "ugreen.dock.offline" = "设备已断开";
-"ugreen.dock.offline_small" = "修改已保留，重连后可保存";
+"ugreen.dock.offline_small" = "请先重连并重新读取配置";
 "ugreen.dock.revert" = "还原";
 "ugreen.dock.save" = "保存到设备";
 "ugreen.hud.prefetch" = "读取设备最新配置…";
@@ -3104,29 +3138,28 @@
 "ugreen.toast.reloaded" = "已读取设备上的配置";
 "ugreen.toast.reverted" = "已还原为设备上的值";
 "ugreen.toast.pick_custom" = "先选「自定义」主题再选颜色";
-"ugreen.toast.notsupport" = "回调 NOTSUPPORT · 未发送蓝牙包";
-"ugreen.toast.callback_format" = "回调 %@";
-"ugreen.toast.reconnected" = "已重新连接 · 未自动重读";
 "ugreen.discard.title" = "放弃未保存的修改？";
 "ugreen.discard.message_format" = "有 %lu 项修改还没有写入设备。";
 "ugreen.reload.title" = "重新读取？";
 "ugreen.reload.message_format" = "会丢弃 %lu 项未保存的修改，以设备上的值为准。";
 "ugreen.reload.confirm" = "重新读取";
 "ugreen.alert.prefetch_failed" = "保存前读取失败，没有写入";
-"ugreen.alert.readback_failed" = "已写入，但回读失败";
+"ugreen.alert.readback_failed" = "指令已完成，待重新读取";
 "ugreen.alert.reload_failed" = "读取失败";
 "ugreen.error.join_format" = "%@。%@";
 "ugreen.error.load_title_format" = "读取失败：%@";
 "ugreen.error.not_support.title" = "当前设备不支持";
 "ugreen.error.not_support.text" = "SDK 直接回调 NOTSUPPORT，没有发送蓝牙包。";
 "ugreen.error.timeout.title" = "设备没有响应";
-"ugreen.error.timeout.text" = "请让设备靠近手机后重试。";
-"ugreen.error.set_failed.title" = "设备拒绝了这次设置";
-"ugreen.error.set_failed.text" = "设备上的配置没有改变，你的修改还在，可以再次保存。";
+"ugreen.error.timeout.text" = "请让设备靠近手机，再重新读取配置。";
+"ugreen.error.set_failed.title" = "未能确认写入结果";
+"ugreen.error.set_failed.text" = "请重新读取设备配置，确认后再保存。";
 "ugreen.error.get_failed.title" = "读取设备配置失败";
 "ugreen.error.get_failed.text" = "设备没有返回有效的配置，请稍后重试。";
 "ugreen.error.disconnected.title" = "设备未连接";
 "ugreen.error.disconnected.text" = "与设备的连接已断开。";
+"ugreen.error.preparing.title" = "设备准备中";
+"ugreen.error.preparing.text" = "请等待设备连接就绪后重新读取配置。";
 "ugreen.error.busy.title" = "设备正忙";
 "ugreen.error.busy.text" = "设备正在处理其他请求，请稍后重试。";
 "ugreen.error.invalid.title" = "参数不合法";
@@ -3134,16 +3167,16 @@
 "ugreen.error.unknown.title" = "操作失败";
 "ugreen.error.unknown.text" = "请在接口日志里查看错误码。";
 "ugreen.unsupported.title" = "当前设备不支持绿联定制";
-"ugreen.unsupported.text" = "isSupportConfig 返回 NO。这类设备上 fetchConfig: / setConfig: 会直接回调 NOTSUPPORT，不发送蓝牙包。";
+"ugreen.unsupported.text" = "设备报告 isSupportConfig = NO，未发起配置读写。";
+"ugreen.unsupported.nil_text" = "当前平台没有提供绿联接口，无法检查设备能力或读写配置。";
 "ugreen.unsupported.code_format" = "%@ · comKit.ugreen != nil";
 "ugreen.unsupported.code_nil_format" = "%@ · comKit.ugreen == nil";
-"ugreen.unsupported.force" = "仍然调用 fetchConfig:";
-"ugreen.unsupported.foot" = "只有 FitCloud 的绿联固件返回 YES。NPK、Persimwear 返回各能力都不支持的实例；其他 SDK 类型 comKit.ugreen 为 nil，设备页的菜单项直接置灰。";
+"ugreen.unsupported.foot" = "连接支持绿联配置的设备后，请重新读取配置。";
 "ugreen.merge.value_format" = "<b>%@</b>（%@）";
 "ugreen.merge.kept_format" = "保存前设备上的 %@ 被改过，已保留，没有被覆盖。";
 "ugreen.merge.overrode_format" = "%@ 设备上也改过，已按你的选择写入。";
 "ugreen.diff.title" = "回读与下发不一致";
-"ugreen.diff.intro" = "setConfig: 回调成功，但随后 fetchConfig: 读到的值不同。页面已按回读值显示，请把这张表反馈给固件。";
+"ugreen.diff.intro" = "指令已完成，回读值与请求不一致。页面已显示设备实际值。";
 "ugreen.color.preview_caption" = "自定义主题 · 按设备屏幕示意";
 "ugreen.color.hue" = "色相";
 "ugreen.color.hex_label" = "HEX（RRGGBB）";
@@ -3156,7 +3189,6 @@
 "ugreen.log.foot" = "记录本次运行中 TSUgreenInterface 的调用、参数摘要、结果和耗时。";
 "ugreen.log.enter" = "进入页面";
 "ugreen.log.reload" = "重新读取";
-"ugreen.log.force" = "不支持时主动调用";
 "ugreen.log.prefetch" = "保存前取最新";
 "ugreen.log.readback" = "回读校验";
 

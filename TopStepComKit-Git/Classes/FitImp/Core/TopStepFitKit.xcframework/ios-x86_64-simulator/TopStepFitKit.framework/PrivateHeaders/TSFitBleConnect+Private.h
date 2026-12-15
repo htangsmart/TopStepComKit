@@ -3,11 +3,17 @@
 //  TopStepFitKit
 //
 
-#import "TSFitBleConnect.h"
+#import <TopStepFitKit/TSFitBleConnect.h>
 
 @class TSFitBleScanSession;
 
 NS_ASSUME_NONNULL_BEGIN
+
+/**
+ * @brief Posted on the main queue with the expired business session as its object.
+ * @chinese 业务会话失效后在主队列发送，通知对象为已失效的会话标识。
+ */
+FOUNDATION_EXPORT NSNotificationName const TSFitBusinessSessionDidEndNotification;
 
 /** @brief Login fallback phases. @chinese 登录转重绑的互斥阶段。 */
 typedef NS_ENUM(NSUInteger, TSFitBleFallbackPhase) {
@@ -85,6 +91,34 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 @property (nonatomic, copy, nullable) dispatch_block_t peripheralInfoCompletion;
 /** @brief Device info completed. @chinese 当前连接的设备信息查询已完成。 */
 @property (nonatomic, assign) BOOL hasLoadedPeripheralInfo;
+/**
+ * @brief Identity of the current business session.
+ * @chinese 当前业务会话的唯一标识。
+ *
+ * @discussion
+ * [EN]: A fresh identity is issued after device preparation, even when reconnecting to the same device.
+ * [CN]: 设备资料准备完成后分配新标识，同一台设备重连也会重新分配。
+ *
+ * @note
+ * [EN]: Nil while requests are suspended. Capture before dispatch and check isConnected on the main thread.
+ * [CN]: 业务暂停时为 nil。跨线程投递前保存本次标识，执行前还需在主线程检查 isConnected。
+ */
+@property (atomic, strong, nullable) NSObject *businessSession;
+
+/**
+ * @brief Most recently accepted physical connection event.
+ * @chinese 最近接收的有效物理连接事件。
+ *
+ * @discussion
+ * [EN]: Compare notification identities to ignore repeated delivery of the same event.
+ * [CN]: 通过通知对象身份识别同一事件的重复投递，避免把同一外设的重连误判为重复事件。
+ *
+ * @note
+ * [EN]: Initially nil. The connector does not retain the notification or the peripheral it carries.
+ * [CN]: 初始为 nil。此属性不持有通知或其中的外设对象。
+ */
+@property (nonatomic, weak, nullable) NSNotification *lastConnectionEvent;
+
 /** @brief Physical peripheral snapshot. @chinese SDK 当前物理外设快照。 */
 @property (nonatomic, strong, nullable) CBPeripheral *sdkConnectedPeripheral;
 /** @brief Latest physical RSSI. @chinese 物理连接最近一次 RSSI。 */
@@ -106,6 +140,12 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 
 /** @brief Internal event routing. @chinese 主实现与通知分类之间的内部事件入口。 */
 @interface TSFitBleConnect (ConnectionInternal)
+
+/**
+ * @brief Replace the request identity after a verified connection boundary.
+ * @chinese 确认连接发生切换后更新请求标识，不改变蓝牙连接状态。
+ */
+- (void)updateBusinessSession;
 
 /** @brief Route the current request. @chinese 按当前事实选择连接路径。 */
 - (void)continueCurrentConnectionRequest;

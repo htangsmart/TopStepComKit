@@ -32,8 +32,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: FitCloudKit 返回的配置
  *
  * @return
- * EN: Converted model
- * CN: 转换后的模型
+ * EN: All five settings, including the original shared danmaku color index.
+ * CN: 保留五项设备配置的模型，包含原始的全局弹幕颜色索引。
  */
 + (instancetype)modelWithFitCloudUgreenConfig:(FitCloudUgreenConfig *)config;
 
@@ -42,8 +42,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 转换为 FitCloud 绿联配置
  *
  * @return
- * EN: FitCloud configuration carrying every field of this model
- * CN: 携带本模型全部字段的 FitCloud 配置
+ * EN: A full FitCloud configuration with danMuColorIndex mapped to danmakuColorIndex.
+ * CN: 携带全部配置的 FitCloud 模型，danMuColorIndex 对应 danmakuColorIndex。
  */
 - (FitCloudUgreenConfig *)toFitCloudUgreenConfig;
 

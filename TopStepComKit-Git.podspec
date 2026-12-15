@@ -108,6 +108,45 @@ Pod::Spec.new do |s|
         comkit.preserve_paths = 'TopStepComKit-Git/Classes/ComKit/TopStepComKit.xcframework'
     end
     
+    # 仅在引入 Fit 时检查已安装的两个子模块、实际提交和通知符号。
+    fitcloud_version = '1.3.3-beta.20'
+    fitcloud_check = {
+        :name => 'Verify FitCloudKit',
+        :execution_position => :before_compile,
+        :input_files => ['$(PODS_ROOT)/Manifest.lock', '$(PODS_ROOT)/FitCloudKit/FitCloudKit/FitCloudKit.xcframework'],
+        :script => <<~SCRIPT
+            set -eu
+            expected='#{fitcloud_version}'
+            commit='fa5b7be4ee807c88458ce84f184df242f6da030e'
+            manifest="$PODS_ROOT/Manifest.lock"
+            verify() {
+                if [ "$2" != "$3" ]; then
+                    echo "error: $1 expected $2, actual ${3:-missing}. Check Podfile and run pod install." >&2
+                    exit 1
+                fi
+            }
+            for module in Core OfflineMaps; do
+                actual=$(awk -v name="FitCloudKit/$module" '$1 == "-" && $2 == name && $3 != "(=" {
+                    gsub(/[():]/, "", $3); print $3; exit
+                }' "$manifest")
+                verify "FitCloudKit/$module" "$expected" "$actual"
+            done
+            checkout=$(awk '/^CHECKOUT OPTIONS:/ { section=1; next }
+                /^[^ ]/ { section=0 }
+                section && /^  [^ ]/ { fit=($1 == "FitCloudKit:") }
+                section && fit && $1 == ":commit:" { print $2; exit }' "$manifest")
+            verify "FitCloudKit commit" "$commit" "$checkout"
+            framework="$PODS_ROOT/FitCloudKit/FitCloudKit/FitCloudKit.xcframework"
+            symbol='_FITCLOUDEVENT_WATCHSIDE_ENTERED_DANMAKU_PAGE_NOTIFY'
+            for slice in ios-arm64 ios-arm64_x86_64-simulator; do
+                binary="$framework/$slice/FitCloudKit.framework/FitCloudKit"
+                if ! xcrun nm -gU "$binary" | grep -E "[[:space:]]$symbol$" > /dev/null; then
+                    verify "FitCloudKit $slice symbol" "$symbol" "missing"
+                fi
+            done
+        SCRIPT
+    }
+
     # WF 和三个辅助框架随 SDK 提供，TSParTool 由 ToolsCore 提供。
     fit_vendor_frameworks = [
         'TopStepComKit-Git/Classes/FitImp/Base/FitCloudGPSAccelerate.xcframework',
@@ -130,8 +169,9 @@ Pod::Spec.new do |s|
         fitcore.dependency 'TopStepComKit-Git/ToolsAll'
         # Core、OfflineMaps、DFU、NWF 通过 Pod 集成。iOSDFULibrary、zipzap 分别由 FitCloudDFUKit、
         # FitCloudNWFKit 间接带入，不再显式声明，避免与其版本约束（如 iOSDFULibrary ~> 4.11.0）冲突。
-        fitcore.dependency 'FitCloudKit'
-        fitcore.dependency 'FitCloudKit/OfflineMaps'
+        fitcore.script_phase = fitcloud_check
+        fitcore.dependency 'FitCloudKit', '= ' + fitcloud_version
+        fitcore.dependency 'FitCloudKit/OfflineMaps', '= ' + fitcloud_version
         fitcore.dependency 'FitCloudDFUKit'
         fitcore.dependency 'FitCloudNWFKit'
         # 内置 GPSAccelerate 所需依赖。
@@ -155,8 +195,9 @@ Pod::Spec.new do |s|
         fitai.dependency 'TopStepComKit-Git/Interface'
         fitai.dependency 'TopStepComKit-Git/ToolsAll'
         fitai.dependency 'TopStepComKit-Git/AIImp'
-        fitai.dependency 'FitCloudKit'
-        fitai.dependency 'FitCloudKit/OfflineMaps'
+        fitai.script_phase = fitcloud_check
+        fitai.dependency 'FitCloudKit', '= ' + fitcloud_version
+        fitai.dependency 'FitCloudKit/OfflineMaps', '= ' + fitcloud_version
         fitai.dependency 'FitCloudDFUKit'
         fitai.dependency 'FitCloudNWFKit'
         fitai.dependency 'ReactiveObjC'

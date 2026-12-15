@@ -210,6 +210,11 @@
 		AABBCC0002000000BB00000C /* TSAIChatAgentSelector.m in Sources */ = {isa = PBXBuildFile; fileRef = AABBCC0002000000AA00000C /* TSAIChatAgentSelector.m */; };
 		AABBCC0010000000BA0001AB /* TSAIInterpreterLanguageSheetVC.m in Sources */ = {isa = PBXBuildFile; fileRef = AABBCC0010000000BA0001A4 /* TSAIInterpreterLanguageSheetVC.m */; };
 		B6BC25D1DDBAD786F3616BC7 /* TSAIInterpreterFormatter.m in Sources */ = {isa = PBXBuildFile; fileRef = B7BDF2DF6E0CEF8DC031BF69 /* TSAIInterpreterFormatter.m */; };
+		B6E368ADF19048C08C4D5543 /* TSRealtimeDanMuSession.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5542 /* TSRealtimeDanMuSession.m */; };
+		B6E368ADF19048C08C4D5545 /* TSRealtimeDanMuSessionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5544 /* TSRealtimeDanMuSessionTests.m */; };
+		B6E368ADF19048C08C4D5547 /* TSUgreenConfigSessionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */; };
+		B6E368ADF19048C08C4D5549 /* TSDeviceSessionRecoveryTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */; };
+		B6E368ADF19048C08C4D554B /* TSRealtimeDanMuPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */; };
 		C0D3A1000000000000000001 /* TSAIConversationTranslationVC.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000003 /* TSAIConversationTranslationVC.m */; };
 		C0D3A1000000000000000020 /* TSAIConversationTranslationUI.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000011 /* TSAIConversationTranslationUI.m */; };
 		C0D3A1000000000000000021 /* TSAIConversationTranslationSetupVC.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000013 /* TSAIConversationTranslationSetupVC.m */; };
@@ -623,6 +628,12 @@
 		AF715EB562EA2E6588D07789 /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = LICENSE; path = ../LICENSE; sourceTree = "<group>"; };
 		B0EB944049134C4FAB1EA28B /* TSStressMonitorConfigVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSStressMonitorConfigVC.m; sourceTree = "<group>"; };
 		B18BF2C02255421EB49D496A /* dialResource */ = {isa = PBXFileReference; lastKnownFileType = folder; path = dialResource; sourceTree = "<group>"; };
+		B6E368ADF19048C08C4D5541 /* TSRealtimeDanMuSession.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSRealtimeDanMuSession.h; sourceTree = "<group>"; };
+		B6E368ADF19048C08C4D5542 /* TSRealtimeDanMuSession.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSRealtimeDanMuSession.m; sourceTree = "<group>"; };
+		B6E368ADF19048C08C4D5544 /* TSRealtimeDanMuSessionTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSRealtimeDanMuSessionTests.m; sourceTree = "<group>"; };
+		B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSUgreenConfigSessionTests.m; sourceTree = "<group>"; };
+		B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSDeviceSessionRecoveryTests.m; sourceTree = "<group>"; };
+		B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSRealtimeDanMuPageTests.m; sourceTree = "<group>"; };
 		B7B36E917C2F95395EF2FC16 /* TSAIASRFileVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIASRFileVC.m; sourceTree = "<group>"; };
 		B7BDF2DF6E0CEF8DC031BF69 /* TSAIInterpreterFormatter.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterFormatter.m; sourceTree = "<group>"; };
 		B7FF3BEC1FD9B9B8AED07D05 /* TSAIKitRootCapabilityCell.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootCapabilityCell.h; sourceTree = "<group>"; };
@@ -1741,6 +1752,10 @@
 			isa = PBXGroup;
 			children = (
 				6003F5BB195388D20070C39A /* Tests.m */,
+				B6E368ADF19048C08C4D5544 /* TSRealtimeDanMuSessionTests.m */,
+				B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */,
+				B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */,
+				B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */,
 				C0DEAA042F21000100000004 /* TSHRAlertCoordinatorTests.m */,
 				C0DEAB012F21000100000001 /* TSReminderEditorVCTests.m */,
 				C0DEDC012F21000100000001 /* TSDialEditorStateTests.m */,
@@ -1917,6 +1932,8 @@
 			children = (
 				A9F300000000000000000065 /* TSRealtimeDanMuDraft.h */,
 				A9F300000000000000000066 /* TSRealtimeDanMuDraft.m */,
+				B6E368ADF19048C08C4D5541 /* TSRealtimeDanMuSession.h */,
+				B6E368ADF19048C08C4D5542 /* TSRealtimeDanMuSession.m */,
 				A9F300000000000000000067 /* TSRealtimeDanMuPreviewView.h */,
 				A9F300000000000000000068 /* TSRealtimeDanMuPreviewView.m */,
 				A9F300000000000000000069 /* TSRealtimeDanMuEditorView.h */,
@@ -2255,6 +2272,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A9F300000000000000000001 /* TSRealtimeDanMuDraft.m in Sources */,
+				B6E368ADF19048C08C4D5543 /* TSRealtimeDanMuSession.m in Sources */,
 				A9F300000000000000000002 /* TSRealtimeDanMuPreviewView.m in Sources */,
 				A9F300000000000000000003 /* TSRealtimeDanMuEditorView.m in Sources */,
 				A9F300000000000000000004 /* TSRealtimeDanMuLogView.m in Sources */,
@@ -2459,6 +2477,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				6003F5BC195388D20070C39A /* Tests.m in Sources */,
+				B6E368ADF19048C08C4D5545 /* TSRealtimeDanMuSessionTests.m in Sources */,
+				B6E368ADF19048C08C4D5547 /* TSUgreenConfigSessionTests.m in Sources */,
+				B6E368ADF19048C08C4D5549 /* TSDeviceSessionRecoveryTests.m in Sources */,
+				B6E368ADF19048C08C4D554B /* TSRealtimeDanMuPageTests.m in Sources */,
 				C0DEAA052F21000100000005 /* TSHRAlertCoordinatorTests.m in Sources */,
 				C0DEAB022F21000100000002 /* TSReminderEditorVCTests.m in Sources */,
 				C0DEDC022F21000100000002 /* TSDialEditorStateTests.m in Sources */,

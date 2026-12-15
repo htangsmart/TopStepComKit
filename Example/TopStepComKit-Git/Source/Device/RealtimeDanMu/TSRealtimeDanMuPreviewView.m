@@ -12,16 +12,17 @@
 /** 表壳边框厚度的上下限，按可用宽度的 5% 取值，与表盘预览的比例一致 */
 static const CGFloat kTSDanMuMinBezel = 5.f;
 static const CGFloat kTSDanMuMaxBezel = 14.f;
-/** 底部信息行与说明行占用的高度 */
-static const CGFloat kTSDanMuFooterHeight = 52.f;
+/** 底部信息行与两行预览说明占用的高度。 */
+static const CGFloat kTSDanMuFooterHeight = 60.f;
 /** 未知形状且无尺寸时的兜底屏幕 */
 static const CGSize kTSDanMuFallbackScreenSize = (CGSize){368.f, 448.f};
 static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
 
 #pragma mark - 单条滚动弹幕
 
-/** @brief One scrolling label with its own motion state. @chinese 一条带独立运动状态的滚动弹幕。 */
+/** 单条预览弹幕及其独立的运动状态。 */
 @interface TSRealtimeDanMuBullet : NSObject
+/** 显示本地文字与动效符号的标签。 */
 @property (nonatomic, strong) UILabel *label;
 /** 当前横坐标，单位为预览点 */
 @property (nonatomic, assign) CGFloat positionX;
@@ -38,29 +39,42 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
 
 #pragma mark - 预览视图
 
+/** 预览表壳、背景和滚动弹幕的显示状态。 */
 @interface TSRealtimeDanMuPreviewView ()
 
-/** 表壳、金属层、表冠与屏幕，取色与 TSDialPreviewView 一致 */
+/** 承载表壳和屏幕的容器。 */
 @property (nonatomic, strong) UIView *watchView;
+/** 模拟金属表框的渐变层。 */
 @property (nonatomic, strong) CAGradientLayer *metalLayer;
+/** 表壳右侧的表冠。 */
 @property (nonatomic, strong) UIView *crownView;
+/** 根据设备屏幕形状裁剪预览内容的容器。 */
 @property (nonatomic, strong) UIView *screenView;
-/** 屏幕内的背景、时间与弹幕层 */
+/** 显示内置背景图片的视图。 */
 @property (nonatomic, strong) UIImageView *backdropImageView;
+/** 内置背景图缺失时使用的渐变层。 */
 @property (nonatomic, strong) CAGradientLayer *backdropGradient;
+/** 裁剪并承载滚动文字的轨道。 */
 @property (nonatomic, strong) UIView *trackView;
+/** 用于示意表盘时间的标签。 */
 @property (nonatomic, strong) UILabel *clockLabel;
+/** 用于示意表盘日期的标签。 */
 @property (nonatomic, strong) UILabel *dateLabel;
-/** 底部信息与背景切换 */
+/** 展示屏幕尺寸和形状的标签。 */
 @property (nonatomic, strong) UILabel *metaLabel;
+/** 切换本地预览背景的分段控件。 */
 @property (nonatomic, strong) UISegmentedControl *backdropSegment;
+/** 提示本地预览与设备实际显示存在差异。 */
 @property (nonatomic, strong) UILabel *noteLabel;
-/** 滚动驱动 */
-@property (nonatomic, strong) CADisplayLink *displayLink;
+/** 仅在页面可见时驱动滚动的刷新任务。 */
+@property (nonatomic, strong, nullable) CADisplayLink *displayLink;
+/** 上一帧时间戳，用于计算位移。 */
 @property (nonatomic, assign) CFTimeInterval lastTimestamp;
+/** 当前在预览轨道中滚动的弹幕。 */
 @property (nonatomic, strong) NSMutableArray<TSRealtimeDanMuBullet *> *bullets;
-/** 最近一次用于构建弹幕的草稿与内容尺寸 */
+/** 最近一次传入的本地草稿列表。 */
 @property (nonatomic, copy) NSArray<TSRealtimeDanMuDraft *> *drafts;
+/** 上次构建滚动内容时的轨道尺寸。 */
 @property (nonatomic, assign) CGSize renderedContentSize;
 
 @end
@@ -69,6 +83,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
 
 #pragma mark - 生命周期
 
+/** 构建表壳及默认背景，等待传入草稿。 */
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (self) {
@@ -83,6 +98,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     return self;
 }
 
+/** 清理逐帧刷新任务。 */
 - (void)dealloc {
     [_displayLink invalidate];
 }
@@ -112,24 +128,28 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
 
 #pragma mark - 公开方法
 
-- (void)setScreen:(TSPeripheralScreen *)screen {
+/** 屏幕规格变更后重新计算布局和滚动参数。 */
+- (void)setScreen:(nullable TSPeripheralScreen *)screen {
     _screen = screen;
     [self setNeedsLayout];
     [self layoutIfNeeded];
     [self rebuildBullets];
 }
 
+/** 同步背景选择控件和本地文字对比色。 */
 - (void)setBackdrop:(TSRealtimeDanMuBackdrop)backdrop {
     _backdrop = backdrop;
     self.backdropSegment.selectedSegmentIndex = backdrop;
     [self applyBackdrop];
 }
 
+/** 使用最新本地草稿重建弹幕。 */
 - (void)reloadWithDrafts:(NSArray<TSRealtimeDanMuDraft *> *)drafts {
     self.drafts = drafts ?: @[];
     [self rebuildBullets];
 }
 
+/** 在主线程启动逐帧刷新，避免重复创建。 */
 - (void)resume {
     if (self.displayLink) {
         return;
@@ -139,6 +159,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     [self.displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 
+/** 停止逐帧刷新并解除刷新任务对视图的引用。 */
 - (void)suspend {
     [self.displayLink invalidate];
     self.displayLink = nil;
@@ -146,7 +167,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
 
 #pragma mark - 私有方法：屏幕参数
 
-/** 未知形状时按真实宽高比反推，避免圆表被当成方表 */
+/** 缺少形状时根据长宽比估算预览轮廓。 */
 - (TSPeriphShape)effectiveShape {
     TSPeriphShape shape = self.screen.shape;
     if (shape != eTSPeriphShapeUnknow) {
@@ -171,6 +192,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     return kTSDanMuFallbackScreenSize;
 }
 
+/** 使用设备圆角，缺少屏幕尺寸时采用预览默认圆角。 */
 - (CGFloat)effectiveBorderRadius {
     CGSize size = self.screen.screenSize;
     if (size.width > 0 && size.height > 0) {
@@ -179,6 +201,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     return kTSDanMuFallbackBorderRadius;
 }
 
+/** 获取当前预览屏幕形状的本地化名称。 */
 - (NSString *)shapeName {
     switch ([self effectiveShape]) {
         case eTSPeriphShapeCircle:
@@ -261,7 +284,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     CGFloat segmentWidth = 168;
     self.metaLabel.frame = CGRectMake(20, footerTop, width - 40 - segmentWidth - 8, 26);
     self.backdropSegment.frame = CGRectMake(width - 20 - segmentWidth, footerTop, segmentWidth, 26);
-    self.noteLabel.frame = CGRectMake(20, footerTop + 28, width - 40, 14);
+    self.noteLabel.frame = CGRectMake(20, footerTop + 28, width - 40, 28);
 
     self.metaLabel.text = [NSString stringWithFormat:@"%.0f × %.0f · %@",
                            screenSize.width, screenSize.height, [self shapeName]];
@@ -269,6 +292,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
 
 #pragma mark - 私有方法：构建
 
+/** 按显示层级创建表壳、背景、文字轨道及说明区。 */
 - (void)buildSubviews {
     // 表冠先加，让金属表壳压住内侧一小段
     self.crownView = [[UIView alloc] init];
@@ -327,6 +351,8 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
 
     self.metaLabel = [TSDialEditorAppearance label:@"" size:10 color:0x93958E];
     self.metaLabel.font = [UIFont monospacedDigitSystemFontOfSize:10 weight:UIFontWeightRegular];
+    self.metaLabel.adjustsFontSizeToFitWidth = YES;
+    self.metaLabel.minimumScaleFactor = 0.75;
     [self addSubview:self.metaLabel];
 
     self.backdropSegment = [[UISegmentedControl alloc] initWithItems:@[
@@ -343,6 +369,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     self.noteLabel = [TSDialEditorAppearance label:TSLocalizedString(@"realtime_danmu.preview.note")
                                               size:10 color:0x93958E];
     self.noteLabel.textAlignment = NSTextAlignmentCenter;
+    self.noteLabel.numberOfLines = 2;
     [self addSubview:self.noteLabel];
 }
 
@@ -376,6 +403,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     self.dateLabel.textColor = [UIColor colorWithWhite:light ? 0 : 1 alpha:light ? 0.11 : 0.14];
 }
 
+/** 切换预览背景并向控制器回传本地选择。 */
 - (void)changeBackdrop:(UISegmentedControl *)sender {
     _backdrop = (TSRealtimeDanMuBackdrop)sender.selectedSegmentIndex;
     [self applyBackdrop];
@@ -408,6 +436,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     return padding + arc4random_uniform((uint32_t)span);
 }
 
+/** 按当前屏幕比例生成滚动文字，跳过空草稿和超出发送范围的输入。 */
 - (void)rebuildBullets {
     for (TSRealtimeDanMuBullet *bullet in self.bullets) {
         [bullet.label removeFromSuperview];
@@ -425,7 +454,7 @@ static const CGFloat kTSDanMuFallbackBorderRadius = 80.f;
     NSUInteger index = 0;
 
     for (TSRealtimeDanMuDraft *draft in self.drafts) {
-        if (draft.text.length == 0) {
+        if (draft.text.length == 0 || [draft validate]) {
             continue;
         }
         UILabel *label = [[UILabel alloc] init];

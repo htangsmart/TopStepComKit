@@ -79,27 +79,41 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
 
 #pragma mark - 颜色
 
+// 绿联页强调色。
 + (UIColor *)hue { return TSAdaptiveColor(TSUgreenRGB(0x13A150), TSUgreenRGB(0x4FD58A)); }
+
+// 预览卡渐变起点。
 + (UIColor *)heroColor { return TSAdaptiveColor(TSUgreenRGB(0x141726), TSUgreenRGB(0x1A1E2C)); }
+
+// 预览卡渐变终点。
 + (UIColor *)heroColor2 { return TSAdaptiveColor(TSUgreenRGB(0x232846), TSUgreenRGB(0x262C48)); }
+
+// 预览卡次要文字色。
 + (UIColor *)heroInk2 { return TSUgreenRGB(0xA9AFC6); }
+
+// 预览卡状态标记色。
 + (UIColor *)glowGreen { return TSUgreenRGB(0x4FD58A); }
 
 #pragma mark - 字段
 
-/** 4 个字段 */
+// 按保存与回读顺序返回五个字段。
 + (NSArray<NSNumber *> *)allFields {
-    return @[@(TSUgreenFieldDesktopMode), @(TSUgreenFieldTriplePress), @(TSUgreenFieldAlwaysOnPages),
-             @(TSUgreenFieldPlayerTheme)];
+    return [TSUgreenConfigSession allFields];
 }
 
-/** 字段中文名 */
+// 复用保存会话的十进制范围检查，确保截断前完成校验。
++ (nullable NSNumber *)colorIndexFromText:(NSString *)text {
+    return [TSUgreenConfigSession colorIndexFromText:text];
+}
+
+/** 返回字段的本地化名称。 */
 + (NSString *)fieldName:(TSUgreenField)field {
     switch (field) {
         case TSUgreenFieldDesktopMode:   return TSLocalizedString(@"ugreen.field.desk");
         case TSUgreenFieldTriplePress:   return TSLocalizedString(@"ugreen.field.triple");
         case TSUgreenFieldAlwaysOnPages: return TSLocalizedString(@"ugreen.field.aon");
         case TSUgreenFieldPlayerTheme:   return TSLocalizedString(@"ugreen.field.theme");
+        case TSUgreenFieldDanMuColorIndex: return TSLocalizedString(@"ugreen.field.danmu_color");
     }
     return @"";
 }
@@ -111,19 +125,14 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldTriplePress:   return @"triplePressFunction";
         case TSUgreenFieldAlwaysOnPages: return @"alwaysOnPages";
         case TSUgreenFieldPlayerTheme:   return @"playerTheme";
+        case TSUgreenFieldDanMuColorIndex: return @"danMuColorIndex";
     }
     return @"";
 }
 
-/** 比较用取值 */
+// 返回与保存事务一致的比较值。
 + (NSString *)compareValueOfField:(TSUgreenField)field model:(TSUgreenConfigModel *)model {
-    switch (field) {
-        case TSUgreenFieldDesktopMode:   return model.isDesktopModeEnabled ? @"1" : @"0";
-        case TSUgreenFieldTriplePress:   return [NSString stringWithFormat:@"%ld", (long)model.triplePressFunction];
-        case TSUgreenFieldAlwaysOnPages: return [NSString stringWithFormat:@"%lu", (unsigned long)model.alwaysOnPages];
-        case TSUgreenFieldPlayerTheme:   return [NSString stringWithFormat:@"%ld", (long)model.playerTheme];
-    }
-    return @"";
+    return [TSUgreenConfigSession compareValueOfField:field model:model];
 }
 
 /** 展示用取值 */
@@ -134,6 +143,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldTriplePress:   return [self tripleName:model.triplePressFunction];
         case TSUgreenFieldAlwaysOnPages: return [self alwaysOnPagesText:model.alwaysOnPages];
         case TSUgreenFieldPlayerTheme:   return [self themeName:model.playerTheme];
+        case TSUgreenFieldDanMuColorIndex: return @(model.danMuColorIndex).stringValue;
     }
     return @"";
 }
@@ -147,30 +157,19 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case TSUgreenFieldAlwaysOnPages: return [NSString stringWithFormat:@"0x%02lX", (unsigned long)model.alwaysOnPages];
         case TSUgreenFieldPlayerTheme:
             return [NSString stringWithFormat:@"%ld (%@)", (long)model.playerTheme, [self themeEnumName:model.playerTheme]];
+        case TSUgreenFieldDanMuColorIndex: return @(model.danMuColorIndex).stringValue;
     }
     return @"";
 }
 
-/** 变化了的字段 */
+// 页面和保存会话使用相同的五项比较规则。
 + (NSArray<NSNumber *> *)changedFieldsFrom:(TSUgreenConfigModel *)from to:(TSUgreenConfigModel *)to {
-    NSMutableArray<NSNumber *> *fields = [NSMutableArray array];
-    for (NSNumber *field in [self allFields]) {
-        TSUgreenField f = field.integerValue;
-        if (![[self compareValueOfField:f model:from] isEqualToString:[self compareValueOfField:f model:to]]) {
-            [fields addObject:field];
-        }
-    }
-    return fields;
+    return [TSUgreenConfigSession changedFieldsFrom:from to:to];
 }
 
-/** 拷贝一个字段 */
+// 与设备写入时复用同一套字段拷贝规则。
 + (void)copyField:(TSUgreenField)field from:(TSUgreenConfigModel *)source to:(TSUgreenConfigModel *)target {
-    switch (field) {
-        case TSUgreenFieldDesktopMode:   target.desktopModeEnabled = source.isDesktopModeEnabled; break;
-        case TSUgreenFieldTriplePress:   target.triplePressFunction = source.triplePressFunction; break;
-        case TSUgreenFieldAlwaysOnPages: target.alwaysOnPages = source.alwaysOnPages; break;
-        case TSUgreenFieldPlayerTheme:   target.playerTheme = source.playerTheme; break;
-    }
+    [TSUgreenConfigSession copyField:field from:source to:target];
 }
 
 #pragma mark - 枚举
@@ -242,6 +241,8 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     NSMutableArray<NSString *> *names = [NSMutableArray array];
     if (pages & TSUgreenAlwaysOnPageMusicControl) { [names addObject:TSLocalizedString(@"ugreen.page.music")]; }
     if (pages & TSUgreenAlwaysOnPageStatus) { [names addObject:TSLocalizedString(@"ugreen.page.status")]; }
+    NSUInteger unknownBits = pages & ~TSUgreenAlwaysOnPageAll;
+    if (unknownBits) { [names addObject:[NSString stringWithFormat:TSLocalizedString(@"ugreen.unknown_format"), (long)unknownBits]]; }
     return names.count ? [names componentsJoinedByString:TSLocalizedString(@"ugreen.list_separator")] : TSLocalizedString(@"ugreen.page.none");
 }
 
@@ -298,6 +299,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
 
 #pragma mark - 文案与错误
 
+// 当前硬件平台名称。
 + (NSString *)platformName {
     switch ([TSDeviceCoordinator sharedInstance].snapshot.activeSDKType) {
         case eTSSDKTypeFIT:  return @"FitCloud";
@@ -313,7 +315,9 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
 
 /** 错误类别 → 本地化键前缀 */
 + (NSString *)ts_errorKey:(nullable NSError *)error {
-    if (!error) { return @"ugreen.error.unknown"; }
+    if (![error.domain isEqualToString:kTSErrorDomainUgreenName]) {
+        return @"ugreen.error.unknown";
+    }
     switch (error.code) {
         case eTSErrorNotSupport:              return @"ugreen.error.not_support";
         case eTSErrorTimeoutError:            return @"ugreen.error.timeout";
@@ -322,8 +326,8 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
         case eTSErrorUnConnected:
         case eTSErrorConnectionReset:
         case eTSErrorTransmissionInterrupted: return @"ugreen.error.disconnected";
-        case eTSErrorIsBusy:
-        case eTSErrorNotReady:                return @"ugreen.error.busy";
+        case eTSErrorIsBusy:                  return @"ugreen.error.busy";
+        case eTSErrorNotReady:                return @"ugreen.error.preparing";
         case eTSErrorInvalidParam:
         case eTSErrorParamError:
         case eTSErrorInvalidTypeError:
@@ -332,10 +336,12 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     }
 }
 
+// 错误提示标题。
 + (NSString *)errorTitle:(nullable NSError *)error {
     return TSLocalizedString([[self ts_errorKey:error] stringByAppendingString:@".title"]);
 }
 
+// 错误提示正文。
 + (NSString *)errorText:(nullable NSError *)error {
     NSString *key = [self ts_errorKey:error];
     // 参数错误与未知错误用 SDK 的原始描述，其余用固定说明
@@ -345,16 +351,28 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     return TSLocalizedString([key stringByAppendingString:@".text"]);
 }
 
+// 用于诊断的错误域、名称和错误码。
 + (NSString *)errorCode:(nullable NSError *)error {
-    if (!error) { return @""; }
+    if (!error) {
+        return @"";
+    }
     NSString *domain = error.domain.length ? error.domain : @"-";
-    return [NSString stringWithFormat:@"%@ · %@ (%ld)", domain, [TSHsdErrorText codeNameForCode:error.code], (long)error.code];
+    if (![domain isEqualToString:kTSErrorDomainUgreenName]) {
+        return [NSString stringWithFormat:@"%@ (%ld)", domain, (long)error.code];
+    }
+    return [NSString stringWithFormat:@"%@ · %@ (%ld)", domain, [self errorShortName:error], (long)error.code];
 }
 
+// 接口日志中使用的错误名称。
 + (NSString *)errorShortName:(nullable NSError *)error {
-    return error ? [TSHsdErrorText codeNameForCode:error.code] : @"UNKNOWN";
+    if (!error) {
+        return @"UNKNOWN";
+    }
+    return [error.domain isEqualToString:kTSErrorDomainUgreenName] ?
+        [TSHsdErrorText codeNameForCode:error.code] : [self errorCode:error];
 }
 
+// 格式化精确到秒的读取时间。
 + (NSString *)clockSecondsString:(NSDate *)date {
     static NSDateFormatter *formatter = nil;
     static dispatch_once_t onceToken;
@@ -365,10 +383,12 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     return [formatter stringFromDate:date];
 }
 
+// 格式化精确到分钟的同步时间。
 + (NSString *)clockString:(NSDate *)date {
     return [[self clockSecondsString:date] substringToIndex:5];
 }
 
+// 绘制标识已修改字段的圆点。
 + (UIImage *)dotImageWithColor:(UIColor *)color diameter:(CGFloat)diameter {
     UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(diameter, diameter)];
     return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
@@ -377,6 +397,7 @@ static const CGFloat kTSUgreenFallbackScreenRadius = 40.f;
     }];
 }
 
+// 为已修改的字段标题追加圆点。
 + (NSAttributedString *)title:(NSString *)title font:(UIFont *)font color:(UIColor *)color modifiedDotColor:(nullable UIColor *)dotColor {
     NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:title ?: @""
                                                                              attributes:@{NSFontAttributeName: font, NSForegroundColorAttributeName: color}];

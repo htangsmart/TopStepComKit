@@ -287,7 +287,7 @@
         @try {
             NSError *saveError = nil;
             XCTAssertFalse([store saveDraft:draft error:&saveError]);
-            XCTAssertEqual(saveError.code, TSAIAudioRecordDemoErrorCodeConvertAudioFailed);
+            XCTAssertEqual(saveError.code, TSAIAudioRecordDemoErrorCodeCopyAudioFailed);
             XCTAssertFalse([[NSFileManager defaultManager] fileExistsAtPath:recordDirectory.path]);
             XCTAssertEqualObjects([NSData dataWithContentsOfURL:pcmURL], pcmData);
         } @finally {

@@ -8,82 +8,190 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/** @brief Max queued drafts sent in one batch. @chinese 单次批量下发的弹幕上限。 */
+/**
+ * @brief The editor holds up to five local drafts at a time.
+ * @chinese 编辑器同时保留的本地草稿上限为 5 条，与设备容量无关。
+ */
 FOUNDATION_EXPORT const NSUInteger kTSRealtimeDanMuMaxDraftCount;
-/** @brief Max UTF-8 byte length, aligned with TSDanMuItem validation. @chinese UTF-8 字节上限，与 TSDanMuItem 校验一致。 */
+
+/**
+ * @brief Maximum length of a single message in UTF-8 bytes.
+ * @chinese 单条弹幕文本按 UTF-8 编码计算的最大字节数。
+ */
 FOUNDATION_EXPORT const NSUInteger kTSRealtimeDanMuMaxTextBytes;
-/** @brief Font size slider bounds. @chinese 字号滑块边界。 */
+
+/**
+ * @brief Minimum font size on the editor slider in device pixels.
+ * @chinese 编辑器字号滑块的下限，单位为设备像素。
+ */
 FOUNDATION_EXPORT const NSInteger kTSRealtimeDanMuMinFontSize;
+
+/**
+ * @brief Maximum font size on the editor slider in device pixels.
+ * @chinese 编辑器字号滑块的上限，单位为设备像素。
+ */
 FOUNDATION_EXPORT const NSInteger kTSRealtimeDanMuMaxFontSize;
-/** @brief Speed slider bounds. @chinese 速度滑块边界。 */
+
+/**
+ * @brief Minimum speed on the editor slider in pixels per second.
+ * @chinese 编辑器速度滑块的下限，单位为像素每秒。
+ */
 FOUNDATION_EXPORT const NSInteger kTSRealtimeDanMuMinSpeed;
+
+/**
+ * @brief Maximum speed on the editor slider in pixels per second.
+ * @chinese 编辑器速度滑块的上限，单位为像素每秒。
+ */
 FOUNDATION_EXPORT const NSInteger kTSRealtimeDanMuMaxSpeed;
 
 /**
- * @brief Editable draft backing one runtime danmaku item.
- * @chinese 对应一条实时弹幕的可编辑草稿。
+ * @brief A local draft for editing one real-time danmaku message.
+ * @chinese 用于编辑单条实时弹幕的本地草稿。
  *
  * @discussion
- * [EN]: The editor mutates drafts freely; `danMuItem` converts one into the SDK model
- *       and `validate` reuses the model's own rule set instead of duplicating it.
- * [CN]: 编辑区自由修改草稿；`danMuItem` 转换为 SDK 模型，`validate` 直接复用模型自带
- *       的校验规则，不重复实现一套。
+ * [EN]: Drafts may be incomplete while editing. Validate each draft before sending a batch.
+ *       The device manages the text color separately for all messages.
+ * [CN]: 编辑中的草稿允许暂时缺少内容，批量发送前需逐条校验。文字颜色由设备统一配置。
  */
 @interface TSRealtimeDanMuDraft : NSObject <NSCopying>
 
-/** @brief Danmaku text. @chinese 弹幕文本。 */
+/**
+ * @brief Message text, initially empty. Sending requires 1 to 128 UTF-8 bytes.
+ * @chinese 弹幕文本，初始为空字符串。发送时 UTF-8 编码长度须为 1 至 128 字节。
+ *
+ * @discussion
+ * [EN]: The editor stores the full draft so the user can correct excess input.
+ * [CN]: 编辑期间保留完整原文，便于用户修改超长内容。
+ *
+ * @note
+ * [EN]: The send limit counts encoded bytes, including multibyte characters.
+ * [CN]: 发送限制按编码字节计算，中文和表情可能占用多个字节。
+ */
 @property (nonatomic, copy) NSString *text;
-/** @brief Owner type. @chinese 归属类型。 */
+
+/**
+ * @brief Message owner, either the user (default) or a friend.
+ * @chinese 弹幕归属，可选本人或好友，默认为本人。
+ *
+ * @discussion
+ * [EN]: This value determines which ownership filter includes the message after a successful readback.
+ * [CN]: 设备回读成功后，归属决定该弹幕出现在哪个筛选列表中。
+ *
+ * @note
+ * [EN]: Only TSDanMuTypeMine and TSDanMuTypeFriend can be sent.
+ * [CN]: 发送时仅允许 TSDanMuTypeMine 或 TSDanMuTypeFriend。
+ */
 @property (nonatomic, assign) TSDanMuType type;
-/** @brief Watch palette index. @chinese 手表内置色表索引。 */
-@property (nonatomic, assign) UInt8 colorIndex;
-/** @brief Font size in device pixels. @chinese 设备像素字号。 */
-@property (nonatomic, assign) UInt8 fontSize;
-/** @brief Scroll speed in device pixels per second. @chinese 滚动速度，设备像素/秒。 */
-@property (nonatomic, assign) UInt8 speed;
-/** @brief Animation type. @chinese 动画类型。 */
+
+/**
+ * @brief Raw font size in device pixels, initially 32.
+ * @chinese 输入的原始字号，单位为设备像素，默认值为 32。
+ *
+ * @discussion
+ * [EN]: The editor keeps the original integer until validation to prevent byte truncation.
+ * [CN]: 编辑器在校验完成前保留原始整数，避免提前收窄导致截断。
+ *
+ * @note
+ * [EN]: The slider spans 12 to 64. The send range is 1 to 255 before conversion to UInt8.
+ * [CN]: 滑块范围为 12 至 64。发送前按 1 至 255 校验原始值，通过后才转为 UInt8。
+ */
+@property (nonatomic, assign) NSInteger fontSize;
+
+/**
+ * @brief Raw scrolling speed in pixels per second, initially 60.
+ * @chinese 输入的原始滚动速度，单位为像素每秒，默认值为 60。
+ *
+ * @discussion
+ * [EN]: The draft passes the chosen speed explicitly to the send model.
+ * [CN]: 将用户选中的速度显式写入待发送模型。
+ *
+ * @note
+ * [EN]: The slider spans 10 to 200. The send range is 1 to 255 before conversion to UInt8.
+ * [CN]: 滑块范围为 10 至 200。发送前按 1 至 255 校验原始值，通过后才转为 UInt8。
+ */
+@property (nonatomic, assign) NSInteger speed;
+
+/**
+ * @brief Device animation, initially none. Other choices are heart and the two birthday effects.
+ * @chinese 设备动画，默认无动画，另可选择爱心或两种生日动效。
+ *
+ * @discussion
+ * [EN]: The selected effect is passed to the watch with this message.
+ * [CN]: 选中的动效随本条弹幕发送给手表。
+ *
+ * @note
+ * [EN]: Preview symbols are illustrative. The watch supplies the actual effect.
+ * [CN]: 预览符号仅作示意，实际动画资源由手表提供。
+ */
 @property (nonatomic, assign) TSDanMuAnimation animation;
-/** @brief Y coordinate, or TSDanMuRandomYCoordinate. @chinese 纵坐标，或随机哨兵值。 */
+
+/**
+ * @brief Vertical position, initially TSDanMuRandomYCoordinate for device selection.
+ * @chinese 纵坐标，默认使用 TSDanMuRandomYCoordinate 由设备随机选位。
+ *
+ * @discussion
+ * [EN]: Fixed mode sends the selected coordinate. Random mode delegates placement to the device.
+ * [CN]: 固定模式发送所选坐标，随机模式由设备决定纵向位置。
+ *
+ * @note
+ * [EN]: Fixed values range from 0 to 32767. The device determines the visible range.
+ * [CN]: 固定坐标的数值范围为 0 至 32767，实际可见范围由设备决定。
+ */
 @property (nonatomic, assign) NSInteger yCoordinate;
 
 /**
- * @brief Creates a draft carrying SDK default values.
- * @chinese 创建携带 SDK 默认值的草稿。
- * @return EN: A new draft. CN: 新草稿。
+ * @brief Creates an empty draft with the default send settings.
+ * @chinese 使用默认发送参数创建空白草稿。
+ *
+ * @return
+ * EN: A new editable draft with a random vertical position.
+ * CN: 新建的可编辑草稿，纵坐标采用随机位置。
  */
 + (instancetype)defaultDraft;
 
 /**
- * @brief UTF-8 byte length of the text.
- * @chinese 文本的 UTF-8 字节长度。
- * @return EN: Byte count. CN: 字节数。
+ * @brief Measures the current text using UTF-8 encoding.
+ * @chinese 按 UTF-8 编码统计当前文本长度。
+ *
+ * @return
+ * EN: Number of encoded bytes, including any beyond the send limit.
+ * CN: 实际字节数，包含超出发送上限的部分。
  */
 - (NSUInteger)textByteLength;
 
 /**
- * @brief Whether the draft asks the device to pick a random position.
- * @chinese 草稿是否请求设备随机选位。
- * @return EN: YES when random. CN: 随机时返回 YES。
+ * @brief Checks whether the device should choose a vertical position.
+ * @chinese 判断是否由设备随机选择纵向位置。
+ *
+ * @return
+ * EN: YES if the draft uses TSDanMuRandomYCoordinate.
+ * CN: 纵坐标为 TSDanMuRandomYCoordinate 时返回 YES。
  */
 - (BOOL)isRandomPosition;
 
 /**
- * @brief Switches the draft back to a device-picked random position.
- * @chinese 将草稿切回设备随机选位。
+ * @brief Replaces the current vertical position with TSDanMuRandomYCoordinate.
+ * @chinese 将当前纵坐标重置为设备随机选位标记 TSDanMuRandomYCoordinate。
  */
 - (void)useRandomPosition;
 
 /**
- * @brief Converts the draft into the SDK model.
- * @chinese 将草稿转换为 SDK 模型。
- * @return EN: A configured item. CN: 已配置的弹幕项。
+ * @brief Converts the draft to a send model after checking the two byte-sized values.
+ * @chinese 检查字号和速度的原始值后，将草稿转换为发送模型。
+ *
+ * @return
+ * EN: A new item or nil if either value is outside 1 to 255. Use validate to check all fields.
+ * CN: 新建的弹幕项。字号或速度超出 1 至 255 时返回 nil。完整字段校验请使用 validate。
  */
-- (TSDanMuItem *)danMuItem;
+- (nullable TSDanMuItem *)danMuItem;
 
 /**
- * @brief Validates the draft through the SDK model's own rules.
- * @chinese 通过 SDK 模型自身的规则校验草稿。
- * @return EN: Error, or nil when valid. CN: 错误，合法时为 nil。
+ * @brief Checks the raw inputs and applies the SDK's send validation rules.
+ * @chinese 检查原始输入并使用 SDK 模型校验发送参数。
+ *
+ * @return
+ * EN: nil for valid input, or a parameter error (3001) describing the invalid field.
+ * CN: 校验通过时返回 nil，否则返回参数错误（3001）及原因。
  */
 - (nullable NSError *)validate;
 
