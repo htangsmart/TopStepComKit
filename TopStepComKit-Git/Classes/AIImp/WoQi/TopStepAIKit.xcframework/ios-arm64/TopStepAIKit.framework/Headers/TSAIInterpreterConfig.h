@@ -23,8 +23,8 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterAudioMode) {
      */
     TSAIInterpreterAudioModePCMStream = 0,
     /**
-     * @brief Let a supporting Provider own microphone capture and playback
-     * @chinese 由支持此模式的 Provider 管理麦克风采集和播放
+     * @brief Provider-owned playback with input determined by route capabilities
+     * @chinese 由厂商管理译音播放，按路由能力选择输入
      */
     TSAIInterpreterAudioModeProviderManaged = 1,
 };
@@ -95,6 +95,10 @@ typedef NS_ENUM(NSInteger, TSAIInterpreterAudioMode) {
  *       precedence over legacy `autoPlayVoice` and `preferSpeakerOutput` fields.
  * [CN]: 为 nil 时请求自动选路；解析后或显式指定的路由优先于旧版
  *       `autoPlayVoice` 与 `preferSpeakerOutput` 字段。
+ * [EN]: YanJie accepts BuiltInMic, SCO, device Opus or host ExternalPCM with SystemDefault output.
+ *       Core converts live inputs to 16 kHz mono Int16LE. Explicit inputs never fall back.
+ * [CN]: 岩界同传可选手机麦、SCO、设备 Opus 或宿主 ExternalPCM，输出跟随系统。
+ *       实时采集统一为 16 kHz 单声道 Int16LE，明确指定的输入不可用时启动失败。
  */
 @property (nonatomic, copy, nullable) TSAIAudioRouteConfiguration *audioRouteConfiguration;
 

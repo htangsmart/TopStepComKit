@@ -234,6 +234,8 @@ typedef NS_ENUM(UInt8, TSRequestSettingKey) {
 
 typedef NS_ENUM(UInt8, TSRequestEnvKey) {
     /** 绑定 */
+    TSRequestEnvKeySecureHello = 0x20,
+    TSRequestEnvKeySecureConfirm = 0x21,
     eBind = 0x01,
     /** 登录 */
     eLogin = 0x02,
@@ -318,7 +320,17 @@ typedef NS_ENUM(UInt8, TSRequestDataSyncKey) {
      * @brief Device-originated heart rate alarm
      * @chinese 设备主动上报心率报警
      */
-    TSRequestDataSyncKeyHeartRateAlarm = 0x41
+    TSRequestDataSyncKeyHeartRateAlarm = 0x41,
+    /** @brief Workout state change notification. @chinese 设备上报运动状态变更。 */
+    TSRequestDataSyncKeySportStatusChanged = 0x50,
+    /** @brief Query current workout state. @chinese 查询当前运动状态。 */
+    TSRequestDataSyncKeyGetSportStatus = 0x51,
+    /** @brief Query live display items by workout type. @chinese 按运动类型查询实时显示项。 */
+    TSRequestDataSyncKeyGetSportLinkConfig = 0x52,
+    /** @brief Control a companion workout. @chinese 控制互联运动。 */
+    TSRequestDataSyncKeySportControl = 0x53,
+    /** @brief Live companion workout report. @chinese 设备上报互联运动实时数据。 */
+    TSRequestDataSyncKeySportLinkData = 0x54
 };
 
 typedef NS_ENUM(UInt8, TSRequestFileStreamKey) {

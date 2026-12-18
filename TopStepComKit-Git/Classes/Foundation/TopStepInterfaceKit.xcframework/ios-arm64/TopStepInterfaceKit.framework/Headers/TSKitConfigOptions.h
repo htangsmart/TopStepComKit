@@ -45,6 +45,17 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic,assign) TSSDKType sdkType;
 
+/** @brief Enables secure-link negotiation for the next ready NPK connection.
+ *  @chinese 新 NPK 连接首次就绪时采样，默认关闭。其他平台忽略显式设置并记录警告。
+ */
+@property (atomic, assign) BOOL linkEncryptEnable;
+
+/** @brief Resolve the requested option against the actual provider.
+ *  @chinese 初始化入口确认实际平台，避免转发重复告警。
+ *  @param sdkType Actual provider type / 实际平台
+ */
+- (void)resolveLinkEncryptOptionForSDKType:(TSSDKType)sdkType;
+
 /**
  * @brief SDK license key
  * @chinese SDK证书密钥

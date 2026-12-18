@@ -15,6 +15,8 @@
 #import "TSAIStartEligibility.h"
 
 @class TSAIContext;
+@class TSAIStreamingInterpreterInput;
+@protocol TSAIExternalPCMInterpreterProvider;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -40,6 +42,9 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSAIInterpretationCoordinator : NSObject
 
+/** @brief Native playback provider bound to device PCM. @chinese 接收设备 PCM 并自播的原生同传服务。 */
+@property (nonatomic, strong, nullable) id<TSAIExternalPCMInterpreterProvider> nativeDeviceProvider;
+
 - (instancetype)initWithContext:(TSAIContext *)context NS_DESIGNATED_INITIALIZER;
 
 /** @brief Whether a session is running (Preparing / Listening / Stopping) @chinese 是否有会话进行中 */
@@ -58,6 +63,27 @@ NS_ASSUME_NONNULL_BEGIN
                                 onEvent:(nullable TSAIInterpreterEventBlock)onEvent
                              onSnapshot:(nullable TSAIInterpretationSnapshotBlock)onSnapshot
                              completion:(nullable TSAIInterpretationCompletionBlock)completion;
+
+/** @brief Start with an optional bounded input, preserving the original API.
+ * @chinese 附带本轮有序输入，保留原有入口。
+ * @param request Device request. 设备请求。
+ * @param stream Ordered session or nil. 有序输入或空。
+ * @param onContent Text delivery. 文本回调。
+ * @param onEvent Task event. 任务事件。
+ * @param onSnapshot State transition. 状态更新。
+ * @param completion Terminal callback. 完成回调。
+ * @return Session identifier. 标识或空。 */
+- (nullable NSString *)startWithRequest:(TSAIInterpretationRequest *)request
+                                 stream:(nullable TSAIStreamingInterpreterInput *)stream
+                              onContent:(nullable TSAIInterpreterContentBlock)onContent
+                                onEvent:(nullable TSAIInterpreterEventBlock)onEvent
+                             onSnapshot:(nullable TSAIInterpretationSnapshotBlock)onSnapshot
+                             completion:(nullable TSAIInterpretationCompletionBlock)completion;
+
+/** @brief Abort only the matching stream. @chinese 只取消对应的连续会话。
+ * @param sessionId Session identifier. 会话标识。
+ * @param error Failure to retain. 失败原因。 */
+- (void)abortStreamWithSessionId:(NSString *)sessionId error:(NSError *)error;
 
 - (void)stopWithSessionId:(NSString *)sessionId;
 

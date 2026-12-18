@@ -9849,6 +9849,82 @@
           {
             "kind": "Function",
             "name": "device",
+            "printedName": "device(_:didRequestStartAIAudioRecording:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DeviceConvertible",
+                "printedName": "any AIBuds.DeviceConvertible",
+                "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceConvertible"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "RecordingScene",
+                "printedName": "AIBudsFoundation.RecordingScene",
+                "usr": "c:@M@AIBudsFoundation@E@AIBudsRecordingScene"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceDelegate(im)device:didRequestStartAIAudioRecording:",
+            "mangledName": "$s6AIBuds14DeviceDelegateP6device_31didRequestStartAIAudioRecordingyAA0B11Convertible_p_0A10Foundation0I5SceneOtF",
+            "moduleName": "AIBuds",
+            "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.DeviceDelegate>",
+            "sugared_genericSig": "<Self where Self : AIBuds.DeviceDelegate>",
+            "protocolReq": true,
+            "declAttributes": [
+              "Optional",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "device",
+            "printedName": "device(_:didRequestStopAIAudioRecording:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DeviceConvertible",
+                "printedName": "any AIBuds.DeviceConvertible",
+                "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceConvertible"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "RecordingScene",
+                "printedName": "AIBudsFoundation.RecordingScene",
+                "usr": "c:@M@AIBudsFoundation@E@AIBudsRecordingScene"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceDelegate(im)device:didRequestStopAIAudioRecording:",
+            "mangledName": "$s6AIBuds14DeviceDelegateP6device_30didRequestStopAIAudioRecordingyAA0B11Convertible_p_0A10Foundation0I5SceneOtF",
+            "moduleName": "AIBuds",
+            "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.DeviceDelegate>",
+            "sugared_genericSig": "<Self where Self : AIBuds.DeviceDelegate>",
+            "protocolReq": true,
+            "declAttributes": [
+              "Optional",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "device",
             "printedName": "device(_:didReceiveOpusAudioData:decodedPCMAudioData:purpose:)",
             "children": [
               {
@@ -12850,6 +12926,82 @@
             "declKind": "Func",
             "usr": "c:@M@AIBuds@objc(pl)AIBudsSDKDelegate(im)device:didReceiveHotspotAddress:",
             "mangledName": "$s6AIBuds11SDKDelegateP6device_24didReceiveHotspotAddressyAA17DeviceConvertible_p_SStF",
+            "moduleName": "AIBuds",
+            "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.SDKDelegate>",
+            "sugared_genericSig": "<Self where Self : AIBuds.SDKDelegate>",
+            "protocolReq": true,
+            "declAttributes": [
+              "Optional",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "device",
+            "printedName": "device(_:didRequestStartAIAudioRecording:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DeviceConvertible",
+                "printedName": "any AIBuds.DeviceConvertible",
+                "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceConvertible"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "RecordingScene",
+                "printedName": "AIBudsFoundation.RecordingScene",
+                "usr": "c:@M@AIBudsFoundation@E@AIBudsRecordingScene"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBuds@objc(pl)AIBudsSDKDelegate(im)device:didRequestStartAIAudioRecording:",
+            "mangledName": "$s6AIBuds11SDKDelegateP6device_31didRequestStartAIAudioRecordingyAA17DeviceConvertible_p_0A10Foundation0H5SceneOtF",
+            "moduleName": "AIBuds",
+            "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.SDKDelegate>",
+            "sugared_genericSig": "<Self where Self : AIBuds.SDKDelegate>",
+            "protocolReq": true,
+            "declAttributes": [
+              "Optional",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "device",
+            "printedName": "device(_:didRequestStopAIAudioRecording:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DeviceConvertible",
+                "printedName": "any AIBuds.DeviceConvertible",
+                "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceConvertible"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "RecordingScene",
+                "printedName": "AIBudsFoundation.RecordingScene",
+                "usr": "c:@M@AIBudsFoundation@E@AIBudsRecordingScene"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBuds@objc(pl)AIBudsSDKDelegate(im)device:didRequestStopAIAudioRecording:",
+            "mangledName": "$s6AIBuds11SDKDelegateP6device_30didRequestStopAIAudioRecordingyAA17DeviceConvertible_p_0A10Foundation0H5SceneOtF",
             "moduleName": "AIBuds",
             "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.SDKDelegate>",
             "sugared_genericSig": "<Self where Self : AIBuds.SDKDelegate>",
@@ -20665,6 +20817,136 @@
             ]
           },
           {
+            "kind": "Var",
+            "name": "aiImageResolutionModeValue",
+            "printedName": "aiImageResolutionModeValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSNumber?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceCameraAPI(py)aiImageResolutionModeValue",
+            "mangledName": "$s6AIBuds15DeviceCameraAPIP26aiImageResolutionModeValueSo8NSNumberCSgvp",
+            "moduleName": "AIBuds",
+            "protocolReq": true,
+            "declAttributes": [
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.NSNumber?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "NSNumber",
+                        "printedName": "Foundation.NSNumber",
+                        "usr": "c:objc(cs)NSNumber"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceCameraAPI(im)aiImageResolutionModeValue",
+                "mangledName": "$s6AIBuds15DeviceCameraAPIP26aiImageResolutionModeValueSo8NSNumberCSgvg",
+                "moduleName": "AIBuds",
+                "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.DeviceCameraAPI>",
+                "sugared_genericSig": "<Self where Self : AIBuds.DeviceCameraAPI>",
+                "protocolReq": true,
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "reqNewWitnessTableEntry": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "videoRecordDirectionInfo",
+            "printedName": "videoRecordDirectionInfo",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "AIBudsFoundation.VideoRecordDirectionInfoModel?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "VideoRecordDirectionInfoModel",
+                    "printedName": "AIBudsFoundation.VideoRecordDirectionInfoModel",
+                    "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordDirectionInfoModel"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceCameraAPI(py)videoRecordDirectionInfo",
+            "mangledName": "$s6AIBuds15DeviceCameraAPIP24videoRecordDirectionInfo0A10Foundation05VideofgH5ModelCSgvp",
+            "moduleName": "AIBuds",
+            "protocolReq": true,
+            "declAttributes": [
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "AIBudsFoundation.VideoRecordDirectionInfoModel?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "VideoRecordDirectionInfoModel",
+                        "printedName": "AIBudsFoundation.VideoRecordDirectionInfoModel",
+                        "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordDirectionInfoModel"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBuds@objc(pl)AIBudsDeviceCameraAPI(im)videoRecordDirectionInfo",
+                "mangledName": "$s6AIBuds15DeviceCameraAPIP24videoRecordDirectionInfo0A10Foundation05VideofgH5ModelCSgvg",
+                "moduleName": "AIBuds",
+                "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.DeviceCameraAPI>",
+                "sugared_genericSig": "<Self where Self : AIBuds.DeviceCameraAPI>",
+                "protocolReq": true,
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "reqNewWitnessTableEntry": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
             "kind": "Function",
             "name": "setMaxVideoRecordDuration",
             "printedName": "setMaxVideoRecordDuration(_:completion:)",
@@ -21254,6 +21536,66 @@
             ],
             "reqNewWitnessTableEntry": true,
             "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Var",
+            "name": "aiImageResolutionMode",
+            "printedName": "aiImageResolutionMode",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "AIBudsFoundation.AIImageResolutionMode?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIImageResolutionMode",
+                    "printedName": "AIBudsFoundation.AIImageResolutionMode",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsAIImageResolutionMode"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:6AIBuds15DeviceCameraAPIPAAE21aiImageResolutionMode0A10Foundation07AIImagegH0OSgvp",
+            "mangledName": "$s6AIBuds15DeviceCameraAPIPAAE21aiImageResolutionMode0A10Foundation07AIImagegH0OSgvp",
+            "moduleName": "AIBuds",
+            "declAttributes": [
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "AIBudsFoundation.AIImageResolutionMode?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIImageResolutionMode",
+                        "printedName": "AIBudsFoundation.AIImageResolutionMode",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsAIImageResolutionMode"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:6AIBuds15DeviceCameraAPIPAAE21aiImageResolutionMode0A10Foundation07AIImagegH0OSgvg",
+                "mangledName": "$s6AIBuds15DeviceCameraAPIPAAE21aiImageResolutionMode0A10Foundation07AIImagegH0OSgvg",
+                "moduleName": "AIBuds",
+                "genericSig": "<τ_0_0 where τ_0_0 : AIBuds.DeviceCameraAPI>",
+                "sugared_genericSig": "<Self where Self : AIBuds.DeviceCameraAPI>",
+                "isFromExtension": true,
+                "accessorKind": "get"
+              }
+            ]
           }
         ],
         "declKind": "Protocol",
@@ -38765,21 +39107,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.30\""
+      "value": "\"1.0.1-beta.37\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20261212001\""
+      "value": "\"20261218001\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-12-12\""
+      "value": "\"2026-12-18\""
     }
   ]
 }

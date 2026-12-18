@@ -6,3 +6,7 @@ framework module TopStepBleMetaKit {
   use TopStepToolKit
   use TopStepInterfaceKit
 }
+
+module TopStepBleMetaKit.Swift {
+  header "TopStepBleMetaKit-Swift.h"
+}

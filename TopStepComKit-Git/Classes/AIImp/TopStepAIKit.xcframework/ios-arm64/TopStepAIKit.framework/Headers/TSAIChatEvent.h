@@ -140,6 +140,11 @@ typedef NS_ENUM(NSInteger, TSAIChatEventType) {
      *       首个麦克风缓冲由厂商 SDK 持有，不会对外暴露。
      */
     TSAIChatEventTypeInputReady             = 15,
+    /**
+     * @brief The current round failed without a complete answer. The session can continue.
+     * @chinese 本轮未得到完整回答，连续会话将尝试恢复。使用 roundIndex 关联问题。
+     */
+    TSAIChatEventTypeRoundFailed            = 16,
 };
 
 /**
@@ -178,9 +183,9 @@ typedef NS_ENUM(NSInteger, TSAIChatEventType) {
  * @chinese 事件所属轮次序号，会话级事件为 -1
  *
  * @note
- * [EN]: Currently set for `IntentActionTimedOut` and per-round
- *       `AIPlaybackFailed` only; other events are -1.
- * [CN]: 目前仅 `IntentActionTimedOut` 与按轮次的 `AIPlaybackFailed` 会设置，其它事件为 -1。
+ * [EN]: Identifies the affected round for IntentActionTimedOut, RoundFailed
+ *       and per-round AIPlaybackFailed.
+ * [CN]: 意图超时、本轮失败及单轮播放失败事件使用此值标识受影响的轮次。
  */
 @property (nonatomic, assign) NSInteger roundIndex;
 

@@ -83,6 +83,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *sourceQuestionId;
 
 /**
+ * @brief Release a provider-held turn after the host has handled the result and any spoken feedback.
+ * @chinese 宿主处理完动作结果和播报后释放当前轮次。仅等待宿主收尾的意图提供此回调，重复或迟到调用无效。
+ */
+@property (nonatomic, copy, nullable) dispatch_block_t finishHostAction;
+
+/**
  * @brief User utterance that triggered this intent
  * @chinese 触发该意图的用户原句
  *

@@ -30,6 +30,7 @@
 #import "TSMetaMeasure.h"
 #import "TSMetaMonitor.h"
 #import "TSMetaDailyActivity.h"
+#import "TSMetaCompanionWorkout.h"
 #import "TSMetaWatchFace.h"
 #import "TSMetaGamePush.h"
 #import "TSMetaFileTransfer.h"

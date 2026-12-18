@@ -24,7 +24,7 @@
 // Notification configuration related macro definitions
 
 /** 通知配置标志位最大字节数 */
-#define kNotificationFlagsSize 8
+#define kNotificationFlagsSize 16
 
 // MARK: - 设备信息相关宏定义
 // Device info related macro definitions
@@ -36,7 +36,7 @@
 #define kDeviceActivitySize 3
 
 /** 设备通知支持标志位最大字节数 */
-#define kDeviceNotificationsSize 8
+#define kDeviceNotificationsSize 16
 
 // MARK: - 设备限制相关宏定义
 // Device limits related macro definitions

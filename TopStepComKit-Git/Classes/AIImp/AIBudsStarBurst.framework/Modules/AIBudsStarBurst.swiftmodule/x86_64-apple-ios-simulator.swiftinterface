@@ -39,9 +39,7 @@ extension AIBudsStarBurst::StarBurstSDK : AIBudsAI::AIConnectSDK {
   @objc final public var vendor: AIBudsAIFoundation::AIServiceVendor {
     @objc get
   }
-  @objc final public var allSupportedLanguages: [AIBudsAIFoundation::AIServiceLanguage] {
-    @objc get
-  }
+  @objc(fetchSupportedLanguagesForScenario:completion:) final public func fetchSupportedLanguages(for scenario: AIBudsAIFoundation::AIServiceLanguageScenario, completion: @escaping (_ languages: [AIBudsAIFoundation::AIServiceLanguage]?, _ error: Foundation::NSError?) -> Swift::Void)
   @objc final public var authenticationMode: AIBudsAIFoundation::AIAuthenticationMode {
     @objc get
   }

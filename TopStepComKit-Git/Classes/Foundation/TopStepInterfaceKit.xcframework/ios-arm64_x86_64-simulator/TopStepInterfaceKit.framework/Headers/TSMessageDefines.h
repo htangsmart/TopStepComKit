@@ -191,7 +191,45 @@ typedef NS_ENUM(NSInteger, TSMessageType) {
     /// 微博通知 （Weibo notifications）
     TSMessage_Weibo               = 84,
     /// 其他APP通知 （Other app notifications）
-    TSMessage_Other               = 85
+    TSMessage_Other               = 85,
+    /// JioTV 通知（JioTV notifications）
+    TSMessage_JioTV               = 86,
+    /// Spotify 通知（Spotify notifications）
+    TSMessage_Spotify             = 87,
+    /// BookMyShow 通知（BookMyShow notifications）
+    TSMessage_BookMyShow          = 88,
+    /// MakeMyTrip 通知（MakeMyTrip notifications）
+    TSMessage_MakeMyTrip          = 89,
+    /// Blinkit 通知（Blinkit notifications）
+    TSMessage_Blinkit             = 90,
+    /// Zepto 通知（Zepto notifications）
+    TSMessage_Zepto               = 91,
+    /// Aha 通知（Aha notifications）
+    TSMessage_Aha                 = 92,
+    /// BigBasket 通知（BigBasket notifications）
+    TSMessage_BigBasket           = 93,
+    /// YONO by SBI 通知（YONO by SBI notifications）
+    TSMessage_YonoBySBI           = 94,
+    /// JioSaavn 通知（JioSaavn notifications）
+    TSMessage_JioSaavn            = 95,
+    /// MyJio 通知（MyJio notifications）
+    TSMessage_MyJio               = 96,
+    /// iMobile Pay 通知（iMobile Pay notifications）
+    TSMessage_IMobilePay          = 97,
+    /// Airtel 通知（Airtel notifications）
+    TSMessage_Airtel              = 98,
+    /// Rapido 通知（Rapido notifications）
+    TSMessage_Rapido              = 99,
+    /// Cricbuzz 通知（Cricbuzz notifications）
+    TSMessage_Cricbuzz            = 100,
+    /// Threads 通知（Threads notifications）
+    TSMessage_Threads             = 101,
+    /// Nykaa Man 通知（Nykaa Man notifications）
+    TSMessage_NykaaMan            = 102,
+    /// HDFC 通知（HDFC notifications）
+    TSMessage_HDFC                = 103,
+    /// Urban Company 通知（Urban Company notifications）
+    TSMessage_UrbanCompany        = 104
 };
 
 

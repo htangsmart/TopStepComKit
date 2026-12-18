@@ -151,6 +151,48 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
 
 @optional
 /**
+ * @brief Whether language queries require a connected, authenticated device.
+ * @chinese 查询语言列表是否需要设备已连接并完成鉴权。
+ * @return YES if the query depends on device authorization. / 需要设备鉴权时返回 YES。
+ */
+- (BOOL)requiresDeviceAuthorizationForLanguageQueries;
+
+/**
+ * @brief Fetch languages for the specified scenario from the active service.
+ * @chinese 查询当前服务在指定业务场景下支持的语言。
+ *
+ * @param scenario
+ * EN: Business scenario to query.
+ * CN: 要查询的业务场景。
+ *
+ * @param completion
+ * EN: Called once with the language list or a query error.
+ * CN: 回调一次，返回语言列表或查询错误。
+ */
+- (void)fetchSupportedLanguagesForScenario:(TSAILanguageScenario)scenario
+                               completion:(TSAILanguageCompletion)completion;
+
+/**
+ * @brief Fetch voices for the specified scenario and output language from the active service.
+ * @chinese 查询当前服务在指定业务场景和输出语言下支持的音色。
+ *
+ * @param scenario
+ * EN: Business scenario to query.
+ * CN: 要查询的业务场景。
+ *
+ * @param language
+ * EN: Output language code, such as zh-CN. For translation, use the target language.
+ * CN: 输出语言码，例如 zh-CN。翻译场景传入目标语言码。
+ *
+ * @param completion
+ * EN: Called once with the voice list or an error. Return TSAIErrorCodeNotSupported if no list is available.
+ * CN: 回调一次，返回音色列表或查询错误。服务不提供音色列表时返回 TSAIErrorCodeNotSupported。
+ */
+- (void)fetchSupportedVoicesForScenario:(TSAILanguageScenario)scenario
+                               language:(NSString *)language
+                             completion:(TSAIVoiceCompletion)completion;
+
+/**
  * @brief Controls when this provider may announce readiness to the device.
  * @chinese 控制 Provider 可以向设备上报就绪的时机。
  * @param ready YES after the owning Context can receive an immediate wake event.

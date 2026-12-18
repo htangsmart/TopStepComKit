@@ -8,8 +8,15 @@
 #import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialEditorVC.h"
 #import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialEditorState.h"
 #import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialEditorSheet.h"
+#import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialPreviewView.h"
+#import "../../TopStepComKit-Git/Source/Device/PeripheralDial/TSDialTemplateSelectionView.h"
 
 @interface TSDialEditorVC (TemplateTesting)
+- (void)resolveStyleForTemplateURL:(NSURL *)url completion:(TSCustomDialStyleConstraintBlock)completion;
+- (void)resolveImportedTemplate:(NSURL *)url name:(NSString *)name
+                   confirmation:(TSDialEditorSheet *)confirmation generation:(NSUInteger)generation;
+- (void)chooseTemplateSource;
+- (void)closeSheet;
 - (TSDialDraft *)installationDraftWithVideoURL:(NSURL *)videoURL;
 - (UIImage *)composeInstallationPreview:(TSDialDraft *)draft videoURL:(NSURL *)videoURL renderTime:(BOOL)renderTime;
 - (void)buildInstallationDraftWithVideoURL:(NSURL *)videoURL;
@@ -19,8 +26,18 @@
 - (void)failInstallation:(NSString *)message;
 @end
 
+// 模拟允许叠加时间的设备能力。
+@interface TSDialTemplatePreviewCapability : NSObject
+@end
+@implementation TSDialTemplatePreviewCapability
+- (BOOL)supportsComponent { return YES; }
+- (BOOL)shouldRenderTimeInPreview { return YES; }
+@end
+
 // 正常合成与草稿装配执行生产实现，仅替换失败结果并截获传输和错误。
 @interface TSDialEditorTemplateFixtureVC : TSDialEditorVC
+// 延迟返回布局，覆盖用户在请求期间退出确认的情况。
+@property (nonatomic, copy) TSCustomDialStyleConstraintBlock pendingResolution;
 // 是否发起传输及失败提示。
 @property (nonatomic, assign) BOOL transmitted;
 @property (nonatomic, copy) NSString *failureMessage;
@@ -30,6 +47,9 @@
 @end
 
 @implementation TSDialEditorTemplateFixtureVC
+- (void)resolveStyleForTemplateURL:(NSURL *)url completion:(TSCustomDialStyleConstraintBlock)completion {
+    self.pendingResolution = completion;
+}
 - (void)installBuiltArtifact { self.transmitted = YES; }
 - (void)failInstallation:(NSString *)message { self.failureMessage = message; }
 // 缺图或尺寸错误通过替身注入，正常路径仍执行真实合成。
@@ -96,6 +116,93 @@
 }
 
 #pragma mark - 测试
+
+// 新模板在解析成功后才切换，预览与冻结草稿都使用解析出的右侧区域。
+- (void)testLocalTemplateLayoutAppliesToEditorAndInstallationAndCanBeRestored {
+    TSPeripheralScreen *screen = [self.editor valueForKey:@"screen"];
+    screen.screenSize = CGSizeMake(402, 256);
+    screen.dialPreviewSize = CGSizeMake(268, 170);
+    self.state.timePosition = eTSDialTimePositionRight;
+    self.state.timeStyle = eTSDialTimeStyle4;
+    self.state.timeColor = @"FF0000";
+    NSURL *previousURL = self.state.templateFileURL;
+    NSURL *localURL = [self.directoryURL URLByAppendingPathComponent:@"local.zip"];
+    TSCustomDialStyleConstraint *automatic = [self constraintWithRightFrame:CGRectMake(114, 28, 278, 200)];
+    TSCustomDialStyleConstraint *local = [self constraintWithRightFrame:CGRectMake(202, 76, 180, 105)];
+    [self.editor setValue:automatic forKey:@"automaticStyleConstraint"];
+    [self.editor setValue:automatic forKey:@"styleConstraint"];
+    [self.editor setValue:@{@(self.state.timeStyle):self.background} forKey:@"styleImages"];
+    [self.editor setValue:[[TSDialTemplatePreviewCapability alloc] init] forKey:@"capability"];
+    [self.editor setValue:@YES forKey:@"editorReady"];
+    TSDialEditorSheet *confirmation = [self.editor valueForKey:@"sheet"];
+    TSDialTemplateSelectionView *selection = [[TSDialTemplateSelectionView alloc] initWithFrame:CGRectZero];
+    [confirmation.contentView addSubview:selection];
+    [self.editor setValue:selection forKey:@"templateSelectionView"];
+    [self.editor resolveImportedTemplate:localURL name:@"local.zip" confirmation:confirmation generation:0];
+    XCTAssertEqualObjects(self.state.templateFileURL, previousURL);
+    XCTAssertEqual([self.editor valueForKey:@"styleConstraint"], automatic);
+    self.editor.pendingResolution(local, nil);
+    XCTAssertEqualObjects(self.state.templateFileURL, localURL);
+    TSDialPreviewView *preview = [self.editor valueForKey:@"previewView"];
+    preview.frame = CGRectMake(0, 0, 390, 260);
+    [preview layoutIfNeeded];
+    UIImageView *timeView = [preview valueForKey:@"timeView"];
+    XCTAssertFalse(timeView.hidden);
+    CGSize canvas = timeView.superview.bounds.size;
+    XCTAssertGreaterThan(canvas.width, 0);
+    XCTAssertEqualWithAccuracy(timeView.frame.origin.x, 202 * canvas.width / 402, 0.01);
+    XCTAssertEqualWithAccuracy(timeView.frame.origin.y, 76 * canvas.height / 256, 0.01);
+    XCTAssertEqualWithAccuracy(timeView.frame.size.width, 180 * canvas.width / 402, 0.01);
+    XCTAssertEqualWithAccuracy(timeView.frame.size.height, 105 * canvas.height / 256, 0.01);
+    [self.editor setValue:[self.state copy] forKey:@"installationState"];
+    self.state.timePosition = eTSDialTimePositionLeft;
+    TSDialDraft *draft = [self.editor installationDraftWithVideoURL:nil];
+    XCTAssertEqualObjects(draft.templateFilePath, localURL.path);
+    XCTAssertTrue(CGRectEqualToRect(draft.items.firstObject.time.timeRect, CGRectMake(202, 76, 180, 105)));
+    XCTAssertEqual(draft.items.firstObject.time.timePosition, eTSDialTimePositionRight);
+    XCTAssertTrue([self preview:draft.previewImage containsRedAt:CGPointMake(193, 84)]);
+    XCTAssertFalse([self preview:draft.previewImage containsRedAt:CGPointMake(90, 32)]);
+    [self.editor chooseTemplateSource];
+    TSDialEditorSheet *templateSheet = [self.editor valueForKey:@"templateSheet"];
+    XCTAssertNotNil(templateSheet.onSecondary);
+    templateSheet.onSecondary();
+    XCTAssertNil(self.state.templateFileURL);
+    XCTAssertEqual([self.editor valueForKey:@"styleConstraint"], automatic);
+    XCTAssertEqual([preview valueForKey:@"constraint"], automatic);
+}
+
+// 退出后才回调的解析结果不能覆盖原模板或留下暂存文件。
+- (void)testLateLocalTemplateLayoutDoesNotChangeCurrentSelection {
+    NSURL *previousURL = self.state.templateFileURL;
+    NSURL *pendingURL = [self.directoryURL URLByAppendingPathComponent:@"pending.zip"];
+    XCTAssertTrue([[NSFileManager defaultManager] copyItemAtURL:previousURL toURL:pendingURL error:nil]);
+    TSDialEditorSheet *confirmation = [self.editor valueForKey:@"sheet"];
+    TSCustomDialStyleConstraint *original = [self.editor valueForKey:@"styleConstraint"];
+    [self.editor resolveImportedTemplate:pendingURL name:@"pending.zip" confirmation:confirmation generation:0];
+    [self.editor closeSheet];
+    self.editor.pendingResolution([self constraintWithRightFrame:CGRectMake(202, 76, 180, 105)], nil);
+    XCTAssertEqualObjects(self.state.templateFileURL, previousURL);
+    XCTAssertEqual([self.editor valueForKey:@"styleConstraint"], original);
+    XCTAssertFalse([[NSFileManager defaultManager] fileExistsAtPath:pendingURL.path]);
+}
+
+// 解析失败时恢复操作入口，并保留先前选中的文件和布局。
+- (void)testInvalidLocalTemplateKeepsPreviousFileAndLayout {
+    NSURL *previousURL = self.state.templateFileURL;
+    NSURL *invalidURL = [self.directoryURL URLByAppendingPathComponent:@"invalid.zip"];
+    XCTAssertTrue([[NSFileManager defaultManager] copyItemAtURL:previousURL toURL:invalidURL error:nil]);
+    TSDialEditorSheet *confirmation = [self.editor valueForKey:@"sheet"];
+    TSCustomDialStyleConstraint *original = [self.editor valueForKey:@"styleConstraint"];
+    [self.editor setValue:@YES forKey:@"importingTemplate"];
+    [self.editor resolveImportedTemplate:invalidURL name:@"invalid.zip" confirmation:confirmation generation:0];
+    self.editor.pendingResolution(nil, [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadCorruptFileError
+                                                      userInfo:@{NSLocalizedDescriptionKey:@"模板损坏"}]);
+    XCTAssertFalse([[self.editor valueForKey:@"importingTemplate"] boolValue]);
+    XCTAssertEqualObjects(self.state.templateFileURL, previousURL);
+    XCTAssertEqual([self.editor valueForKey:@"styleConstraint"], original);
+    XCTAssertFalse([[NSFileManager defaultManager] fileExistsAtPath:invalidURL.path]);
+    XCTAssertTrue([[NSFileManager defaultManager] fileExistsAtPath:previousURL.path]);
+}
 
 // 本地模板保留冻结路径，新合成的同一张预览同时交给 SDK 和手机显示。
 - (void)testDraftUsesFrozenLocalTemplateAndIncludesComposedPreview {
@@ -164,6 +271,31 @@
     [self.editor reviewBuiltTemplate];
     XCTAssertFalse(self.editor.transmitted);
     XCTAssertTrue([self.editor.failureMessage containsString:@"预览"]);
+}
+
+#pragma mark - 私有方法
+
+// 仅布局不同，预览素材和样式沿用同一份。
+- (TSCustomDialStyleConstraint *)constraintWithRightFrame:(CGRect)frame {
+    TSCustomDialStyleOption *style = [[TSCustomDialStyleOption alloc] initWithStyle:eTSDialTimeStyle4
+        previewImageURL:[self.directoryURL URLByAppendingPathComponent:@"time.png"] size:frame.size];
+    TSCustomDialPositionOption *position = [[TSCustomDialPositionOption alloc]
+        initWithPosition:eTSDialTimePositionRight frame:frame];
+    return [[TSCustomDialStyleConstraint alloc] initWithScreenSize:CGSizeMake(402, 256)
+        screenShape:eTSPeriphShapeSquare styles:@[style] positions:@[position] allowColorTint:YES];
+}
+
+// 从合成成品里读取一个像素，验证时间层并未继续绘制在旧位置。
+- (BOOL)preview:(UIImage *)preview containsRedAt:(CGPoint)point {
+    uint8_t pixel[4] = {0};
+    CGImageRef sample = CGImageCreateWithImageInRect(preview.CGImage, (CGRect){point, CGSizeMake(1, 1)});
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+    CGContextRef context = CGBitmapContextCreate(pixel, 1, 1, 8, 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGContextDrawImage(context, CGRectMake(0, 0, 1, 1), sample);
+    CGContextRelease(context);
+    CGColorSpaceRelease(space);
+    CGImageRelease(sample);
+    return pixel[0] > 200 && pixel[1] < 50;
 }
 
 @end

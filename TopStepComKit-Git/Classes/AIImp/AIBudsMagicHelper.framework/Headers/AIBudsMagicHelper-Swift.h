@@ -535,7 +535,9 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _No
 @end
 
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIServiceVendor)
+SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIServiceLanguageScenario)
 @class AIBudsAIServiceLanguage;
+@class NSError;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 @protocol AIBudsAIAuthenticationServiceAPI;
 @protocol AIBudsAIChatServiceAPI;
@@ -585,11 +587,7 @@ SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 /// returns:
 /// An AIServiceVendor value indicating the type of service provider (e.g. .byteDance)
 @property (nonatomic, readonly) enum AIBudsAIServiceVendor vendor;
-/// The supported languages for the service provider
-///
-/// returns:
-/// An array of AIServiceLanguage objects representing the supported languages
-@property (nonatomic, readonly, copy) NSArray<AIBudsAIServiceLanguage *> * _Nonnull allSupportedLanguages;
+- (void)fetchSupportedLanguagesForScenario:(enum AIBudsAIServiceLanguageScenario)scenario completion:(void (^ _Nonnull)(NSArray<AIBudsAIServiceLanguage *> * _Nullable, NSError * _Nullable))completion;
 /// The authentication initiation mode for the ai service.
 ///
 /// returns:
@@ -1392,7 +1390,9 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _No
 @end
 
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIServiceVendor)
+SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIServiceLanguageScenario)
 @class AIBudsAIServiceLanguage;
+@class NSError;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 @protocol AIBudsAIAuthenticationServiceAPI;
 @protocol AIBudsAIChatServiceAPI;
@@ -1442,11 +1442,7 @@ SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 /// returns:
 /// An AIServiceVendor value indicating the type of service provider (e.g. .byteDance)
 @property (nonatomic, readonly) enum AIBudsAIServiceVendor vendor;
-/// The supported languages for the service provider
-///
-/// returns:
-/// An array of AIServiceLanguage objects representing the supported languages
-@property (nonatomic, readonly, copy) NSArray<AIBudsAIServiceLanguage *> * _Nonnull allSupportedLanguages;
+- (void)fetchSupportedLanguagesForScenario:(enum AIBudsAIServiceLanguageScenario)scenario completion:(void (^ _Nonnull)(NSArray<AIBudsAIServiceLanguage *> * _Nullable, NSError * _Nullable))completion;
 /// The authentication initiation mode for the ai service.
 ///
 /// returns:
@@ -2255,7 +2251,9 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _No
 @end
 
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIServiceVendor)
+SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIServiceLanguageScenario)
 @class AIBudsAIServiceLanguage;
+@class NSError;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 @protocol AIBudsAIAuthenticationServiceAPI;
 @protocol AIBudsAIChatServiceAPI;
@@ -2305,11 +2303,7 @@ SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 /// returns:
 /// An AIServiceVendor value indicating the type of service provider (e.g. .byteDance)
 @property (nonatomic, readonly) enum AIBudsAIServiceVendor vendor;
-/// The supported languages for the service provider
-///
-/// returns:
-/// An array of AIServiceLanguage objects representing the supported languages
-@property (nonatomic, readonly, copy) NSArray<AIBudsAIServiceLanguage *> * _Nonnull allSupportedLanguages;
+- (void)fetchSupportedLanguagesForScenario:(enum AIBudsAIServiceLanguageScenario)scenario completion:(void (^ _Nonnull)(NSArray<AIBudsAIServiceLanguage *> * _Nullable, NSError * _Nullable))completion;
 /// The authentication initiation mode for the ai service.
 ///
 /// returns:

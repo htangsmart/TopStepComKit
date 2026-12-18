@@ -2774,7 +2774,7 @@
 				3ED6D5AC18D9050CD9FBFA4B /* Resources */,
 				878515A2084A86BAB39D384A /* Headers */,
 				B32A71A6B47339BC4127C509 /* [CP] Embed Pods Frameworks */,
-				7A679CF24578D5B2B8A14392 /* [CP] Copy Pods Resources */,
+				7C5C4F124419AE18A1577086 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2806,7 +2806,7 @@
 				6003F588195388D20070C39A /* Resources */,
 				563E0937509F2F3E7710BF4B /* Headers */,
 				106F8A798323D7F4FE60D17C /* [CP] Embed Pods Frameworks */,
-				A146095BCAA179363CEB3212 /* [CP] Copy Pods Resources */,
+				28F482CB1427EA749B6034EB /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2861,7 +2861,7 @@
 				FB389C0787FD54205874DC6A /* Resources */,
 				D55DA5433B98DFF97CAA2CD1 /* Headers */,
 				0D970B66D117C1EBF1B76B23 /* [CP] Embed Pods Frameworks */,
-				D29822C8D5355D2F6E2CA25A /* [CP] Copy Pods Resources */,
+				BCE112B879F55E368CA9262D /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -3039,6 +3039,23 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		28F482CB1427EA749B6034EB /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		32E74F8FBF5E67D1E5A6DE40 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -3105,7 +3122,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		7A679CF24578D5B2B8A14392 /* [CP] Copy Pods Resources */ = {
+		7C5C4F124419AE18A1577086 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -3120,23 +3137,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_TitanDemo/Pods-TopStepComKit-Git_TitanDemo-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		A146095BCAA179363CEB3212 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		B32A71A6B47339BC4127C509 /* [CP] Embed Pods Frameworks */ = {
@@ -3156,7 +3156,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_TitanDemo/Pods-TopStepComKit-Git_TitanDemo-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		D29822C8D5355D2F6E2CA25A /* [CP] Copy Pods Resources */ = {
+		BCE112B879F55E368CA9262D /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (

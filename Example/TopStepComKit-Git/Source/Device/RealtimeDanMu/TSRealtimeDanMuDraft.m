@@ -53,8 +53,8 @@ const NSInteger kTSRealtimeDanMuMaxSpeed = 200;
 - (TSDanMuItem *)danMuItem {
     TSDanMuItem *item = [TSDanMuItem itemWithText:self.text];
     item.type = self.type;
-    item.colorIndex = self.colorIndex;
-    item.fontSize = self.fontSize;
+//    item.colorIndex = self.colorIndex;
+//    item.fontSize = self.fontSize;
     item.speed = self.speed;
     item.animation = self.animation;
     item.yCoordinate = self.yCoordinate;

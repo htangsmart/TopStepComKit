@@ -66,6 +66,35 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)isCurrentVendorRouteAvailable;
 
+/**
+ * @brief Fetch languages for the scenario using the service selected by this manager.
+ * @chinese 使用当前管理器选定的服务查询指定业务场景支持的语言。
+ *
+ * @param scenario
+ * EN: Business scenario to query.
+ * CN: 要查询的业务场景。
+ *
+ * @param completion
+ * EN: Called once with the language list or a query error.
+ * CN: 回调一次，返回语言列表或查询错误。
+ */
+- (void)fetchSupportedLanguagesForScenario:(TSAILanguageScenario)scenario
+                               completion:(TSAILanguageCompletion)completion;
+
+/**
+ * @brief Fetch chat voices from the service selected by this manager.
+ * @chinese 查询当前管理器选定的服务提供的对话音色。
+ *
+ * @param language
+ * EN: Language or locale code for chat output.
+ * CN: 对话输出使用的语言码或语言区域标识。
+ *
+ * @param completion
+ * EN: Called once with the voice list or a query error.
+ * CN: 回调一次，返回音色列表或查询错误。
+ */
+- (void)fetchChatVoicesForLanguage:(NSString *)language completion:(TSAIVoiceCompletion)completion;
+
 /** @brief Whether the active route supports streaming TTS @chinese 当前路由是否支持流式 TTS */
 - (BOOL)isStreamingTTSSupported;
 

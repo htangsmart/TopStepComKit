@@ -49,17 +49,18 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign, readonly) BOOL supportsAIImageResolution;
 
 /**
- * @brief Video frame direction configuration availability
- * @chinese 录像画幅方向配置是否可用
+ * @brief Whether the current device can switch video frame direction
+ * @chinese 当前设备是否支持切换录像画幅方向
  *
  * @discussion
- * EN: Describes video frame direction configuration availability independently of recording state
- *     and the other configuration groups.
- * CN: 独立描述录像画幅方向配置是否可用，不依赖录像活动状态或其他配置分组。
+ * EN: YES when the device is ready, supports switching between landscape and portrait,
+ *     and the setting API is available. Devices with a fixed direction may still report it.
+ * CN: 设备已就绪、支持横竖屏切换且设置接口可用时为 YES。固定方向的设备仍可能提供当前方向。
  *
  * @note
- * EN: NO after default initialization or when the integrated SDK has no public configuration API.
- * CN: 默认初始化或已接入 SDK 缺少公开配置 API 时为 NO。
+ * EN: Defaults to NO and remains NO while direction information is unavailable. Read capabilities
+ *     again after the device is ready or when a direction report arrives.
+ * CN: 默认及尚无方向信息时为 NO。设备就绪或收到方向上报后，可重新读取 capabilities。
  */
 @property (nonatomic, assign, readonly) BOOL supportsVideoRecordDirection;
 

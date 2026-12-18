@@ -23,6 +23,9 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSAICapabilityResolver : NSObject
 
+/** @brief Use the native interpreter for this device capture. @chinese 设备拾音同传由原生同传服务处理。 */
+@property (nonatomic, assign) BOOL usesNativeDeviceInterpretation;
+
 /**
  * @brief Create a resolver from independent capability providers
  * @chinese 使用相互独立的能力提供者创建解析器

@@ -14,21 +14,21 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief System audio driver for the Bluetooth earbuds microphone, backed by TSAIEarbudsAudioEngine
- * @chinese 蓝牙耳机麦克风的系统音频驱动，基于 TSAIEarbudsAudioEngine
+ * @brief System audio driver for Bluetooth earbuds or capture-only built-in microphone
+ * @chinese 蓝牙耳机及手机内置麦克风的系统音频驱动，手机麦仅用于采集
  *
  * @discussion
- * EN: SCO input only. Output SCO / SystemDefault plays through the same engine; None and Opus
+ * EN: BuiltInMic requires output None. With SCO input, SCO / SystemDefault plays through the same engine. None and Opus
  *     capture only (Opus output stays with the device PCM router). Start is asynchronous only:
  *     the synchronous start returns NO (NotSupported, requiresAsyncStart). One instance per session.
- * CN: 只支持 SCO 输入。输出为 SCO / SystemDefault 时经同一引擎播放；None 与 Opus 只采集
+ * CN: BuiltInMic 仅支持 None 输出，且不发耳机麦克风通知。SCO 输入时，输出为 SCO / SystemDefault 时经同一引擎播放，None 与 Opus 只采集
  *     （Opus 输出仍由设备 PCM Router 负责）。只支持异步启动：同步启动返回 NO
  *     （NotSupported，requiresAsyncStart）。每个会话一个实例。
  *     - 播放：逐语音完成回调，最终分片播完才回调成功；interruptOutput 以 Cancelled 结束排队的语音，
  *       此后同一 voiceId 的迟到分片直接丢弃。voiceId 由调用方保证唯一。
  *     - 运行期输入最终丢失：errorOccurred 回调 1023，userInfo.audioFailureScope = input。
  *     - 租约 API：prefersAsynchronousStart 恒为 YES；begin 返回的租约就是驱动本身（每个会话一个实例），
- *       不发 inputLive，InputReady 以 completion（HFP 就绪）为准。
+ *       不发 inputLive，InputReady 以 completion（目标麦克风已就绪）为准。
  *     - 停止（P1b）：stop / stopWithCompletion: 在调用线程上同步作废，引擎在音频会话执行器上拆除，不阻塞调用线程；
  *       stopWithCompletion: 的回调在拆除完成后。dealloc 中的停止同样不会死锁。
  *     回调均在主线程。
@@ -76,7 +76,7 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Hardware input sample rate while capturing @chinese 采集中的硬件输入采样率 */
 @property (nonatomic, assign, readonly) double inputSampleRate;
 
-/** @brief UID of the earbuds microphone in use @chinese 正在使用的耳机麦克风端口 UID */
+/** @brief UID of the microphone in use @chinese 正在使用的麦克风端口 UID */
 @property (nonatomic, copy, readonly, nullable) NSString *inputPortUID;
 
 /**

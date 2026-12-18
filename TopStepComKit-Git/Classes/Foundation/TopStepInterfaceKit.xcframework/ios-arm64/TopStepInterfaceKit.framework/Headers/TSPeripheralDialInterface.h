@@ -38,6 +38,8 @@
 #import "TSDialDraft.h"
 #import "TSCustomDialStyleConstraint.h"
 
+#define TS_DIAL_LOCAL_TEMPLATE_LAYOUT 1
+
 NS_ASSUME_NONNULL_BEGIN
 
 /**
@@ -171,6 +173,40 @@ typedef void (^TSCustomDialStyleConstraintBlock)(TSCustomDialStyleConstraint *_N
 - (void)fetchCustomDialStyleConstraintWithURLString:(nullable NSString *)urlString
                                          completion:(TSCustomDialStyleConstraintBlock)completion;
 
+@optional
+/**
+ * @brief Resolve the editable time layout of a local template without a network request.
+ * @chinese 离线解析本地模板的时间布局。
+ *
+ * @discussion
+ * [EN]: Check respondsToSelector: before calling. Use the returned frames for the editor and
+ *       any supplied preview. Keep the original constraints for automatic template selection.
+ *       Templates without independent position data retain their existing layout.
+ * [CN]: 调用前用 respondsToSelector: 查询支持情况。编辑器和自备预览图使用返回的位置区域，
+ *       恢复自动匹配时使用原始约束。没有独立位置数据的模板沿用原有布局。
+ *
+ * @param constraint
+ * EN: Original device constraints including preview image URLs.
+ * CN: 含预览图地址的原始设备约束。
+ *
+ * @param templateFilePath
+ * EN: Readable local template path.
+ * CN: 可读取的本地模板路径。
+ *
+ * @param draftType
+ * EN: Draft type to build.
+ * CN: 将要制作的草稿类型。
+ *
+ * @param completion
+ * EN: Called once on the main thread with constraints or an error.
+ * CN: 主线程回调一次，返回约束或错误。
+ */
+- (void)resolveCustomDialStyleConstraint:(TSCustomDialStyleConstraint *)constraint
+                       templateFilePath:(NSString *)templateFilePath
+                              draftType:(TSDialDraftType)draftType
+                             completion:(TSCustomDialStyleConstraintBlock)completion;
+
+@required
 #pragma mark - Query
 
 /**

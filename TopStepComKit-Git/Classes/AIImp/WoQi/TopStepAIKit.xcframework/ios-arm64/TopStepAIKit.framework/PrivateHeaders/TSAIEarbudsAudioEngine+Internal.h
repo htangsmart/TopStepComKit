@@ -6,6 +6,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVFoundation.h>
 
 #import "TSAIAudioRouteDefines.h"
 #import "TSAIAudioSessionArbiter+Internal.h"
@@ -106,6 +107,20 @@ typedef NS_ENUM(NSInteger, TSAIEarbudsAudioEngineState) {
 
 @end
 
+/** @brief Existing graph with an optional interpretation track. @chinese 可挂接同传专用音轨的原录放图。 */
+@interface TSAIEarbudsAVAudioIO : NSObject <TSAIEarbudsAudioIO>
+
+/** @brief Avoid touching the input node for device capture. @chinese 设备上行时完全绕过输入节点。 */
+@property (nonatomic, assign) BOOL outputOnly;
+
+/** @brief Per-task speech rendering in place of the player. @chinese 同传任务专用的实时渲染回调。 */
+@property (nonatomic, copy, nullable) AVAudioSourceNodeRenderBlock speechRenderBlock;
+
+/** @brief Hardware graph is active. @chinese 硬件图仍在运行。 */
+@property (nonatomic, readonly, getter=isRunning) BOOL running;
+
+@end
+
 /**
  * @brief Start configuration of the earbuds audio engine
  * @chinese 耳机音频引擎的启动配置
@@ -117,6 +132,9 @@ typedef NS_ENUM(NSInteger, TSAIEarbudsAudioEngineState) {
 
 /** @brief Claim priority, default App @chinese 持有优先级，默认 App */
 @property (nonatomic, assign) TSAIAudioSessionClaimPriority priority;
+
+/** @brief Use the built-in microphone for capture only, default NO (HFP) @chinese 仅采集手机内置麦克风，默认 NO（使用 HFP） */
+@property (nonatomic, assign) BOOL usesBuiltInMicrophone;
 
 /** @brief Also play through the earbuds, default NO @chinese 是否同时经耳机播放，默认 NO */
 @property (nonatomic, assign) BOOL playbackEnabled;
@@ -185,13 +203,14 @@ typedef NS_ENUM(NSInteger, TSAIEarbudsAudioEngineState) {
  * @chinese AIKit 唯一的蓝牙耳机麦克风（HFP）引擎
  *
  * @discussion
- * EN: Captures the earbuds microphone as 16 kHz mono Int16LE PCM, optionally plays through the
+ * EN: Captures the selected microphone as 16 kHz mono Int16LE PCM, optionally plays through the
  *     earbuds on the same graph. Start is asynchronous only. It never prompts for the microphone
  *     permission and never deactivates the session itself (the arbiter does), with one exception:
  *     while starting, when another connected Bluetooth device (e.g. a watch with Bluetooth calling)
  *     keeps the call audio, it re-activates the session once to take the route, only when it is the
  *     sole holder and the App is in the foreground.
- * CN: 以 16 kHz 单声道 Int16LE PCM 采集耳机麦克风，可在同一音频图上经耳机播放。只支持异步启动。
+ * CN: 以 16 kHz 单声道 Int16LE PCM 采集指定麦克风，耳机可在同一音频图上播放。只支持异步启动。
+ *     手机麦模式仅选内置麦克风，启动和恢复时均校验端口类型及 UID，不切换至耳机。
  *     不弹麦克风授权窗，也不自行释放会话（由仲裁者负责）；唯一例外：启动时通话音频被另一台已连接的
  *     蓝牙设备（如支持蓝牙通话的手表）占用，且本引擎是唯一持有者、App 在前台时，重新激活一次会话争取路由。
  *     - 启动：权限 → 仲裁持有 → PlayAndRecord + AllowBluetooth → 激活 → 按 UID 地址选 HFP 并设为首选输入

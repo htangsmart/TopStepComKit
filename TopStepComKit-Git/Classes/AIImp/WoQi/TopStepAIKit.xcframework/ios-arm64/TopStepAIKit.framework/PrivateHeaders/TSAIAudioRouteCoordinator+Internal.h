@@ -106,6 +106,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (atomic, assign) BOOL nativeExternalPCMInterpreterInput;
 
+/** @brief Core captures live inputs for native playback. @chinese 由 Core 为原生同传采集实时音频。 */
+@property (atomic, assign) BOOL nativeInterpreterCaptureEnabled;
+
+/** @brief Explicit pairs advertised for new sessions only.
+ * @chinese 厂商私有配对只参与新会话的显式请求。 */
+@property (atomic, copy, nullable) NSArray<TSAIAudioRouteConfiguration *> *streamingInterpreterRoutes;
+
 /**
  * @brief Additional Provider audio-activity query used by the public idle state
  * @chinese 公共空闲状态使用的附加 Provider 音频占用查询

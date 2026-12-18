@@ -41,8 +41,10 @@ typedef void (^TSBudsAICommandCompletion)(BOOL success, NSError * _Nullable erro
 @property (nonatomic, strong) TSAIDeviceCoordination *coordination;
 /** @brief Last control-event sequence before admission. @chinese 启动前已入队控制事件的分界。 */
 @property (nonatomic, assign) NSUInteger eventBoundary;
-/** @brief Last audio sequence before starting the microphone. @chinese 接纳前已入队音频的分界。 */
+/** @brief Last excluded audio sequence. @chinese 本轮可接收音频的起始边界，不含该序号。 */
 @property (nonatomic, assign) NSUInteger audioBoundary;
+/** @brief Whether the device streams chat audio before acceptance. @chinese 设备是否在接纳对话前即开始传音。 */
+@property (nonatomic, readonly) BOOL streamsChatAudioImmediately;
 /** @brief PCM recipient for the bound request. @chinese 事件出口与激活标识冻结在原绑定上，迟到的帧不能找到新代理。 */
 @property (nonatomic, copy, nullable) void (^pcmHandler)(NSData *pcm);
 /** @brief Whether the start command was submitted. @chinese 区分待接受请求与已发送启动命令。 */
@@ -61,6 +63,10 @@ typedef void (^TSBudsAICommandCompletion)(BOOL success, NSError * _Nullable erro
 @property (atomic, assign) BOOL closed;
 /** @brief Whether the end event was delivered. @chinese 防止重复通知业务终态。 */
 @property (nonatomic, assign) BOOL endEventDelivered;
+/** @brief Buffer Opus chat input from the device start event. @chinese 从设备唤醒事件开始暂存本轮 Opus 对话音频。
+ * @param queue Serial queue processing the start result. / 公共桥处理启动结果的串行队列。
+ */
+- (void)prepareImmediateChatInputOnQueue:(dispatch_queue_t)queue;
 /** @brief Submit the original start command. @chinese 提交原场景的启动命令。
  * @param completion Native receipt. / 设备回执。
  */

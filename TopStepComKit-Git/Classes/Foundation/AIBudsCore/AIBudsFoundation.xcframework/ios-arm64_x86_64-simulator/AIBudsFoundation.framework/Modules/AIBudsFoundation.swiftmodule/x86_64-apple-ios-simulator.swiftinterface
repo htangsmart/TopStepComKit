@@ -140,6 +140,27 @@ import _SwiftConcurrencyShims
   @objc final public var supportsFactoryTestPromptToneChirp: Swift::Bool {
     @objc get
   }
+  @objc final public var supportsAudioRecording: Swift::Bool {
+    @objc get
+  }
+  @objc final public var supportsMotionGaming: Swift::Bool {
+    @objc get
+  }
+  @objc final public var supportsDoubaoKeyProvisioning: Swift::Bool {
+    @objc get
+  }
+  @objc final public var supportsSerialNumber: Swift::Bool {
+    @objc get
+  }
+  @objc final public var recommendsFactoryResetOnUnbind: Swift::Bool {
+    @objc get
+  }
+  @objc final public var streamsAIChatAudioImmediately: Swift::Bool {
+    @objc get
+  }
+  @objc final public var hasStorage: Swift::Bool {
+    @objc get
+  }
   @objc override final public var description: Swift::String {
     @objc get
   }
@@ -348,6 +369,10 @@ extension AIBudsFoundation::EQSettingModel {
 @objc(AIBudsVideoRecordDirectionInfoModel) final public class VideoRecordDirectionInfoModel : ObjectiveC::NSObject {
   @objc final public let isDirectionSwitchSupported: Swift::Bool
   @objc final public let currentDirection: AIBudsFoundation::VideoRecordDirection
+  @objc override final public func isEqual(_ object: Any?) -> Swift::Bool
+  @objc override final public var hash: Swift::Int {
+    @objc get
+  }
   @objc override final public var description: Swift::String {
     @objc get
   }

@@ -11,6 +11,7 @@
 @import AIBudsAIFoundation;
 
 #import "TSAIBudsConfiguration.h"
+#import "TSAIContextDefines.h"
 #import "TSAIContractDefines.h"
 
 @class AIBudsAIDeviceInfoModel;
@@ -151,6 +152,42 @@ typedef NS_ENUM(NSInteger, TSAIBudsRuntimeAuthenticationMode) {
 @optional
 
 /**
+ * @brief Query the AIBuds SDK for the original language list.
+ * @chinese 向 AIBuds SDK 查询原始语言列表。
+ *
+ * @param vendor
+ * EN: Active AIBuds service.
+ * CN: 当前启用的 AIBuds 服务。
+ *
+ * @param scenario
+ * EN: Language scenario defined by the AIBuds SDK.
+ * CN: AIBuds SDK 定义的语言查询场景。
+ *
+ * @param completion
+ * EN: Receives the original AIBuds language objects or a query error.
+ * CN: 返回 AIBuds 原始语言对象列表或查询错误。
+ */
+- (void)fetchSupportedLanguagesForVendor:(AIBudsAIServiceVendor)vendor
+                               scenario:(AIBudsAIServiceLanguageScenario)scenario
+                             completion:(void (^)(NSArray<AIBudsAIServiceLanguage *> * _Nullable languages,
+                                                  NSError * _Nullable error))completion;
+
+/**
+ * @brief Read StarBurst speaker records or MltCloud multimodal language entries.
+ * @chinese 读取星芒的音色记录或骆云的多模态语言条目。
+ *
+ * @param vendor
+ * EN: Service selected by the current manager.
+ * CN: 当前管理器选用的服务。
+ *
+ * @param completion
+ * EN: Receives the records as dictionaries or a query error.
+ * CN: 返回由记录字典组成的数组或查询错误。
+ */
+- (void)fetchChatVoiceRowsForVendor:(TSAIBudsVendorType)vendor
+                        completion:(void (^)(NSArray<NSDictionary *> * _Nullable rows, NSError * _Nullable error))completion;
+
+/**
  * @brief Store the user's current location in the process-wide SDK context
  * @chinese 在进程级 SDK Context 中保存用户当前位置
  *
@@ -267,6 +304,50 @@ typedef NS_ENUM(NSInteger, TSAIBudsRuntimeAuthenticationMode) {
  * @return EN: YES when the route matches. CN: 路由匹配时返回 YES。
  */
 - (BOOL)isVendorActive:(TSAIBudsVendorType)vendor;
+
+/**
+ * @brief Fetch languages without changing the active AIBuds service.
+ * @chinese 在保持当前 AIBuds 服务不变的情况下查询语言列表。
+ *
+ * @param vendor
+ * EN: Service selected by the current manager.
+ * CN: 当前管理器选用的服务。
+ *
+ * @param scenario
+ * EN: Business scenario to query.
+ * CN: 要查询的业务场景。
+ *
+ * @param completion
+ * EN: Called once with the language list or a query error.
+ * CN: 回调一次，返回语言列表或查询错误。
+ *
+ * @discussion
+ * EN: The selected service must match the active route both when submitting the query and when receiving the result.
+ * CN: 发起查询和收到结果时，所选服务都必须与当前路由一致。
+ */
+- (void)fetchSupportedLanguagesForVendor:(TSAIBudsVendorType)vendor
+                               scenario:(TSAILanguageScenario)scenario
+                             completion:(TSAILanguageCompletion)completion;
+
+/**
+ * @brief Fetch chat voices without changing the active AIBuds service.
+ * @chinese 在保持当前 AIBuds 服务不变的情况下查询对话音色。
+ *
+ * @param vendor
+ * EN: Service selected by the current manager.
+ * CN: 当前管理器选用的服务。
+ *
+ * @param language
+ * EN: Chat output language code. MltCloud matches the locale or short code. StarBurst returns its full voice list.
+ * CN: 对话输出语言码。骆云按语言区域标识或语言简码匹配，星芒返回完整音色列表。
+ *
+ * @param completion
+ * EN: Called once with the voice list or a query error.
+ * CN: 回调一次，返回音色列表或查询错误。
+ */
+- (void)fetchChatVoicesForVendor:(TSAIBudsVendorType)vendor
+                       language:(NSString *)language
+                     completion:(TSAIVoiceCompletion)completion;
 
 /** @brief Submit an operation only while its original vendor is active @chinese 原厂商仍为当前路由时原子提交操作
  * @param vendor Original vendor / 原厂商

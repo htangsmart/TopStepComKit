@@ -16,6 +16,7 @@
 #import "TSAISystemAudioDriver+Internal.h"
 
 @class TSAISharedEarbudsSession;
+@class TSAIStreamingInterpreterInput;
 @class TSAIAudioRouteConfiguration;
 @class TSAIAudioRouteCoordinator;
 @class TSAIConversationTranslationCoordinator;
@@ -97,6 +98,16 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)tsai_bindVoiceTranslationTaskIdentifier:(NSString *)taskIdentifier
                                     inputChannel:(TSAIAudioInputChannel)inputChannel;
+
+/** @brief Bind an exact streaming device input before opening the microphone.
+ * @chinese 开麦前独立绑定本轮连续输入。
+ * @param taskIdentifier Provider identifier. 厂商任务号。
+ * @param inputChannel Actual source. 真实输入。
+ * @param stream Ordered input or nil for legacy tasks. 有序输入，旧任务传 nil。
+ * @return Whether the binding succeeded. 绑定是否成功。 */
+- (BOOL)tsai_bindVoiceTranslationTaskIdentifier:(NSString *)taskIdentifier
+                                    inputChannel:(TSAIAudioInputChannel)inputChannel
+                                          stream:(nullable TSAIStreamingInterpreterInput *)stream;
 
 /**
  * @brief Remove a coordinated voice-translation binding for one task

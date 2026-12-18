@@ -7,6 +7,9 @@
 
 #import "TSAIInterpreterProvider.h"
 
+@class TSAIInterpreterAudioSession;
+@class TSAIAudioRouteConfiguration;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /**
@@ -53,6 +56,33 @@ NS_ASSUME_NONNULL_BEGIN
 
 @optional
 
+/** @brief Check private streaming dependencies. @chinese 检查独立识别与翻译模块。
+ * @return YES when installed. 已安装时返回 YES。 */
+- (BOOL)hasStreamingInterpreterModules;
+
+/** @brief Explicit routes for the current host. @chinese 当前宿主获准使用的显式路由。
+ * @return Candidate pairs only. 仅返回候选配对。 */
+- (NSArray<TSAIAudioRouteConfiguration *> *)streamingInterpreterRoutes;
+
+/** @brief Validate the streaming request before capture. @chinese 采集前校验分句请求。
+ * @param config Original configuration. 原始配置。
+ * @return Validation error or nil. 校验失败原因或 nil。 */
+- (nullable NSError *)validateStreamingInterpretationConfig:(TSAIInterpreterConfig *)config;
+
+/** @brief Start a continuous external stream with a task-owned audio graph.
+ * @chinese 以任务专属录放图启动外部流同传。
+ * @param config Frozen configuration. 本轮配置副本。
+ * @param audioSession Task audio session. 本轮录放会话。
+ * @param onContent Text delivery. 字幕回调。
+ * @param onEvent Provider events including internal readiness. 包括内部就绪的事件。
+ * @param completion Terminal callback. 终态回调。
+ * @return Provider task identifier. 厂商任务标识。 */
+- (NSString *)startInterpretationWithConfig:(TSAIInterpreterConfig *)config
+                              audioSession:(TSAIInterpreterAudioSession *)audioSession
+                                 onContent:(nullable TSAIInterpreterContentBlock)onContent
+                                   onEvent:(nullable TSAIInterpreterEventBlock)onEvent
+                                completion:(nullable TSAIInterpreterCompletionBlock)completion;
+
 /**
  * @brief Apply the playback preference to a matching native task on the main thread.
  * @chinese 在主线程更新指定原生同传任务的播报开关。
@@ -68,6 +98,13 @@ NS_ASSUME_NONNULL_BEGIN
  *         CN: 仅支持托管播放时返回 NO。未实现时沿用既有 PCM 路由。
  */
 - (BOOL)supportsPCMStreamInterpretation;
+
+/**
+ * @brief Opt in to Core capture for native playback.
+ * @chinese 原生播报时由 Core 负责所选音源的采集。
+ * @return EN: YES to accept live PCM from Core. CN: 是否接收 Core 采集的实时 PCM。
+ */
+- (BOOL)usesCoreInterpreterCapture;
 
 /**
  * @brief Vendor-enabled interpretation languages

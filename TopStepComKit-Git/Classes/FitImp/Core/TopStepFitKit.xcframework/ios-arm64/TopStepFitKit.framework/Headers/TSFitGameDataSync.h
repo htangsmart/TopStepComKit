@@ -1,5 +1,5 @@
 #import <TopStepInterfaceKit/TSGameRecordHistory.h>
-@class FitCloudManualSyncRecordObject, TSHealthData;
+@class FitCloudManualSyncRecordObject;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -25,10 +25,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 完成当前写入，将仍未提交的批次保留到同身份的下次请求。
  */
 - (void)finishAcceptedBatches;
-/** @brief Resolve a Game item. @chinese 查询并生成游戏单项结果。
- * @return Game result.
+/** @brief Query game sessions for the captured user, device and time range.
+ * @chinese 按本次请求的用户、设备和时间范围查询逐局记录。
+ * @param completion Receives ordered sessions or an error. 返回有序记录或错误。
  */
-- (TSHealthData *)gameResult;
+- (void)queryDataFromDBWithCompletion:(void (^)(NSArray<TSGameRecordModel *> *records, NSError * _Nullable error))completion;
 @end
 
 NS_ASSUME_NONNULL_END

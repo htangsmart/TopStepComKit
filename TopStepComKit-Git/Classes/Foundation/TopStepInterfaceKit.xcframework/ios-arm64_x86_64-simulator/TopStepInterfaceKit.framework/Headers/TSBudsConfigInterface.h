@@ -84,6 +84,20 @@ typedef void (^TSBudsImageResolutionResultBlock)(TSBudsImageResolutionMode mode,
 typedef void (^TSBudsVideoDirectionResultBlock)(TSBudsVideoRecordDirection direction, NSError * _Nullable error);
 
 /**
+ * @brief On-device voice wake-up callback
+ * @chinese 设备端语音唤醒状态回调
+ *
+ * @param enabled
+ * EN: YES when on-device voice wake-up is enabled, NO when disabled or unavailable.
+ * CN: 设备端语音唤醒开启时为 YES，关闭或不可用时为 NO。
+ *
+ * @param error
+ * EN: Error information, nil if successful.
+ * CN: 错误信息，成功时为 nil。
+ */
+typedef void (^TSBudsVoiceWakeUpResultBlock)(BOOL enabled, NSError * _Nullable error);
+
+/**
  * @brief Device input and camera settings.
  * @chinese 设备物理操作与拍摄设置。
  *
@@ -290,8 +304,8 @@ typedef void (^TSBudsVideoDirectionResultBlock)(TSBudsVideoRecordDirection direc
 - (void)registerAIImageResolutionModeDidChanged:(nullable TSBudsImageResolutionResultBlock)handler;
 
 /**
- * @brief Get video frame direction
- * @chinese 获取录像画幅方向
+ * @brief Read the current video frame direction after the device is ready
+ * @chinese 设备就绪后读取当前录像画幅方向
  *
  * @param completion
  * EN: Completion callback, delivered once on the main queue.
@@ -302,9 +316,12 @@ typedef void (^TSBudsVideoDirectionResultBlock)(TSBudsVideoRecordDirection direc
  *     - error: 获取失败时的错误信息，成功时为 nil
  *
  * @note
- * EN: For a ready connection, SDK versions without a public configuration API return Unknown
- *     and a NotSupport error with reason sdk_api_unavailable.
- * CN: 连接就绪但 SDK 缺少公开配置 API 时，返回 Unknown 和带 sdk_api_unavailable 原因的 NotSupport 错误。
+ * EN: Reads the latest available value without sending a command to the device. A fixed direction
+ *     can also be read. If the ready device has no direction information, the result is Unknown
+ *     with a DataGetFailed error. Use registerVideoRecordDirectionDidChanged: for subsequent reports.
+ * CN: 读取当前可用的最新值，不向设备发送查询命令。固定方向的设备也可读取。
+ *     设备就绪后仍无方向信息时，返回 Unknown 和 DataGetFailed 错误。
+ *     后续上报请通过 registerVideoRecordDirectionDidChanged: 监听。
  */
 - (void)getVideoRecordDirection:(nullable TSBudsVideoDirectionResultBlock)completion
     NS_SWIFT_NAME(getVideoRecordDirection(completion:));
@@ -319,18 +336,19 @@ typedef void (^TSBudsVideoDirectionResultBlock)(TSBudsVideoRecordDirection direc
  *
  * @param completion
  * EN: Completion callback, delivered once on the main queue.
- *     - success: Whether the setting succeeded
+ *     - success: Whether the device acknowledged the request
  *     - error: Error information if failed, nil if successful
  * CN: 设置完成的回调，在主队列交付一次。
- *     - success: 是否设置成功
+ *     - success: 是否收到设备的有效应答
  *     - error: 设置失败时的错误信息，成功时为 nil
  *
  * @note
- * EN: Configures the video frame direction before capture, without implying rotation of photos or phone screens.
- *     For a ready connection and valid direction, a missing public SDK API produces NotSupport
- *     with reason sdk_api_unavailable.
- * CN: 用于拍摄前配置录像画幅方向，不表示旋转普通照片或手机屏幕。连接就绪且参数合法时，
- *     SDK 缺少公开 API 会返回带 sdk_api_unavailable 原因的 NotSupport 错误。
+ * EN: Check capabilities.supportsVideoRecordDirection before setting. Missing direction information
+ *     returns NotReady. A fixed direction returns NotSupport. After acknowledgment, read the actual
+ *     direction with getVideoRecordDirection: or observe device reports.
+ * CN: 设置前请检查 capabilities.supportsVideoRecordDirection。尚无方向信息时返回 NotReady，
+ *     设备不支持切换时返回 NotSupport。收到应答后，实际方向以 getVideoRecordDirection: 读取的值
+ *     或设备上报为准。
  */
 - (void)setVideoRecordDirection:(TSBudsVideoRecordDirection)direction completion:(nullable TSCompletionBlock)completion;
 
@@ -347,11 +365,36 @@ typedef void (^TSBudsVideoDirectionResultBlock)(TSBudsVideoRecordDirection direc
  *     - error: 失败时的错误信息，成功时为 nil
  *
  * @note
- * EN: For a ready connection, SDK versions without a public configuration API report Unknown
- *     and NotSupport once when registering a nonnil handler.
- * CN: 连接就绪但 SDK 缺少公开配置 API 时，注册非 nil 的 handler 会回调一次 Unknown 与 NotSupport。
+ * EN: Registration on a ready device delivers the current direction once, followed by device reports.
+ *     If the device or direction is not ready, the observer waits for a report. If switching is
+ *     unsupported, it receives Unknown and NotSupport. Use getVideoRecordDirection: to read a fixed direction.
+ * CN: 设备就绪时注册会立即回调一次当前方向，后续随设备上报更新。设备或方向信息尚未就绪时等待上报。
+ *     不支持切换时回调 Unknown 和 NotSupport，固定方向仍可通过 getVideoRecordDirection: 读取。
  */
 - (void)registerVideoRecordDirectionDidChanged:(nullable TSBudsVideoDirectionResultBlock)handler;
+
+@optional
+
+/**
+ * @brief Get current on-device voice wake-up state
+ * @chinese 获取当前设备端语音唤醒开关状态
+ *
+ * @param completion
+ * EN: Called once on the main queue with the current state or an error if unavailable.
+ * CN: 在主队列回调一次，返回当前开关状态或错误信息。
+ */
+- (void)getVoiceWakeUpEnabled:(nullable TSBudsVoiceWakeUpResultBlock)completion
+    NS_SWIFT_NAME(getVoiceWakeUpEnabled(completion:));
+
+/**
+ * @brief Register an on-device voice wake-up observer
+ * @chinese 注册设备端语音唤醒状态变化监听
+ *
+ * @param handler
+ * EN: Main-thread callback delivering the latest state; pass nil to unregister.
+ * CN: 主队列监听回调，传 nil 注销。
+ */
+- (void)registerVoiceWakeUpEnabledDidChanged:(nullable TSBudsVoiceWakeUpResultBlock)handler;
 
 @end
 

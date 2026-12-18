@@ -10,6 +10,7 @@
 
 #import "TSAICapabilityInterface.h"
 #import "TSAIContextConfiguration.h"
+#import "TSAIContextDefines.h"
 #import "TSAIConversationTranslationInterface.h"
 #import "TSAIInterpretationInterface.h"
 #import "TSAIDeviceAISessionInterface.h"
@@ -43,8 +44,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 一个平台与一个 AI Provider 对应的运行时作用域
  */
 @interface TSAIContext : NSObject <TSAIFeatureInterface,
-                                  TSAICapabilityInterface,
-                                  TSAIDeviceAISessionInterface>
+TSAICapabilityInterface,
+TSAIDeviceAISessionInterface>
 
 /**
  * @brief Unique identifier of this Context instance
@@ -77,6 +78,53 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 当前 Provider 鉴权状态
  */
 @property (atomic, assign, readonly) TSAIAuthorizationState authorizationState;
+
+/**
+ * @brief Fetch the languages supported for a business scenario using the active context.
+ * @chinese 查询当前已激活的 Context 在指定业务场景下支持的语言，服务由 SDK 内部选择。
+ *
+ * @param scenario
+ * EN: Business scenario to query.
+ * CN: 要查询的业务场景。
+ *
+ * @param completion
+ * EN: Called once asynchronously on the main queue. An empty array indicates a successful query with no entries.
+ * CN: 在主队列异步回调一次。空数组表示查询成功，但没有可选语言。
+ *
+ * @discussion
+ * EN: TSAIErrorCodeNotSupported means the service does not offer a language list for this scenario. TSAIErrorCodeContextInactive means the context was inactive or its activation changed before delivery.
+ * CN: TSAIErrorCodeNotSupported 表示当前服务不提供该场景的语言列表。Context 未激活或在结果返回前失效时，返回 TSAIErrorCodeContextInactive。
+ * EN: Services requiring a connected, authenticated device return TSAIErrorCodeAuthorizationRequired if unavailable. A change of authorization during the query cancels the result.
+ * CN: 依赖设备鉴权的服务在设备未连接或未鉴权时返回 TSAIErrorCodeAuthorizationRequired。查询期间鉴权变化会取消原结果。
+ */
+- (void)fetchSupportedLanguagesForScenario:(TSAILanguageScenario)scenario
+                               completion:(TSAILanguageCompletion)completion
+    NS_SWIFT_NAME(fetchSupportedLanguages(for:completion:));
+
+/**
+ * @brief Fetch voices for a business scenario and output language.
+ * @chinese 查询指定业务场景和输出语言下可用的音色。
+ *
+ * @param scenario
+ * EN: Business scenario to query.
+ * CN: 要查询的业务场景。
+ *
+ * @param language
+ * EN: Output language code, such as zh-CN. For translation, use the target language.
+ * CN: 输出语言码，例如 zh-CN。翻译场景传入目标语言码。
+ *
+ * @param completion
+ * EN: Called once asynchronously on the main queue with the voice list or a query error.
+ * CN: 在主队列异步回调一次，返回音色列表或查询错误。
+ *
+ * @discussion
+ * EN: TSAIErrorCodeNotSupported means no voice list is available for this scenario or language. Use each speakerId only with the playback engine specified by source.
+ * CN: TSAIErrorCodeNotSupported 表示当前场景或语言不提供音色列表。每个 speakerId 仅适用于其 source 指定的播放引擎。
+ */
+- (void)fetchSupportedVoicesForScenario:(TSAILanguageScenario)scenario
+                               language:(NSString *)language
+                             completion:(TSAIVoiceCompletion)completion
+    NS_SWIFT_NAME(fetchSupportedVoices(for:language:completion:));
 
 /**
  * @brief Assistant capability bound to this Context
@@ -118,7 +166,7 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 仅当同传能力与设备会话 Bridge 均已绑定时可用，否则为 nil。
  */
 @property (atomic, strong, readonly, nullable)
-    id<TSAIConversationTranslationInterface> conversationTranslation;
+id<TSAIConversationTranslationInterface> conversationTranslation;
 
 /**
  * @brief Session-level simultaneous interpretation bound to this Context
@@ -253,7 +301,7 @@ NS_ASSUME_NONNULL_BEGIN
  *  @return Stable receipt for this round and intent, or nil / 同轮同意图收据，无法核实时为空。 */
 - (nullable TSAIDeviceCommandRequest *)prepareDeviceCommand:(TSAIDeviceCommandType)type
                                                  forContent:(TSAIChatContent *)content
-    NS_SWIFT_NAME(prepareDeviceCommand(_:for:));
+NS_SWIFT_NAME(prepareDeviceCommand(_:for:));
 
 /** @brief Verify the original recognition before ringing the phone locally.
  *  @chinese 在手机响铃前核实查找意图属于当前设备、激活代次与原轮。
@@ -275,7 +323,7 @@ NS_ASSUME_NONNULL_BEGIN
                          validation:(BOOL (^)(void))validation
                             execute:(TSAIDeviceCommandExecution)execute
                          completion:(void (^)(TSAIDeviceCommandResult *result))completion
-    NS_SWIFT_NAME(executeClaimedDeviceCommand(_:validation:execute:completion:));
+NS_SWIFT_NAME(executeClaimedDeviceCommand(_:validation:execute:completion:));
 
 /**
  * @brief Create an inactive Context from configuration
@@ -333,7 +381,7 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 鉴权状态变化时调用的回调，传 nil 表示清除
  */
 - (void)registerAuthorizationStateDidChange:
-    (nullable void (^)(TSAIAuthorizationState state))stateBlock;
+(nullable void (^)(TSAIAuthorizationState state))stateBlock;
 
 /**
  * @brief Register the App-side PCM output for device-initiated translation
@@ -344,7 +392,7 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 弱引用保存的原生输出对象；传 nil 表示注销
  */
 - (void)registerDeviceVoiceTranslationOutputSink:
-    (nullable id<TSAIDeviceVoiceTranslationOutputSink>)outputSink;
+(nullable id<TSAIDeviceVoiceTranslationOutputSink>)outputSink;
 
 /**
  * @brief Register the App-side player for device-initiated question answering
@@ -355,8 +403,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 弱引用保存的原生播放对象；传 nil 表示注销
  */
 - (void)registerQuestionAnswerOutputSink:
-    (nullable id<TSAIDeviceQuestionAnswerOutputSink>)outputSink
-    NS_SWIFT_NAME(registerQuestionAnswerOutputSink(_:));
+(nullable id<TSAIDeviceQuestionAnswerOutputSink>)outputSink
+NS_SWIFT_NAME(registerQuestionAnswerOutputSink(_:));
 
 /**
  * @brief Update the user's current location for location-dependent AI features

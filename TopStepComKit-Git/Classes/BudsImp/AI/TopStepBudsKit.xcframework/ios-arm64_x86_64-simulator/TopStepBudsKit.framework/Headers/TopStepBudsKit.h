@@ -18,6 +18,7 @@
 #import "TSBudsEqualizer.h"
 #import "TSBudsWearDetection.h"
 #import "TSBudsDeviceAudioRecord.h"
+#import "TSBudsDeviceCapabilities.h"
 #import "TSBudsWorkState.h"
 #import "TSBudsWorkMode.h"
 #import "TSBudsConfig.h"

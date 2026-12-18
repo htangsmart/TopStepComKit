@@ -6,6 +6,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import "TSAIDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -14,11 +15,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 文本转语音请求配置
  *
  * @discussion
- * [EN]: Configuration for a single TTS request. Currently exposes the speaker
- *       identifier only; more options (speed/volume/pitch/format/sampleRate)
- *       can be added later without breaking the API.
- * [CN]: 单次 TTS 请求的配置。当前仅暴露发音人标识；
- *       后续可在不破坏接口的前提下扩展语速、音量、音调、格式、采样率等选项。
+ * [EN]: Select a speaker and an optional target language for a single TTS request.
+ * [CN]: 为单次语音合成请求指定发音人和可选的目标语种。
  */
 @interface TSAITTSConfig : NSObject
 
@@ -34,6 +32,12 @@ NS_ASSUME_NONNULL_BEGIN
  *       使用字符串而非枚举，是为了让服务端新增发音人时无需升级 SDK。
  */
 @property (nonatomic, copy) NSString *speakerId;
+
+/**
+ * @brief Optional target language for TTS synthesis
+ * @chinese 可选的语音合成目标语种（默认 TSAILanguageUnknown，表示使用 App 当前语言）
+ */
+@property (nonatomic, assign) TSAILanguage language;
 
 /**
  * @brief Create a config with the given speaker ID
