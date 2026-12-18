@@ -4,10 +4,25 @@
 #import "TSDeviceLogAppearance.h"
 #import "TSDeviceRealtimeLogRecorder.h"
 #import "TSDeviceRealtimeLogVC.h"
+#import "TSRealtimeLogVC.h"
+
+typedef NS_ENUM(NSInteger, TSDeviceLogTab) {
+    TSDeviceLogTabHistory,
+    TSDeviceLogTabRealtime
+};
 
 @interface TSDeviceLogVC ()
-@property (nonatomic, strong) id<TSPeripheralLogInterface> peripheralLog;
+// 连接就绪后获取当前设备的日志接口。
+@property (nonatomic, strong, nullable) id<TSPeripheralLogInterface> peripheralLog;
 @property (nonatomic, strong) TSDeviceConnectionSnapshot *snapshot;
+// 分别按设备能力启用历史和实时日志。
+@property (nonatomic, strong) UISegmentedControl *logTabs;
+// 保留历史文件列表和下载进度。
+@property (nonatomic, strong) UIScrollView *historyScrollView;
+// 显示连接和能力状态，查询失败时允许重试。
+@property (nonatomic, strong) UIButton *statusButton;
+// 仅在确认支持实时日志后创建预览。
+@property (nonatomic, strong, nullable) TSRealtimeLogVC *realtimeController;
 @property (nonatomic, copy) NSArray<TSFileModel *> *logFiles;
 @property (nonatomic, copy) NSArray<NSURL *> *downloadedFiles;
 @property (nonatomic, assign) BOOL loadingList;
@@ -42,8 +57,7 @@
 // 设备日志和实时日志共用 SDK 门面及连接快照。
 - (void)initData {
     [super initData];
-    self.peripheralLog = [TopStepComKit sharedInstance].peripheralLog;
-    self.snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
+    self.title = TSLocalizedString(@"device_log.title");
     self.logFiles = @[];
     self.downloadedFiles = @[];
     self.navigationItem.backButtonTitle = TSLocalizedString(@"device_log.title");
@@ -54,14 +68,25 @@
                    name:TSDeviceRealtimeLogRecorderDidChangeNotification object:nil];
 }
 
-// 原型首页：设备信息、实时日志入口、设备文件与批量操作。
+// 历史页保留下载和导出，实时页提供预览和录制入口。
 - (void)setupViews {
     TSDeviceLogNavigation(self.navigationItem);
+    self.logTabs = [[UISegmentedControl alloc] initWithItems:@[TSLocalizedString(@"device_log.history"),
+                                                              TSLocalizedString(@"device_log.realtime")]];
+    [self.logTabs addTarget:self action:@selector(showSelectedTab) forControlEvents:UIControlEventValueChanged];
+    self.navigationItem.titleView = self.logTabs;
+    self.statusButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.statusButton.titleLabel.numberOfLines = 0;
+    self.statusButton.titleLabel.textAlignment = NSTextAlignmentCenter;
+    [self.statusButton setTitleColor:TSColor_TextSecondary forState:UIControlStateDisabled];
+    [self.statusButton addTarget:self action:@selector(queryRealtimeCapability) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:self.statusButton];
     UILabel *title = TSDeviceLogLabel(32, UIFontWeightBold, TSDeviceLogColor(0x13261e));
     title.text = TSLocalizedString(@"device_log.title");
     title.accessibilityTraits |= UIAccessibilityTraitHeader;
     self.deviceArea = TSDeviceLogStack(@[], UILayoutConstraintAxisVertical, 0);
     self.realtimeArea = TSDeviceLogStack(@[], UILayoutConstraintAxisVertical, 0);
+    [self.view addSubview:self.realtimeArea];
 
     UILabel *heading = TSDeviceLogLabel(15, UIFontWeightBold, TSDeviceLogColor(0x13261e));
     heading.text = TSLocalizedString(@"device_log.design.history");
@@ -96,19 +121,42 @@
     self.noticeCard.layer.cornerRadius = 11;
     self.noticeCard.hidden = YES;
     TSDeviceLogInset(self.noticeCard, UIEdgeInsetsMake(9, 11, 9, 11));
-    UIStackView *content = TSDeviceLogStack(@[title, self.deviceArea, self.realtimeArea, section, actions, self.noticeCard],
+    UIStackView *content = TSDeviceLogStack(@[title, self.deviceArea, section, actions, self.noticeCard],
                                             UILayoutConstraintAxisVertical, 13);
-    [content setCustomSpacing:16 afterView:self.realtimeArea];
-    TSDeviceLogInstall(content, self.view);
-    [self render];
-    [self refreshLogList];
+    self.historyScrollView = TSDeviceLogInstall(content, self.view);
+    [self applyConnection:[TSDeviceCoordinator sharedInstance].snapshot];
 }
 
+// 实时预览和状态提示使用导航栏下方的可用区域。
 - (void)layoutViews {
+    CGRect safeFrame = self.view.safeAreaLayoutGuide.layoutFrame;
+    self.realtimeArea.frame = safeFrame;
+    self.statusButton.frame = CGRectInset(safeFrame, TSSpacing_MD, 0);
+}
+
+// 适配旋转和分屏。
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self layoutViews];
+}
+
+// 离开页面时结束预览订阅，不影响独立的文件录制。
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    [self.realtimeController stopCapture];
 }
 
 - (void)dealloc {
     [NSNotificationCenter.defaultCenter removeObserver:self];
+}
+
+#pragma mark - 公开方法
+
+// 旧设备日志接口可能只实现了历史文件操作。
++ (BOOL)canQueryRealtimeLog:(id<TSPeripheralLogInterface>)peripheralLog {
+    return [peripheralLog respondsToSelector:@selector(queryRealtimeLogCapabilityWithCompletion:)] &&
+           [peripheralLog respondsToSelector:@selector(startRealtimeLogWithTypes:dataHandler:eventHandler:)] &&
+           [peripheralLog respondsToSelector:@selector(stopRealtimeLogWithCompletion:)];
 }
 
 #pragma mark - 页面渲染
@@ -142,7 +190,7 @@
     [self.deviceArea.arrangedSubviews.firstObject removeFromSuperview];
     [self.deviceArea addArrangedSubview:TSDeviceLogDeviceCard(self.snapshot, badge,
         connected ? TSDeviceLogToneAccent : TSDeviceLogToneInactive)];
-    [self renderRealtimeEntry];
+    self.logTabs.enabled = !self.transferIdentifier;
     [self renderFiles];
     BOOL canUse = [self canUseFiles];
     BOOL canCancel = self.transferIdentifier && self.bulkTransfer && !self.cancelRequested;
@@ -156,21 +204,22 @@
     self.progressCard.hidden = self.transferIdentifier == nil;
 }
 
+// 实时页的录制入口可查看和分享已保存的文件。
 - (void)renderRealtimeEntry {
     TSPeripheralRealtimeLogState state = [self.peripheralLog respondsToSelector:@selector(realtimeLogState)]
         ? [self.peripheralLog realtimeLogState] : TSPeripheralRealtimeLogStateIdle;
-    NSString *key = @"device_log.design.live_idle";
+    NSString *key = @"device_realtime_log.files";
     if (state == TSPeripheralRealtimeLogStateStarting) key = @"device_log.design.live_starting";
     if (state == TSPeripheralRealtimeLogStateRunning) key = @"device_log.design.live_running";
     if (state == TSPeripheralRealtimeLogStateStopping) key = @"device_log.design.live_stopping";
-    UIButton *row = TSDeviceLogRow(@"waveform.path", TSLocalizedString(@"device_realtime_log.title"),
-                                   TSLocalizedString(key), @"", YES, self.transferIdentifier == nil);
+    UIButton *row = TSDeviceLogRow(@"waveform.path", TSLocalizedString(@"device_realtime_log.capture"),
+                                   TSLocalizedString(key), @"", YES, YES);
     TSDeviceLogCard(row, 14);
     row.backgroundColor = TSDeviceLogColor(0xe4f0e8);
     row.layer.borderColor = TSDeviceLogColor(0xcfdfd5).CGColor;
     [row addTarget:self action:@selector(openRealtime) forControlEvents:UIControlEventTouchUpInside];
     [self.realtimeArea.arrangedSubviews.firstObject removeFromSuperview];
-    [self.realtimeArea addArrangedSubview:row];
+    [self.realtimeArea insertArrangedSubview:row atIndex:0];
 }
 
 - (void)renderFiles {
@@ -208,34 +257,127 @@
     }
 }
 
+// 打开独立录制页前先释放预览订阅。
 - (void)openRealtime {
-    if (!self.transferIdentifier) {
+    if (!self.transferIdentifier && self.realtimeController) {
+        [self.realtimeController stopCapture];
         TSDeviceRealtimeLogVC *controller = [[TSDeviceRealtimeLogVC alloc] initWithPeripheralLog:self.peripheralLog];
         [self.navigationController pushViewController:controller animated:YES];
     }
 }
 
+// 同步录制入口的状态。
 - (void)realtimeDidChange:(NSNotification *)notification {
-    [self renderRealtimeEntry];
+    if (self.realtimeController) {
+        [self renderRealtimeEntry];
+    }
 }
 
+#pragma mark - 日志能力
+
+// 连接切换时重新确认能力，不自动恢复抓取。
 - (void)connectionDidChange:(NSNotification *)notification {
-    TSDeviceConnectionSnapshot *snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
-    BOOL changed = snapshot.isReady != self.snapshot.isReady ||
-                   snapshot.connectionGeneration != self.snapshot.connectionGeneration;
-    self.snapshot = snapshot;
-    if (!changed) {
-        [self render];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self applyConnection:[TSDeviceCoordinator sharedInstance].snapshot];
+    });
+}
+
+// 换设备时，丢弃旧连接的文件操作和预览。
+- (void)applyConnection:(TSDeviceConnectionSnapshot *)snapshot {
+    if (self.snapshot && self.snapshot.isReady == snapshot.isReady &&
+        self.snapshot.connectionGeneration == snapshot.connectionGeneration) {
         return;
     }
+    if (self.snapshot.isReady) {
+        [self.presentedViewController dismissViewControllerAnimated:NO completion:nil];
+    }
+    self.snapshot = snapshot;
+    [self.realtimeController stopCapture];
+    [self.realtimeController willMoveToParentViewController:nil];
+    [self.realtimeController.view removeFromSuperview];
+    [self.realtimeController removeFromParentViewController];
+    self.realtimeController = nil;
+    self.peripheralLog = snapshot.isReady ? [TopStepComKit sharedInstance].peripheralLog : nil;
     self.listRequest += 1;
     self.loadingList = NO;
+    self.deleting = NO;
     self.logFiles = @[];
     if (self.transferIdentifier) {
         [self finishTransferWithNotice:TSLocalizedString(@"device_log.design.interrupted") error:YES];
     }
+    BOOL history = self.peripheralLog.isSupport;
+    [self.logTabs setEnabled:history forSegmentAtIndex:TSDeviceLogTabHistory];
+    self.logTabs.selectedSegmentIndex = history ? TSDeviceLogTabHistory : UISegmentedControlNoSegment;
     [self render];
     [self refreshLogList];
+    [self queryRealtimeCapability];
+}
+
+// 历史文件无需等待实时能力查询，查询失败时允许单独重试。
+- (void)queryRealtimeCapability {
+    [self.logTabs setEnabled:NO forSegmentAtIndex:TSDeviceLogTabRealtime];
+    self.statusButton.enabled = NO;
+    TSDeviceConnectionSnapshot *snapshot = self.snapshot;
+    if (![TSDeviceLogVC canQueryRealtimeLog:self.peripheralLog]) {
+        [self applyRealtimeCapability:TSPeripheralRealtimeLogCapabilityUnsupported error:nil];
+        return;
+    }
+    [self.statusButton setTitle:TSLocalizedString(@"device_log.checking") forState:UIControlStateNormal];
+    [self showSelectedTab];
+    __weak typeof(self) weakSelf = self;
+    [self.peripheralLog queryRealtimeLogCapabilityWithCompletion:^(TSPeripheralRealtimeLogCapability capability,
+                                                                  NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.snapshot == snapshot) {
+                [weakSelf applyRealtimeCapability:capability error:error];
+            }
+        });
+    }];
+}
+
+// 仅为支持实时日志的设备创建预览和文件录制入口。
+- (void)applyRealtimeCapability:(TSPeripheralRealtimeLogCapability)capability error:(NSError *)error {
+    BOOL supported = !error && (capability == TSPeripheralRealtimeLogCapabilityReceiveOnly ||
+                                capability == TSPeripheralRealtimeLogCapabilityReceiveAndControl);
+    [self.logTabs setEnabled:supported || error != nil forSegmentAtIndex:TSDeviceLogTabRealtime];
+    if (supported) {
+        TSRealtimeLogVC *controller = [[TSRealtimeLogVC alloc] initWithPeripheralLog:self.peripheralLog
+                                                                          capability:capability];
+        self.realtimeController = controller;
+        [self renderRealtimeEntry];
+        [self addChildViewController:controller];
+        [self.realtimeArea addArrangedSubview:controller.view];
+        [controller didMoveToParentViewController:self];
+    } else {
+        NSString *message = TSLocalizedString(@"device.disconnected");
+        if (error) {
+            message = [NSString stringWithFormat:@"%@\n%@", TSLocalizedString(@"device_log.query_failed"),
+                       TSLocalizedString(@"general.retry")];
+        } else if (self.snapshot.isReady) {
+            message = TSLocalizedString(@"device_log.unsupported.subtitle");
+        }
+        [self.statusButton setTitle:message forState:UIControlStateNormal];
+        self.statusButton.enabled = error != nil;
+    }
+    if (!supported && !error) {
+        self.logTabs.selectedSegmentIndex = [self.logTabs isEnabledForSegmentAtIndex:TSDeviceLogTabHistory]
+            ? TSDeviceLogTabHistory : UISegmentedControlNoSegment;
+    } else if (self.logTabs.selectedSegmentIndex == UISegmentedControlNoSegment) {
+        self.logTabs.selectedSegmentIndex = TSDeviceLogTabRealtime;
+    }
+    [self showSelectedTab];
+}
+
+// 切回历史页时停止实时预览，保留历史列表及已下载文件。
+- (void)showSelectedTab {
+    BOOL history = self.logTabs.selectedSegmentIndex == TSDeviceLogTabHistory;
+    self.historyScrollView.hidden = !history;
+    self.realtimeArea.hidden = history || !self.realtimeController;
+    self.realtimeController.view.hidden = history;
+    self.statusButton.hidden = history || self.realtimeController != nil;
+    if (history) {
+        [self.realtimeController stopCapture];
+    }
 }
 
 #pragma mark - 文件列表与详情
@@ -509,10 +651,14 @@
     }
     self.deleting = YES;
     [self render];
+    TSDeviceConnectionSnapshot *snapshot = self.snapshot;
     __weak typeof(self) weakSelf = self;
     TSCompletionBlock completion = ^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (strongSelf.snapshot != snapshot) {
+                return;
+            }
             strongSelf.deleting = NO;
             [strongSelf showNotice:success ? TSLocalizedString(file ? @"device_log.toast.delete_success"
                 : @"device_log.toast.delete_all_success") : [strongSelf errorText:error] error:!success];

@@ -8,6 +8,8 @@
 @interface TSCardPageVC : TSBaseVC
 /** @brief Stack for page content. @chinese 页面内容按阅读顺序排列。 */
 @property (nonatomic, strong, readonly) UIStackView *contentStack;
+/** @brief Scroll container shared by browsing and selection. @chinese 浏览和选择共用的滚动容器。 */
+@property (nonatomic, strong, readonly) UIScrollView *scrollView;
 /** @brief Bottom action button. @chinese 跟随安全区和键盘的主操作按钮。 */
 @property (nonatomic, strong, readonly) UIButton *primaryButton;
 
@@ -17,6 +19,10 @@
  * @return The shared green accent / 共用的绿色。
  */
 + (UIColor *)accentColor;
+
+/** @brief Destructive action color. @chinese 卡包删除操作的颜色。
+ * @return A red with sufficient contrast for white text. / 适合白色按钮文字的红色。 */
++ (UIColor *)destructiveColor;
 
 /**
  * @brief Make a multiline Dynamic Type label.

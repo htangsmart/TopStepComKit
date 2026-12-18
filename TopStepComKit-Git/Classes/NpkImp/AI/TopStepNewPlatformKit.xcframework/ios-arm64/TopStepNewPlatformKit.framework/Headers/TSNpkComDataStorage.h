@@ -20,6 +20,10 @@ typedef struct {
 } TSNpkConnectionTimeouts;
 
 @interface TSNpkComDataStorage : NSObject<TSComDataStorageInterface>
+/** @brief Whether this provider still owns connection attempts. @chinese 平台切换后关闭旧平台的连接及重连入口。 */
+@property (atomic, assign) BOOL linkProviderRetired;
+/** @brief Revision of the installed options. @chinese 每次安装配置时递增，用来排除迟到的初始化结果。 */
+@property (atomic, assign, readonly) NSUInteger configurationGeneration;
 
 /**
  * @brief Timeout defaults from the last successful initialization.

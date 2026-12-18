@@ -101,6 +101,27 @@ typedef NS_ENUM(NSInteger, TSCardWriteResult) {
  */
 - (void)saveCard:(TSECardModel *)card
       completion:(void (^)(TSCardWriteResult result, NSError *_Nullable error))completion;
+/**
+ * @brief Whether this session can delete cards on the connected device.
+ * @chinese 当前会话是否可在已连接设备上删除卡片。
+ *
+ * @discussion
+ * [EN]: Controls the edit action and is checked again before deleting the selection.
+ * [CN]: 用于控制编辑入口，提交所选卡片前会再次检查。
+ *
+ * @note
+ * [EN]: Returns NO for an inactive session or when the provider cannot confirm deletion support.
+ * [CN]: 会话失效或 Provider 无法确认删除能力时返回 NO。
+ */
+@property (nonatomic, assign, readonly) BOOL supportsDeletion;
+
+/** @brief Delete the selected device records in order, stopping at the first failure.
+ * @chinese 一次提交所选卡片，按 SDK 批次回调移除已确认项。
+ * @param cards Records from the current device list. / 当前设备列表中的记录。
+ * @param didDelete Called for each confirmed card when the batch returns. / 收到批次结果时，依次返回每张已确认删除的卡片。
+ * @param completion Final result and first unsuccessful card, if any. / 批次结果及首张失败卡片。 */
+- (void)deleteCards:(NSArray<TSECardModel *> *)cards didDelete:(void (^)(TSECardModel *card))didDelete
+         completion:(void (^)(TSCardWriteResult result, TSECardModel *_Nullable stoppedAt))completion;
 @end
 
 NS_ASSUME_NONNULL_END

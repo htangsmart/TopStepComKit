@@ -1483,6 +1483,7 @@ static const NSTimeInterval kTSAIQAListeningTickInterval = 0.25;
 
 #pragma mark - UITableViewDelegate
 
+/** 手表轮次按内容计算高度，其余轮次使用列表的自适应行高。 */
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     id item = indexPath.row < (NSInteger)self.roundItems.count ? self.roundItems[(NSUInteger)indexPath.row] : nil;
     if ([item isKindOfClass:[TSAIQADeviceRound class]]) {
@@ -1494,7 +1495,7 @@ static const NSTimeInterval kTSAIQAListeningTickInterval = 0.25;
             return height;
         }
     }
-    return UITableViewAutomaticDimension;
+    return tableView.rowHeight;
 }
 
 - (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView {
