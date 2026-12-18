@@ -11,17 +11,16 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief UGREEN customer features page
- * @chinese 绿联定制页（设备页「定制功能」→ 绿联定制）
+ * @brief Edit the full UGREEN configuration for the connected device.
+ * @chinese 编辑当前连接设备的完整绿联配置。
  *
  * @discussion
- * [EN]: One page for TSUgreenInterface: desktop-stand mode, always-on pages, triple-press function,
- *       player theme, with a screen preview drawn from the connected device's screenInfo.
- *       Saving always fetches the latest config, applies only the edited fields, writes the whole
- *       config and reads it back for a field-by-field comparison.
- * [CN]: 对应 TSUgreenInterface 的单个页面：桌搭模式、常亮页面、充电盒三击、播放器主题，
- *       顶部按已连接设备的 screenInfo 画屏端预览。保存时依次「读取最新 → 只替换改过的字段 →
- *       整包写入 → 回读逐字段比对」，不会覆盖设备端在编辑期间的改动。UI 与交互以 prototypes/ugreen/index.html 为准。
+ * [EN]: Manages desktop mode, always-on pages, triple press, player theme and the shared
+ *       danmaku color index. Each save reads the latest settings, merges the edited fields,
+ *       writes the complete configuration and verifies all five values in the same session.
+ * [CN]: 管理桌搭模式、常亮页面、充电盒三击、播放器主题及全局弹幕颜色索引。
+ *       同一连接内依次执行各次保存，每次都重新读取配置，只合并用户改动的字段，
+ *       整包写入后回读核对五项。连接变化后需重新读取并确认修改。
  */
 @interface TSUgreenVC : TSHsdBaseVC
 

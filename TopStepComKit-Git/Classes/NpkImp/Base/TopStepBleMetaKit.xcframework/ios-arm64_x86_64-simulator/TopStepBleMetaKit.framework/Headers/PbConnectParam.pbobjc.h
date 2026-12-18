@@ -167,6 +167,7 @@ typedef GPB_ENUM(TSMetaAuthRespond_FieldNumber) {
   TSMetaAuthRespond_FieldNumber_Result = 1,
   TSMetaAuthRespond_FieldNumber_EverBind = 2,
   TSMetaAuthRespond_FieldNumber_BindTime = 3,
+  TSMetaAuthRespond_FieldNumber_CeVersion = 4,
 };
 
 /**
@@ -205,6 +206,9 @@ GPB_FINAL @interface TSMetaAuthRespond : GPBMessage
  * 仅在绑定/登录成功时，这个值才有意义。否则忽略这个值。
  **/
 @property(nonatomic, readwrite) int64_t bindTime;
+
+/** 链路加密协议版本，缺省为 0。 */
+@property(nonatomic, readwrite) uint32_t ceVersion;
 
 @end
 
@@ -402,7 +406,7 @@ GPB_FINAL @interface TSMetaPeripheralInfo : GPBMessage
 /** Test to see if @c limits has been set. */
 @property(nonatomic, readwrite) BOOL hasLimits;
 
-/** 是否支持某个Flag的通知，max-size=8 */
+/** 通知能力位序与 TSMetaNotificationModel.flags 一致，max-size=16 */
 @property(nonatomic, readwrite, copy, null_resettable) NSData *notifications;
 
 /** 厂商ID */

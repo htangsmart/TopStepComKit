@@ -5,6 +5,7 @@
 
 #import "TSRealtimeDanMuLogView.h"
 
+#import <TopStepToolKit/TopStepToolKit.h>
 
 #import "TSDialEditorAppearance.h"
 #import "TSRootVC.h"
@@ -14,12 +15,18 @@ static const NSUInteger kTSRealtimeDanMuLogCapacity = 20;
 /** 记录区固定高度 */
 static const CGFloat kTSRealtimeDanMuLogBodyHeight = 132.f;
 
+/** 管理弹幕页操作记录及其展示。 */
 @interface TSRealtimeDanMuLogView ()
 
+/** 日志区标题。 */
 @property (nonatomic, strong) UIView *headingView;
+/** 仅清空本地操作记录。 */
 @property (nonatomic, strong) UIButton *clearButton;
+/** 滚动展示最近的操作结果。 */
 @property (nonatomic, strong) UITextView *bodyView;
+/** 时间倒序的记录。 */
 @property (nonatomic, strong) NSMutableArray<NSString *> *records;
+/** 格式化本地操作时间。 */
 @property (nonatomic, strong) NSDateFormatter *timeFormatter;
 
 @end
@@ -28,6 +35,7 @@ static const CGFloat kTSRealtimeDanMuLogBodyHeight = 132.f;
 
 #pragma mark - 生命周期
 
+/** 初始化空日志和时间格式。 */
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (self) {
@@ -40,6 +48,7 @@ static const CGFloat kTSRealtimeDanMuLogBodyHeight = 132.f;
     return self;
 }
 
+/** 布局标题、清空按钮和记录区。 */
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat width = CGRectGetWidth(self.bounds);
@@ -52,6 +61,7 @@ static const CGFloat kTSRealtimeDanMuLogBodyHeight = 132.f;
 
 #pragma mark - 公开方法
 
+/** 返回包含标题和正文的内容高度。 */
 - (CGFloat)preferredHeight {
     return 49 + kTSRealtimeDanMuLogBodyHeight + 8;
 }
@@ -71,6 +81,7 @@ static const CGFloat kTSRealtimeDanMuLogBodyHeight = 132.f;
     [self refreshBody];
 }
 
+/** 清空本地记录并恢复空态。 */
 - (void)clearRecords {
     [self.records removeAllObjects];
     [self refreshBody];
@@ -78,6 +89,7 @@ static const CGFloat kTSRealtimeDanMuLogBodyHeight = 132.f;
 
 #pragma mark - 私有方法
 
+/** 创建操作记录控件。 */
 - (void)buildSubviews {
     UIView *separator = [[UIView alloc] init];
     separator.tag = 1;
@@ -107,6 +119,7 @@ static const CGFloat kTSRealtimeDanMuLogBodyHeight = 132.f;
     [self addSubview:self.bodyView];
 }
 
+/** 刷新记录并滚到最新结果。 */
 - (void)refreshBody {
     if (self.records.count == 0) {
         self.bodyView.text = TSLocalizedString(@"realtime_danmu.log.empty");

@@ -671,7 +671,7 @@
 "device.menu.device_info"         = "Device Info";
 "device.menu.device_info.sub"     = "Firmware version, SN, etc.";
 "device.menu.device_log"          = "Device Log";
-"device.menu.device_log.sub"      = "View / Download / Delete device logs";
+"device.menu.device_log.sub"      = "Log history and live logs";
 "device.menu.ai_kit"              = "AI Kit";
 "device.menu.ai_kit.sub"          = "Test TSAIKit (Assistant / Interpreter / Speech / Translate)";
 "device.menu.remote_control"      = "Device Control";
@@ -1480,7 +1480,7 @@
 "ota.no_file"                = "No file selected";
 "ota.upgrade_failed"         = "Update failed";
 "ota.upgrade_failed_msg"     = "Cannot update";
-"ota.unsupported_file"       = "Unsupported file type. Please select a .fot, .bin or .zip file.";
+"ota.unsupported_file"       = "Unsupported file type. Please select a .fot, .bin, .zip or .up3 file.";
 
 "dial.default_dial_name"     = "Dial";
 "dial.cloud_dial_name"      = "Cloud Dial";
@@ -1655,6 +1655,8 @@
 
 /* ── Device Log ── */
 "device_log.title"                       = "Device Log";
+"device_log.history"                     = "Log History";
+"device_log.realtime"                    = "Live Logs";
 "device_log.section.list"                = "Log Files";
 "device_log.section.actions"             = "Batch Actions";
 "device_log.action.refresh"              = "Refresh";
@@ -1679,8 +1681,30 @@
 "device_log.toast.delete_success"        = "Deleted";
 "device_log.toast.delete_all_success"    = "All logs deleted";
 "device_log.toast.canceled"              = "Canceled";
-"device_log.unsupported.title"           = "Device log not supported";
-"device_log.unsupported.subtitle"        = "isSupport returned NO, all actions are disabled";
+"device_log.unsupported.title"           = "Device logs unavailable";
+"device_log.unsupported.subtitle"        = "This device doesn’t support log history or live logs.";
+"device_log.checking"                    = "Checking for live log support…";
+"device_log.query_failed"                = "Couldn’t check for live log support";
+"device_log.source"                      = "Log Source";
+"device_log.receive_only"                = "Only logs sent automatically by the device are available.";
+"device_log.passive"                     = "Automatic logs only";
+"device_log.full"                        = "Full log";
+"device_log.sleep"                       = "Raw sleep data";
+"device_log.steps"                       = "Raw step data";
+"device_log.heart_rate"                  = "Raw heart rate data";
+"device_log.power"                       = "Power usage statistics";
+"device_log.pcm"                         = "PCM audio";
+"device_log.dump"                        = "Device dump";
+"device_log.start"                       = "Start Capture";
+"device_log.stop"                        = "Stop Capture";
+"device_log.starting"                    = "Starting…";
+"device_log.stopping"                    = "Stopping…";
+"device_log.running"                     = "Capturing";
+"device_log.idle"                        = "Not started";
+"device_log.stopped"                     = "Stopped";
+"device_log.failed"                      = "Capture failed";
+"device_log.busy"                        = "A capture is in progress. Try again later.";
+"device_log.preview"                     = "Recent logs appear here. Binary data is shown in hexadecimal.";
 
 /* ── AI Summary ── */
 "ai_summary.title"                = "AI Summary";
@@ -2333,7 +2357,7 @@
 
 // ─── Runtime Danmaku ────────────────────────────────────────────────────────
 "device.menu.realtime_danmu"        = "Runtime Danmaku";
-"device.menu.realtime_danmu.sub"    = "Push scrolling danmaku to the watch";
+"device.menu.realtime_danmu.sub"    = "Send drafts and manage danmaku on the watch";
 
 "realtime_danmu.title"              = "Runtime Danmaku";
 "realtime_danmu.back"               = "〈 Back";
@@ -2348,12 +2372,12 @@
 "realtime_danmu.shape.circle"       = "Circle";
 
 "realtime_danmu.preview.date"       = "Sun, Sep 20";
-"realtime_danmu.preview.note"       = "Local preview of text and motion. Colors follow the watch’s palette.";
+"realtime_danmu.preview.note"       = "Preview only. The watch uses one color for all items.";
 "realtime_danmu.backdrop.default"   = "Sample";
 "realtime_danmu.backdrop.black"     = "Black";
 "realtime_danmu.backdrop.white"     = "White";
 
-"realtime_danmu.section.queue"      = "Queue";
+"realtime_danmu.section.queue"      = "Drafts";
 "realtime_danmu.section.content"    = "Content";
 "realtime_danmu.section.owner"      = "Owner";
 "realtime_danmu.section.appearance" = "Appearance";
@@ -2363,8 +2387,8 @@
 
 "realtime_danmu.queue.add"          = "＋ Add";
 "realtime_danmu.queue.item"         = "No.%ld";
-"realtime_danmu.queue.remove"       = "Remove this one";
-"realtime_danmu.queue.hint"         = "Up to 5 items are sent in one batch";
+"realtime_danmu.queue.remove"       = "Remove draft";
+"realtime_danmu.queue.hint"         = "Edit up to 5 drafts at a time";
 
 "realtime_danmu.content.placeholder" = "Write a line to fly across the watch";
 "realtime_danmu.content.hint"        = "UTF-8 bytes, same rule as the SDK";
@@ -2373,10 +2397,8 @@
 "realtime_danmu.owner.mine"          = "Mine";
 "realtime_danmu.owner.friend"        = "Friend";
 
-"realtime_danmu.appearance.color"     = "Palette #";
 "realtime_danmu.appearance.font_size" = "Size";
 "realtime_danmu.appearance.speed"     = "Speed";
-"realtime_danmu.color.subtitle"       = "Danmaku No.%ld text color";
 
 "realtime_danmu.position.random"     = "Random";
 "realtime_danmu.position.fixed"      = "Fixed";
@@ -2388,9 +2410,7 @@
 "realtime_danmu.animation.birthday2" = "Party";
 
 "realtime_danmu.action.send"         = "Send %ld danmaku";
-"realtime_danmu.action.send_anyway"  = "Call anyway (verify the error)";
 "realtime_danmu.action.clear"        = "Clear";
-"realtime_danmu.send.success"        = "Danmaku sent successfully";
 
 "realtime_danmu.clear.title"         = "Clear danmaku on the device";
 "realtime_danmu.clear.all"           = "All";
@@ -2402,21 +2422,51 @@
 "realtime_danmu.log.empty"           = "No calls yet";
 "realtime_danmu.log.action.send"     = "send %ld";
 "realtime_danmu.log.action.clear"    = "clear · %@";
-"realtime_danmu.log.unknown_error"   = "Unknown error";
 
-"realtime_danmu.unsupported.title"   = "Runtime danmaku unavailable";
-"realtime_danmu.unsupported.detail"  = "This provider has no danmaku channel. The interface returns a not-supported error.";
 
 "realtime_danmu.sample.text"         = "Keep it up today";
+"realtime_danmu.section.device"          = "On watch";
+"realtime_danmu.action.color"            = "Shared color";
+"realtime_danmu.action.refresh"          = "Refresh list";
+"realtime_danmu.action.verify"           = "Refresh and verify";
+"realtime_danmu.action.delete"           = "Delete";
+"realtime_danmu.delete.title"            = "Delete item %ld from the watch?";
+"realtime_danmu.invalid.style"           = "Font size and speed must be between 1 and 255.";
+"realtime_danmu.list.filtered_empty"     = "No items match this filter.";
+"realtime_danmu.state.preparing"         = "Preparing";
+"realtime_danmu.state.unavailable"       = "Unavailable";
+"realtime_danmu.state.loading"           = "Reading the watch list…";
+"realtime_danmu.state.writing"           = "Sending changes to the watch…";
+"realtime_danmu.state.verifying"         = "Checking the updated list…";
+"realtime_danmu.state.verified"          = "The watch list matches your changes.";
+"realtime_danmu.state.pending"           = "Command completed. Refresh below to check the list.";
+"realtime_danmu.state.batch_matches"     = "The end of the list matches the submitted batch.";
+"realtime_danmu.state.scope_empty"       = "The selected group is empty.";
+"realtime_danmu.state.scope_not_empty"   = "Some items remain in the selected group. Check the device list.";
+"realtime_danmu.state.unverifiable"      = "Command completed. This watch cannot report its list.";
+"realtime_danmu.state.no_query"          = "This watch supports sending and clearing but cannot report its list.";
+"realtime_danmu.state.no_delete"         = "Only clearing by scope is available for removal.";
+"realtime_danmu.state.read_failed"       = "Read failed. Refresh the list under On watch.";
+"realtime_danmu.state.write_failed"      = "Write unconfirmed. Check the items on your watch.";
+"realtime_danmu.state.different_item"    = "Item %ld differs. Select again from the actual watch list.";
+"realtime_danmu.state.different_count"   = "Expected %ld items, found %ld. Select again.";
+"realtime_danmu.action.differences"      = "Tap to see changes";
+"realtime_danmu.differences.title"       = "Expected → On device";
+"realtime_danmu.differences.close"       = "Close";
+"realtime_danmu.state.loaded"            = "Items on watch · %ld";
+"realtime_danmu.log.completed"           = "Command completed";
+"realtime_danmu.log.verify"              = "List verification";
+"realtime_danmu.state.empty"             = "No danmaku on the watch.";
+"realtime_danmu.state.reselect"          = "The connection or list changed. Select again.";
 
 // MARK: - Huashengda customization (TSHuashengdaVC)
 "device.menu.huashengda"              = "Huashengda Kit";
 "device.menu.huashengda.sub"          = "Parental control · Tasks & habits · Usage · ICE";
 "device.menu.huashengda.sub_unsupported" = "Not supported on this device (no Huashengda features reported)";
 "device.menu.ugreen" = "UGREEN Kit";
-"device.menu.ugreen.sub" = "Desk mode · Triple press · Always-on · Lyrics theme";
+"device.menu.ugreen.sub" = "Desk mode · Triple press · Always-on · Player theme · Danmaku color";
 "device.menu.ugreen.sub_nil" = "Not supported on this device (comKit.ugreen == nil)";
-"device.menu.ugreen.sub_unsupported" = "Not supported on this device (no UGREEN features reported)";
+"device.menu.ugreen.sub_unsupported" = "UGREEN settings unavailable on this device";
 "hsd.cap.available"                   = "custom features available";
 "hsd.cap.details"                        = "Details";
 "hsd.cap.connected"                   = "Connected · New platform";
@@ -3018,7 +3068,14 @@
 // MARK: - UGREEN Kit (TSUgreenVC)
 "ugreen.title" = "UGREEN Kit";
 "ugreen.loading" = "Reading device config…";
-"ugreen.offline_banner" = "Device disconnected. The last read values and your edits are kept; save after reconnecting.";
+"ugreen.offline_banner" = "Once connected, reload the device settings and confirm your edits. Previous drafts will not be sent automatically.";
+"ugreen.session_changed" = "Device connection changed";
+"ugreen.field.danmu_color" = "Shared danmaku color";
+"ugreen.danmu_color.index" = "Device palette index";
+"ugreen.danmu_color.hint" = "All live danmaku share this color. Enter an integer from 0 to 255. The device palette determines which indices and colors are available.";
+"ugreen.unknown_settings" = "The device returned an unrecognized setting. The raw values are shown below. Saving is paused until you check the device settings and reload.";
+"ugreen.hud.waiting" = "Waiting for the previous save…";
+"ugreen.save.uncertain" = "Write outcome unknown. Reload the device settings to verify.";
 "ugreen.sec.display" = "Display";
 "ugreen.sec.aon" = "Always-on pages";
 "ugreen.sec.triple" = "Case triple press";
@@ -3054,7 +3111,7 @@
 "ugreen.color.custom_only" = "Used by the Custom theme only";
 "ugreen.color.unused" = "Not used by this theme; still sent with the full config";
 "ugreen.color.more" = "More colors";
-"ugreen.lyrics.foot" = "Select the watch’s player theme. The preview is illustrative.";
+"ugreen.lyrics.foot" = "Choose a player theme for the watch. The preview shows an example.";
 "ugreen.was_switch_format" = " · On device: %@";
 "ugreen.was_format" = " · On device: %@";
 "ugreen.value.on" = "On";
@@ -3063,7 +3120,7 @@
 "ugreen.list_separator" = ", ";
 "ugreen.preview.title" = "Screen preview";
 "ugreen.preview.tag.dirty" = "Includes unsaved changes";
-"ugreen.preview.tag.synced" = "Matches device";
+"ugreen.preview.tag.synced" = "Device values";
 "ugreen.preview.tab.lyrics" = "Lyrics";
 "ugreen.preview.tab.music" = "Music";
 "ugreen.preview.tab.status" = "Status";
@@ -3094,9 +3151,9 @@
 "ugreen.shape.transverse" = "Horizontal rectangle";
 "ugreen.shape.unknown" = "Not reported";
 "ugreen.dock.dirty_format" = "%lu unsaved changes";
-"ugreen.dock.small" = "Saving writes all four fields together";
+"ugreen.dock.small" = "Saving writes all five settings together";
 "ugreen.dock.offline" = "Device disconnected";
-"ugreen.dock.offline_small" = "Edits kept; save after reconnecting";
+"ugreen.dock.offline_small" = "Reconnect and reload before saving";
 "ugreen.dock.revert" = "Revert";
 "ugreen.dock.save" = "Save to device";
 "ugreen.hud.prefetch" = "Reading latest device config…";
@@ -3107,29 +3164,28 @@
 "ugreen.toast.reloaded" = "Loaded config from device";
 "ugreen.toast.reverted" = "Reverted to device values";
 "ugreen.toast.pick_custom" = "Choose the Custom theme first, then pick a color";
-"ugreen.toast.notsupport" = "Callback NOTSUPPORT · no BLE packet sent";
-"ugreen.toast.callback_format" = "Callback %@";
-"ugreen.toast.reconnected" = "Reconnected · not re-read automatically";
 "ugreen.discard.title" = "Discard unsaved changes?";
 "ugreen.discard.message_format" = "%lu changes have not been written to the device.";
 "ugreen.reload.title" = "Read again?";
 "ugreen.reload.message_format" = "%lu unsaved changes will be discarded in favor of the device values.";
 "ugreen.reload.confirm" = "Read again";
 "ugreen.alert.prefetch_failed" = "Read before save failed; nothing was written";
-"ugreen.alert.readback_failed" = "Written, but readback failed";
+"ugreen.alert.readback_failed" = "Command completed. Reload to verify.";
 "ugreen.alert.reload_failed" = "Read failed";
 "ugreen.error.join_format" = "%@. %@";
 "ugreen.error.load_title_format" = "Read failed: %@";
 "ugreen.error.not_support.title" = "Not supported on this device";
 "ugreen.error.not_support.text" = "The SDK called back NOTSUPPORT directly; no BLE packet was sent.";
 "ugreen.error.timeout.title" = "Device did not respond";
-"ugreen.error.timeout.text" = "Bring the device closer to the phone and try again.";
-"ugreen.error.set_failed.title" = "Device rejected the setting";
-"ugreen.error.set_failed.text" = "The device config is unchanged. Your edits are kept; you can save again.";
+"ugreen.error.timeout.text" = "Bring the device closer to the phone and reload the settings.";
+"ugreen.error.set_failed.title" = "Settings could not be confirmed";
+"ugreen.error.set_failed.text" = "Reload the device settings before saving again.";
 "ugreen.error.get_failed.title" = "Could not read device config";
 "ugreen.error.get_failed.text" = "The device did not return a valid config. Try again later.";
 "ugreen.error.disconnected.title" = "Device not connected";
 "ugreen.error.disconnected.text" = "The connection to the device was lost.";
+"ugreen.error.preparing.title" = "Preparing device";
+"ugreen.error.preparing.text" = "Wait for the connection to be ready, then reload the settings.";
 "ugreen.error.busy.title" = "Device is busy";
 "ugreen.error.busy.text" = "The device is handling another request. Try again later.";
 "ugreen.error.invalid.title" = "Invalid parameters";
@@ -3137,16 +3193,16 @@
 "ugreen.error.unknown.title" = "Operation failed";
 "ugreen.error.unknown.text" = "Check the error code in the API log.";
 "ugreen.unsupported.title" = "UGREEN features are not supported on this device";
-"ugreen.unsupported.text" = "isSupportConfig returned NO. On these devices fetchConfig: / setConfig: call back NOTSUPPORT directly without sending a BLE packet.";
+"ugreen.unsupported.text" = "The device reports isSupportConfig = NO. No settings were read or written.";
+"ugreen.unsupported.nil_text" = "The UGREEN interface is unavailable on this platform. The app cannot check device support or read or write settings.";
 "ugreen.unsupported.code_format" = "%@ · comKit.ugreen != nil";
 "ugreen.unsupported.code_nil_format" = "%@ · comKit.ugreen == nil";
-"ugreen.unsupported.force" = "Call fetchConfig: anyway";
-"ugreen.unsupported.foot" = "Only FitCloud UGREEN firmware returns YES. NPK and Persimwear return an instance that supports nothing; for other SDK types comKit.ugreen is nil and the menu item is disabled.";
+"ugreen.unsupported.foot" = "Connect a device with UGREEN support, then reload its settings.";
 "ugreen.merge.value_format" = "<b>%@</b> (%@)";
 "ugreen.merge.kept_format" = "Before saving, %@ was changed on the device; it was kept, not overwritten. ";
 "ugreen.merge.overrode_format" = "%@ also changed on the device; your choice was written.";
 "ugreen.diff.title" = "Readback differs from what was sent";
-"ugreen.diff.intro" = "setConfig: succeeded, but the following fetchConfig: read different values. The page now shows the readback values; please send this table to the firmware team.";
+"ugreen.diff.intro" = "The command completed, but the device returned different values. The page now shows the actual device settings.";
 "ugreen.color.preview_caption" = "Custom theme · drawn to the device screen";
 "ugreen.color.hue" = "Hue";
 "ugreen.color.hex_label" = "HEX (RRGGBB)";
@@ -3159,7 +3215,6 @@
 "ugreen.log.foot" = "Calls to TSUgreenInterface in this run, with parameter summary, result and duration.";
 "ugreen.log.enter" = "Page opened";
 "ugreen.log.reload" = "Read again";
-"ugreen.log.force" = "Called while unsupported";
 "ugreen.log.prefetch" = "Latest before save";
 "ugreen.log.readback" = "Readback check";
 

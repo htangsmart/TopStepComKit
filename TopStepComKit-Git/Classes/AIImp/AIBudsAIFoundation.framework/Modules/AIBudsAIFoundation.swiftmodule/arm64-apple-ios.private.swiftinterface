@@ -310,6 +310,27 @@ extension AIBudsAIFoundation::AIAudioFormat : Swift::CustomDebugStringConvertibl
     get
   }
 }
+@objc(AIBudsAIServiceLanguageScenario) public enum AIServiceLanguageScenario : Swift::Int, Swift::CaseIterable {
+  @objc(AIBudsAIServiceLanguageScenarioAIChat) case aiChat = 0
+  case simultaneousInterpretation = 1
+  case speechRecognition = 2
+  case textTranslation = 3
+  case textToSpeech = 4
+  public init?(rawValue: Swift::Int)
+  public typealias AllCases = [AIBudsAIFoundation::AIServiceLanguageScenario]
+  public typealias RawValue = Swift::Int
+  nonisolated public static var allCases: [AIBudsAIFoundation::AIServiceLanguageScenario] {
+    get
+  }
+  public var rawValue: Swift::Int {
+    get
+  }
+}
+extension AIBudsAIFoundation::AIServiceLanguageScenario : Swift::CustomDebugStringConvertible {
+  public var debugDescription: Swift::String {
+    get
+  }
+}
 @objc(AIBudsAIServiceVendor) public enum AIServiceVendor : Swift::Int, Swift::CaseIterable {
   case none = 0
   case starBurst = 1
@@ -580,6 +601,9 @@ extension AIBudsAIFoundation::AIIntentType : Swift::CustomDebugStringConvertible
 extension AIBudsAIFoundation::AIAudioFormat : Swift::Equatable {}
 extension AIBudsAIFoundation::AIAudioFormat : Swift::Hashable {}
 extension AIBudsAIFoundation::AIAudioFormat : Swift::RawRepresentable {}
+extension AIBudsAIFoundation::AIServiceLanguageScenario : Swift::Equatable {}
+extension AIBudsAIFoundation::AIServiceLanguageScenario : Swift::Hashable {}
+extension AIBudsAIFoundation::AIServiceLanguageScenario : Swift::RawRepresentable {}
 extension AIBudsAIFoundation::AIServiceVendor : Swift::Equatable {}
 extension AIBudsAIFoundation::AIServiceVendor : Swift::Hashable {}
 extension AIBudsAIFoundation::AIServiceVendor : Swift::RawRepresentable {}

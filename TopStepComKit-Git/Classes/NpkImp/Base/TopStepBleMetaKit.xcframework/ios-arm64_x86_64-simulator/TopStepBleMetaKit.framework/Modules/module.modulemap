@@ -5,3 +5,7 @@ framework module TopStepBleMetaKit {
   module * { export * }
   use TopStepToolKit
 }
+
+module TopStepBleMetaKit.Swift {
+  header "TopStepBleMetaKit-Swift.h"
+}

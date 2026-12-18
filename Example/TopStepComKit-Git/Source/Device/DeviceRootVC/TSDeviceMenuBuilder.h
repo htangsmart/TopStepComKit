@@ -32,6 +32,17 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (NSArray<NSArray<TSValueModel *> *> *)sectionDataWithSnapshot:(TSDeviceConnectionSnapshot *)snapshot;
 
+/**
+ * @brief Build menu sections using the current connection's realtime log capability.
+ * @chinese 合并当前连接的实时日志能力与历史日志能力，构建设备菜单。
+ *
+ * @param snapshot EN: Current connection snapshot. CN: 当前连接快照。
+ * @param realtimeLogSupported EN: Whether realtime reception is available. CN: 是否已确认可接收实时日志。
+ * @return EN: All device menu sections. CN: 设备菜单的所有分组。
+ */
++ (NSArray<NSArray<TSValueModel *> *> *)sectionDataWithSnapshot:(TSDeviceConnectionSnapshot *)snapshot
+                                          realtimeLogSupported:(BOOL)realtimeLogSupported;
+
 - (instancetype)init NS_UNAVAILABLE;
 
 @end

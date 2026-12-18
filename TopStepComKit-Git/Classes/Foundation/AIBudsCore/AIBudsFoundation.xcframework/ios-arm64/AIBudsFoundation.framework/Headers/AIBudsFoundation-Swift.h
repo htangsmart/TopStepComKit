@@ -473,6 +473,10 @@ typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsBatteryComponent, "BatteryComponent", 
   AIBudsBatteryComponentHeadphones = 6,
 /// Main battery of a single-battery wearable device.
   AIBudsBatteryComponentMainDevice = 7,
+/// Battery in the left glasses temple, from the wearer’s perspective.
+  AIBudsBatteryComponentLeftGlassesTemple = 8,
+/// Battery in the right glasses temple, from the wearer’s perspective.
+  AIBudsBatteryComponentRightGlassesTemple = 9,
 };
 
 @class NSNumber;
@@ -701,6 +705,21 @@ SWIFT_CLASS_NAMED("DeviceCapabilities")
 @property (nonatomic, readonly) BOOL supportsXimalayaApp;
 /// Indicates whether the device supports the chirp prompt tone used during factory testing.
 @property (nonatomic, readonly) BOOL supportsFactoryTestPromptToneChirp;
+/// Indicates whether the device supports audio recording.
+@property (nonatomic, readonly) BOOL supportsAudioRecording;
+/// Indicates whether the device supports motion-controlled gaming.
+@property (nonatomic, readonly) BOOL supportsMotionGaming;
+/// Indicates whether the device supports Doubao key provisioning.
+@property (nonatomic, readonly) BOOL supportsDoubaoKeyProvisioning;
+/// Indicates whether the device supports the serial number feature.
+@property (nonatomic, readonly) BOOL supportsSerialNumber;
+/// Indicates whether the device recommends a factory reset upon unbinding.
+@property (nonatomic, readonly) BOOL recommendsFactoryResetOnUnbind;
+/// Indicates whether the device streams audio immediately when it
+/// initiates an AI chat, without waiting for startup acknowledgment.
+@property (nonatomic, readonly) BOOL streamsAIChatAudioImmediately;
+/// Indicates whether the device has storage.
+@property (nonatomic, readonly) BOOL hasStorage;
 /// A readable, comma-separated summary of the supported capabilities.
 @property (nonatomic, readonly, copy) NSString * _Nonnull description;
 /// A readable Chinese summary of the supported capabilities for debugging.
@@ -1772,6 +1791,8 @@ SWIFT_CLASS_NAMED("VideoRecordDirectionInfoModel")
 @property (nonatomic, readonly) BOOL isDirectionSwitchSupported;
 /// Current video record direction
 @property (nonatomic, readonly) enum AIBudsVideoRecordDirection currentDirection;
+- (BOOL)isEqual:(id _Nullable)object SWIFT_WARN_UNUSED_RESULT;
+@property (nonatomic, readonly) NSUInteger hash;
 @property (nonatomic, readonly, copy) NSString * _Nonnull description;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");

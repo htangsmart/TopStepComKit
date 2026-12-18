@@ -40,6 +40,9 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
 @property (nonatomic, strong) TSPeripheral *constraintPeripheral;
 @property (nonatomic, strong) TSPeripheralScreen *screen;
 @property (nonatomic, strong) TSDialCapability *capability;
+// 每次切换本地模板都从设备原始约束解析，恢复自动匹配时直接复用。
+@property (nonatomic, strong) TSCustomDialStyleConstraint *automaticStyleConstraint;
+// 编辑预览与安装共用的当前布局。
 @property (nonatomic, strong) TSCustomDialStyleConstraint *styleConstraint;
 @property (nonatomic, strong) NSMutableDictionary<NSNumber *, UIImage *> *styleImages;
 @property (nonatomic, strong) NSURLSessionDataTask *styleImageTask;
@@ -545,10 +548,14 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
 
 // 读取接口约束，每次请求用代号隔离旧设备回调。
 - (void)loadStyleConstraint {
+    if (self.templateSelectionView && self.templateSelectionView.superview == self.sheet.contentView) {
+        [self closeSheet];
+    }
     [self.styleImageTask cancel];
     NSUInteger generation = ++self.constraintGeneration;
     self.loadingConstraint = YES;
     self.editorReady = NO;
+    self.automaticStyleConstraint = nil;
     self.styleConstraint = nil;
     [self.styleImages removeAllObjects];
     self.constraintPeripheral = [TopStepComKit sharedInstance].connectedPeripheral;
@@ -581,25 +588,55 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
                 [strongSelf finishStyleLoading:error.localizedDescription ?: @"设备表盘样式不可用，请重试"];
                 return;
             }
-            strongSelf.styleConstraint = constraint;
-            if (![strongSelf selectedStyleOption]) {
-                strongSelf.editorState.timeStyle = constraint.styles.count ? constraint.styles.firstObject.style : eTSDialTimeStyleNone;
-            }
-            if (![strongSelf selectedPositionOption]) {
-                strongSelf.editorState.timePosition = constraint.positions.firstObject.position;
-            }
+            strongSelf.automaticStyleConstraint = constraint;
             [strongSelf loadStyleImageAtIndex:0 generation:generation];
         });
     }];
 }
 
-// 加载 SDK 指定的实际样式图片，不猜测本地模板路径。
-- (void)loadStyleImageAtIndex:(NSUInteger)index generation:(NSUInteger)generation {
-    if (index >= self.styleConstraint.styles.count) {
-        [self finishStyleLoading:nil];
+// 样式图来自设备样式查询，本地模板的时间区域由 SDK 单独解析。
+- (void)resolveStyleForTemplateURL:(nullable NSURL *)url completion:(TSCustomDialStyleConstraintBlock)completion {
+#ifdef TS_DIAL_LOCAL_TEMPLATE_LAYOUT
+    id<TSPeripheralDialInterface> dial = url ? [TopStepComKit sharedInstance].dial : nil;
+    if ([dial respondsToSelector:@selector(resolveCustomDialStyleConstraint:templateFilePath:draftType:completion:)]) {
+        [dial resolveCustomDialStyleConstraint:self.automaticStyleConstraint
+                              templateFilePath:url.path
+                                     draftType:self.editorState.draftType
+                                    completion:completion];
         return;
     }
-    TSCustomDialStyleOption *option = self.styleConstraint.styles[index];
+#endif
+    completion(self.automaticStyleConstraint, nil);
+}
+
+// 布局变更后按语义保留当前样式和方向，无法解析的已存模板留待用户更换。
+- (void)applyStyleConstraint:(TSCustomDialStyleConstraint *)constraint {
+    self.styleConstraint = constraint;
+    if (!constraint) { return; }
+    if (![self styleOptionForState:self.editorState]) {
+        self.editorState.timeStyle = constraint.styles.count ? constraint.styles.firstObject.style : eTSDialTimeStyleNone;
+    }
+    if (![self positionOptionForState:self.editorState]) {
+        self.editorState.timePosition = constraint.positions.firstObject.position;
+    }
+}
+
+// 加载 SDK 指定的实际样式图片，不猜测本地模板路径。
+- (void)loadStyleImageAtIndex:(NSUInteger)index generation:(NSUInteger)generation {
+    if (index >= self.automaticStyleConstraint.styles.count) {
+        __weak typeof(self) weakSelf = self;
+        [self resolveStyleForTemplateURL:self.editorState.templateFileURL completion:^(TSCustomDialStyleConstraint *constraint, NSError *error) {
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf || generation != strongSelf.constraintGeneration) { return; }
+            [strongSelf applyStyleConstraint:error ? nil : constraint];
+            [strongSelf finishStyleLoading:nil];
+            if (!strongSelf.styleConstraint) {
+                [strongSelf showMessage:error.localizedDescription ?: @"本地模板不可用，请在安装弹窗中更换模板"];
+            }
+        }];
+        return;
+    }
+    TSCustomDialStyleOption *option = self.automaticStyleConstraint.styles[index];
     if (!option.previewImageURL || option.size.width <= 0 || option.size.height <= 0) {
         [self finishStyleLoading:@"样式图片信息不完整，请重试"];
         return;
@@ -659,7 +696,7 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
     self.installButton.enabled = YES;
     [self.installButton setTitle:message ? @"重新读取设备样式" : @"设置为当前表盘  →" forState:UIControlStateNormal];
     if (!message) {
-        self.editorState.screenSize = self.styleConstraint.screenSize;
+        self.editorState.screenSize = self.automaticStyleConstraint.screenSize;
         if (self.editorState.draftType == TSDialDraftTypeVideo && [self videoDurationLimit] > 0) {
             self.editorState.videoEnd = MIN(self.editorState.videoEnd,
                                            self.editorState.videoStart + [self videoDurationLimit]);
@@ -669,9 +706,9 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
 }
 
 // 查找真实样式标识。
-- (TSCustomDialStyleOption *)selectedStyleOption {
+- (TSCustomDialStyleOption *)styleOptionForState:(TSDialEditorState *)state {
     for (TSCustomDialStyleOption *option in self.styleConstraint.styles) {
-        if (option.style == self.editorState.timeStyle) {
+        if (option.style == state.timeStyle) {
             return option;
         }
     }
@@ -679,9 +716,9 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
 }
 
 // 查找实际设备允许的位置区域。
-- (TSCustomDialPositionOption *)selectedPositionOption {
+- (TSCustomDialPositionOption *)positionOptionForState:(TSDialEditorState *)state {
     for (TSCustomDialPositionOption *option in self.styleConstraint.positions) {
-        if (option.position == self.editorState.timePosition) {
+        if (option.position == state.timePosition) {
             return option;
         }
     }
@@ -1167,6 +1204,7 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
     [self.previewView suspend];
     __weak typeof(self) weakSelf = self;
     sheet.onDismiss = ^{
+        weakSelf.importingTemplate = NO;
         weakSelf.sheet = nil;
         [weakSelf resumePreview];
     };
@@ -1443,7 +1481,8 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
 
 // 确认弹窗主按钮：带上所选安装位置开始安装；仍在读取表盘位时不响应。
 - (void)startInstallationFromConfirmation {
-    if ([self isInstalling] || self.importingTemplate || self.presentedViewController || self.templateSheet) {
+    if ([self isInstalling] || self.importingTemplate || !self.styleConstraint ||
+        self.presentedViewController || self.templateSheet) {
         return;
     }
     TSDialSlotSelectionView *slotView = self.slotSelectionView;
@@ -1459,10 +1498,12 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
     if (!self.templateSelectionView || self.templateSelectionView.superview != self.sheet.contentView) { return; }
     [self.templateSelectionView configureWithFileURL:self.editorState.templateFileURL
                                                name:self.editorState.templateName importing:self.importingTemplate];
-    BOOL enabled = !self.importingTemplate && (!self.slotSelectionView || self.slotSelectionView.canInstall);
+    BOOL enabled = !self.importingTemplate && self.styleConstraint &&
+        (!self.slotSelectionView || self.slotSelectionView.canInstall);
     self.sheet.primaryButton.enabled = enabled;
     self.sheet.primaryButton.alpha = enabled ? 1 : 0.45;
-    NSString *title = self.importingTemplate ? @"正在导入…" : self.editorState.templateFileURL ? @"制作并预览" :
+    NSString *title = self.importingTemplate ? @"正在导入…" : !self.styleConstraint ? @"请先更换模板" :
+        self.editorState.templateFileURL ? @"制作并预览" :
         (self.slotSelectionView ? [self.slotSelectionView primaryTitleWithDefault:@"开始安装"] : @"开始安装");
     [self.sheet.primaryButton setTitle:title forState:UIControlStateNormal];
 }
@@ -1477,12 +1518,16 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
 }
 
 // 模板改变后旧产物大小和槽位失败记录失效，保留仍可用的当前选择。
-- (void)didChangeTemplateSelection {
+- (void)didChangeTemplateSelectionWithConstraint:(TSCustomDialStyleConstraint *)constraint {
+    [self applyStyleConstraint:constraint];
     self.builtArtifact = nil;
     [self.rejectedSlotIndexes removeAllObjects];
     self.slotSelectionView.knownFileBytes = 0;
     self.slotSelectionView.rejectedSlotIndexes = self.rejectedSlotIndexes;
     [self refreshTemplateSelection];
+    [self renderTimeControls];
+    [self updatePreview];
+    [self.view setNeedsLayout];
 }
 
 // 只在二级面板展示完整路径，自动模式明确说明 SDK 未公开路径。
@@ -1540,7 +1585,7 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
         weakSelf.editorState.templateFileURL = nil;
         weakSelf.editorState.templateName = nil;
         [weakSelf.templateSheet dismiss];
-        [weakSelf didChangeTemplateSelection];
+        [weakSelf didChangeTemplateSelectionWithConstraint:weakSelf.automaticStyleConstraint];
     };
     [self presentTemplateSheet:sheet];
 }
@@ -1575,17 +1620,40 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
                 if (ownedURL) { [[NSFileManager defaultManager] removeItemAtURL:ownedURL error:nil]; }
                 return;
             }
-            strongSelf.importingTemplate = NO;
-            if (ownedURL) {
-                strongSelf.editorState.templateFileURL = ownedURL;
-                strongSelf.editorState.templateName = name;
-                [strongSelf didChangeTemplateSelection];
+            if (!ownedURL) {
+                strongSelf.importingTemplate = NO;
+                [strongSelf refreshTemplateSelection];
+                [strongSelf showMessage:error.localizedDescription ?: @"模板导入失败，原选择已保留"];
+                return;
             }
-            [strongSelf refreshTemplateSelection];
-            [strongSelf showMessage:ownedURL ? @"模板已导入，制作后可确认预览" :
-                error.localizedDescription ?: @"模板导入失败，原选择已保留"];
+            [strongSelf resolveImportedTemplate:ownedURL name:name confirmation:confirmation generation:generation];
         });
     });
+}
+
+// 解析与导入共用代次，模板路径和布局同时生效；失败时只清理未采用的副本。
+- (void)resolveImportedTemplate:(NSURL *)url name:(NSString *)name
+                   confirmation:(TSDialEditorSheet *)confirmation generation:(NSUInteger)generation {
+    __weak typeof(self) weakSelf = self;
+    [self resolveStyleForTemplateURL:url completion:^(TSCustomDialStyleConstraint *constraint, NSError *error) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        BOOL active = strongSelf && generation == strongSelf.templateImportGeneration && strongSelf.sheet == confirmation;
+        BOOL deviceChanged = strongSelf.constraintPeripheral != [TopStepComKit sharedInstance].connectedPeripheral;
+        if (!active || deviceChanged || error || !constraint) {
+            [[NSFileManager defaultManager] removeItemAtURL:url error:nil];
+            if (!active) { return; }
+            strongSelf.importingTemplate = NO;
+            [strongSelf refreshTemplateSelection];
+            [strongSelf showMessage:deviceChanged ? @"连接设备已变化，请重新读取设备样式" :
+                error.localizedDescription ?: @"模板布局不可用，原选择已保留"];
+            return;
+        }
+        strongSelf.importingTemplate = NO;
+        strongSelf.editorState.templateFileURL = url;
+        strongSelf.editorState.templateName = name;
+        [strongSelf didChangeTemplateSelectionWithConstraint:constraint];
+        [strongSelf showMessage:@"模板已导入，制作后可确认预览"];
+    }];
 }
 
 // 指定的表盘位被拒绝后回到确认弹窗重新选择，按刚制作出的表盘大小过滤放不下的位置。
@@ -2029,8 +2097,8 @@ typedef NS_ENUM(NSInteger, TSDialEditorInstallPhase) {
     if (state.draftType == TSDialDraftTypeDanMu && !state.showsTime) {
         return nil;
     }
-    TSCustomDialStyleOption *style = [self selectedStyleOption];
-    TSCustomDialPositionOption *position = [self selectedPositionOption];
+    TSCustomDialStyleOption *style = [self styleOptionForState:state];
+    TSCustomDialPositionOption *position = [self positionOptionForState:state];
     return [[TSDialTime alloc] initWithTimeImage:style ? self.styleImages[@(style.style)] : nil
                                  timeImagePath:nil timePosition:state.timePosition
                                       timeRect:style ? position.frame : CGRectZero

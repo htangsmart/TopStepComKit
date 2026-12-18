@@ -311,6 +311,14 @@ typedef NS_ENUM(NSInteger, TSAILanguage) {
     TSAILanguageJavanese           = 99,
     /// 巽他语 (Sundanese, su)
     TSAILanguageSundanese          = 100,
+    /// 爱尔兰语 (Irish, ga-IE)
+    TSAILanguageIrish              = 101,
+    /// 希伯来语 (Hebrew, he-IL)
+    TSAILanguageHebrew             = 102,
+    /// 奥里亚语 (Odia, or-IN)
+    TSAILanguageOdia               = 103,
+    /// 祖鲁语 (Zulu, zu-ZA)
+    TSAILanguageZulu               = 104,
 };
 
 #pragma mark - ASR Scene

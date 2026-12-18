@@ -323,6 +323,567 @@
         "name": "Foundation",
         "printedName": "Foundation",
         "declKind": "Import",
+        "moduleName": "AIBudsAI"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "AISummaryOptions",
+        "printedName": "AISummaryOptions",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "requiresMindMap",
+            "printedName": "requiresMindMap",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions(py)requiresMindMap",
+            "mangledName": "$s8AIBudsAI16AISummaryOptionsC15requiresMindMapSbvp",
+            "moduleName": "AIBudsAI",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions(im)requiresMindMap",
+                "mangledName": "$s8AIBudsAI16AISummaryOptionsC15requiresMindMapSbvg",
+                "moduleName": "AIBudsAI",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AISummaryOptions",
+                "printedName": "AIBudsAI.AISummaryOptions",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions(im)init",
+            "mangledName": "$s8AIBudsAI16AISummaryOptionsCACycfc",
+            "moduleName": "AIBudsAI",
+            "overriding": true,
+            "objc_name": "init",
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Convenience",
+              "Override",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "init_kind": "Convenience"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(requiresMindMap:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AISummaryOptions",
+                "printedName": "AIBudsAI.AISummaryOptions",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions(im)initWithRequiresMindMap:",
+            "mangledName": "$s8AIBudsAI16AISummaryOptionsC15requiresMindMapACSb_tcfc",
+            "moduleName": "AIBudsAI",
+            "objc_name": "initWithRequiresMindMap:",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "init_kind": "Designated"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions",
+        "mangledName": "$s8AIBudsAI16AISummaryOptionsC",
+        "moduleName": "AIBudsAI",
+        "objc_name": "AIBudsAISummaryOptions",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "ObjCMembers",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "superclassUsr": "c:objc(cs)NSObject",
+        "inheritsConvenienceInitializers": true,
+        "superclassNames": [
+          "ObjectiveC.NSObject"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObservingPublishing",
+            "printedName": "_KeyValueCodingAndObservingPublishing",
+            "usr": "s:10Foundation37_KeyValueCodingAndObservingPublishingP",
+            "mangledName": "$s10Foundation37_KeyValueCodingAndObservingPublishingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "AISummaryResult",
+        "printedName": "AISummaryResult",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "transcript",
+            "printedName": "transcript",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(py)transcript",
+            "mangledName": "$s8AIBudsAI15AISummaryResultC10transcriptSSSgvp",
+            "moduleName": "AIBudsAI",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(im)transcript",
+                "mangledName": "$s8AIBudsAI15AISummaryResultC10transcriptSSSgvg",
+                "moduleName": "AIBudsAI",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "mindMapHTML",
+            "printedName": "mindMapHTML",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(py)mindMapHTML",
+            "mangledName": "$s8AIBudsAI15AISummaryResultC11mindMapHTMLSSSgvp",
+            "moduleName": "AIBudsAI",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(im)mindMapHTML",
+                "mangledName": "$s8AIBudsAI15AISummaryResultC11mindMapHTMLSSSgvg",
+                "moduleName": "AIBudsAI",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "isFinal",
+            "printedName": "isFinal",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(py)isFinal",
+            "mangledName": "$s8AIBudsAI15AISummaryResultC7isFinalSbvp",
+            "moduleName": "AIBudsAI",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(im)isFinal",
+                "mangledName": "$s8AIBudsAI15AISummaryResultC7isFinalSbvg",
+                "moduleName": "AIBudsAI",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(transcript:mindMapHTML:isFinal:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AISummaryResult",
+                "printedName": "AIBudsAI.AISummaryResult",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(im)initWithTranscript:mindMapHTML:isFinal:",
+            "mangledName": "$s8AIBudsAI15AISummaryResultC10transcript11mindMapHTML7isFinalACSSSg_AGSbtcfc",
+            "moduleName": "AIBudsAI",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AISummaryResult",
+                "printedName": "AIBudsAI.AISummaryResult",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult(im)init",
+            "mangledName": "$s8AIBudsAI15AISummaryResultCACycfc",
+            "moduleName": "AIBudsAI",
+            "overriding": true,
+            "implicit": true,
+            "objc_name": "init",
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "init_kind": "Designated"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult",
+        "mangledName": "$s8AIBudsAI15AISummaryResultC",
+        "moduleName": "AIBudsAI",
+        "objc_name": "AIBudsAISummaryResult",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "ObjCMembers",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "superclassUsr": "c:objc(cs)NSObject",
+        "superclassNames": [
+          "ObjectiveC.NSObject"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObservingPublishing",
+            "printedName": "_KeyValueCodingAndObservingPublishing",
+            "usr": "s:10Foundation37_KeyValueCodingAndObservingPublishingP",
+            "mangledName": "$s10Foundation37_KeyValueCodingAndObservingPublishingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
         "moduleName": "AIBudsAI",
         "declAttributes": [
           "RawDocComment"
@@ -2194,69 +2755,91 @@
             ]
           },
           {
-            "kind": "Var",
-            "name": "allSupportedLanguages",
-            "printedName": "allSupportedLanguages",
+            "kind": "Function",
+            "name": "fetchSupportedLanguages",
+            "printedName": "fetchSupportedLanguages(for:completion:)",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Array",
-                "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "AIServiceLanguageScenario",
+                "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?) -> ()",
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "AIServiceLanguage",
-                    "printedName": "AIBudsAIFoundation.AIServiceLanguage",
-                    "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Tuple",
+                    "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?)",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "[AIBudsAIFoundation.AIServiceLanguage]?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Array",
+                            "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "AIServiceLanguage",
+                                "printedName": "AIBudsAIFoundation.AIServiceLanguage",
+                                "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
+                              }
+                            ],
+                            "usr": "s:Sa"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Foundation.NSError?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "NSError",
+                            "printedName": "Foundation.NSError",
+                            "usr": "c:objc(cs)NSError"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ]
                   }
-                ],
-                "usr": "s:Sa"
+                ]
               }
             ],
-            "declKind": "Var",
-            "usr": "c:@M@AIBudsAI@objc(pl)AIBudsAIConnectSDK(py)allSupportedLanguages",
-            "mangledName": "$s8AIBudsAI12AIConnectSDKP21allSupportedLanguagesSay0A12AIFoundation17AIServiceLanguageCGvp",
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsAI@objc(pl)AIBudsAIConnectSDK(im)fetchSupportedLanguagesForScenario:completion:",
+            "mangledName": "$s8AIBudsAI12AIConnectSDKP23fetchSupportedLanguages3for10completiony0A12AIFoundation25AIServiceLanguageScenarioO_ySayAG0kL0CGSg_So7NSErrorCSgtctF",
             "moduleName": "AIBudsAI",
+            "genericSig": "<τ_0_0 where τ_0_0 : AIBudsAI.AIConnectSDK>",
+            "sugared_genericSig": "<Self where Self : AIBudsAI.AIConnectSDK>",
             "protocolReq": true,
+            "objc_name": "fetchSupportedLanguagesForScenario:completion:",
             "declAttributes": [
               "ObjC",
               "RawDocComment"
             ],
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Array",
-                    "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "AIServiceLanguage",
-                        "printedName": "AIBudsAIFoundation.AIServiceLanguage",
-                        "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
-                      }
-                    ],
-                    "usr": "s:Sa"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "c:@M@AIBudsAI@objc(pl)AIBudsAIConnectSDK(im)allSupportedLanguages",
-                "mangledName": "$s8AIBudsAI12AIConnectSDKP21allSupportedLanguagesSay0A12AIFoundation17AIServiceLanguageCGvg",
-                "moduleName": "AIBudsAI",
-                "genericSig": "<τ_0_0 where τ_0_0 : AIBudsAI.AIConnectSDK>",
-                "sugared_genericSig": "<Self where Self : AIBudsAI.AIConnectSDK>",
-                "protocolReq": true,
-                "declAttributes": [
-                  "ObjC"
-                ],
-                "reqNewWitnessTableEntry": true,
-                "accessorKind": "get"
-              }
-            ]
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
           },
           {
             "kind": "Var",
@@ -4591,6 +5174,91 @@
             "sugared_genericSig": "<Self where Self : AIBudsAI.AISummaryServiceAPI>",
             "protocolReq": true,
             "objc_name": "summaryWithText:streamResultHandler:",
+            "declAttributes": [
+              "ObjC",
+              "RawDocComment"
+            ],
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "summary",
+            "printedName": "summary(withText:options:streamResultHandler:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "AISummaryOptions",
+                "printedName": "AIBudsAI.AISummaryOptions",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsAI.AISummaryResult?, (any Swift.Error)?) -> ()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Tuple",
+                    "printedName": "(AIBudsAI.AISummaryResult?, (any Swift.Error)?)",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "AIBudsAI.AISummaryResult?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "AISummaryResult",
+                            "printedName": "AIBudsAI.AISummaryResult",
+                            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "(any Swift.Error)?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Error",
+                            "printedName": "any Swift.Error",
+                            "usr": "s:s5ErrorP"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsAI@objc(pl)AIBudsAISummaryServiceAPI(im)summaryWithText:options:streamResultHandler:",
+            "mangledName": "$s8AIBudsAI19AISummaryServiceAPIP7summary8withText7options19streamResultHandlerySS_AA0C7OptionsCyAA0cK0CSg_s5Error_pSgtctF",
+            "moduleName": "AIBudsAI",
+            "genericSig": "<τ_0_0 where τ_0_0 : AIBudsAI.AISummaryServiceAPI>",
+            "sugared_genericSig": "<Self where Self : AIBudsAI.AISummaryServiceAPI>",
+            "protocolReq": true,
+            "objc_name": "summaryWithText:options:streamResultHandler:",
             "declAttributes": [
               "ObjC",
               "RawDocComment"
@@ -20676,36 +21344,88 @@
           },
           {
             "kind": "Function",
-            "name": "allSupportedLanguages",
-            "printedName": "allSupportedLanguages(for:)",
+            "name": "fetchSupportedLanguages",
+            "printedName": "fetchSupportedLanguages(for:scenario:completion:)",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Array",
-                "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "AIServiceLanguage",
-                    "printedName": "AIBudsAIFoundation.AIServiceLanguage",
-                    "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
-                  }
-                ],
-                "usr": "s:Sa"
+                "name": "Void",
+                "printedName": "()"
               },
               {
                 "kind": "TypeNominal",
                 "name": "AIServiceVendor",
                 "printedName": "AIBudsAIFoundation.AIServiceVendor",
                 "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceVendor"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "AIServiceLanguageScenario",
+                "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?) -> ()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Tuple",
+                    "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?)",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "[AIBudsAIFoundation.AIServiceLanguage]?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Array",
+                            "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "AIServiceLanguage",
+                                "printedName": "AIBudsAIFoundation.AIServiceLanguage",
+                                "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
+                              }
+                            ],
+                            "usr": "s:Sa"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Foundation.NSError?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "NSError",
+                            "printedName": "Foundation.NSError",
+                            "usr": "c:objc(cs)NSError"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ]
+                  }
+                ]
               }
             ],
             "declKind": "Func",
-            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISDK(cm)allSupportedLanguagesForVendor:",
-            "mangledName": "$s8AIBudsAI0A5AISDKC21allSupportedLanguages3forSay0A12AIFoundation17AIServiceLanguageCGAF0I6VendorO_tFZ",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISDK(cm)fetchSupportedLanguagesForVendor:scenario:completion:",
+            "mangledName": "$s8AIBudsAI0A5AISDKC23fetchSupportedLanguages3for8scenario10completiony0A12AIFoundation15AIServiceVendorO_AH0K16LanguageScenarioOySayAH0kM0CGSg_So7NSErrorCSgtctFZ",
             "moduleName": "AIBudsAI",
             "static": true,
-            "objc_name": "allSupportedLanguagesForVendor:",
+            "objc_name": "fetchSupportedLanguagesForVendor:scenario:completion:",
             "declAttributes": [
               "Final",
               "AccessControl",
@@ -21859,6 +22579,90 @@
             "moduleName": "AIBudsAI",
             "static": true,
             "objc_name": "summaryWithText:streamResultHandler:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "summary",
+            "printedName": "summary(withText:options:streamResultHandler:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "AISummaryOptions",
+                "printedName": "AIBudsAI.AISummaryOptions",
+                "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryOptions"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsAI.AISummaryResult?, (any Swift.Error)?) -> ()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Tuple",
+                    "printedName": "(AIBudsAI.AISummaryResult?, (any Swift.Error)?)",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "AIBudsAI.AISummaryResult?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "AISummaryResult",
+                            "printedName": "AIBudsAI.AISummaryResult",
+                            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISummaryResult"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "(any Swift.Error)?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Error",
+                            "printedName": "any Swift.Error",
+                            "usr": "s:s5ErrorP"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@AIBudsAI@objc(cs)AIBudsAISDK(cm)summaryWithText:options:streamResultHandler:",
+            "mangledName": "$s8AIBudsAI0A5AISDKC7summary8withText7options19streamResultHandlerySS_AA16AISummaryOptionsCyAA0kI0CSg_s5Error_pSgtctFZ",
+            "moduleName": "AIBudsAI",
+            "static": true,
+            "objc_name": "summaryWithText:options:streamResultHandler:",
             "declAttributes": [
               "Final",
               "AccessControl",
@@ -25223,21 +26027,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.28\""
+      "value": "\"1.0.1-beta.36\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20261210001\""
+      "value": "\"20261217003\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-12-10\""
+      "value": "\"2026-12-17\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAI\/Context(上下文)\/LocationContext.swift",

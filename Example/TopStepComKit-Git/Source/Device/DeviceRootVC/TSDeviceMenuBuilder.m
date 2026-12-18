@@ -37,6 +37,12 @@ static TSValueModel *TSDeviceMenuItem(NSString *title,
 
 /** 根据连接快照构建全部设备菜单 */
 + (NSArray<NSArray<TSValueModel *> *> *)sectionDataWithSnapshot:(TSDeviceConnectionSnapshot *)snapshot {
+    return [self sectionDataWithSnapshot:snapshot realtimeLogSupported:NO];
+}
+
+// 任一日志功能可用即可进入设备日志页。
++ (NSArray<NSArray<TSValueModel *> *> *)sectionDataWithSnapshot:(TSDeviceConnectionSnapshot *)snapshot
+                                          realtimeLogSupported:(BOOL)realtimeLogSupported {
     BOOL ready = snapshot.isReady;
     TSFeatureAbility *ability = snapshot.peripheral.capability.featureAbility;
     TopStepComKit *sdk = [TopStepComKit sharedInstance];
@@ -156,7 +162,8 @@ static TSValueModel *TSDeviceMenuItem(NSString *title,
                          TSLocalizedString(@"device.menu.device_info.sub"), ready),
         TSDeviceMenuItem(TSLocalizedString(@"device.menu.device_log"), eTSKitLog,
                          @"TSDeviceLogVC", @"doc.text.fill", TSColor_Indigo,
-                         TSLocalizedString(@"device.menu.device_log.sub"), ready && ability.isSupportDeviceLog),
+                         TSLocalizedString(@"device.menu.device_log.sub"),
+                         ready && (sdk.peripheralLog.isSupport || realtimeLogSupported)),
         TSDeviceMenuItem(TSLocalizedString(@"device.menu.ai_kit"), eTSKitAI,
                          @"TSAIKitRootVC", @"brain.head.profile", TSColor_Purple,
                          TSLocalizedString(@"device.menu.ai_kit.sub"), ready),
@@ -170,15 +177,15 @@ static TSValueModel *TSDeviceMenuItem(NSString *title,
                          sdk.huashengda.isSupport ? TSLocalizedString(@"device.menu.huashengda.sub")
                                                   : TSLocalizedString(@"device.menu.huashengda.sub_unsupported"),
                          ready && sdk.huashengda.isSupport),
-        // 绿联定制：任一绿联能力支持（isSupport 为 YES）才可进入，否则置灰；副标题区分 facade 为 nil 与未上报能力两种不支持
+        // 绿联页只操作整包配置，按配置能力判断，并区分入口缺失和不支持。
         TSDeviceMenuItem(TSLocalizedString(@"device.menu.ugreen"), eTSKitDefault,
                          @"TSUgreenVC", @"earbuds.case.fill",
                          TSAdaptiveColor([UIColor colorWithRed:19/255.f green:161/255.f blue:80/255.f alpha:1.f],
                                          [UIColor colorWithRed:79/255.f green:213/255.f blue:138/255.f alpha:1.f]),
                          sdk.ugreen == nil ? TSLocalizedString(@"device.menu.ugreen.sub_nil")
-                                           : (sdk.ugreen.isSupport ? TSLocalizedString(@"device.menu.ugreen.sub")
-                                                                   : TSLocalizedString(@"device.menu.ugreen.sub_unsupported")),
-                         ready && sdk.ugreen.isSupport),
+                                           : (sdk.ugreen.isSupportConfig ? TSLocalizedString(@"device.menu.ugreen.sub")
+                                                                         : TSLocalizedString(@"device.menu.ugreen.sub_unsupported")),
+                         ready && sdk.ugreen.isSupportConfig),
     ];
 
     NSArray<TSValueModel *> *dangerItems = @[

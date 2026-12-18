@@ -1109,6 +1109,7 @@ SWIFT_PROTOCOL_NAMED("DeviceBeaconConvertible")
 @property (nonatomic, readonly, copy) NSData * _Nullable data;
 @end
 
+@class AIBudsVideoRecordDirectionInfoModel;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIImageResolutionMode)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsVideoRecordDirection)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsCaptureMode)
@@ -1119,6 +1120,13 @@ SWIFT_PROTOCOL_NAMED("DeviceCameraAPI")
 @property (nonatomic, readonly, copy) NSString * _Nullable cameraFirmwareVersion;
 /// Maximum video recording duration (in minutes) allowed by the device.
 @property (nonatomic, readonly, strong) NSNumber * _Nullable maxVideoRecordDuration;
+/// The current AI image resolution mode, or <code>nil</code> if unavailable.
+/// The number represents the raw value of <code>AIBudsAIImageResolutionMode</code>.
+/// In Swift, use <code>aiImageResolutionMode</code>.
+@property (nonatomic, readonly, strong) NSNumber * _Nullable aiImageResolutionModeValue;
+/// The current video recording direction and whether the device supports
+/// switching directions, or <code>nil</code> if unavailable.
+@property (nonatomic, readonly, strong) AIBudsVideoRecordDirectionInfoModel * _Nullable videoRecordDirectionInfo;
 /// Sets the maximum video recording duration.
 /// \param duration The maximum recording duration in minutes.
 ///
@@ -1438,7 +1446,6 @@ SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsMusicPlaySource)
 @class AIBudsColorLensInfoModel;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIChatAudioChannel)
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsTimeFormat)
-@class AIBudsVideoRecordDirectionInfoModel;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsWearStatus)
 /// The delegate protocol for Device
 SWIFT_PROTOCOL_NAMED("DeviceDelegate")
@@ -1624,6 +1631,18 @@ SWIFT_PROTOCOL_NAMED("DeviceDelegate")
 /// \param hotspotAddress the latest hotspot address
 ///
 - (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceiveHotspotAddress:(NSString * _Nonnull)hotspotAddress;
+/// Called when the device asks the app to start AI audio recording.
+/// \param device The requesting device.
+///
+/// \param scene The requested on-site or call recording scene.
+///
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didRequestStartAIAudioRecording:(enum AIBudsRecordingScene)scene;
+/// Called when the device asks the app to stop AI audio recording.
+/// \param device The requesting device.
+///
+/// \param scene The on-site or call recording scene to stop.
+///
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didRequestStopAIAudioRecording:(enum AIBudsRecordingScene)scene;
 /// Callback when opus audio data received
 /// \param device the device
 ///
@@ -3340,6 +3359,18 @@ SWIFT_PROTOCOL_NAMED("SDKDelegate")
 /// \param hotspotAddress the latest hotspot address
 ///
 - (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didReceiveHotspotAddress:(NSString * _Nonnull)hotspotAddress;
+/// Called when the device asks the app to start AI audio recording.
+/// \param device The requesting device.
+///
+/// \param scene The requested on-site or call recording scene.
+///
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didRequestStartAIAudioRecording:(enum AIBudsRecordingScene)scene;
+/// Called when the device asks the app to stop AI audio recording.
+/// \param device The requesting device.
+///
+/// \param scene The on-site or call recording scene to stop.
+///
+- (void)device:(id <AIBudsDeviceConvertible> _Nonnull)device didRequestStopAIAudioRecording:(enum AIBudsRecordingScene)scene;
 /// Callback when opus audio data received
 /// \param device the device
 ///

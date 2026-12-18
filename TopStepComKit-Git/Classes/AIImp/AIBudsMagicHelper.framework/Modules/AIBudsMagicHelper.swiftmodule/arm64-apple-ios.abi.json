@@ -56,6 +56,17 @@
       },
       {
         "kind": "Import",
+        "name": "AIBudsFoundation",
+        "printedName": "AIBudsFoundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsMagicHelper",
+        "declAttributes": [
+          "AccessControl",
+          "SPIAccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "AIBuds",
         "printedName": "AIBuds",
         "declKind": "Import",
@@ -74,16 +85,6 @@
         "printedName": "AIBudsAI",
         "declKind": "Import",
         "moduleName": "AIBudsMagicHelper"
-      },
-      {
-        "kind": "Import",
-        "name": "MagicHelper",
-        "printedName": "MagicHelper",
-        "declKind": "Import",
-        "moduleName": "AIBudsMagicHelper",
-        "declAttributes": [
-          "AccessControl"
-        ]
       },
       {
         "kind": "TypeDecl",
@@ -551,71 +552,89 @@
             ]
           },
           {
-            "kind": "Var",
-            "name": "allSupportedLanguages",
-            "printedName": "allSupportedLanguages",
+            "kind": "Function",
+            "name": "fetchSupportedLanguages",
+            "printedName": "fetchSupportedLanguages(for:completion:)",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Array",
-                "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "AIServiceLanguage",
-                    "printedName": "AIBudsAIFoundation.AIServiceLanguage",
-                    "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
-                  }
-                ],
-                "usr": "s:Sa"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "c:@CM@AIBudsMagicHelper@objc(cs)AIBudsMagicHelperSDK(py)allSupportedLanguages",
-            "mangledName": "$s17AIBudsMagicHelper0bC3SDKC21allSupportedLanguagesSay0A12AIFoundation17AIServiceLanguageCGvp",
-            "moduleName": "AIBudsMagicHelper",
-            "objc_name": "allSupportedLanguages",
-            "declAttributes": [
-              "Final",
-              "ObjC",
-              "AccessControl",
-              "RawDocComment"
-            ],
-            "isFromExtension": true,
-            "accessors": [
+                "name": "Void",
+                "printedName": "()"
+              },
               {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
+                "kind": "TypeNominal",
+                "name": "AIServiceLanguageScenario",
+                "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?) -> ()",
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Array",
-                    "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Tuple",
+                    "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?)",
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "AIServiceLanguage",
-                        "printedName": "AIBudsAIFoundation.AIServiceLanguage",
-                        "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
+                        "name": "Optional",
+                        "printedName": "[AIBudsAIFoundation.AIServiceLanguage]?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Array",
+                            "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "AIServiceLanguage",
+                                "printedName": "AIBudsAIFoundation.AIServiceLanguage",
+                                "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
+                              }
+                            ],
+                            "usr": "s:Sa"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Foundation.NSError?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "NSError",
+                            "printedName": "Foundation.NSError",
+                            "usr": "c:objc(cs)NSError"
+                          }
+                        ],
+                        "usr": "s:Sq"
                       }
-                    ],
-                    "usr": "s:Sa"
+                    ]
                   }
-                ],
-                "declKind": "Accessor",
-                "usr": "c:@CM@AIBudsMagicHelper@objc(cs)AIBudsMagicHelperSDK(im)allSupportedLanguages",
-                "mangledName": "$s17AIBudsMagicHelper0bC3SDKC21allSupportedLanguagesSay0A12AIFoundation17AIServiceLanguageCGvg",
-                "moduleName": "AIBudsMagicHelper",
-                "objc_name": "allSupportedLanguages",
-                "declAttributes": [
-                  "Final",
-                  "ObjC"
-                ],
-                "isFromExtension": true,
-                "accessorKind": "get"
+                ]
               }
-            ]
+            ],
+            "declKind": "Func",
+            "usr": "c:@CM@AIBudsMagicHelper@objc(cs)AIBudsMagicHelperSDK(im)fetchSupportedLanguagesForScenario:completion:",
+            "mangledName": "$s17AIBudsMagicHelper0bC3SDKC23fetchSupportedLanguages3for10completiony0A12AIFoundation25AIServiceLanguageScenarioO_ySayAG0kL0CGSg_So7NSErrorCSgtctF",
+            "moduleName": "AIBudsMagicHelper",
+            "objc_name": "fetchSupportedLanguagesForScenario:completion:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
           },
           {
             "kind": "Var",
@@ -9132,12 +9151,39 @@
       },
       {
         "kind": "Import",
-        "name": "Network",
-        "printedName": "Network",
+        "name": "AIBudsAIFoundation",
+        "printedName": "AIBudsAIFoundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsMagicHelper"
+      },
+      {
+        "kind": "Import",
+        "name": "AIBudsLog",
+        "printedName": "AIBudsLog",
         "declKind": "Import",
         "moduleName": "AIBudsMagicHelper",
         "declAttributes": [
           "AccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "MagicHelper",
+        "printedName": "MagicHelper",
+        "declKind": "Import",
+        "moduleName": "AIBudsMagicHelper",
+        "declAttributes": [
+          "AccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsMagicHelper",
+        "declAttributes": [
+          "RawDocComment"
         ]
       },
       {
@@ -9147,7 +9193,8 @@
         "declKind": "Import",
         "moduleName": "AIBudsMagicHelper",
         "declAttributes": [
-          "AccessControl"
+          "AccessControl",
+          "SPIAccessControl"
         ]
       },
       {
@@ -9981,21 +10028,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.28\""
+      "value": "\"1.0.1-beta.36\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20261210001\""
+      "value": "\"20261217003\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-12-10\""
+      "value": "\"2026-12-17\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelper.swift",
@@ -10037,7 +10084,7 @@
       "kind": "StringLiteral",
       "offset": 923,
       "length": 8,
-      "value": "\"2.13.2\""
+      "value": "\"2.14.2\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelper.swift",
@@ -10056,58 +10103,51 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
       "kind": "StringLiteral",
-      "offset": 1971,
+      "offset": 2033,
       "length": 100,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
       "kind": "StringLiteral",
-      "offset": 1989,
+      "offset": 2051,
       "length": 1,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2000,
+      "offset": 2062,
       "length": 1,
       "value": "\" V\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2016,
+      "offset": 2078,
       "length": 1,
       "value": "\" (Build\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2035,
+      "offset": 2097,
       "length": 1,
       "value": "\") Release Date: \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2070,
+      "offset": 2132,
       "length": 1,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2427,
+      "offset": 2489,
       "length": 10,
       "value": "\"MltCloud\""
-    },
-    {
-      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/AIBudsMagicHelperSDK.swift",
-      "kind": "StringLiteral",
-      "offset": 2970,
-      "length": 6,
-      "value": "\"code\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/Errors.swift",
@@ -11517,16 +11557,51 @@
       "value": "\"ko\""
     },
     {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/LanguageUtils+SupportedLanguages.swift",
+      "kind": "StringLiteral",
+      "offset": 257,
+      "length": 42,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/LanguageUtils+SupportedLanguages.swift",
+      "kind": "StringLiteral",
+      "offset": 282,
+      "length": 1,
+      "value": "\".languages.queue\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/LanguageUtils+SupportedLanguages.swift",
+      "kind": "Dictionary",
+      "offset": 510,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/LanguageUtils+SupportedLanguages.swift",
+      "kind": "Dictionary",
+      "offset": 609,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/LanguageUtils+SupportedLanguages.swift",
+      "kind": "BooleanLiteral",
+      "offset": 729,
+      "length": 5,
+      "value": "false"
+    },
+    {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MagicHelperMate.swift",
       "kind": "Array",
-      "offset": 1544,
+      "offset": 1542,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MagicHelperMate.swift",
       "kind": "StringLiteral",
-      "offset": 12062,
+      "offset": 12060,
       "length": 4,
       "value": "\"14\""
     },
@@ -11673,42 +11748,42 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIAudioRecordingService.swift",
       "kind": "BooleanLiteral",
-      "offset": 3211,
+      "offset": 3252,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIAudioRecordingService.swift",
       "kind": "BooleanLiteral",
-      "offset": 3346,
+      "offset": 3387,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIAudioRecordingService.swift",
       "kind": "IntegerLiteral",
-      "offset": 3662,
+      "offset": 3703,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIAudioRecordingService.swift",
       "kind": "BooleanLiteral",
-      "offset": 5517,
+      "offset": 5558,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIAudioRecordingService.swift",
       "kind": "BooleanLiteral",
-      "offset": 23130,
+      "offset": 25354,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIAudioRecordingService.swift",
       "kind": "BooleanLiteral",
-      "offset": 27705,
+      "offset": 29929,
       "length": 5,
       "value": "false"
     },
@@ -11883,14 +11958,14 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 77892,
+      "offset": 77888,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 80446,
+      "offset": 80442,
       "length": 4,
       "value": "true"
     },
@@ -12023,49 +12098,49 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 3931,
+      "offset": 3972,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 4063,
+      "offset": 4104,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 4198,
+      "offset": 4239,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudSimultaneousInterpretationService.swift",
       "kind": "IntegerLiteral",
-      "offset": 4514,
+      "offset": 4555,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 9167,
+      "offset": 9290,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 30299,
+      "offset": 32190,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsMagicHelper\/MltCloudSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 30462,
+      "offset": 32353,
       "length": 5,
       "value": "false"
     },

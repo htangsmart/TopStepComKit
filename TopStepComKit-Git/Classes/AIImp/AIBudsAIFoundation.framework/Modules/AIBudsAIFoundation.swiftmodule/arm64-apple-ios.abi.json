@@ -15,16 +15,6 @@
         ]
       },
       {
-        "kind": "Import",
-        "name": "Foundation",
-        "printedName": "Foundation",
-        "declKind": "Import",
-        "moduleName": "AIBudsAIFoundation",
-        "declAttributes": [
-          "RawDocComment"
-        ]
-      },
-      {
         "kind": "TypeDecl",
         "name": "AIAskingConfig",
         "printedName": "AIAskingConfig",
@@ -14110,6 +14100,505 @@
         "name": "Foundation",
         "printedName": "Foundation",
         "declKind": "Import",
+        "moduleName": "AIBudsAIFoundation"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "AIServiceLanguageScenario",
+        "printedName": "AIServiceLanguageScenario",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "aiChat",
+            "printedName": "aiChat",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsAIFoundation.AIServiceLanguageScenario.Type) -> AIBudsAIFoundation.AIServiceLanguageScenario",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIServiceLanguageScenario",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                    "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIServiceLanguageScenario",
+                        "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario@AIBudsAIServiceLanguageScenarioAIChat",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO6aiChatyA2CmF",
+            "moduleName": "AIBudsAIFoundation",
+            "objc_name": "AIBudsAIServiceLanguageScenarioAIChat",
+            "declAttributes": [
+              "ObjC",
+              "RawDocComment"
+            ],
+            "fixedbinaryorder": 0
+          },
+          {
+            "kind": "Var",
+            "name": "simultaneousInterpretation",
+            "printedName": "simultaneousInterpretation",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsAIFoundation.AIServiceLanguageScenario.Type) -> AIBudsAIFoundation.AIServiceLanguageScenario",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIServiceLanguageScenario",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                    "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIServiceLanguageScenario",
+                        "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario@AIBudsAIServiceLanguageScenarioSimultaneousInterpretation",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO26simultaneousInterpretationyA2CmF",
+            "moduleName": "AIBudsAIFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 1
+          },
+          {
+            "kind": "Var",
+            "name": "speechRecognition",
+            "printedName": "speechRecognition",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsAIFoundation.AIServiceLanguageScenario.Type) -> AIBudsAIFoundation.AIServiceLanguageScenario",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIServiceLanguageScenario",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                    "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIServiceLanguageScenario",
+                        "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario@AIBudsAIServiceLanguageScenarioSpeechRecognition",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO17speechRecognitionyA2CmF",
+            "moduleName": "AIBudsAIFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 2
+          },
+          {
+            "kind": "Var",
+            "name": "textTranslation",
+            "printedName": "textTranslation",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsAIFoundation.AIServiceLanguageScenario.Type) -> AIBudsAIFoundation.AIServiceLanguageScenario",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIServiceLanguageScenario",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                    "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIServiceLanguageScenario",
+                        "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario@AIBudsAIServiceLanguageScenarioTextTranslation",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO15textTranslationyA2CmF",
+            "moduleName": "AIBudsAIFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 3
+          },
+          {
+            "kind": "Var",
+            "name": "textToSpeech",
+            "printedName": "textToSpeech",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsAIFoundation.AIServiceLanguageScenario.Type) -> AIBudsAIFoundation.AIServiceLanguageScenario",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIServiceLanguageScenario",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                    "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIServiceLanguageScenario",
+                        "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario@AIBudsAIServiceLanguageScenarioTextToSpeech",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO12textToSpeechyA2CmF",
+            "moduleName": "AIBudsAIFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 4
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(rawValue:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIServiceLanguageScenario",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                    "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:18AIBudsAIFoundation25AIServiceLanguageScenarioO8rawValueACSgSi_tcfc",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO8rawValueACSgSi_tcfc",
+            "moduleName": "AIBudsAIFoundation",
+            "implicit": true,
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Var",
+            "name": "rawValue",
+            "printedName": "rawValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:18AIBudsAIFoundation25AIServiceLanguageScenarioO8rawValueSivp",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO8rawValueSivp",
+            "moduleName": "AIBudsAIFoundation",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:18AIBudsAIFoundation25AIServiceLanguageScenarioO8rawValueSivg",
+                "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO8rawValueSivg",
+                "moduleName": "AIBudsAIFoundation",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "allCases",
+            "printedName": "allCases",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[AIBudsAIFoundation.AIServiceLanguageScenario]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AIServiceLanguageScenario",
+                    "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                    "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:18AIBudsAIFoundation25AIServiceLanguageScenarioO8allCasesSayACGvpZ",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO8allCasesSayACGvpZ",
+            "moduleName": "AIBudsAIFoundation",
+            "static": true,
+            "implicit": true,
+            "declAttributes": [
+              "Nonisolated"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[AIBudsAIFoundation.AIServiceLanguageScenario]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIServiceLanguageScenario",
+                        "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:18AIBudsAIFoundation25AIServiceLanguageScenarioO8allCasesSayACGvgZ",
+                "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO8allCasesSayACGvgZ",
+                "moduleName": "AIBudsAIFoundation",
+                "static": true,
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "debugDescription",
+            "printedName": "debugDescription",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:18AIBudsAIFoundation25AIServiceLanguageScenarioO16debugDescriptionSSvp",
+            "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO16debugDescriptionSSvp",
+            "moduleName": "AIBudsAIFoundation",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:18AIBudsAIFoundation25AIServiceLanguageScenarioO16debugDescriptionSSvg",
+                "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO16debugDescriptionSSvg",
+                "moduleName": "AIBudsAIFoundation",
+                "isFromExtension": true,
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Enum",
+        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario",
+        "mangledName": "$s18AIBudsAIFoundation25AIServiceLanguageScenarioO",
+        "moduleName": "AIBudsAIFoundation",
+        "objc_name": "AIBudsAIServiceLanguageScenario",
+        "declAttributes": [
+          "AccessControl",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "enumRawTypeName": "Int",
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "RawRepresentable",
+            "printedName": "RawRepresentable",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "RawValue",
+                "printedName": "RawValue",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:SY",
+            "mangledName": "$sSY"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CaseIterable",
+            "printedName": "CaseIterable",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "AllCases",
+                "printedName": "AllCases",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[AIBudsAIFoundation.AIServiceLanguageScenario]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "AIServiceLanguageScenario",
+                        "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                        "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:s12CaseIterableP",
+            "mangledName": "$ss12CaseIterableP"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
         "moduleName": "AIBudsAIFoundation",
         "declAttributes": [
           "RawDocComment"
@@ -20761,32 +21250,21 @@
         "declAttributes": [
           "AccessControl"
         ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsAIFoundation",
+        "declAttributes": [
+          "RawDocComment"
+        ]
       }
     ],
     "json_format_version": 8
   },
   "ConstValues": [
-    {
-      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
-      "kind": "StringLiteral",
-      "offset": 257,
-      "length": 15,
-      "value": "\"1.0.1-beta.28\""
-    },
-    {
-      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
-      "kind": "StringLiteral",
-      "offset": 388,
-      "length": 13,
-      "value": "\"20261210001\""
-    },
-    {
-      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
-      "kind": "StringLiteral",
-      "offset": 503,
-      "length": 12,
-      "value": "\"2026-12-10\""
-    },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAIFoundation\/DataModels(数据模型)\/AIAudioRecording(AI录音)\/AIAudioRecordingSessionConfig.swift",
       "kind": "BooleanLiteral",
@@ -22503,6 +22981,41 @@
       "value": "4"
     },
     {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAIFoundation\/Defines(定义)\/Common(常用)\/AIServiceLanguageScenario.swift",
+      "kind": "IntegerLiteral",
+      "offset": 254,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAIFoundation\/Defines(定义)\/Common(常用)\/AIServiceLanguageScenario.swift",
+      "kind": "IntegerLiteral",
+      "offset": 331,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAIFoundation\/Defines(定义)\/Common(常用)\/AIServiceLanguageScenario.swift",
+      "kind": "IntegerLiteral",
+      "offset": 396,
+      "length": 1,
+      "value": "2"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAIFoundation\/Defines(定义)\/Common(常用)\/AIServiceLanguageScenario.swift",
+      "kind": "IntegerLiteral",
+      "offset": 451,
+      "length": 1,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAIFoundation\/Defines(定义)\/Common(常用)\/AIServiceLanguageScenario.swift",
+      "kind": "IntegerLiteral",
+      "offset": 507,
+      "length": 1,
+      "value": "4"
+    },
+    {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsAIFoundation\/Defines(定义)\/Common(常用)\/AIServiceVendor.swift",
       "kind": "IntegerLiteral",
       "offset": 387,
@@ -23180,6 +23693,27 @@
       "offset": 488,
       "length": 39,
       "value": "\"com.topstep.sdks.aibuds.ai-foundation\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
+      "kind": "StringLiteral",
+      "offset": 257,
+      "length": 15,
+      "value": "\"1.0.1-beta.36\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
+      "kind": "StringLiteral",
+      "offset": 388,
+      "length": 13,
+      "value": "\"20261217003\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
+      "kind": "StringLiteral",
+      "offset": 503,
+      "length": 12,
+      "value": "\"2026-12-17\""
     }
   ]
 }

@@ -10,6 +10,7 @@
 
 @class TSNpkResPlan;
 @class TSNpkScreenDocument;
+@class TSDialDraftItem;
 @class TSNpkDialDanMuMaterial;
 @class TSNpkDialVideoResult;
 
@@ -53,6 +54,12 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 模板阶段写入，随后用于资源规划并由屏幕阶段编辑；模板校验完成前为 nil。
  */
 @property (nonatomic, strong, nullable) TSNpkScreenDocument *screenDocument;
+/**
+ * @brief Items with local template time frames for both preview and screen output.
+ * @chinese 本地模板解析后的资源项，预览和写入共用。自动匹配或无位置预设时为空。
+ */
+@property (nonatomic, copy, nullable) NSArray<TSDialDraftItem *> *localLayoutItems;
+
 /**
  * @brief Preview image prepared for later resource encoding
  * @chinese 已准备、供后续资源编码使用的预览图

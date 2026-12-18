@@ -64,6 +64,19 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSNpkTimeStylePropertyWriter : NSObject
 
 /**
+ * @brief Read a preset's time origin using the same widget bindings as the writer.
+ * @chinese 使用与写入相同的控件绑定读取时间预设坐标。
+ * @param properties EN: Preset properties. CN: 预设属性列表。
+ * @param resolver EN: Document binding resolver. CN: 文档绑定解析器。
+ * @param widgetId EN: Preferred time widget. CN: 优先选用的时间控件。
+ * @return EN: Pixel origin, nil for legacy presets without coordinates, or a nonfinite point for invalid data.
+ *         CN: 返回像素坐标，无坐标的旧预设返回 nil，数据异常返回非有限坐标。
+ */
++ (nullable NSValue *)originInProperties:(NSArray *)properties
+                                resolver:(TSNpkScreenPropertyResolver *)resolver
+                       preferredWidgetId:(nullable NSNumber *)widgetId;
+
+/**
  * @brief Apply origin and color using the template bindings
  * @chinese 依据模板绑定关系写入位置与颜色
  *

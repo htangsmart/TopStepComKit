@@ -383,6 +383,11 @@ typedef NS_ENUM(NSInteger, TSAIAudioRecordDeviceRequestDisposition) {
 - (void)handleDeviceAudioRecordingInterruptionWithReason:(TSAIAudioRecordInterruptReason)reason
                                                   error:(nullable NSError *)error;
 
+/** @brief End recordings bound to the disconnected device connection.
+ * @chinese 结束绑定到本次已断开设备连接的录音。
+ */
+- (void)handleRecordingDeviceDisconnected;
+
 @end
 
 NS_ASSUME_NONNULL_END

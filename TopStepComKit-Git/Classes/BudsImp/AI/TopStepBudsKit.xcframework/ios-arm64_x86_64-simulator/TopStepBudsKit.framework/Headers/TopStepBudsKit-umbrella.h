@@ -16,6 +16,7 @@
 #import "TSBatteryModel+Buds.h"
 #import "TSBudsBattery.h"
 #import "TSBudsBleConnect.h"
+#import "TSBudsDeviceCapabilities.h"
 #import "TSPeripheral+Buds.h"
 #import "TSBudsCamera.h"
 #import "TSBudsComDataStorage.h"

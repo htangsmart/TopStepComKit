@@ -12,6 +12,7 @@
 
 #import "TSDeviceScanVC.h"
 #import "TSDeviceCoordinator.h"
+#import "TSDeviceLogVC.h"
 #import "TSDeviceMenuBuilder.h"
 #import "TSTakePhotoVC.h"
 #import "TSPeripheralInfoVC.h"
@@ -38,6 +39,10 @@ typedef NS_ENUM(NSUInteger, TSHomeSection) {
 // 缓存 sectionData，避免每次 tableView 回调都重建
 @property (nonatomic, strong) NSArray<NSArray *>     *cachedSectionData;
 @property (nonatomic, assign) BOOL                   deviceCallbacksRegistered;
+// 记录查询中或已确认实时日志能力的连接，避免重复探测。
+@property (nonatomic, copy, nullable) NSNumber *realtimeLogGeneration;
+// 仅在历史日志不可用时，菜单需要实时日志的查询结果。
+@property (nonatomic, assign) BOOL realtimeLogSupported;
 
 @end
 
@@ -344,6 +349,8 @@ typedef NS_ENUM(NSUInteger, TSHomeSection) {
         return;
     }
     if (snapshot.isReady) {
+        // 菜单能力随会话刷新，不等待电量请求完成。
+        [self ts_reloadTableData];
         TSPeripheral *peripheral = snapshot.peripheral;
         NSUInteger connectionGeneration = snapshot.connectionGeneration;
         __weak typeof(self) weakSelf = self;
@@ -360,7 +367,6 @@ typedef NS_ENUM(NSUInteger, TSHomeSection) {
                                             deviceName:peripheral.systemInfo.bleName
                                             macAddress:peripheral.systemInfo.mac
                                              batteries:batteryModels];
-                [strongSelf ts_reloadTableData];
             });
         }];
         return;
@@ -402,8 +408,50 @@ typedef NS_ENUM(NSUInteger, TSHomeSection) {
  * 构建所有 section 数据，根据设备能力设置 enabled
  */
 - (NSArray<NSArray *> *)ts_buildSectionData {
-    return [TSDeviceMenuBuilder sectionDataWithSnapshot:[TSDeviceCoordinator sharedInstance].snapshot];
+    TSDeviceConnectionSnapshot *snapshot = [TSDeviceCoordinator sharedInstance].snapshot;
+    [self ts_queryRealtimeLogIfNeeded:snapshot];
+    return [TSDeviceMenuBuilder sectionDataWithSnapshot:snapshot realtimeLogSupported:self.realtimeLogSupported];
 }
+
+// 历史日志已可用时入口立即启用，实时能力由日志页自行查询。
+- (void)ts_queryRealtimeLogIfNeeded:(TSDeviceConnectionSnapshot *)snapshot {
+    NSUInteger generation = snapshot.connectionGeneration;
+    if (snapshot.isReady && [self.realtimeLogGeneration isEqualToNumber:@(generation)]) {
+        return;
+    }
+    self.realtimeLogGeneration = nil;
+    self.realtimeLogSupported = NO;
+    if (!snapshot.isReady) {
+        return;
+    }
+    id<TSPeripheralLogInterface> peripheralLog = [TopStepComKit sharedInstance].peripheralLog;
+    if (peripheralLog.isSupport || ![TSDeviceLogVC canQueryRealtimeLog:peripheralLog]) {
+        return;
+    }
+
+    self.realtimeLogGeneration = @(generation);
+    __weak typeof(self) weakSelf = self;
+    [peripheralLog queryRealtimeLogCapabilityWithCompletion:^(TSPeripheralRealtimeLogCapability capability, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            TSDeviceConnectionSnapshot *current = [TSDeviceCoordinator sharedInstance].snapshot;
+            if (!strongSelf || !current.isReady || current.connectionGeneration != generation) {
+                return;
+            }
+            if (error) {
+                // 临时查询失败时允许下次刷新菜单重试。
+                strongSelf.realtimeLogGeneration = nil;
+                return;
+            }
+            if (capability == TSPeripheralRealtimeLogCapabilityReceiveOnly ||
+                capability == TSPeripheralRealtimeLogCapabilityReceiveAndControl) {
+                strongSelf.realtimeLogSupported = YES;
+                [strongSelf ts_reloadTableData];
+            }
+        });
+    }];
+}
+
 - (NSArray<NSArray *> *)currentSectionData {
     if (!_cachedSectionData) {
         _cachedSectionData = [self ts_buildSectionData];

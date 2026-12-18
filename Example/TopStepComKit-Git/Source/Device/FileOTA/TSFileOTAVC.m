@@ -241,7 +241,7 @@ typedef NS_ENUM(NSInteger, TSOTAState) {
     }
     NSURL *fileURL = urls.firstObject;
     NSString *ext = fileURL.pathExtension.lowercaseString;
-    NSArray<NSString *> *allowedExts = @[@"fot", @"bin", @"zip"];
+    NSArray<NSString *> *allowedExts = @[@"fot", @"bin", @"zip", @"up3"];
     if (![allowedExts containsObject:ext]) {
         [self showToast:TSLocalizedString(@"ota.unsupported_file") success:NO];
         return;

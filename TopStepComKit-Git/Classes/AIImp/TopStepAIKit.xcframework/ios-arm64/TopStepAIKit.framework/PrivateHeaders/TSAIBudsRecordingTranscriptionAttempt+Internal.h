@@ -10,7 +10,7 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Unique runtime owner @chinese 唯一的运行时所有者标识 */
 @property (nonatomic, copy, readonly) NSString *identifier;
 /** @brief Vendor service bound to this attempt @chinese 本次尝试绑定的厂商服务 */
-@property (nonatomic, strong, readonly) id<AIBudsAIAudioRecordingServiceAPI> service;
+@property (nonatomic, strong, readonly, nullable) id<AIBudsAIAudioRecordingServiceAPI> service;
 /** @brief First accepted PCM sample @chinese 首个接收的 PCM 样本位置 */
 @property (nonatomic, assign, readonly) NSUInteger startSample;
 /** @brief Whether any PCM has been accepted @chinese 是否已接收 PCM */
@@ -21,18 +21,23 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) void (^transcriptHandler)(AIBudsStreamSpeechASRModel *model);
 /** @brief Failure callback on main queue @chinese 主队列错误回调 */
 @property (nonatomic, copy, nullable) void (^failureHandler)(NSError *error);
-/** @brief Terminal report after queue drain @chinese 队列排空后的真实终态报告 */
+/** @brief Optional report after releasing local ownership @chinese 本段 SDK 占用释放后的可选厂商报告 */
 @property (nonatomic, copy, nullable) void (^releasedHandler)(AIBudsAIAudioRecordingReportModel * _Nullable report);
 /** @brief Create a cloud attempt @chinese 创建云端尝试
- * @param service EN: Fixed vendor service. CN: 固定厂商实例。
  * @param config EN: Frozen config. CN: 冻结配置。
+ * @param buffersStart EN: Keep up to eight seconds before startup. CN: 启动前最多暂存八秒。
  * @return EN: Attempt. CN: 云端尝试。
  */
-- (instancetype)initWithService:(id<AIBudsAIAudioRecordingServiceAPI>)service config:(TSAIAudioRecordConfig *)config;
+- (instancetype)initWithConfig:(TSAIAudioRecordConfig *)config buffersStart:(BOOL)buffersStart;
 /** @brief Acquire and start @chinese 获取识别租约并启动
+ * @param service EN: Authorized vendor service. CN: 当前已鉴权的厂商服务。
  * @return EN: Whether the runtime was acquired. CN: 是否取得租约。
  */
-- (BOOL)start;
+- (BOOL)startWithService:(id<AIBudsAIAudioRecordingServiceAPI>)service;
+/** @brief Retire this disconnected attempt and drain its queued calls.
+ * @chinese 作废已断链的尝试，等待本段已提交的调用排空后释放本地占用。
+ */
+- (void)finishAfterDeviceDisconnect;
 /** @brief Reserve bounded PCM before dispatch @chinese 在派发前预留有限 PCM
  * @param data EN: PCM bytes. CN: PCM 字节。
  * @param sampleOffset EN: Recording sample offset. CN: 录音样本偏移。
@@ -47,5 +52,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @return EN: Whether owned. CN: 是否被占用。
  */
 + (BOOL)isOccupied;
+/**
+ * @brief Current recording segment holding the recognition resource.
+ * @chinese 当前持有识音资源的录音段。
+ * @return Segment identifier, or nil if no recording segment owns it. 无录音段占用时返回 nil。
+ */
++ (nullable NSString *)currentOwnerIdentifier;
 @end
 NS_ASSUME_NONNULL_END

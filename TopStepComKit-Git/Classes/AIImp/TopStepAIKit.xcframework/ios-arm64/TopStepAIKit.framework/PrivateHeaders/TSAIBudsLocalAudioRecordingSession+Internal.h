@@ -3,7 +3,7 @@
 #import "TSAIAudioRecordSessionResult.h"
 #import "TSAudioRecordInterface.h"
 
-@class TSAIAudioRecordInputReadiness;
+@class TSAIAudioRecordInputReadiness, TSAIBudsRecordingTranscriptionController;
 @protocol TSAINetworkStatusProvider;
 @protocol TSAISystemAudioDriver;
 @protocol AIBudsAIAudioRecordingServiceAPI;
@@ -18,6 +18,25 @@ NS_ASSUME_NONNULL_BEGIN
  * @return EN: Whether the cloud recording is occupied. CN: 云端录音是否仍被占用。
  */
 + (BOOL)isCloudRecordingOccupied;
+
+/**
+ * @brief Retry an interrupted MltCloud stop once for the newly authorized provider.
+ * @chinese 骆云重新鉴权后，通过原会话的服务重发被中断的停止请求。
+ * @param service EN: Authorized MltCloud service. CN: 已鉴权的骆云录音服务。
+ * @param provider EN: Provider for this connection. CN: 本次连接的 Provider。
+ */
++ (void)resumeInterruptedStopWithService:(id<AIBudsAIAudioRecordingServiceAPI>)service
+                               provider:(id)provider;
+
+/** @brief Provider whose authorization last controlled this cloud recording.
+ * @chinese 最近一次负责此云端录音启停的连接 Provider。
+ */
+@property (nonatomic, weak, nullable) id cloudProvider;
+
+/** @brief Recording-scoped controller for recovery-enabled capture.
+ * @chinese 开启恢复策略时本轮录音绑定的转写控制器。
+ */
+@property (nonatomic, strong, readonly, nullable) TSAIBudsRecordingTranscriptionController *transcriptionController;
 
 /** @brief Whether local input is active @chinese 本地输入是否仍在收音 */
 @property (nonatomic, assign, readonly) BOOL isCapturing;

@@ -254,7 +254,7 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 当配置设置成功或失败时调用的完成回调块
  */
 - (void)pushAutoMonitorConfigs:(TSAutoMonitorHRConfigs *_Nonnull)configuration
-                        completion:(nonnull TSCompletionBlock)completion;
+                    completion:(nonnull TSCompletionBlock)completion;
 
 
 /**

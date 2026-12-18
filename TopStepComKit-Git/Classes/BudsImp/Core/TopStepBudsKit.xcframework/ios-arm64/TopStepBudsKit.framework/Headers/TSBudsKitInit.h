@@ -10,6 +10,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @class TSBudsBleConnect;
+@class TSBudsBattery;
 @class TSBudsAITransport;
 
 /**
@@ -81,6 +82,20 @@ typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcm
  * [CN]: 弱引用，生命周期由 Provider 保证。
  */
 @property (nonatomic, weak) TSBudsBleConnect *bleConnector;
+
+/**
+ * @brief Battery receiver owned by the current Buds provider.
+ * @chinese 当前 Buds 实例池持有的电量接收者。
+ *
+ * @discussion
+ * [EN]: Capture the subscription on the SDK callback thread before routing to the main queue.
+ * [CN]: SDK 回调线程在转发到主队列前确定本次上报所属的订阅。
+ *
+ * @note
+ * [EN]: Nil before the battery module is created and after the instance pool is cleared.
+ * [CN]: 电量模块创建前和实例池清理后均为 nil。
+ */
+@property (atomic, weak, nullable) TSBudsBattery *batteryProvider;
 
 /**
  * @brief Return the bootstrapped Core event owner

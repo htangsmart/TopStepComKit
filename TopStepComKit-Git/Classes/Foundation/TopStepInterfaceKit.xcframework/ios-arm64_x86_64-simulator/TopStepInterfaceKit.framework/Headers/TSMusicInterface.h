@@ -57,6 +57,16 @@ typedef NS_ENUM(NSInteger, TSMediaControlAction) {
 typedef void (^TSMediaControlActionBlock)(TSMediaControlAction action, NSInteger volume);
 
 /**
+ * @brief Callback for peripheral media playback status changes.
+ * @chinese 外设媒体播放状态变化回调。
+ *
+ * @param isPlaying
+ * EN: YES when the peripheral is actively playing media audio; NO otherwise.
+ * CN: 外设正在播放媒体音频时为 YES，否则为 NO。
+ */
+typedef void (^TSMediaPlayStatusDidChangedBlock)(BOOL isPlaying);
+
+/**
  * @brief Watch device music management interface
  * @chinese 手表设备音乐管理接口
  *
@@ -504,6 +514,23 @@ typedef void (^TSMediaControlActionBlock)(TSMediaControlAction action, NSInteger
  */
 - (void)registerMediaControledByDevice:(nullable TSMediaControlActionBlock)mediaControlActionBlock;
 
+@optional
+
+/**
+ * @brief Whether the peripheral is currently playing media audio.
+ * @chinese 外设当前是否正在播放媒体音频。
+ */
+- (BOOL)isMediaPlaying;
+
+/**
+ * @brief Register a listener for peripheral media playback status changes.
+ * @chinese 注册外设媒体播放状态变化监听。
+ *
+ * @param mediaPlayStatusBlock
+ * EN: Main-thread callback delivering the latest playing state; pass nil to unregister.
+ * CN: 主线程回调最新播放状态；传 nil 注销监听。
+ */
+- (void)registerMediaPlayStatusDidChanged:(nullable TSMediaPlayStatusDidChangedBlock)mediaPlayStatusBlock;
 
 @end
 

@@ -152,6 +152,27 @@ import _SwiftConcurrencyShims
   @objc final public var supportsFactoryTestPromptToneChirp: Swift::Bool {
     @objc get
   }
+  @objc final public var supportsAudioRecording: Swift::Bool {
+    @objc get
+  }
+  @objc final public var supportsMotionGaming: Swift::Bool {
+    @objc get
+  }
+  @objc final public var supportsDoubaoKeyProvisioning: Swift::Bool {
+    @objc get
+  }
+  @objc final public var supportsSerialNumber: Swift::Bool {
+    @objc get
+  }
+  @objc final public var recommendsFactoryResetOnUnbind: Swift::Bool {
+    @objc get
+  }
+  @objc final public var streamsAIChatAudioImmediately: Swift::Bool {
+    @objc get
+  }
+  @objc final public var hasStorage: Swift::Bool {
+    @objc get
+  }
   @_spi(AIBudsInternal) @nonobjc public init(normalizedBitField: Foundation::Data)
   @objc override final public var description: Swift::String {
     @objc get
@@ -367,6 +388,10 @@ extension AIBudsFoundation::EQSettingModel {
   @objc final public let isDirectionSwitchSupported: Swift::Bool
   @objc final public let currentDirection: AIBudsFoundation::VideoRecordDirection
   @_spi(AIBudsInternal) @nonobjc public init(isDirectionSwitchSupported: Swift::Bool, currentDirection: AIBudsFoundation::VideoRecordDirection)
+  @objc override final public func isEqual(_ object: Any?) -> Swift::Bool
+  @objc override final public var hash: Swift::Int {
+    @objc get
+  }
   @objc override final public var description: Swift::String {
     @objc get
   }
@@ -578,6 +603,8 @@ extension AIBudsFoundation::RecordingScene : Swift::CustomDebugStringConvertible
   case sideSpeaker = 5
   case headphones = 6
   case mainDevice = 7
+  case leftGlassesTemple = 8
+  case rightGlassesTemple = 9
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public var rawValue: Swift::Int {
@@ -586,6 +613,11 @@ extension AIBudsFoundation::RecordingScene : Swift::CustomDebugStringConvertible
 }
 extension AIBudsFoundation::BatteryComponent : Swift::CustomStringConvertible {
   public var description: Swift::String {
+    get
+  }
+}
+extension AIBudsFoundation::BatteryComponent : Swift::CustomDebugStringConvertible {
+  public var debugDescription: Swift::String {
     get
   }
 }
@@ -4297,6 +4329,13 @@ extension AIBudsFoundation::_UnsafeBitSet.AIBudsFoundation::Index {
     @_spi(AIBudsInternal) public var hashValue: Swift::Int {
       @_spi(AIBudsInternal) get
     }
+  }
+  @_spi(AIBudsInternal) @objc deinit
+}
+@_spi(AIBudsInternal) @_hasMissingDesignatedInitializers final public class InternetMonitor {
+  @_spi(AIBudsInternal) public static let shared: AIBudsFoundation::InternetMonitor
+  @_spi(AIBudsInternal) final public var isOffline: Swift::Bool {
+    @_spi(AIBudsInternal) get
   }
   @_spi(AIBudsInternal) @objc deinit
 }
