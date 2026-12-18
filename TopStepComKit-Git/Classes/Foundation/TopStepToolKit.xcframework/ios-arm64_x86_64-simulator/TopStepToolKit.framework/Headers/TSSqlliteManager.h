@@ -252,30 +252,6 @@ typedef NS_ENUM(NSInteger, TSDatabaseErrorCode) {
                      parameters:(NSArray<NSDictionary *> *)parameters
                           async:(BOOL)isAsync
                      completion:(void (^)(BOOL, NSError *_Nonnull))completion;
-
-/** @brief Commit one batch of game records atomically.
- * @chinese 原子保存一批游戏数据。
- * @param rows Records including scope and source keys.
- * @return Database error on failure.
- */
-- (nullable NSError *)saveGameRecordRows:(NSArray<NSDictionary *> *)rows;
-
-/** @brief Read all columns in an inclusive session-start window.
- * @chinese 按用户、设备、平台和开局时间闭区间读取全部列。
- * @param userID User identifier.
- * @param macAddress Device address.
- * @param platform Provider identifier.
- * @param startTime First included start time.
- * @param endTime Last included start time.
- * @param error Database failure.
- * @return Ordered rows.
- */
-- (nullable NSArray<NSDictionary *> *)gameRecordsForUser:(NSString *)userID
-                                              macAddress:(NSString *)macAddress
-                                                platform:(NSString *)platform
-                                                   start:(NSTimeInterval)startTime
-                                                     end:(NSTimeInterval)endTime
-                                                   error:(NSError **)error;
 @end
 
 NS_ASSUME_NONNULL_END

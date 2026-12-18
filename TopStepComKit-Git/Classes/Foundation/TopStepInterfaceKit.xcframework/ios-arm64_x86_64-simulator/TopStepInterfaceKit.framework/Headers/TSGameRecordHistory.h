@@ -7,6 +7,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 一次游戏历史请求的内部存储上下文，固定身份和时间窗。
  */
 @interface TSGameRecordHistory : NSObject
+/** @brief User at the start of the request. @chinese 请求发起时的用户标识。 */
+@property (nonatomic, copy, readonly, nullable) NSString *userID;
+/** @brief Normalized device address for the request. @chinese 请求发起时的规范化设备地址。 */
+@property (nonatomic, copy, readonly, nullable) NSString *macAddress;
 /** @brief Inclusive Unix start. @chinese 起点（Unix 秒）。 */
 @property (nonatomic, assign, readonly) NSTimeInterval startTime;
 /** @brief Inclusive Unix end. @chinese 终点（Unix 秒）。 */
@@ -25,10 +29,12 @@ NS_ASSUME_NONNULL_BEGIN
  * @param records Sessions. @param keys Stable source keys. @return Storage error, if any.
  */
 - (nullable NSError *)saveRecords:(NSArray<TSGameRecordModel *> *)records sourceKeys:(NSArray<NSString *> *)keys;
-/** @brief Query the captured window. @chinese 查询本次固定窗口。
- * @param error Query failure. @return Ordered sessions.
+/** @brief Convert ordered rows to individual game sessions.
+ * @chinese 将已排序的记录转换为逐局游戏明细。
+ * @param rows Ordered rows. 已排序的记录。
+ * @return One model per row in the original order. 按原顺序返回逐局模型。
  */
-- (NSArray<TSGameRecordModel *> *)recordsWithError:(NSError **)error;
++ (NSArray<TSGameRecordModel *> *)recordsFromRows:(NSArray<NSDictionary *> *)rows;
 /** @brief Commit the incremental cursor after successful delivery. @chinese 成功交付后提交增量游标。 */
 - (void)advanceAnchor;
 /** @brief Storage key for the captured game cursor. @chinese 按固定身份取得游戏游标键。

@@ -215,12 +215,18 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, readonly) id<TSPeripheralDialInterface> _Nullable dial;
 
 /**
- * @brief Runtime danmaku interface
- * @chinese 实时弹幕接口
+ * @brief Access to realtime danmaku operations for the current device.
+ * @chinese 当前设备的实时弹幕操作入口。
  *
  * @discussion
- * EN: Sends and clears runtime danmaku without rebuilding a watch face package.
- * CN: 无需重新生成表盘包即可发送和清除实时弹幕。
+ * [EN]: Append items, fetch the full list, delete by its original index or clear by scope.
+ *       A device page entry event signals when to refresh. Set the shared color through ugreen.
+ * [CN]: 支持追加、查询完整列表、按原始索引单删和按范围清除。
+ *       收到设备进入弹幕页的通知后可主动刷新列表。全局颜色通过 ugreen 配置。
+ *
+ * @note
+ * [EN]: The entry may be nil. Check isSupport before requesting an operation.
+ * [CN]: 入口可能为 nil。调用前先确认入口存在且 isSupport 为 YES。
  */
 @property (nonatomic, strong, readonly) id<TSRealtimeDanMuInterface> _Nullable realtimeDanMu;
 
@@ -627,16 +633,18 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, readonly) id<TSHuashengdaInterface> _Nullable huashengda;
 
 /**
- * @brief UGREEN customer-specific features interface
- * @chinese 绿联客户定制能力接口
+ * @brief Access to UGREEN features, including the shared danmaku color.
+ * @chinese 绿联功能入口，可用于读写实时弹幕的全局颜色。
  *
  * @discussion
- * [EN]: Customer-specific, not part of the public SDK features: device configuration
- *       (desktop-stand mode, triple-press function, always-on pages, lyrics theme / color).
- *       Implemented by the FitCloud SDK; NPK and Persimwear report every feature as unsupported,
- *       other SDK types return nil. Check isSupportConfig before use.
- * [CN]: 客户定制能力，不属于公版能力：设备配置（桌搭模式、按键三击功能、常亮页面、歌词主题 / 颜色）。
- *       由 FitCloud 实现；NPK、Persimwear 各能力返回不支持，其他 SDK 类型返回 nil。使用前请检查 isSupportConfig。
+ * [EN]: Use fetchConfig: to read the latest UGREEN settings. To change the shared color,
+ *       edit only danMuColorIndex and write the full configuration with setConfig:completion:.
+ * [CN]: 先调用 fetchConfig: 获取最新的绿联定制配置。更改全局颜色时仅修改 danMuColorIndex，
+ *       保留桌搭模式、按键三击功能、常亮页面和播放器主题，再调用 setConfig:completion: 整包写入。
+ *
+ * @note
+ * [EN]: The entry may be nil. Check isSupportConfig before reading or writing settings.
+ * [CN]: 入口可能为 nil。读写配置前先确认入口存在且 isSupportConfig 为 YES。
  */
 @property (nonatomic, strong, readonly) id<TSUgreenInterface> _Nullable ugreen;
 

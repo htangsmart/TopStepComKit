@@ -66,6 +66,18 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) TSAILanguage targetLanguage;
 
 /**
+ * @brief Original source code for AIBuds text translation, cleared when sourceLanguage is assigned.
+ * @chinese AIBuds 文本翻译的原始源语言码，设置 sourceLanguage 时清除。
+ */
+@property (nonatomic, copy, readonly, nullable) NSString *sourceLanguageCode;
+
+/**
+ * @brief Original target code for AIBuds text translation, cleared when targetLanguage is assigned.
+ * @chinese AIBuds 文本翻译的原始目标语言码，设置 targetLanguage 时清除。
+ */
+@property (nonatomic, copy, readonly, nullable) NSString *targetLanguageCode;
+
+/**
  * @brief Create a config with the given source / target languages
  * @chinese 通过源语言与目标语言创建配置
  *
@@ -83,6 +95,19 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (instancetype)configWithSourceLanguage:(TSAILanguage)sourceLanguage
                           targetLanguage:(TSAILanguage)targetLanguage;
+
+/**
+ * @brief Create a config from the text translation catalog, preserving regional variants for MltCloud.
+ * @chinese 使用文本翻译列表中的语言码创建配置，骆（MltCloud）优先使用原码以保留地区信息。
+ *
+ * @param sourceLanguageCode Source language code or `auto`. 源语言码或 `auto`。
+ * @param targetLanguageCode Concrete target language code. 具体的目标语言码。
+ * @return A config with the corresponding enums, or nil for invalid codes.
+ *         同步填充语言枚举的配置，语言码无效时返回 nil。
+ */
++ (nullable instancetype)configWithSourceLanguageCode:(NSString *)sourceLanguageCode
+                                 targetLanguageCode:(NSString *)targetLanguageCode
+    NS_SWIFT_NAME(init(sourceLanguageCode:targetLanguageCode:));
 
 @end
 

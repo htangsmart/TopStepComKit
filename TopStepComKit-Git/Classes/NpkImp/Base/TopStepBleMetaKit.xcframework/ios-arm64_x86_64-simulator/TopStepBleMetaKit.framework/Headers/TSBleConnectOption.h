@@ -12,6 +12,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface TSBleConnectOption : TSMetaBaseModel
+/** @brief Read the preference at readiness. @chinese 新物理链路首次就绪时读取一次。 */
+@property (nonatomic, copy, nullable) BOOL (^encryptionPreferenceProvider)(void);
 
 /**
  * @brief Notify on connection

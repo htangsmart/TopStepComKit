@@ -39,6 +39,7 @@
 #import "TSBleMetaKit.h"
 #import "TSBusinessBase.h"
 #import "TSMetaCamera.h"
+#import "TSMetaCompanionWorkout.h"
 #import "TSMetaContact.h"
 #import "TSMetaDailyActivity.h"
 #import "TSMetaBaseDataSync.h"

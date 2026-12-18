@@ -1,0 +1,86 @@
+[
+    {
+        "localeKey": "中文",
+        "trueName": "中文",
+        "microsoftAbbr": "zh-CN",
+        "index": 0
+    },
+    {
+        "localeKey": "英语",
+        "trueName": "English",
+        "microsoftAbbr": "en-US",
+        "index": 1
+    },
+    {
+        "localeKey": "日语",
+        "trueName": "日本語",
+        "microsoftAbbr": "ja-JP",
+        "index": 2
+    },
+    {
+        "localeKey": "韩语",
+        "trueName": "한국어",
+        "microsoftAbbr": "ko-KR",
+        "index": 3
+    },
+    {
+        "localeKey": "粤语",
+        "trueName": "粵語",
+        "microsoftAbbr": "zh-HK",
+        "index": 4
+    },
+    {
+        "localeKey": "德语",
+        "trueName": "Deutsch",
+        "microsoftAbbr": "de-DE",
+        "index": 5
+    },
+    {
+        "localeKey": "法语",
+        "trueName": "Français",
+        "microsoftAbbr": "fr-FR",
+        "index": 6
+    },
+    {
+        "localeKey": "俄语",
+        "trueName": "Русский",
+        "microsoftAbbr": "ru-RU",
+        "index": 7
+    },
+    {
+        "localeKey": "西班牙语",
+        "trueName": "Español",
+        "microsoftAbbr": "es-ES",
+        "index": 8
+    },
+    {
+        "localeKey": "意大利语",
+        "trueName": "Italiano",
+        "microsoftAbbr": "it-IT",
+        "index": 9
+    },
+    {
+        "localeKey": "葡萄牙语",
+        "trueName": "Português",
+        "microsoftAbbr": "pt-PT",
+        "index": 10
+    },
+    {
+        "localeKey": "印尼语",
+        "trueName": "Indonesia",
+        "microsoftAbbr": "id-ID",
+        "index": 11
+    },
+    {
+        "localeKey": "阿拉伯语",
+        "trueName": "اَلْعَرَبِيَّةُ",
+        "microsoftAbbr": "ar-SA",
+        "index": 12
+    },
+    {
+        "localeKey": "泰语",
+        "trueName": "ภาษาไทย",
+        "microsoftAbbr": "th-TH",
+        "index": 13
+    }
+]

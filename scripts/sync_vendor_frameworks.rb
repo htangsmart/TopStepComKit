@@ -67,7 +67,11 @@ def source_files
   files
 end
 
-Artifact = Struct.new(:source, :headers_only)
+Artifact = Struct.new(:source, :headers_only, :resource_bundle) do
+  def source_paths
+    [source, resource_bundle].compact.join(' + ')
+  end
+end
 
 def vendor_layout
   entries = {}
@@ -98,7 +102,11 @@ def vendor_layout
       raise "新增源码依赖缺少发布路径 #{path}"
     end
     raise "发布路径冲突 #{target}" if entries.key?(target) || SDK_OUTPUTS.include?(target)
-    entries[target] = Artifact.new(src, headers)
+    bundle = if path == "#{PROVIDER}Dependencies/AI/StarburstSdk.framework"
+               File.join(SOURCES, PROVIDER, 'Frameworks/AI/AIBudsStarBurst.xcframework',
+                         'ios-arm64/AIBudsStarBurst.framework/StarburstVadAssets.bundle')
+             end
+    entries[target] = Artifact.new(src, headers, bundle)
   end
   entries
 end
@@ -184,10 +192,30 @@ def contents(path, headers_only = false)
   files
 end
 
+def expected_contents(asset)
+  files = contents(asset.source, asset.headers_only)
+  bundle = asset.resource_bundle
+  return files unless bundle
+
+  %w[model.onnx vad.mvn].each do |name|
+    model = File.join(bundle, name)
+    raise "缺少 Starburst VAD 模型 #{model}" unless File.file?(model) && File.size?(model)
+  end
+  name = File.basename(bundle)
+  resources = contents(bundle)
+  if files.key?(name) && contents(File.join(asset.source, name)) != resources
+    raise "Starburst 的两份模型资源内容冲突：#{bundle}"
+  end
+  resources.each do |relative, identity|
+    files[relative.empty? ? name : File.join(name, relative)] = identity
+  end
+  files
+end
+
 def differences(entries)
   entries.each_with_object({}) do |(relative, asset), changes|
     validate_source(asset)
-    desired = contents(asset.source, asset.headers_only)
+    desired = expected_contents(asset)
     current = contents(File.join(CLASSES, relative))
     changes[relative] = [desired, current] unless desired == current
   end
@@ -216,6 +244,9 @@ def apply_changes(entries, changes, work)
       system('/bin/cp', '-cpR', *paths, staged, exception: true)
     else
       system('/bin/cp', '-cpR', asset.source, staged, exception: true)
+      if asset.resource_bundle && !File.exist?(File.join(staged, File.basename(asset.resource_bundle)))
+        system('/bin/cp', '-cpR', asset.resource_bundle, staged, exception: true)
+      end
     end
     raise "暂存内容与来源不一致 #{relative}" unless contents(staged) == desired
   end

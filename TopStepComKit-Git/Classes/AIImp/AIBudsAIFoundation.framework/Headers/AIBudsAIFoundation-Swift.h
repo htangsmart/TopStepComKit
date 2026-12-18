@@ -1307,6 +1307,20 @@ SWIFT_CLASS_NAMED("AIServiceLanguage")
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
 
+/// The AI capability for which languages are requested.
+typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsAIServiceLanguageScenario, "AIServiceLanguageScenario", open) {
+/// AI chat.
+  AIBudsAIServiceLanguageScenarioAIChat SWIFT_COMPILE_NAME("aiChat") = 0,
+/// Simultaneous interpretation.
+  AIBudsAIServiceLanguageScenarioSimultaneousInterpretation = 1,
+/// Speech recognition (ASR).
+  AIBudsAIServiceLanguageScenarioSpeechRecognition = 2,
+/// Text translation.
+  AIBudsAIServiceLanguageScenarioTextTranslation = 3,
+/// Text-to-speech (TTS).
+  AIBudsAIServiceLanguageScenarioTextToSpeech = 4,
+};
+
 /// Enumeration for the ai service vendor
 typedef SWIFT_ENUM_NAMED(NSInteger, AIBudsAIServiceVendor, "AIServiceVendor", open) {
 /// No ai service vendor is set

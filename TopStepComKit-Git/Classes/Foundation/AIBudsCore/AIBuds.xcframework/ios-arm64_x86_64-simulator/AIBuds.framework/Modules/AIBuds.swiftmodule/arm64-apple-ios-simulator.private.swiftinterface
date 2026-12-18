@@ -146,6 +146,8 @@ extension AIBuds::AIBudsSDK {
   case mediaFileImportLocalFileError = 6018
   case mediaFileImportCanceled = 6019
   case mediaFileImportCancellationNotAllowed = 6020
+  case mediaFileImportSuspended = 6021
+  case mediaFileImportSuspendedTimeout = 6022
   case promptScriptInvalidOrEmpty = 7001
   case promptScriptIsSending = 7002
   case promptScriptSendingFailed = 7003
@@ -287,6 +289,8 @@ extension Foundation::NSNotification.Foundation::Name {
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didMediaCountInfoChanged mediaCountInfo: AIBudsFoundation::MediaCountInfoModel)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didHotspotStateChanged state: AIBudsFoundation::HotspotState)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveHotspotAddress hotspotAddress: Swift::String)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didRequestStartAIAudioRecording scene: AIBudsFoundation::RecordingScene)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didRequestStopAIAudioRecording scene: AIBudsFoundation::RecordingScene)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveOpusAudioData opusAudioData: Foundation::Data, decodedPCMAudioData: Foundation::Data, purpose: AIBudsFoundation::OpusAudioDataPurpose)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveAiChatSessionEvent event: AIBudsFoundation::AIChatSessionEvent)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceivePhotoDataForSceneRecognition photoData: Foundation::Data?, enhancedPhotoData: Foundation::Data?, error: Foundation::NSError?)
@@ -363,6 +367,8 @@ extension Foundation::NSNotification.Foundation::Name {
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didMediaCountInfoChanged mediaCountInfo: AIBudsFoundation::MediaCountInfoModel)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didHotspotStateChanged state: AIBudsFoundation::HotspotState)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveHotspotAddress hotspotAddress: Swift::String)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didRequestStartAIAudioRecording scene: AIBudsFoundation::RecordingScene)
+  @objc optional func device(_ device: any AIBuds::DeviceConvertible, didRequestStopAIAudioRecording scene: AIBudsFoundation::RecordingScene)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveOpusAudioData opusAudioData: Foundation::Data, decodedPCMAudioData: Foundation::Data, purpose: AIBudsFoundation::OpusAudioDataPurpose)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceiveAiChatSessionEvent event: AIBudsFoundation::AIChatSessionEvent)
   @objc optional func device(_ device: any AIBuds::DeviceConvertible, didReceivePhotoDataForSceneRecognition photoData: Foundation::Data?, enhancedPhotoData: Foundation::Data?, error: Foundation::NSError?)
@@ -504,6 +510,8 @@ extension Foundation::NSNotification.Foundation::Name {
 @objc(AIBudsDeviceCameraAPI) public protocol DeviceCameraAPI : AIBuds::DeviceAPI {
   @objc var cameraFirmwareVersion: Swift::String? { get }
   @objc var maxVideoRecordDuration: Foundation::NSNumber? { get }
+  @objc var aiImageResolutionModeValue: Foundation::NSNumber? { get }
+  @objc var videoRecordDirectionInfo: AIBudsFoundation::VideoRecordDirectionInfoModel? { get }
   @objc(setMaxVideoRecordDuration:completion:) func setMaxVideoRecordDuration(_ duration: Swift::Int, completion: AIBuds::AIBudsCompletionHandler?)
   @objc(setAIImageResolutionMode:completion:) func setAIImageResolutionMode(_ mode: AIBudsFoundation::AIImageResolutionMode, completion: AIBuds::AIBudsCompletionHandler?)
   @objc(setVideoRecordDirection:completion:) func setVideoRecordDirection(_ direction: AIBudsFoundation::VideoRecordDirection, completion: AIBuds::AIBudsCompletionHandler?)
@@ -511,6 +519,11 @@ extension Foundation::NSNotification.Foundation::Name {
   @objc(requestStopPhotoTakingWithCompletion:) func requestStopPhotoTaking(_ completion: AIBuds::AIBudsStatusCodeCompletionHandler?)
   @objc(requestVideoRecordingWithCompletion:) func requestVideoRecording(_ completion: AIBuds::AIBudsStatusCodeCompletionHandler?)
   @objc(requestStopVideoRecordingWithCompletion:) func requestStopVideoRecording(_ completion: AIBuds::AIBudsStatusCodeCompletionHandler?)
+}
+extension AIBuds::DeviceCameraAPI {
+  public var aiImageResolutionMode: AIBudsFoundation::AIImageResolutionMode? {
+    get
+  }
 }
 @objc(AIBudsDeviceCameraOtaAPI) public protocol DeviceCameraOtaAPI : AIBuds::DeviceAPI {
   @objc(startCameraOtaWithFilePath:configureHotspotStartingHandler:hotspotConfigureCompletionHandler:enterCameraOtaModeStartingHandler:enterCameraOtaModeCompletedHandler:waitingForHotspotOpenHandler:connectDeviceHotspotStartingHandler:deviceHotspotConnectCompletionHandler:httpServerStartingHandler:httpServerStartCompletionHandler:sendingFirmwareUrlHandler:firmwareUrlSendCompletionHandler:startCompletionHandler:fileTransferStartedHandler:fileTransferCompletedHandler:waitingForFlashingHandler:flashingStartedHandler:flashingCompletedHandler:phaseProgressHandler:completionHandler:) func startCameraOta(withFilePath filePath: Swift::String, configureHotspotStartingHandler: AIBuds::AIBudsCameraOtaConfigureHotspotStartingHandler?, hotspotConfigureCompletionHandler: AIBuds::AIBudsCameraOtaHotspotConfigureCompletionHandler?, enterCameraOtaModeStartingHandler: AIBuds::AIBudsEnterCameraOtaModeStartingHandler?, enterCameraOtaModeCompletedHandler: AIBuds::AIBudsEnterCameraOtaModeCompletionHandler?, waitingForHotspotOpenHandler: AIBuds::AIBudsCameraOtaStartingToWaitForHotspotOpenHandler?, connectDeviceHotspotStartingHandler: AIBuds::AIBudsCameraOtaConnectDeviceHotspotStartingHandler?, deviceHotspotConnectCompletionHandler: AIBuds::AIBudsCameraOtaDeviceHotspotConnectCompletionHandler?, httpServerStartingHandler: AIBuds::AIBudsCameraOtaHttpServerStartingHandler?, httpServerStartCompletionHandler: AIBuds::AIBudsCameraOtaHttpServerStartCompletionHandler?, sendingFirmwareUrlHandler: AIBuds::AIBudsCameraOtaSendingFirmwareUrlHandler?, firmwareUrlSendCompletionHandler: AIBuds::AIBudsCameraOtaFirmwareUrlSendCompletionHandler?, startCompletionHandler: AIBuds::AIBudsCameraOtaStartCompletionHandler?, fileTransferStartedHandler: AIBuds::AIBudsCameraOtaFileTransferStartedHandler?, fileTransferCompletedHandler: AIBuds::AIBudsCameraOtaFileTransferCompletedHandler?, waitingForFlashingHandler: AIBuds::AIBudsCameraOtaWaitingForFlashingHandler?, flashingStartedHandler: AIBuds::AIBudsCameraOtaFlashingStartedHandler?, flashingCompletedHandler: AIBuds::AIBudsCameraOtaFlashingCompletedHandler?, phaseProgressHandler: AIBuds::AIBudsCameraOtaPhaseProgressHandler?, completionHandler: AIBuds::AIBudsCameraOtaCompletionHandler?)

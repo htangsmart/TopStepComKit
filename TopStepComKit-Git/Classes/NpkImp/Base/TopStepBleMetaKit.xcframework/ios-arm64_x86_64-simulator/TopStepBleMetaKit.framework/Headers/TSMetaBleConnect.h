@@ -105,6 +105,23 @@ typedef BOOL (^TSMetaBleConnectionValidator)(void);
                completion:(nullable TSMetaBleConnectionCompletionBlock)completion;
 
 /**
+ * @brief Connect and capture the encryption preference on first physical readiness.
+ * @chinese 连接并在本次物理链路首次就绪时取得加密开关。
+ * @param peripheral Target watch / 目标手表
+ * @param purpose Binding or login / 绑定或登录
+ * @param connectionTimeout Existing connection timeout / 本次连接时限
+ * @param preference Optional provider of the latest preference / 当前配置读取器，缺省关闭
+ * @param connectionValidator Optional ownership check / 原始请求归属校验
+ * @param completion Existing BLE state callback / 原有蓝牙状态回调
+ */
++ (void)connectPeripheral:(CBPeripheral *)peripheral
+                  purpose:(TSMetaBleConnectPurpose)purpose
+        connectionTimeout:(NSTimeInterval)connectionTimeout
+encryptionPreferenceProvider:(BOOL (^ _Nullable)(void))preference
+      connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+               completion:(nullable TSMetaBleConnectionCompletionBlock)completion;
+
+/**
  * @brief Disconnect from the currently connected peripheral
  * @chinese 断开当前连接的外设
  */

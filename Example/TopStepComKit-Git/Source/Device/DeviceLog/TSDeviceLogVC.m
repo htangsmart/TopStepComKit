@@ -8,6 +8,14 @@
 
 #import "TSDeviceLogVC.h"
 
+#import "TSDeviceCoordinator.h"
+#import "TSRealtimeLogVC.h"
+
+typedef NS_ENUM(NSInteger, TSDeviceLogTab) {
+    TSDeviceLogTabHistory,
+    TSDeviceLogTabRealtime
+};
+
 typedef NS_ENUM(NSInteger, TSDeviceLogSection) {
     TSDeviceLogSectionList    = 0,
     TSDeviceLogSectionActions = 1,
@@ -132,8 +140,16 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 
 @interface TSDeviceLogVC ()
 
+// 当前连接及其独立的日志能力。
+@property (nonatomic, strong) TSDeviceConnectionSnapshot *connection;
+// 在历史文件和实时抓取之间切换。
+@property (nonatomic, strong) UISegmentedControl *logTabs;
+// 实时探测和连接不可用时的提示，探测失败可重试。
+@property (nonatomic, strong) UIButton *statusButton;
+// 仅在当前连接确认支持实时日志后创建。
+@property (nonatomic, strong, nullable) TSRealtimeLogVC *realtimeController;
 @property (nonatomic, strong) UITableView *tableView;
-@property (nonatomic, strong) id<TSPeripheralLogInterface> peripheralLog;
+@property (nonatomic, strong, nullable) id<TSPeripheralLogInterface> peripheralLog;
 
 @property (nonatomic, copy)   NSArray<TSFileModel *> *logFiles;
 @property (nonatomic, assign) BOOL hasFetchedList;
@@ -151,32 +167,174 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 - (void)initData {
     [super initData];
     self.title = TSLocalizedString(@"device_log.title");
-    self.peripheralLog = [[TopStepComKit sharedInstance] peripheralLog];
     self.logFiles = @[];
 }
 
 - (void)setupViews {
+    self.logTabs = [[UISegmentedControl alloc] initWithItems:@[TSLocalizedString(@"device_log.history"),
+                                                              TSLocalizedString(@"device_log.realtime")]];
+    [self.logTabs addTarget:self action:@selector(showSelectedTab) forControlEvents:UIControlEventValueChanged];
+    [self.view addSubview:self.logTabs];
     [self.view addSubview:self.tableView];
+    self.statusButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.statusButton.titleLabel.numberOfLines = 0;
+    self.statusButton.titleLabel.textAlignment = NSTextAlignmentCenter;
+    [self.statusButton setTitleColor:TSColor_TextSecondary forState:UIControlStateDisabled];
+    [self.statusButton addTarget:self action:@selector(queryRealtimeCapability) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:self.statusButton];
 }
 
 - (void)layoutViews {
-    CGFloat topOffset = self.ts_navigationBarTotalHeight;
-    if (topOffset <= 0) topOffset = self.view.safeAreaInsets.top;
-    self.tableView.frame = CGRectMake(0, topOffset,
-                                       CGRectGetWidth(self.view.bounds),
-                                       CGRectGetHeight(self.view.bounds) - topOffset);
+    CGRect bounds = self.view.bounds;
+    CGRect safeFrame = self.view.safeAreaLayoutGuide.layoutFrame;
+    CGFloat top = MAX(self.ts_navigationBarTotalHeight, CGRectGetMinY(safeFrame)) + TSSpacing_SM;
+    self.logTabs.frame = CGRectMake(CGRectGetMinX(safeFrame) + TSSpacing_MD, top,
+                                    MAX(0, CGRectGetWidth(safeFrame) - 2 * TSSpacing_MD), 36);
+    CGFloat contentTop = CGRectGetMaxY(self.logTabs.frame) + TSSpacing_SM;
+    self.tableView.frame = CGRectMake(0, contentTop, CGRectGetWidth(bounds), MAX(0, CGRectGetHeight(bounds) - contentTop));
+    self.realtimeController.view.frame = self.tableView.frame;
+    self.statusButton.frame = CGRectInset(self.tableView.frame, TSSpacing_MD, 0);
+}
+
+// 适配旋转以及分屏时的宽度变化。
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self layoutViews];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(connectionDidChange:)
+                                                name:TSDeviceConnectionSnapshotDidChangeNotification
+                                              object:[TSDeviceCoordinator sharedInstance]];
+    [self applyConnection:[TSDeviceCoordinator sharedInstance].snapshot];
+}
 
-    if (![self.peripheralLog isSupport]) {
-        [self showEmptyViewWithTitle:TSLocalizedString(@"device_log.unsupported.title")
-                            subtitle:TSLocalizedString(@"device_log.unsupported.subtitle")];
-        self.tableView.hidden = YES;
+// 离开日志页后结束抓取，保留最后一次预览。
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    [self.realtimeController stopCapture];
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
+#pragma mark - 公开方法
+
+// 部分 SDK 只实现历史日志。
++ (BOOL)canQueryRealtimeLog:(id<TSPeripheralLogInterface>)peripheralLog {
+    return [peripheralLog respondsToSelector:@selector(queryRealtimeLogCapabilityWithCompletion:)] &&
+           [peripheralLog respondsToSelector:@selector(startRealtimeLogWithTypes:dataHandler:eventHandler:)] &&
+           [peripheralLog respondsToSelector:@selector(stopRealtimeLogWithCompletion:)];
+}
+
+#pragma mark - 日志能力
+
+// 重新连接后重新确认能力，不自动恢复抓取。
+- (void)connectionDidChange:(NSNotification *)notification {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self applyConnection:[TSDeviceCoordinator sharedInstance].snapshot];
+    });
+}
+
+// 仅在连接切换或就绪状态变化时重置两项功能。
+- (void)applyConnection:(TSDeviceConnectionSnapshot *)connection {
+    if (self.connection && self.connection.isReady == connection.isReady &&
+        self.connection.connectionGeneration == connection.connectionGeneration) {
         return;
     }
-    [self refreshLogList];
+    // 换设备时不保留旧文件的确认框或进度遮罩。
+    if (self.connection.isReady) {
+        [self.presentedViewController dismissViewControllerAnimated:NO completion:nil];
+        [self.progressOverlay removeFromSuperview];
+        self.progressOverlay = nil;
+        self.isExporting = NO;
+        [self hideLoading];
+    }
+    self.connection = connection;
+    [self.realtimeController stopCapture];
+    [self.realtimeController willMoveToParentViewController:nil];
+    [self.realtimeController.view removeFromSuperview];
+    [self.realtimeController removeFromParentViewController];
+    self.realtimeController = nil;
+    self.peripheralLog = connection.isReady ? [TopStepComKit sharedInstance].peripheralLog : nil;
+    self.logFiles = @[];
+    self.isLoadingList = NO;
+    self.hasFetchedList = NO;
+    BOOL history = self.peripheralLog.isSupport;
+    [self.logTabs setEnabled:history forSegmentAtIndex:TSDeviceLogTabHistory];
+    self.logTabs.selectedSegmentIndex = history ? TSDeviceLogTabHistory : UISegmentedControlNoSegment;
+    if (history) {
+        [self refreshLogList];
+    }
+    [self queryRealtimeCapability];
+}
+
+// 历史列表无需等待实时能力查询，查询错误和明确不支持分别处理。
+- (void)queryRealtimeCapability {
+    [self.logTabs setEnabled:NO forSegmentAtIndex:TSDeviceLogTabRealtime];
+    self.statusButton.enabled = NO;
+    TSDeviceConnectionSnapshot *connection = self.connection;
+    if (![TSDeviceLogVC canQueryRealtimeLog:self.peripheralLog]) {
+        [self applyRealtimeCapability:TSPeripheralRealtimeLogCapabilityUnsupported error:nil];
+        return;
+    }
+    [self.statusButton setTitle:TSLocalizedString(@"device_log.checking") forState:UIControlStateNormal];
+    [self showSelectedTab];
+    __weak typeof(self) weakSelf = self;
+    [self.peripheralLog queryRealtimeLogCapabilityWithCompletion:^(TSPeripheralRealtimeLogCapability capability,
+                                                                  NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection == connection) {
+                [weakSelf applyRealtimeCapability:capability error:error];
+            }
+        });
+    }];
+}
+
+// 只在能力已确认时创建抓取面板，错误状态保留重试入口。
+- (void)applyRealtimeCapability:(TSPeripheralRealtimeLogCapability)capability error:(NSError *)error {
+    BOOL supported = !error && (capability == TSPeripheralRealtimeLogCapabilityReceiveOnly ||
+                                capability == TSPeripheralRealtimeLogCapabilityReceiveAndControl);
+    [self.logTabs setEnabled:supported || error != nil forSegmentAtIndex:TSDeviceLogTabRealtime];
+    if (supported) {
+        TSRealtimeLogVC *controller = [[TSRealtimeLogVC alloc] initWithPeripheralLog:self.peripheralLog
+                                                                          capability:capability];
+        self.realtimeController = controller;
+        [self addChildViewController:controller];
+        controller.view.frame = self.tableView.frame;
+        [self.view insertSubview:controller.view aboveSubview:self.tableView];
+        [controller didMoveToParentViewController:self];
+    } else {
+        NSString *message = TSLocalizedString(@"device.disconnected");
+        if (error) {
+            message = [NSString stringWithFormat:@"%@\n%@", TSLocalizedString(@"device_log.query_failed"),
+                       TSLocalizedString(@"general.retry")];
+        } else if (self.connection.isReady) {
+            message = TSLocalizedString(@"device_log.unsupported.subtitle");
+        }
+        [self.statusButton setTitle:message forState:UIControlStateNormal];
+        self.statusButton.enabled = error != nil;
+    }
+    if (!supported && !error) {
+        self.logTabs.selectedSegmentIndex = [self.logTabs isEnabledForSegmentAtIndex:TSDeviceLogTabHistory]
+            ? TSDeviceLogTabHistory : UISegmentedControlNoSegment;
+    } else if (self.logTabs.selectedSegmentIndex == UISegmentedControlNoSegment) {
+        self.logTabs.selectedSegmentIndex = TSDeviceLogTabRealtime;
+    }
+    [self showSelectedTab];
+}
+
+// 历史列表和实时预览相互独立，切走实时页时停止订阅。
+- (void)showSelectedTab {
+    BOOL history = self.logTabs.selectedSegmentIndex == TSDeviceLogTabHistory;
+    self.tableView.hidden = !history;
+    self.realtimeController.view.hidden = history;
+    self.statusButton.hidden = history || self.realtimeController != nil;
+    if (history) {
+        [self.realtimeController stopCapture];
+    }
 }
 
 #pragma mark - 列表数据源 / 代理
@@ -205,7 +363,10 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
-    UIView *header = [[UIView alloc] init];
+    // 以实际宽度创建标题栏，避免自动布局时刷新按钮被移出右边界。
+    CGFloat width = CGRectGetWidth(tableView.bounds);
+    CGFloat height = [self tableView:tableView heightForHeaderInSection:section];
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, height)];
     header.backgroundColor = TSColor_Background;
 
     UILabel *titleLabel = [[UILabel alloc] init];
@@ -220,15 +381,16 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
     titleLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
 
     if (section == TSDeviceLogSectionList) {
-        UIButton *refreshBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-        [refreshBtn setTitle:TSLocalizedString(@"device_log.action.refresh") forState:UIControlStateNormal];
-        refreshBtn.titleLabel.font = TSFont_Caption;
-        [refreshBtn setTitleColor:TSColor_Primary forState:UIControlStateNormal];
-        [refreshBtn addTarget:self action:@selector(refreshLogList) forControlEvents:UIControlEventTouchUpInside];
-        refreshBtn.frame = CGRectMake(CGRectGetWidth(tableView.bounds) - 80.f, 8.f, 64.f, 28.f);
-        refreshBtn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
-        refreshBtn.enabled = !self.isLoadingList;
-        [header addSubview:refreshBtn];
+        UIButton *refreshButton = [UIButton buttonWithType:UIButtonTypeSystem];
+        [refreshButton setTitle:TSLocalizedString(@"device_log.action.refresh") forState:UIControlStateNormal];
+        refreshButton.titleLabel.font = TSFont_Body;
+        [refreshButton setTitleColor:TSColor_Primary forState:UIControlStateNormal];
+        [refreshButton addTarget:self action:@selector(refreshLogList) forControlEvents:UIControlEventTouchUpInside];
+        refreshButton.frame = CGRectMake(width - 96.f, 0, 96.f - TSSpacing_MD, height);
+        refreshButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentRight;
+        refreshButton.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
+        refreshButton.enabled = !self.isLoadingList;
+        [header addSubview:refreshButton];
     }
     return header;
 }
@@ -245,7 +407,7 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 
     if (indexPath.section == TSDeviceLogSectionList) {
         if (indexPath.row < (NSInteger)self.logFiles.count) {
-            [self handleLogFileTapped:self.logFiles[indexPath.row]];
+            [self handleLogFileTapped:self.logFiles[indexPath.row] atIndexPath:indexPath];
         }
         return;
     }
@@ -278,12 +440,14 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
         }
         TSValueModel *model = [TSValueModel valueWithName:placeholder
                                                   kitType:eTSKitLog
-                                                   vcName:nil
+                                                   vcName:@""
                                                  iconName:@"doc.text"
                                                 iconColor:TSColor_Gray
                                                  subtitle:nil];
-        model.enabled = NO;
+        // 空列表属于正常状态，不显示菜单单元格默认的“不支持”提示。
         [cell reloadCellWithModel:model];
+        cell.userInteractionEnabled = NO;
+        cell.accessoryType = UITableViewCellAccessoryNone;
         return cell;
     }
 
@@ -292,7 +456,7 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
     NSString *subtitle = [self humanReadableSize:file.size];
     TSValueModel *model = [TSValueModel valueWithName:title
                                               kitType:eTSKitLog
-                                               vcName:nil
+                                               vcName:@""
                                              iconName:@"doc.text"
                                             iconColor:TSColor_Primary
                                              subtitle:subtitle];
@@ -307,42 +471,44 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
         cell = [[TSTableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:kID];
     }
 
-    TSValueModel *model;
+    TSValueModel *model = nil;
     switch ((TSDeviceLogAction)row) {
         case TSDeviceLogActionFetchAll: {
             model = [TSValueModel valueWithName:TSLocalizedString(@"device_log.action.fetch_all")
                                         kitType:eTSKitLog
-                                         vcName:nil
+                                         vcName:@""
                                        iconName:@"arrow.down.doc"
                                       iconColor:TSColor_Primary
                                        subtitle:TSLocalizedString(@"device_log.action.fetch_all.sub")];
-            model.enabled = !self.isExporting;
             break;
         }
         case TSDeviceLogActionCancel: {
             model = [TSValueModel valueWithName:TSLocalizedString(@"device_log.action.cancel")
                                         kitType:eTSKitLog
-                                         vcName:nil
+                                         vcName:@""
                                        iconName:@"stop.circle"
                                       iconColor:TSColor_Warning
                                        subtitle:TSLocalizedString(@"device_log.action.cancel.sub")];
-            model.enabled = self.isExporting;
             break;
         }
         case TSDeviceLogActionDeleteAll: {
             model = [TSValueModel valueWithName:TSLocalizedString(@"device_log.action.delete_all")
                                         kitType:eTSKitLog
-                                         vcName:nil
+                                         vcName:@""
                                        iconName:@"trash"
                                       iconColor:TSColor_Danger
                                        subtitle:TSLocalizedString(@"device_log.action.delete_all.sub")];
-            model.enabled = !self.isExporting;
             break;
         }
         default: break;
     }
     if (model) {
         [cell reloadCellWithModel:model];
+        // 操作是否可点取决于导出状态，和设备是否支持历史日志无关。
+        BOOL enabled = row == TSDeviceLogActionCancel ? self.isExporting : !self.isExporting;
+        cell.userInteractionEnabled = enabled;
+        cell.contentView.alpha = enabled ? 1.f : 0.5f;
+        cell.accessoryType = enabled ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
     }
     return cell;
 }
@@ -350,30 +516,32 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 #pragma mark - 列表操作
 
 - (void)refreshLogList {
-    if (self.isLoadingList) {
+    if (self.isLoadingList || ![self.logTabs isEnabledForSegmentAtIndex:TSDeviceLogTabHistory]) {
         return;
     }
     self.isLoadingList = YES;
     [self.tableView reloadData];
 
     __weak typeof(self) weakSelf = self;
+    TSDeviceConnectionSnapshot *connection = self.connection;
     [self.peripheralLog fetchPeripheralLogList:^(NSArray<TSFileModel *> * _Nullable logFiles, NSError * _Nullable error) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
-        if (!strongSelf) return;
-        strongSelf.isLoadingList = NO;
-        strongSelf.hasFetchedList = YES;
-        if (error) {
-            strongSelf.logFiles = @[];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (strongSelf.connection != connection) {
+                return;
+            }
+            strongSelf.isLoadingList = NO;
+            strongSelf.hasFetchedList = !error;
+            strongSelf.logFiles = logFiles ?: @[];
             [strongSelf.tableView reloadData];
-            [strongSelf showResultToast:[strongSelf descriptionForError:error] success:NO];
-            return;
-        }
-        strongSelf.logFiles = logFiles ?: @[];
-        [strongSelf.tableView reloadData];
+            if (error && !strongSelf.tableView.hidden) {
+                [strongSelf showResultToast:[strongSelf descriptionForError:error] success:NO];
+            }
+        });
     }];
 }
 
-- (void)handleLogFileTapped:(TSFileModel *)file {
+- (void)handleLogFileTapped:(TSFileModel *)file atIndexPath:(NSIndexPath *)indexPath {
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:file.path.lastPathComponent
                                                                    message:[self humanReadableSize:file.size]
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
@@ -391,12 +559,15 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
     [sheet addAction:[UIAlertAction actionWithTitle:TSLocalizedString(@"general.cancel")
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
+    sheet.popoverPresentationController.sourceView = self.tableView;
+    sheet.popoverPresentationController.sourceRect = [self.tableView rectForRowAtIndexPath:indexPath];
     [self presentViewController:sheet animated:YES completion:nil];
 }
 
 #pragma mark - 业务：下载单文件
 
 - (void)downloadSingleLog:(TSFileModel *)file {
+    TSDeviceConnectionSnapshot *connection = self.connection;
     NSString *folder = [self generateLocalFolderPath];
     self.progressOverlay = [TSDeviceLogProgressOverlay showIn:self.view
                                                         title:TSLocalizedString(@"device_log.progress.downloading")];
@@ -407,12 +578,14 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
                                         localFolderPath:folder
                                                progress:^(TSFileTransferStatus state, NSInteger progress) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             [weakSelf.progressOverlay updateTitle:TSLocalizedString(@"device_log.progress.downloading")
                                           percent:progress
                                            detail:nil];
         });
     } success:^(TSFileTransferStatus state) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             [weakSelf.progressOverlay dismiss];
             weakSelf.progressOverlay = nil;
             [weakSelf showResultToast:[NSString stringWithFormat:TSLocalizedString(@"device_log.toast.download_success_fmt"), folder]
@@ -420,6 +593,7 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
         });
     } failure:^(TSFileTransferStatus state, NSError * _Nullable error) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             [weakSelf.progressOverlay dismiss];
             weakSelf.progressOverlay = nil;
             [weakSelf showResultToast:[weakSelf descriptionForError:error] success:NO];
@@ -446,10 +620,12 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 }
 
 - (void)deleteSingleLog:(TSFileModel *)file {
+    TSDeviceConnectionSnapshot *connection = self.connection;
     [self showLoading];
     __weak typeof(self) weakSelf = self;
     [self.peripheralLog deletePeripheralLogWithFile:file completion:^(BOOL isSuccess, NSError * _Nullable error) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             [weakSelf hideLoading];
             if (isSuccess) {
                 [weakSelf showResultToast:TSLocalizedString(@"device_log.toast.delete_success") success:YES];
@@ -464,10 +640,11 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 #pragma mark - 业务：导出全部
 
 - (void)handleFetchAllTapped {
-    if (self.isExporting) {
+    if (self.isExporting || !self.connection.isReady) {
         return;
     }
 
+    TSDeviceConnectionSnapshot *connection = self.connection;
     NSString *folder = [self generateLocalFolderPath];
     self.isExporting = YES;
     [self.tableView reloadData];
@@ -482,12 +659,14 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
     [self.peripheralLog startFetchAllPeripheralLogsAtLocalFolderPath:folder
                                                             progress:^(TSFileTransferStatus state, NSInteger progress) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             [weakSelf.progressOverlay updateTitle:TSLocalizedString(@"device_log.progress.exporting")
                                           percent:progress
                                            detail:nil];
         });
     } success:^(TSFileTransferStatus state) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             weakSelf.isExporting = NO;
             [weakSelf.progressOverlay dismiss];
             weakSelf.progressOverlay = nil;
@@ -497,6 +676,7 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
         });
     } failure:^(TSFileTransferStatus state, NSError * _Nullable error) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             weakSelf.isExporting = NO;
             [weakSelf.progressOverlay dismiss];
             weakSelf.progressOverlay = nil;
@@ -538,10 +718,12 @@ typedef NS_ENUM(NSInteger, TSDeviceLogAction) {
 }
 
 - (void)doDeleteAll {
+    TSDeviceConnectionSnapshot *connection = self.connection;
     [self showLoading];
     __weak typeof(self) weakSelf = self;
     [self.peripheralLog deleteAllPeripheralLogs:^(BOOL isSuccess, NSError * _Nullable error) {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (weakSelf.connection != connection) { return; }
             [weakSelf hideLoading];
             if (isSuccess) {
                 [weakSelf showResultToast:TSLocalizedString(@"device_log.toast.delete_all_success") success:YES];

@@ -10,7 +10,7 @@
 //          FitCloudPro 智能手表 iOS 框架，封装了与手表设备通信等核心功能。
 //
 //  构建版本：
-//      pcjbird    2026-12-08  Version:1.3.3-beta.15 Build:20261208002
+//      pcjbird    2026-12-15  Version:1.3.3-beta.20 Build:20261215001
 
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -2241,6 +2241,20 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - completion: The completion handler called when the operation completes
 + (void)sendDanmakuArray:(NSArray<FitCloudDanmakuModel *> *_Nonnull)danmakuArray
               completion:(FitCloudCompletionHandler _Nullable)completion;
+
+/// Deletes a single danmaku by its index in the full list returned by `queryDanmakuArrayWithCompletion:`.
+/// - Parameters:
+///   - index: The zero-based index of the danmaku to delete
+///   - completion: The completion handler called when the operation completes
++ (void)deleteDanmakuAtIndex:(NSInteger)index
+                  completion:(FitCloudCompletionHandler _Nullable)completion;
+
+/// Queries the full danmaku list from the device.
+/// - Parameters:
+///   - completion: Called when the query completes. `danmakuArray` contains all danmaku when successful; `error` describes the failure when unsuccessful.
++ (void)queryDanmakuArrayWithCompletion:(void (^_Nullable)(BOOL success,
+                                                           NSArray<FitCloudDanmakuModel *> *_Nullable danmakuArray,
+                                                           NSError *_Nullable error))completion;
 
 @end
 

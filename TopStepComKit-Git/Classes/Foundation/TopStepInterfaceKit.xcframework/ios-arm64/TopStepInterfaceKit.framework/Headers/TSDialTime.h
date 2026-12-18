@@ -49,8 +49,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 时间显示位置
  *
  * @discussion
- * [EN]: Fallback layout position when timeRect is CGRectZero. Default is top.
- * [CN]: timeRect 为 CGRectZero 时使用的备用布局位置，默认在上方。
+ * [EN]: Selects a matching local template position when available. Otherwise used
+ *       when timeRect is CGRectZero. Default is top.
+ * [CN]: 本地模板支持对应位置时按此方向选择区域。其他情况下用于 timeRect 为
+ *       CGRectZero 时的布局，默认在上方。
  */
 @property (nonatomic, assign, readonly) TSDialTimePosition timePosition;
 
@@ -59,10 +61,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 时间显示区域矩形
  *
  * @discussion
- * [EN]: Explicit time area in the background image pixel coordinate system. Takes
- *       priority over timePosition. CGRectZero means the SDK calculates the area.
- * [CN]: 背景图像素坐标系中的明确时间区域，优先级高于 timePosition。
- *       CGRectZero 表示由 SDK 自动计算。
+ * [EN]: Explicit time area in background image pixels. A matching layout resolved
+ *       from a local template takes precedence. Otherwise a nonzero area overrides
+ *       timePosition and CGRectZero requests automatic layout.
+ * [CN]: 背景图像素坐标系中的时间区域。若本地模板解析得到对应方向的区域，优先使用
+ *       模板区域。其他情况下非零区域优先于 timePosition，CGRectZero 表示自动计算。
  */
 @property (nonatomic, assign, readonly) CGRect timeRect;
 
@@ -100,8 +103,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 可选本地路径或 bundle 相对路径。
  *
  * @param timePosition
- * EN: Fallback layout position when timeRect is CGRectZero.
- * CN: timeRect 为 CGRectZero 时使用的备用布局位置。
+ * EN: Preferred local template position or fallback when timeRect is CGRectZero.
+ * CN: 本地模板的首选位置，或 timeRect 为 CGRectZero 时的备用位置。
  *
  * @param timeRect
  * EN: Explicit time area in background image pixel coordinates.

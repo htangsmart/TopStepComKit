@@ -150,6 +150,16 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
 - (nullable id<TSAIAudioRecordProvider>)audioRecordProvider;
 
 @optional
+/**
+ * @brief Query the authenticated service's language catalog.
+ * @chinese 查询已鉴权服务的语言目录。
+ * @param scenario EN: AI scenario. CN: AI 使用场景。
+ * @param completion EN: Ordered language codes or an error. CN: 有序语言码或错误。
+ * @return EN: Result via completion. CN: 结果通过回调返回。
+ */
+- (void)fetchSupportedLanguagesForScenario:(TSAILanguageScenario)scenario
+                               completion:(TSAILanguageCodesCompletion)completion;
+
 /** @brief Return the standalone summary implementation @chinese 返回独立摘要实现
  * @return Summary provider for this Context. 当前 Context 的摘要实现。
  */

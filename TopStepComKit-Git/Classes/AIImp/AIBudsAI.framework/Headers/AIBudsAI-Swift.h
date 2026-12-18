@@ -672,6 +672,7 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _No
 @class AIBudsLocationContext;
 @class CLLocation;
 @protocol AIBudsAIConnectSDK;
+SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIServiceLanguageScenario)
 @class AIBudsAIServiceLanguage;
 SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 @class AIBudsAIChatSessionConfig;
@@ -686,6 +687,8 @@ SWIFT_ENUM_FWD_DECL(NSInteger, AIBudsAIAuthenticationMode)
 @class AIBudsSimultaneousInterpretationDataModel;
 @class AIBudsSimultaneousInterpretationEventModel;
 @class AIBudsSimultaneousInterpretationReportModel;
+@class AIBudsAISummaryOptions;
+@class AIBudsAISummaryResult;
 @class AIBudsStreamingASRConfig;
 @class AIBudsTTSConfig;
 @class AIBudsTTSResultModel;
@@ -788,13 +791,16 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) AIBudsLocati
 + (void)enableBackgroundRecordingForSCODevice:(NSString * _Nonnull)bluetoothName macAddress:(NSString * _Nonnull)macAddress;
 /// Disables background recording for a SCO device.
 + (void)disableBackgroundRecordingForSCODevice;
-/// Returns all supported languages for the specified vendor.
-/// \param vendor The vendor for which to get the supported languages.
+/// Fetches the languages supported by a vendor for a specific scenario.
+/// \param vendor The installed AI service vendor to query.
 ///
+/// \param scenario The AI capability that will use the language.
 ///
-/// returns:
-/// An array of AIServiceLanguage objects representing the supported languages.
-+ (NSArray<AIBudsAIServiceLanguage *> * _Nonnull)allSupportedLanguagesForVendor:(enum AIBudsAIServiceVendor)vendor SWIFT_WARN_UNUSED_RESULT;
+/// \param completion Receives a possibly empty list on success or an error on failure.
+/// Called asynchronously on a background queue, including for local results
+/// and validation errors. Dispatch UI updates to the main queue.
+///
++ (void)fetchSupportedLanguagesForVendor:(enum AIBudsAIServiceVendor)vendor scenario:(enum AIBudsAIServiceLanguageScenario)scenario completion:(void (^ _Nonnull)(NSArray<AIBudsAIServiceLanguage *> * _Nullable, NSError * _Nullable))completion;
 /// Returns the authentication mode for the specified vendor.
 /// note:
 /// If the vendor is not authentication mode is returned.
@@ -1168,6 +1174,43 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) AIBudsLocati
 /// </ul>
 ///
 + (void)summaryWithText:(NSString * _Nonnull)text streamResultHandler:(void (^ _Nullable)(BOOL, NSString * _Nullable, NSError * _Nullable))streamResultHandler;
+/// Generates a streaming summary and delivers any available mind map on the final update.
+/// If the provider only supports text and a map is required, the handler receives
+/// <code>notSupportedByServiceVendor</code> without submitting a summary request.
+/// \param text The text to summarize, such as a recording transcript.
+///
+/// \param options Set <code>requiresMindMap</code> to <code>true</code> if a text-only result is insufficient.
+/// The default is <code>false</code>, which still allows the provider to return a mind map.
+///
+/// \param streamResultHandler Receives partial updates and the final result or an error.
+/// <ul>
+///   <li>
+///     result: The current summary snapshot, or <code>nil</code> if no result is available.
+///     <ul>
+///       <li>
+///         transcript: The cumulative summary text. Replace the previous text on each update.
+///         For example, successive updates might contain:
+///         \code
+///         "Swift"
+///         "Swift is a fast"
+///         "Swift is a fast, safe programming language."
+///
+///         \endcode</li>
+///       <li>
+///         mindMapHTML: The complete mind map HTML, if available. Always <code>nil</code> on partial updates.
+///       </li>
+///       <li>
+///         isFinal: <code>true</code> for the last snapshot and <code>false</code> for partial updates.
+///       </li>
+///     </ul>
+///   </li>
+///   <li>
+///     error: An error ends the stream. If a required mind map is missing, the callback
+///     can deliver both the final summary text and an error. Otherwise, this value is <code>nil</code> on success.
+///   </li>
+/// </ul>
+///
++ (void)summaryWithText:(NSString * _Nonnull)text options:(AIBudsAISummaryOptions * _Nonnull)options streamResultHandler:(void (^ _Nonnull)(AIBudsAISummaryResult * _Nullable, NSError * _Nullable))streamResultHandler;
 /// Cancels the current summary operation.
 /// Call this method to stop the summary process before it completes.
 + (void)cancelSummary;
@@ -1631,11 +1674,10 @@ SWIFT_PROTOCOL_NAMED("AIConnectSDK")
 /// returns:
 /// An AIServiceVendor value indicating the type of service provider (e.g. .byteDance)
 @property (nonatomic, readonly) enum AIBudsAIServiceVendor vendor;
-/// The supported languages for the service provider
-///
-/// returns:
-/// An array of AIServiceLanguage objects representing the supported languages
-@property (nonatomic, readonly, copy) NSArray<AIBudsAIServiceLanguage *> * _Nonnull allSupportedLanguages;
+/// Returns the languages for this scenario, or an error if unavailable.
+/// AIBudsAISDK calls this method on a background queue. Providers must
+/// deliver both success and failure off the main thread.
+- (void)fetchSupportedLanguagesForScenario:(enum AIBudsAIServiceLanguageScenario)scenario completion:(void (^ _Nonnull)(NSArray<AIBudsAIServiceLanguage *> * _Nullable, NSError * _Nullable))completion;
 /// The authentication initiation mode for the ai service.
 ///
 /// returns:
@@ -1754,6 +1796,41 @@ SWIFT_PROTOCOL_NAMED("AIGCServiceAPI")
 - (void)generateWithPrompt:(NSString * _Nonnull)prompt config:(AIBudsAIGCTaskConfig * _Nonnull)config taskCreated:(void (^ _Nullable)(NSString * _Nonnull))onTaskCreated completion:(void (^ _Nullable)(NSString * _Nullable, BOOL, NSArray<UIImage *> * _Nullable, NSError * _Nullable))completion;
 @end
 
+/// Options for one summary request. Defaults preserve the provider’s text summary behavior.
+SWIFT_CLASS_NAMED("AISummaryOptions")
+@interface AIBudsAISummaryOptions : NSObject
+/// When true, request a mind map and report an error if it is unavailable.
+/// Otherwise, deliver any map returned alongside the summary.
+@property (nonatomic, readonly) BOOL requiresMindMap;
+/// Creates options that allow a text-only summary.
+- (nonnull instancetype)init;
+/// Creates options for a summary request.
+/// \param requiresMindMap If <code>true</code>, a missing mind map is reported as an error.
+///
+- (nonnull instancetype)initWithRequiresMindMap:(BOOL)requiresMindMap OBJC_DESIGNATED_INITIALIZER;
+@end
+
+/// A cumulative summary snapshot. Replace the displayed text on each update.
+SWIFT_CLASS_NAMED("AISummaryResult")
+@interface AIBudsAISummaryResult : NSObject
+/// Cumulative summary text. A map-only result may have no text.
+@property (nonatomic, readonly, copy) NSString * _Nullable transcript;
+/// Provider-supplied HTML, available only on the final snapshot. Treat as untrusted content.
+@property (nonatomic, readonly, copy) NSString * _Nullable mindMapHTML;
+/// True for the last update in the stream.
+@property (nonatomic, readonly) BOOL isFinal;
+/// Creates a snapshot of the summary stream.
+/// \param transcript The cumulative summary text, or <code>nil</code> for a map-only result.
+///
+/// \param mindMapHTML The HTML for the mind map. This value is ignored when <code>isFinal</code> is <code>false</code>.
+///
+/// \param isFinal Whether this snapshot completes the stream.
+///
+- (nonnull instancetype)initWithTranscript:(NSString * _Nullable)transcript mindMapHTML:(NSString * _Nullable)mindMapHTML isFinal:(BOOL)isFinal OBJC_DESIGNATED_INITIALIZER;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
 /// A protocol for generating concise summaries of text.
 SWIFT_PROTOCOL_NAMED("AISummaryServiceAPI")
 @protocol AIBudsAISummaryServiceAPI <NSObject>
@@ -1783,6 +1860,43 @@ SWIFT_PROTOCOL_NAMED("AISummaryServiceAPI")
 /// </ul>
 ///
 - (void)summaryWithText:(NSString * _Nonnull)text streamResultHandler:(void (^ _Nullable)(BOOL, NSString * _Nullable, NSError * _Nullable))streamResultHandler;
+/// Generates a streaming summary with an optional mind map.
+/// Text-only providers report <code>notSupportedByServiceVendor</code> without submitting
+/// a summary request when a mind map is required.
+/// \param text The text to summarize, such as a recording transcript.
+///
+/// \param options Set <code>requiresMindMap</code> to <code>true</code> if a text-only result is insufficient.
+/// The default is <code>false</code>, which still allows the provider to return a mind map.
+///
+/// \param streamResultHandler Receives partial updates and the final result or an error.
+/// <ul>
+///   <li>
+///     result: The current summary snapshot, or <code>nil</code> if no result is available.
+///     <ul>
+///       <li>
+///         transcript: The cumulative summary text. Replace the previous text on each update.
+///         For example, successive updates might contain:
+///         \code
+///         "Swift"
+///         "Swift is a fast"
+///         "Swift is a fast, safe programming language."
+///
+///         \endcode</li>
+///       <li>
+///         mindMapHTML: The complete mind map HTML, if available. Always <code>nil</code> on partial updates.
+///       </li>
+///       <li>
+///         isFinal: <code>true</code> for the last snapshot and <code>false</code> for partial updates.
+///       </li>
+///     </ul>
+///   </li>
+///   <li>
+///     error: An error ends the stream. If a required mind map is missing, the callback
+///     can deliver both the final summary text and an error. Otherwise, this value is <code>nil</code> on success.
+///   </li>
+/// </ul>
+///
+- (void)summaryWithText:(NSString * _Nonnull)text options:(AIBudsAISummaryOptions * _Nonnull)options streamResultHandler:(void (^ _Nonnull)(AIBudsAISummaryResult * _Nullable, NSError * _Nullable))streamResultHandler;
 /// Cancels the current summary operation.
 /// Call this method to stop the summary process before it completes.
 - (void)cancelSummary;

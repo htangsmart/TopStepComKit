@@ -16,6 +16,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSAIBudsAudioRecordProvider : NSObject <TSAIAudioRecordProvider>
 
+/** @brief Allow recordings on the new device connection.
+ * @chinese 新设备连接建立后允许登记本轮录音。
+ */
+- (void)handleRecordingDeviceConnected;
+
 /** @brief Reevaluate recording authorization @chinese 鉴权变化时重新评估当前录音转写 */
 - (void)notifyTranscriptionAuthorizationChanged;
 

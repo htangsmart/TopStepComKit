@@ -93,8 +93,8 @@
 // MARK: - 运动数据相关宏定义
 // Sport related macro definitions
 
-/** 运动记录显示配置最大字节数 */
-#define kSportDisplayConfigsSize 32
+/** 有序运动显示项 ID 列表的最大字节数 */
+#define kSportDisplayConfigsSize 48
 
 /** 运动记录详情文件名最大长度 */
 #define kSportFileDetailLength 31

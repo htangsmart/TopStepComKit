@@ -10,20 +10,8 @@
 /**
  * @brief Sport display metric enumeration
  * @chinese 运动显示指标枚举
- *
- * @discussion
- * [EN]: Defines the types of metrics that can be displayed during sport activities.
- *       Each enum value corresponds to a byte position in displayConfigs data.
- *       Maximum 32 metrics (0-31).
- * [CN]: 定义运动活动期间可以显示的指标类型。
- *       每个枚举值对应 displayConfigs 数据中的一个字节位置。
- *       最多 32 个指标（0-31）。
- *
- * @note
- * [EN]: The enum value matches the byte index in the displayConfigs NSData.
- *       A non-zero byte value at that index means the metric is enabled.
- * [CN]: 枚举值与 displayConfigs NSData 中的字节索引匹配。
- *       该索引处的非零字节值表示该指标已启用。
+ * @discussion Each byte is a metric ID. The list may contain up to 48 entries.
+ *             每个字节是一个指标 ID，列表最多包含 48 项。
  */
 typedef NS_ENUM(NSUInteger, TSSportDisplayMetric) {
     TSSportDisplayMetricDuration           = 1,  // 持续时间 Duration
@@ -46,8 +34,19 @@ typedef NS_ENUM(NSUInteger, TSSportDisplayMetric) {
     TSSportDisplayMetricTriggerRate        = 18, // 触发频率 Trigger Rate
     TSSportDisplayMetricInterruptionCount  = 19, // 中断次数 Interruption Count
     TSSportDisplayMetricContinuousCount    = 20, // 连续次数 Continuous Count
-    // 预留 21-31 供未来扩展
-    // Reserved 21-31 for future expansion
+    TSSportDisplayMetricAvgHeartRate       = 21, // 平均心率 Average Heart Rate
+    TSSportDisplayMetricMaxHeartRate       = 22, // 最大心率 Maximum Heart Rate
+    TSSportDisplayMetricMinHeartRate       = 23, // 最小心率 Minimum Heart Rate
+    TSSportDisplayMetricMaxSpeed           = 24, // 最大速度 Maximum Speed
+    TSSportDisplayMetricMinSpeed           = 25, // 最小速度 Minimum Speed
+    TSSportDisplayMetricFastestPace        = 26, // 最快配速 Fastest Pace
+    TSSportDisplayMetricSlowestPace        = 27, // 最慢配速 Slowest Pace
+    TSSportDisplayMetricMaxCadence         = 28, // 最大步频 Maximum Cadence
+    TSSportDisplayMetricMinCadence         = 29, // 最小步频 Minimum Cadence
+    TSSportDisplayMetricHeartRateZones     = 30, // 心率五段区间 Five Heart Rate Zones
+    TSSportDisplayMetricGPSTrack           = 31, // GPS轨迹 GPS Track
+    TSSportDisplayMetricRealTimeSpeed      = 32, // 实时速度 Real-Time Speed
+    TSSportDisplayMetricRealTimeHeartRate  = 33, // 实时心率 Real-Time Heart Rate
 };
 
 /**
@@ -646,52 +645,26 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) UInt8 extremeHrRatio;
 
 /**
- * @brief Display configuration bitmap
- * @chinese 显示配置位图（对应 display_configs，最大32字节）
- *
- * @discussion
- * [EN]: If nil, this device/implementation does NOT support display configs.
- *      If non-nil, bytes represent a little-endian bitset where metric 1..20 map to bit 0..19:
- *      1 duration, 2 heartRate, 3 steps, 4 distance, 5 calories, 6 avgSpeed, 7 avgPace,
- *      8 avgCadence, 9 avgStride, 10 ascent, 11 descent, 12 swimTrips, 13 swimStrokes,
- *      14 swimStyle, 15 swimStrokeRate, 16 swimEfficiency, 17 triggers, 18 triggerRate,
- *      19 interruptions, 20 continuousCount. Max length 32 bytes (future expansion reserved).
- * [CN]: 若为 nil，表示该设备/实现不支持显示配置；
- *      若非空，按位图表示：指标 1..20 对应位 0..19：
- *      1持续时间、2心率、3步数、4距离、5卡路里、6平均速度、7平均配速、8平均步频、9平均步幅、
- *      10累计上升、11累计下降、12游泳趟数、13游泳划水次数、14泳姿、15游泳划水频率、16游泳效率、
- *      17触发次数、18触发频率、19中断次数、20连续次数。最大32字节，预留扩展。
+ * @brief Raw display metric IDs in device order, one ID per byte. May be nil if unavailable.
+ * @chinese 按设备顺序保存的原始显示项列表，每字节一个指标 ID。无配置时可为 nil。
  */
-@property (nonatomic, strong, nullable) NSData *displayConfigs;
+@property (nonatomic, copy, nullable) NSData *displayConfigs;
 
 #pragma mark - Display Metrics Methods
 
 /**
- * @brief Get array of enabled display metrics
- * @chinese 获取已启用的显示指标数组
- *
- * @return
- * EN: Array of `NSNumber` boxing `TSSportDisplayMetric`; empty if `displayConfigs` is nil or empty.
- * CN: 包装了 `TSSportDisplayMetric` 的 `NSNumber` 数组；`displayConfigs` 为空时返回空数组。
- *
- * @discussion
- * [EN]: Each element’s `unsignedIntegerValue` is a `TSSportDisplayMetric`; only non-zero slots in `displayConfigs` are listed.
- *
- * [CN]: 每个元素用 `unsignedIntegerValue` 得到枚举值；仅包含 `displayConfigs` 中非零字节对应的指标。
+ * @brief Read the first 48 metric IDs in their original order, including duplicate and unknown IDs.
+ * @chinese 按原顺序读取前 48 个指标 ID，保留重复和未知 ID。
+ * @return The ordered IDs, or an empty array for nil or empty data.
+ *         有序指标 ID 数组，未配置或数据为空时返回空数组。
  */
 - (NSArray<NSNumber *> *)displayMetrics;
 
 /**
- * @brief Whether a given display metric is enabled in `displayConfigs`
- * @chinese 判断某一显示指标是否在配置中为启用（非零）
- *
- * @param metric
- * EN: Metric to test (`TSSportDisplayMetric`).
- * CN: 要检测的显示指标枚举值。
- *
- * @return
- * EN: YES if the byte for that metric is non-zero; NO if configs missing or out of range.
- * CN: 对应字节非零为 YES；配置为空或越界为 NO。
+ * @brief Check whether the ordered display list contains a metric ID.
+ * @chinese 判断显示项列表是否包含指定的指标 ID。
+ * @param metric Metric ID to look up. 要查找的指标 ID。
+ * @return YES if the ID occurs in displayMetrics. 列表中存在该 ID 时返回 YES。
  */
 - (BOOL)hasDisplayMetric:(TSSportDisplayMetric)metric;
 

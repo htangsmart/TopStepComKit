@@ -1,0 +1,992 @@
+[
+    {
+        "localeKey": "中文",
+        "trueName": "中文简体",
+        "microsoftAbbr": "zh-CN",
+        "index": 0
+    },
+    {
+        "localeKey": "英语",
+        "trueName": "English",
+        "microsoftAbbr": "en-US",
+        "index": 1
+    },
+    {
+        "localeKey": "中文繁体",
+        "trueName": "中文繁體",
+        "microsoftAbbr": "zh-TW",
+        "index": 168
+    },
+    {
+        "localeKey": "日语",
+        "trueName": "日本語",
+        "microsoftAbbr": "ja-JP",
+        "index": 2
+    },
+    {
+        "localeKey": "韩语",
+        "trueName": "한국어",
+        "microsoftAbbr": "ko-KR",
+        "index": 3
+    },
+    {
+        "localeKey": "法语",
+        "trueName": "Français",
+        "microsoftAbbr": "fr-FR",
+        "index": 4
+    },
+    {
+        "localeKey": "西班牙语",
+        "trueName": "Español",
+        "microsoftAbbr": "es-ES",
+        "index": 5
+    },
+    {
+        "localeKey": "德语",
+        "trueName": "Deutsch",
+        "microsoftAbbr": "de-DE",
+        "index": 6
+    },
+    {
+        "localeKey": "葡萄牙语",
+        "trueName": "Português",
+        "microsoftAbbr": "pt-PT",
+        "index": 41
+    },
+    {
+        "localeKey": "葡萄牙语（巴西）",
+        "trueName": "Português (Brasil)",
+        "microsoftAbbr": "pt-BR",
+        "index": 129
+    },
+    {
+        "localeKey": "阿拉伯语",
+        "trueName": "اَلْعَرَبِيَّةُ",
+        "microsoftAbbr": "ar-SA",
+        "index": 7
+    },
+    {
+        "localeKey": "俄语",
+        "trueName": "Русский",
+        "microsoftAbbr": "ru-RU",
+        "index": 8
+    },
+    {
+        "localeKey": "泰语",
+        "trueName": "ภาษาไทย",
+        "microsoftAbbr": "th-TH",
+        "index": 9
+    },
+    {
+        "localeKey": "越南语",
+        "trueName": "tiếng Việt",
+        "microsoftAbbr": "vi-VN",
+        "index": 10
+    },
+    {
+        "localeKey": "南非语",
+        "trueName": "Afrikaans",
+        "microsoftAbbr": "af-ZA",
+        "index": 11
+    },
+    {
+        "localeKey": "亚美尼亚语",
+        "trueName": "Հայերէն",
+        "microsoftAbbr": "hy-AM",
+        "index": 12
+    },
+    {
+        "localeKey": "阿塞拜疆语",
+        "trueName": "azərbaycanca",
+        "microsoftAbbr": "az-AZ",
+        "index": 13
+    },
+    {
+        "localeKey": "波斯尼亚语",
+        "trueName": "Босански",
+        "microsoftAbbr": "bs-BA",
+        "index": 14
+    },
+    {
+        "localeKey": "保加利亚语",
+        "trueName": "Български",
+        "microsoftAbbr": "bg-BG",
+        "index": 15
+    },
+    {
+        "localeKey": "加泰罗尼亚语",
+        "trueName": "Català",
+        "microsoftAbbr": "ca-ES",
+        "index": 16
+    },
+    {
+        "localeKey": "克罗地亚语",
+        "trueName": "Hrvatski",
+        "microsoftAbbr": "hr-HR",
+        "index": 17
+    },
+    {
+        "localeKey": "捷克语",
+        "trueName": "Čeština",
+        "microsoftAbbr": "cs-CZ",
+        "index": 18
+    },
+    {
+        "localeKey": "丹麦语",
+        "trueName": "Dansk",
+        "microsoftAbbr": "da-DK",
+        "index": 19
+    },
+    {
+        "localeKey": "荷兰语",
+        "trueName": "Nederlands",
+        "microsoftAbbr": "nl-NL",
+        "index": 20
+    },
+    {
+        "localeKey": "爱沙尼亚语",
+        "trueName": "Eesti",
+        "microsoftAbbr": "et-EE",
+        "index": 21
+    },
+    {
+        "localeKey": "芬兰语",
+        "trueName": "Suomi",
+        "microsoftAbbr": "fi-FI",
+        "index": 22
+    },
+    {
+        "localeKey": "加利西亚语",
+        "trueName": "Galego",
+        "microsoftAbbr": "gl-ES",
+        "index": 23
+    },
+    {
+        "localeKey": "希腊语",
+        "trueName": "Ελληνικά",
+        "microsoftAbbr": "el-GR",
+        "index": 24
+    },
+    {
+        "localeKey": "希伯来语",
+        "trueName": "עברית",
+        "microsoftAbbr": "he-IL",
+        "index": 25
+    },
+    {
+        "localeKey": "印地语",
+        "trueName": "हिंदी",
+        "microsoftAbbr": "hi-IN",
+        "index": 26
+    },
+    {
+        "localeKey": "匈牙利语",
+        "trueName": "Magyar",
+        "microsoftAbbr": "hu-HU",
+        "index": 27
+    },
+    {
+        "localeKey": "冰岛语",
+        "trueName": "Íslenska",
+        "microsoftAbbr": "is-IS",
+        "index": 28
+    },
+    {
+        "localeKey": "印尼语",
+        "trueName": "Indonesia",
+        "microsoftAbbr": "id-ID",
+        "index": 29
+    },
+    {
+        "localeKey": "意大利语",
+        "trueName": "Italiano",
+        "microsoftAbbr": "it-IT",
+        "index": 30
+    },
+    {
+        "localeKey": "卡纳达语",
+        "trueName": "ಕನ್ನಡ",
+        "microsoftAbbr": "kn-IN",
+        "index": 31
+    },
+    {
+        "localeKey": "哈萨克语",
+        "trueName": "Қазақша",
+        "microsoftAbbr": "kk-KZ",
+        "index": 32
+    },
+    {
+        "localeKey": "拉脱维亚语",
+        "trueName": "Latviski",
+        "microsoftAbbr": "lv-LV",
+        "index": 33
+    },
+    {
+        "localeKey": "立陶宛语",
+        "trueName": "Lietuviška",
+        "microsoftAbbr": "lt-LT",
+        "index": 34
+    },
+    {
+        "localeKey": "马其顿语",
+        "trueName": "Македонски",
+        "microsoftAbbr": "mk-MK",
+        "index": 35
+    },
+    {
+        "localeKey": "马来语",
+        "trueName": "Bahasa Melayu",
+        "microsoftAbbr": "ms-MY",
+        "index": 36
+    },
+    {
+        "localeKey": "马拉地语",
+        "trueName": "मराठी",
+        "microsoftAbbr": "mr-IN",
+        "index": 37
+    },
+    {
+        "localeKey": "尼泊尔语",
+        "trueName": "नेपाली",
+        "microsoftAbbr": "ne-NP",
+        "index": 38
+    },
+    {
+        "localeKey": "波斯语",
+        "trueName": "فارسی",
+        "microsoftAbbr": "fa-IR",
+        "index": 39
+    },
+    {
+        "localeKey": "波兰语",
+        "trueName": "Polski",
+        "microsoftAbbr": "pl-PL",
+        "index": 40
+    },
+    {
+        "localeKey": "罗马尼亚语",
+        "trueName": "Românește",
+        "microsoftAbbr": "ro-RO",
+        "index": 42
+    },
+    {
+        "localeKey": "塞尔维亚语",
+        "trueName": "Српски",
+        "microsoftAbbr": "sr-RS",
+        "index": 43
+    },
+    {
+        "localeKey": "斯洛伐克语",
+        "trueName": "Slovenčina",
+        "microsoftAbbr": "sk-SK",
+        "index": 44
+    },
+    {
+        "localeKey": "斯洛文尼亚语",
+        "trueName": "Slovenščina",
+        "microsoftAbbr": "sl-SI",
+        "index": 45
+    },
+    {
+        "localeKey": "斯瓦希里语",
+        "trueName": "Kiswahili",
+        "microsoftAbbr": "sw-KE",
+        "index": 46
+    },
+    {
+        "localeKey": "瑞典语",
+        "trueName": "Svenska",
+        "microsoftAbbr": "sv-SE",
+        "index": 47
+    },
+    {
+        "localeKey": "泰米尔语",
+        "trueName": "தமிழ்",
+        "microsoftAbbr": "ta-IN",
+        "index": 48
+    },
+    {
+        "localeKey": "土耳其语",
+        "trueName": "Türkçe",
+        "microsoftAbbr": "tr-TR",
+        "index": 49
+    },
+    {
+        "localeKey": "乌克兰语",
+        "trueName": "Українська",
+        "microsoftAbbr": "uk-UA",
+        "index": 50
+    },
+    {
+        "localeKey": "乌尔都语",
+        "trueName": "ُردُو",
+        "microsoftAbbr": "ur-IN",
+        "index": 51
+    },
+    {
+        "localeKey": "威尔士语",
+        "trueName": "Cymraeg",
+        "microsoftAbbr": "cy-GB",
+        "index": 52
+    },
+    {
+        "localeKey": "阿姆哈拉语",
+        "trueName": "አማርኛ",
+        "microsoftAbbr": "am-ET",
+        "index": 53
+    },
+    {
+        "localeKey": "阿拉伯语（阿拉伯联合酋长国）",
+        "trueName": "اللغة العربية (دولة الإمارات العربية المتحدة)",
+        "microsoftAbbr": "ar-AE",
+        "index": 54
+    },
+    {
+        "localeKey": "阿拉伯语（巴林）",
+        "trueName": "العربية (البحرين)",
+        "microsoftAbbr": "ar-BH",
+        "index": 55
+    },
+    {
+        "localeKey": "阿拉伯语（阿尔及利亚）",
+        "trueName": "العربية (الجزائر)",
+        "microsoftAbbr": "ar-DZ",
+        "index": 56
+    },
+    {
+        "localeKey": "阿拉伯语（埃及）",
+        "trueName": "العربية (مصر)",
+        "microsoftAbbr": "ar-EG",
+        "index": 57
+    },
+    {
+        "localeKey": "阿拉伯语（以色列）",
+        "trueName": "العربية (إسرائيل)",
+        "microsoftAbbr": "ar-IL",
+        "index": 58
+    },
+    {
+        "localeKey": "阿拉伯语（伊拉克）",
+        "trueName": "العربية (العراق)",
+        "microsoftAbbr": "ar-IQ",
+        "index": 59
+    },
+    {
+        "localeKey": "阿拉伯语（约旦）",
+        "trueName": "العربية (الأردن)",
+        "microsoftAbbr": "ar-JO",
+        "index": 60
+    },
+    {
+        "localeKey": "阿拉伯语（科威特）",
+        "trueName": "العربية (الكويت)",
+        "microsoftAbbr": "ar-KW",
+        "index": 61
+    },
+    {
+        "localeKey": "阿拉伯语（黎巴嫩）",
+        "trueName": "العربية (لبنان)",
+        "microsoftAbbr": "ar-KW",
+        "index": 62
+    },
+    {
+        "localeKey": "阿拉伯语（利比亚）",
+        "trueName": "العربية (ليبيا)",
+        "microsoftAbbr": "ar-LY",
+        "index": 63
+    },
+    {
+        "localeKey": "阿拉伯语（摩洛哥）",
+        "trueName": "العربية (المغرب)",
+        "microsoftAbbr": "ar-MA",
+        "index": 64
+    },
+    {
+        "localeKey": "阿拉伯语（阿曼）",
+        "trueName": "العربية (عمان)",
+        "microsoftAbbr": "ar-OM",
+        "index": 65
+    },
+    {
+        "localeKey": "阿拉伯语（巴勒斯坦民族权利机构）",
+        "trueName": "العربية (سلطة شعوب فلسطين)",
+        "microsoftAbbr": "ar-PS",
+        "index": 66
+    },
+    {
+        "localeKey": "阿拉伯语（卡塔尔）",
+        "trueName": "العربية (قطر)",
+        "microsoftAbbr": "ar-QA",
+        "index": 67
+    },
+    {
+        "localeKey": "阿拉伯语（叙利亚）",
+        "trueName": "العربية (سوريا)",
+        "microsoftAbbr": "ar-SY",
+        "index": 68
+    },
+    {
+        "localeKey": "阿拉伯语（突尼斯）",
+        "trueName": "العربية (تونس)",
+        "microsoftAbbr": "ar-TN",
+        "index": 69
+    },
+    {
+        "localeKey": "阿拉伯语（也门）",
+        "trueName": "العربية (اليمن)",
+        "microsoftAbbr": "ar-YE",
+        "index": 70
+    },
+    {
+        "localeKey": "孟加拉语",
+        "trueName": "বাংলা ভাষা।",
+        "microsoftAbbr": "bn-IN",
+        "index": 71
+    },
+    {
+        "localeKey": "德语（奥地利）",
+        "trueName": "Deutsch (Österreich)",
+        "microsoftAbbr": "de-AT",
+        "index": 72
+    },
+    {
+        "localeKey": "德语（瑞士）",
+        "trueName": "Deutsch (Schweiz)",
+        "microsoftAbbr": "de-CH",
+        "index": 73
+    },
+    {
+        "localeKey": "英语（澳大利亚）",
+        "trueName": "English (Australia)",
+        "microsoftAbbr": "en-AU",
+        "index": 74
+    },
+    {
+        "localeKey": "英语（加拿大）",
+        "trueName": "English (Canada)",
+        "microsoftAbbr": "en-CA",
+        "index": 75
+    },
+    {
+        "localeKey": "英语（英国）",
+        "trueName": "English (britain)",
+        "microsoftAbbr": "en-GB",
+        "index": 76
+    },
+    {
+        "localeKey": "英语（加纳）",
+        "trueName": "English (Ghana)",
+        "microsoftAbbr": "en-GH",
+        "index": 77
+    },
+    {
+        "localeKey": "英语（爱尔兰）",
+        "trueName": "English (Ireland)",
+        "microsoftAbbr": "en-IE",
+        "index": 79
+    },
+    {
+        "localeKey": "英语（印度）",
+        "trueName": "English (India)",
+        "microsoftAbbr": "en-IN",
+        "index": 80
+    },
+    {
+        "localeKey": "英语（肯尼亚）",
+        "trueName": "English (Kenya)",
+        "microsoftAbbr": "en-KE",
+        "index": 81
+    },
+    {
+        "localeKey": "英语（尼日利亚）",
+        "trueName": "English (Nigeria)",
+        "microsoftAbbr": "en-NG",
+        "index": 82
+    },
+    {
+        "localeKey": "英语（新西兰）",
+        "trueName": "English (New Zealand)",
+        "microsoftAbbr": "en-NZ",
+        "index": 83
+    },
+    {
+        "localeKey": "英语（菲律宾）",
+        "trueName": "English (the Philippines)",
+        "microsoftAbbr": "en-PH",
+        "index": 84
+    },
+    {
+        "localeKey": "英语（新加坡）",
+        "trueName": "English (Singapore)",
+        "microsoftAbbr": "en-SG",
+        "index": 85
+    },
+    {
+        "localeKey": "英语（坦桑尼亚）",
+        "trueName": "English (Tanzania)",
+        "microsoftAbbr": "en-TZ",
+        "index": 86
+    },
+    {
+        "localeKey": "英语（南非）",
+        "trueName": "English (South Africa)",
+        "microsoftAbbr": "en-ZA",
+        "index": 87
+    },
+    {
+        "localeKey": "西班牙语（阿根廷）",
+        "trueName": "Español (Argentina)",
+        "microsoftAbbr": "es-AR",
+        "index": 88
+    },
+    {
+        "localeKey": "西班牙语（玻利维亚）",
+        "trueName": "Español (Bolivia)",
+        "microsoftAbbr": "es-BO",
+        "index": 89
+    },
+    {
+        "localeKey": "西班牙语（智利）",
+        "trueName": "Español (Chile)",
+        "microsoftAbbr": "es-CL",
+        "index": 90
+    },
+    {
+        "localeKey": "西班牙语（哥伦比亚）",
+        "trueName": "Español (Colombia)",
+        "microsoftAbbr": "es-CO",
+        "index": 91
+    },
+    {
+        "localeKey": "西班牙语（哥斯达黎加）",
+        "trueName": "Español (Costa Rica)",
+        "microsoftAbbr": "es-CR",
+        "index": 92
+    },
+    {
+        "localeKey": "西班牙语（古巴）",
+        "trueName": "Español (Cuba)",
+        "microsoftAbbr": "es-CU",
+        "index": 93
+    },
+    {
+        "localeKey": "西班牙语（多米尼加共和国）",
+        "trueName": "Español (República Dominicana)",
+        "microsoftAbbr": "es-DO",
+        "index": 94
+    },
+    {
+        "localeKey": "西班牙语（厄瓜多尔）",
+        "trueName": "Español (Ecuador)",
+        "microsoftAbbr": "es-EC",
+        "index": 95
+    },
+    {
+        "localeKey": "西班牙语（赤道几内亚）",
+        "trueName": "Español (Guinea Ecuatorial)",
+        "microsoftAbbr": "es-GQ",
+        "index": 96
+    },
+    {
+        "localeKey": "西班牙语（危地马拉）",
+        "trueName": "Español (Guatemala)",
+        "microsoftAbbr": "es-GT",
+        "index": 97
+    },
+    {
+        "localeKey": "西班牙语（洪都拉斯）",
+        "trueName": "Español (Honduras)",
+        "microsoftAbbr": "es-HN",
+        "index": 98
+    },
+    {
+        "localeKey": "西班牙语（墨西哥）",
+        "trueName": "Español (México)",
+        "microsoftAbbr": "es-MX",
+        "index": 99
+    },
+    {
+        "localeKey": "西班牙语（尼加拉瓜）",
+        "trueName": "Español (Nicaragua)",
+        "microsoftAbbr": "es-NI",
+        "index": 100
+    },
+    {
+        "localeKey": "西班牙语（巴拿马）",
+        "trueName": "Español (Panamá)",
+        "microsoftAbbr": "es-PA",
+        "index": 101
+    },
+    {
+        "localeKey": "西班牙语（秘鲁）",
+        "trueName": "Español (Perú)",
+        "microsoftAbbr": "es-PE",
+        "index": 102
+    },
+    {
+        "localeKey": "西班牙语（波多黎各）",
+        "trueName": "Español (Puerto Rico)",
+        "microsoftAbbr": "es-PR",
+        "index": 103
+    },
+    {
+        "localeKey": "西班牙语（巴拉圭）",
+        "trueName": "Español (Paraguay)",
+        "microsoftAbbr": "es-PY",
+        "index": 104
+    },
+    {
+        "localeKey": "西班牙语（萨尔瓦多）",
+        "trueName": "Español (El Salvador)",
+        "microsoftAbbr": "es-SV",
+        "index": 105
+    },
+    {
+        "localeKey": "西班牙语（美国）",
+        "trueName": "Español (Estados Unidos)",
+        "microsoftAbbr": "es-US",
+        "index": 106
+    },
+    {
+        "localeKey": "西班牙语（乌拉圭）",
+        "trueName": "Español (Estados Unidos)",
+        "microsoftAbbr": "es-UY",
+        "index": 107
+    },
+    {
+        "localeKey": "西班牙语（委内瑞拉）",
+        "trueName": "Español (Venezuela)",
+        "microsoftAbbr": "es-VE",
+        "index": 108
+    },
+    {
+        "localeKey": "巴斯克语",
+        "trueName": "Euskara",
+        "microsoftAbbr": "eu-ES",
+        "index": 109
+    },
+    {
+        "localeKey": "菲律宾语",
+        "trueName": "Filipino",
+        "microsoftAbbr": "fil-PH",
+        "index": 110
+    },
+    {
+        "localeKey": "法语（比利时）",
+        "trueName": "Français (Belgique)",
+        "microsoftAbbr": "fr-BE",
+        "index": 111
+    },
+    {
+        "localeKey": "法语（加拿大）",
+        "trueName": "Français (Canada)",
+        "microsoftAbbr": "fr-CA",
+        "index": 112
+    },
+    {
+        "localeKey": "法语（瑞士）",
+        "trueName": "Français (Suisse)",
+        "microsoftAbbr": "fr-CH",
+        "index": 113
+    },
+    {
+        "localeKey": "爱尔兰语",
+        "trueName": "Gaeilge",
+        "microsoftAbbr": "ga-IE",
+        "index": 114
+    },
+    {
+        "localeKey": "古吉拉特语",
+        "trueName": "ગુજરાતી",
+        "microsoftAbbr": "gu-IN",
+        "index": 115
+    },
+    {
+        "localeKey": "意大利语（瑞士）",
+        "trueName": "Italiano (Svizzera)",
+        "microsoftAbbr": "it-CH",
+        "index": 116
+    },
+    {
+        "localeKey": "格鲁吉亚语",
+        "trueName": "ქართული",
+        "microsoftAbbr": "ka-GE",
+        "index": 118
+    },
+    {
+        "localeKey": "高棉语",
+        "trueName": "ភាសាខ្មែរ",
+        "microsoftAbbr": "km-KH",
+        "index": 119
+    },
+    {
+        "localeKey": "老挝语",
+        "trueName": "ພາສາລາວ",
+        "microsoftAbbr": "lo-LA",
+        "index": 120
+    },
+    {
+        "localeKey": "马拉雅拉姆语",
+        "trueName": "മലയാളം",
+        "microsoftAbbr": "ml-IN",
+        "index": 121
+    },
+    {
+        "localeKey": "蒙古语",
+        "trueName": "Монгол хэл",
+        "microsoftAbbr": "mn-MN",
+        "index": 122
+    },
+    {
+        "localeKey": "马耳他语",
+        "trueName": "Malti",
+        "microsoftAbbr": "mt-MT",
+        "index": 123
+    },
+    {
+        "localeKey": "缅甸语",
+        "trueName": "မြန်မာဘာသာ",
+        "microsoftAbbr": "my-MM",
+        "index": 124
+    },
+    {
+        "localeKey": "书面挪威语",
+        "trueName": "Bokmål",
+        "microsoftAbbr": "nb-NO",
+        "index": 125
+    },
+    {
+        "localeKey": "荷兰语（比利时）",
+        "trueName": "Nederlands",
+        "microsoftAbbr": "nl-BE",
+        "index": 126
+    },
+    {
+        "localeKey": "普什图语",
+        "trueName": "پښتو",
+        "microsoftAbbr": "ps-AF",
+        "index": 128
+    },
+    {
+        "localeKey": "僧伽罗语",
+        "trueName": "සිංහල",
+        "microsoftAbbr": "si-LK",
+        "index": 130
+    },
+    {
+        "localeKey": "索马里语",
+        "trueName": "Soomaali",
+        "microsoftAbbr": "so-SO",
+        "index": 131
+    },
+    {
+        "localeKey": "阿尔巴尼亚语",
+        "trueName": "Shqip",
+        "microsoftAbbr": "sq-AL",
+        "index": 132
+    },
+    {
+        "localeKey": "斯瓦希里语（坦桑尼亚）",
+        "trueName": "Kiswahili (Tanzania)",
+        "microsoftAbbr": "sw-TZ",
+        "index": 133
+    },
+    {
+        "localeKey": "泰卢固语",
+        "trueName": "తెలుగు",
+        "microsoftAbbr": "te-IN",
+        "index": 134
+    },
+    {
+        "localeKey": "乌兹别克语",
+        "trueName": "Oʻzbek tili",
+        "microsoftAbbr": "uz-UZ",
+        "index": 135
+    },
+    {
+        "localeKey": "祖鲁语",
+        "trueName": "isiZulu",
+        "microsoftAbbr": "zu-ZA",
+        "index": 137
+    },
+    {
+        "localeKey": "爱沙尼亚语 (爱沙尼亚)",
+        "trueName": "eesti keel(Eesti)",
+        "microsoftAbbr": "et-EE",
+        "index": 138
+    },
+    {
+        "localeKey": "哈萨克语 (哈萨克斯坦)",
+        "trueName": "қазақ тілі (Қазақстан)",
+        "microsoftAbbr": "kk-KZ",
+        "index": 139
+    },
+    {
+        "localeKey": "阿拉伯语 (毛里塔尼亚)",
+        "trueName": "اللغة العربية (موريتانيا)",
+        "microsoftAbbr": "ar-SA",
+        "index": 140
+    },
+    {
+        "localeKey": "加利西亚语 (西班牙)",
+        "trueName": "Galego(España)",
+        "microsoftAbbr": "gl-ES",
+        "index": 141
+    },
+    {
+        "localeKey": "马拉雅拉姆语 (印度)",
+        "trueName": "മലയാളം ഭാഷ (ഇന്ത്യ)",
+        "microsoftAbbr": "ml-IN",
+        "index": 142
+    },
+    {
+        "localeKey": "马其顿语 (北马其顿)",
+        "trueName": "македонски јазик (Северна Македонија)",
+        "microsoftAbbr": "mk-MK",
+        "index": 143
+    },
+    {
+        "localeKey": "僧伽罗语 (斯里兰卡)",
+        "trueName": "සිංහල භාෂාව (ශ්‍රී ලංකාව)",
+        "microsoftAbbr": "si-LK",
+        "index": 144
+    },
+    {
+        "localeKey": "斯瓦希里语 (肯尼亚)",
+        "trueName": "Kiswahili (Kenya)",
+        "microsoftAbbr": "sw-KE",
+        "index": 145
+    },
+    {
+        "localeKey": "泰米尔语 (马来西亚)",
+        "trueName": "தமிழ் மொழி (மலேசியா)",
+        "microsoftAbbr": "ta-IN",
+        "index": 146
+    },
+    {
+        "localeKey": "泰米尔语 (斯里兰卡)",
+        "trueName": "தமிழ் மொழி (இலங்கை)",
+        "microsoftAbbr": "ta-IN",
+        "index": 147
+    },
+    {
+        "localeKey": "南非荷兰语 (南非)",
+        "trueName": "Afrikaans (Suid-Afrika)",
+        "microsoftAbbr": "nl-NL",
+        "index": 148
+    },
+    {
+        "localeKey": "泰米尔语 (新加坡)",
+        "trueName": "தமிழ் மொழி (சிங்கப்பூர்)",
+        "microsoftAbbr": "ta-IN",
+        "index": 149
+    },
+    {
+        "localeKey": "英语 (苏格兰)",
+        "trueName": "English(Scotland)",
+        "microsoftAbbr": "en-US",
+        "index": 150
+    },
+    {
+        "localeKey": "英语 (威尔士)",
+        "trueName": "English(Wales)",
+        "microsoftAbbr": "en-US",
+        "index": 151
+    },
+    {
+        "localeKey": "英语 (牙买加)",
+        "trueName": "English(Jamaica)",
+        "microsoftAbbr": "en-US",
+        "index": 152
+    },
+    {
+        "localeKey": "英语 (巴哈马)",
+        "trueName": "English(Bahamas)",
+        "microsoftAbbr": "en-US",
+        "index": 153
+    },
+    {
+        "localeKey": "英语 (伯利兹)",
+        "trueName": "English(Belize)",
+        "microsoftAbbr": "en-US",
+        "index": 154
+    },
+    {
+        "localeKey": "英语 (斐济)",
+        "trueName": "English(Fiji)",
+        "microsoftAbbr": "en-US",
+        "index": 155
+    },
+    {
+        "localeKey": "法语 (卢森堡)",
+        "trueName": "Français (Luxembourg)",
+        "microsoftAbbr": "fr-FR",
+        "index": 156
+    },
+    {
+        "localeKey": "法语 (奥斯坦)",
+        "trueName": "Français(Aostan)",
+        "microsoftAbbr": "fr-FR",
+        "index": 157
+    },
+    {
+        "localeKey": "法语 (西非)",
+        "trueName": "Français (Afrique de l'Ouest)",
+        "microsoftAbbr": "fr-FR",
+        "index": 158
+    },
+    {
+        "localeKey": "法语 (中非)",
+        "trueName": "Français(Afrique centrale)",
+        "microsoftAbbr": "fr-FR",
+        "index": 159
+    },
+    {
+        "localeKey": "法语 (马格里布)",
+        "trueName": "Français (le Maghreb)",
+        "microsoftAbbr": "fr-FR",
+        "index": 160
+    },
+    {
+        "localeKey": "法语 (魁北克)",
+        "trueName": "Français(Québec)",
+        "microsoftAbbr": "fr-FR",
+        "index": 161
+    },
+    {
+        "localeKey": "法语 (阿卡迪亚)",
+        "trueName": "Français(Acadie)",
+        "microsoftAbbr": "fr-FR",
+        "index": 162
+    },
+    {
+        "localeKey": "法语 (路易斯安那)",
+        "trueName": "Français(Louisiane)",
+        "microsoftAbbr": "fr-FR",
+        "index": 163
+    },
+    {
+        "localeKey": "法语 (密苏里)",
+        "trueName": "Français(Missouri)",
+        "microsoftAbbr": "fr-FR",
+        "index": 164
+    },
+    {
+        "localeKey": "法语 (海地)",
+        "trueName": "Français(Haïti)",
+        "microsoftAbbr": "fr-FR",
+        "index": 165
+    },
+    {
+        "localeKey": "法语 (留尼汪)",
+        "trueName": "Français(La Réunion)",
+        "microsoftAbbr": "fr-FR",
+        "index": 166
+    },
+    {
+        "localeKey": "粤语",
+        "trueName": "粵語",
+        "microsoftAbbr": "zh-HK",
+        "index": 167
+    }
+]

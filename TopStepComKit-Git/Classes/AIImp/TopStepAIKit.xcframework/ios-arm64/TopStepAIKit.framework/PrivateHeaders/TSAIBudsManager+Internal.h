@@ -58,6 +58,16 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Whether the AIBuds runtime is authenticated @chinese AIBuds 运行时是否已鉴权 */
 - (BOOL)isAIBudsAuthorized;
 
+/**
+ * @brief Fetch language codes for the currently authenticated AIBuds route.
+ * @chinese 查询当前已鉴权 AIBuds 路由的语言码。
+ * @param scenario EN: AI scenario. CN: AI 使用场景。
+ * @param completion EN: Ordered language codes or an error. CN: 有序语言码或错误。
+ * @return EN: Result via completion. CN: 结果通过回调返回。
+ */
+- (void)fetchSupportedLanguagesForScenario:(TSAILanguageScenario)scenario
+                               completion:(TSAILanguageCodesCompletion)completion;
+
 /** @brief Whether the active AIBuds service exposes AI asking @chinese 当前 AIBuds 服务是否提供 AI 问答 */
 - (BOOL)isAIQuestionAnswerSupported;
 

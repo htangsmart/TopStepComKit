@@ -10,6 +10,7 @@
 
 @class TSDialDraftItem;
 @class TSNpkScreenLocator;
+@class TSNpkScreenPropertyResolver;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -35,12 +36,15 @@ NS_ASSUME_NONNULL_BEGIN
  *                     CN: 每一项实际写入的图片索引，顺序和数量与 items 一致。
  * @param screenSize EN: Screen size in pixels. CN: 屏幕像素尺寸。
  * @param locator EN: Locator of the screen document being edited. CN: 正在编辑的 screen 文档的定位器。
+ * @param resolver EN: Local time bindings, or nil to preserve coordinate order. CN: 本地时间绑定，传 nil 沿用坐标顺序。
  * @param error EN: Failure reason. CN: 失败原因。
+ * @return EN: YES if all backgrounds were applied. CN: 所有背景均已应用时返回 YES。
  */
 + (BOOL)applyItems:(NSArray<TSDialDraftItem *> *)items
       tableIndexes:(NSArray<NSNumber *> *)tableIndexes
         screenSize:(CGSize)screenSize
            locator:(TSNpkScreenLocator *)locator
+          resolver:(nullable TSNpkScreenPropertyResolver *)resolver
              error:(NSError *_Nullable *_Nullable)error;
 
 @end

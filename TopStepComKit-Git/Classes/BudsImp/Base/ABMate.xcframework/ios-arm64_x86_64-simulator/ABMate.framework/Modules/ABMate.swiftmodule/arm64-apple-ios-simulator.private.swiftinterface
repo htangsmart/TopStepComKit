@@ -144,6 +144,8 @@ extension ABMate::ABMateSDK {
   case mediaFileImportLocalFileError = 6018
   case mediaFileImportCanceled = 6019
   case mediaFileImportCancellationNotAllowed = 6020
+  case mediaFileImportSuspended = 6021
+  case mediaFileImportSuspendedTimeout = 6022
   case promptScriptInvalidOrEmpty = 7001
   case promptScriptIsSending = 7002
   case promptScriptSendingFailed = 7003

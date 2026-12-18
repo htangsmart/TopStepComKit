@@ -15,18 +15,24 @@ NSString *const kTSRealtimeDanMuFieldFontSize = @"fontSize";
 NSString *const kTSRealtimeDanMuFieldSpeed = @"speed";
 NSString *const kTSRealtimeDanMuFieldAnimation = @"animation";
 NSString *const kTSRealtimeDanMuFieldYCoordinate = @"yCoordinate";
-NSString *const kTSRealtimeDanMuFieldColorIndex = @"colorIndex";
 NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
 
+/** 管理本地草稿的编辑控件和布局缓存。 */
 @interface TSRealtimeDanMuEditorView () <UITextFieldDelegate>
 
+/** 由控制器传入的本地草稿，顺序与选择按钮一致。 */
 @property (nonatomic, copy) NSArray<TSRealtimeDanMuDraft *> *drafts;
+/** 当前编辑的本地草稿下标。 */
 @property (nonatomic, assign) NSUInteger selectedIndex;
+/** 用于估算固定位置滑块量程的设备屏幕信息。 */
 @property (nonatomic, strong, nullable) TSPeripheralScreen *screen;
-/** 输入过程中只更新计数，不整块重建，避免键盘被收起 */
-@property (nonatomic, strong) UITextField *textField;
-@property (nonatomic, strong) UILabel *countLabel;
+/** 当前草稿的文本输入框。 */
+@property (nonatomic, strong, nullable) UITextField *textField;
+/** 当前文本的 UTF-8 字节计数。 */
+@property (nonatomic, strong, nullable) UILabel *countLabel;
+/** 当前编辑区所需高度。 */
 @property (nonatomic, assign) CGFloat preferredHeight;
+/** 上次完成布局时的可用宽度。 */
 @property (nonatomic, assign) CGFloat renderedWidth;
 
 @end
@@ -35,6 +41,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
 
 #pragma mark - 生命周期
 
+/** 初始化尚未绑定草稿的编辑器。 */
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (self) {
@@ -54,39 +61,42 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
 
 #pragma mark - 公开方法
 
+/** 绑定本地草稿与屏幕信息，展示选中的草稿。 */
 - (void)configureWithDrafts:(NSArray<TSRealtimeDanMuDraft *> *)drafts
               selectedIndex:(NSUInteger)index
-                     screen:(TSPeripheralScreen *)screen {
+                     screen:(nullable TSPeripheralScreen *)screen {
     self.drafts = drafts ?: @[];
     self.selectedIndex = index;
     self.screen = screen;
     [self renderControls];
 }
 
+/** 结束当前输入并收起键盘。 */
 - (void)endTextEditing {
     [self.textField resignFirstResponder];
 }
 
 #pragma mark - 私有方法：布局工具
 
+/** 缺少屏幕高度时按 448 计算滑块量程。 */
 - (CGFloat)screenHeight {
     CGFloat height = self.screen.screenSize.height;
     return height > 0 ? height : 448;
 }
 
 /** 分节标题，第一节之前不画分割线 */
-- (CGFloat)addHeading:(NSInteger)number title:(NSString *)title atY:(CGFloat)y {
+- (CGFloat)addHeading:(NSInteger)number title:(NSString *)title atY:(CGFloat)offsetY {
     CGFloat width = CGRectGetWidth(self.bounds);
-    if (y > 0) {
-        UIView *separator = [[UIView alloc] initWithFrame:CGRectMake(0, y, width, 1)];
+    if (offsetY > 0) {
+        UIView *separator = [[UIView alloc] initWithFrame:CGRectMake(0, offsetY, width, 1)];
         separator.backgroundColor = [TSDialEditorAppearance color:0xE9EAE4];
         [self addSubview:separator];
-        y += 17;
+        offsetY += 17;
     }
     UIView *heading = [TSDialEditorAppearance heading:number title:title];
-    heading.frame = CGRectMake(0, y, width, 20);
+    heading.frame = CGRectMake(0, offsetY, width, 20);
     [self addSubview:heading];
-    return y;
+    return offsetY;
 }
 
 /** 轻量文字按钮，与弹幕表盘编辑页保持一致 */
@@ -95,6 +105,8 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     button.frame = frame;
     [button setTitle:title forState:UIControlStateNormal];
     button.titleLabel.font = [UIFont systemFontOfSize:11];
+    button.titleLabel.adjustsFontSizeToFitWidth = YES;
+    button.titleLabel.minimumScaleFactor = 0.8;
     button.tintColor = [TSDialEditorAppearance color:0xA96D4C];
     [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
     [self addSubview:button];
@@ -102,7 +114,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
 }
 
 /** 标签 + 滑块 + 数值的通用一行 */
-- (UISlider *)addSliderRowAtY:(CGFloat)y
+- (UISlider *)addSliderRowAtY:(CGFloat)offsetY
                         title:(NSString *)title
                       minimum:(CGFloat)minimum
                       maximum:(CGFloat)maximum
@@ -112,10 +124,10 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
                     valueText:(NSString *)valueText {
     CGFloat width = CGRectGetWidth(self.bounds);
     UILabel *label = [TSDialEditorAppearance label:title size:11 color:0x8A9381];
-    label.frame = CGRectMake(0, y, 44, 30);
+    label.frame = CGRectMake(0, offsetY, 44, 30);
     [self addSubview:label];
 
-    UISlider *slider = [[UISlider alloc] initWithFrame:CGRectMake(50, y, width - 50 - 66, 30)];
+    UISlider *slider = [[UISlider alloc] initWithFrame:CGRectMake(50, offsetY, width - 50 - 66, 30)];
     slider.minimumValue = minimum;
     slider.maximumValue = maximum;
     slider.value = value;
@@ -128,15 +140,16 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     output.font = [UIFont monospacedDigitSystemFontOfSize:11 weight:UIFontWeightRegular];
     output.textAlignment = NSTextAlignmentRight;
     output.tag = 900 + tag;
-    output.frame = CGRectMake(width - 62, y, 62, 30);
+    output.frame = CGRectMake(width - 62, offsetY, 62, 30);
     [self addSubview:output];
     return slider;
 }
 
-- (UISegmentedControl *)addSegmentAtY:(CGFloat)y items:(NSArray<NSString *> *)items
+/** 添加归属或位置模式的分段选择控件。 */
+- (UISegmentedControl *)addSegmentAtY:(CGFloat)offsetY items:(NSArray<NSString *> *)items
                              selected:(NSInteger)selected action:(SEL)action {
     UISegmentedControl *segment = [[UISegmentedControl alloc] initWithItems:items];
-    segment.frame = CGRectMake(0, y, CGRectGetWidth(self.bounds), 32);
+    segment.frame = CGRectMake(0, offsetY, CGRectGetWidth(self.bounds), 32);
     segment.selectedSegmentIndex = selected;
     segment.tintColor = [TSDialEditorAppearance color:0x849475];
     [segment addTarget:self action:action forControlEvents:UIControlEventValueChanged];
@@ -146,73 +159,79 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
 
 #pragma mark - 私有方法：渲染
 
+/** 按顺序生成各编辑分区并汇总所需高度。 */
 - (void)renderControls {
     CGFloat width = CGRectGetWidth(self.bounds);
-    if (width <= 0 || self.drafts.count == 0 || self.selectedIndex >= self.drafts.count) {
-        return;
-    }
     self.renderedWidth = width;
     for (UIView *view in [self.subviews copy]) {
         [view removeFromSuperview];
     }
+    if (width <= 0 || self.selectedIndex >= self.drafts.count) {
+        self.textField = nil;
+        self.countLabel = nil;
+        self.preferredHeight = 0;
+        return;
+    }
     TSRealtimeDanMuDraft *draft = self.drafts[self.selectedIndex];
-    CGFloat y = 0;
+    CGFloat offsetY = 0;
 
-    y = [self renderQueueSectionAtY:y];
-    y = [self renderTextSectionAtY:y draft:draft];
-    y = [self renderOwnerSectionAtY:y draft:draft];
-    y = [self renderAppearanceSectionAtY:y draft:draft];
-    y = [self renderPositionSectionAtY:y draft:draft];
-    y = [self renderAnimationSectionAtY:y draft:draft];
+    offsetY = [self renderQueueSectionAtY:offsetY];
+    offsetY = [self renderTextSectionAtY:offsetY draft:draft];
+    offsetY = [self renderOwnerSectionAtY:offsetY draft:draft];
+    offsetY = [self renderAppearanceSectionAtY:offsetY draft:draft];
+    offsetY = [self renderPositionSectionAtY:offsetY draft:draft];
+    offsetY = [self renderAnimationSectionAtY:offsetY draft:draft];
 
-    self.preferredHeight = y + 8;
+    self.preferredHeight = offsetY + 8;
 }
 
-/** 01 队列：chip 选择、添加、删除 */
-- (CGFloat)renderQueueSectionAtY:(CGFloat)y {
+/** 01 本地草稿，支持切换、添加和移除。 */
+- (CGFloat)renderQueueSectionAtY:(CGFloat)offsetY {
     CGFloat width = CGRectGetWidth(self.bounds);
-    y = [self addHeading:1 title:TSLocalizedString(@"realtime_danmu.section.queue") atY:y];
+    offsetY = [self addHeading:1 title:TSLocalizedString(@"realtime_danmu.section.queue") atY:offsetY];
 
     UIButton *add = [self actionButton:TSLocalizedString(@"realtime_danmu.queue.add")
-                                 frame:CGRectMake(width - 92, y - 5, 92, 30)
+                                 frame:CGRectMake(width - 92, offsetY - 5, 92, 30)
                                 action:@selector(addDraft)];
     add.enabled = self.drafts.count < kTSRealtimeDanMuMaxDraftCount;
     add.alpha = add.enabled ? 1 : 0.35;
-    y += 32;
+    offsetY += 32;
 
+    CGFloat gap = 5;
+    CGFloat availableWidth = width - (kTSRealtimeDanMuMaxDraftCount - 1) * gap;
+    CGFloat chipWidth = MIN(60, MAX(1, availableWidth / kTSRealtimeDanMuMaxDraftCount));
     for (NSUInteger index = 0; index < self.drafts.count; index++) {
-        UIButton *chip = [self actionButton:[NSString stringWithFormat:@"%lu", (unsigned long)index + 1]
-                                      frame:CGRectMake(index * 65, y, 60, 29)
+        NSString *title = [NSString stringWithFormat:TSLocalizedString(@"realtime_danmu.queue.item"), (long)(index + 1)];
+        UIButton *chip = [self actionButton:title
+                                      frame:CGRectMake(index * (chipWidth + gap), offsetY, chipWidth, 29)
                                      action:@selector(selectDraft:)];
         chip.tag = index;
         chip.backgroundColor = [TSDialEditorAppearance
             color:index == self.selectedIndex ? 0xFFF0E8 : 0xF4F5EE];
         chip.layer.cornerRadius = 7;
-        [chip setTitle:[NSString stringWithFormat:TSLocalizedString(@"realtime_danmu.queue.item"),
-                        (long)(index + 1)] forState:UIControlStateNormal];
     }
-    y += 37;
+    offsetY += 37;
 
     if (self.drafts.count > 1) {
         [self actionButton:TSLocalizedString(@"realtime_danmu.queue.remove")
-                     frame:CGRectMake(0, y, 110, 22)
+                     frame:CGRectMake(0, offsetY, 110, 22)
                     action:@selector(removeDraft)];
     } else {
         UILabel *hint = [TSDialEditorAppearance label:TSLocalizedString(@"realtime_danmu.queue.hint")
                                                  size:10 color:0x93958E];
-        hint.frame = CGRectMake(0, y, width, 22);
+        hint.frame = CGRectMake(0, offsetY, width, 22);
         [self addSubview:hint];
     }
-    return y + 30;
+    return offsetY + 30;
 }
 
 /** 02 内容：文本与 UTF-8 字节计数 */
-- (CGFloat)renderTextSectionAtY:(CGFloat)y draft:(TSRealtimeDanMuDraft *)draft {
+- (CGFloat)renderTextSectionAtY:(CGFloat)offsetY draft:(TSRealtimeDanMuDraft *)draft {
     CGFloat width = CGRectGetWidth(self.bounds);
-    y = [self addHeading:2 title:TSLocalizedString(@"realtime_danmu.section.content") atY:y];
-    y += 32;
+    offsetY = [self addHeading:2 title:TSLocalizedString(@"realtime_danmu.section.content") atY:offsetY];
+    offsetY += 32;
 
-    self.textField = [[UITextField alloc] initWithFrame:CGRectMake(0, y, width, 42)];
+    self.textField = [[UITextField alloc] initWithFrame:CGRectMake(0, offsetY, width, 42)];
     self.textField.backgroundColor = [TSDialEditorAppearance color:0xFAFAF8];
     self.textField.layer.borderColor = [TSDialEditorAppearance color:0xE9EAE4].CGColor;
     self.textField.layer.borderWidth = 1;
@@ -226,86 +245,76 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     self.textField.leftViewMode = UITextFieldViewModeAlways;
     [self.textField addTarget:self action:@selector(changeText) forControlEvents:UIControlEventEditingChanged];
     [self addSubview:self.textField];
-    y += 49;
+    offsetY += 49;
 
     UILabel *hint = [TSDialEditorAppearance label:TSLocalizedString(@"realtime_danmu.content.hint")
                                              size:10 color:0x93958E];
-    hint.frame = CGRectMake(0, y, width - 110, 16);
+    hint.frame = CGRectMake(0, offsetY, width - 110, 16);
     [self addSubview:hint];
 
     self.countLabel = [TSDialEditorAppearance label:@"" size:10 color:0x93958E];
     self.countLabel.font = [UIFont monospacedDigitSystemFontOfSize:10 weight:UIFontWeightRegular];
     self.countLabel.textAlignment = NSTextAlignmentRight;
-    self.countLabel.frame = CGRectMake(width - 110, y, 110, 16);
+    self.countLabel.frame = CGRectMake(width - 110, offsetY, 110, 16);
     [self addSubview:self.countLabel];
     [self refreshCountLabel];
 
-    return y + 24;
+    return offsetY + 24;
 }
 
 /** 03 归属：我的 / 好友 */
-- (CGFloat)renderOwnerSectionAtY:(CGFloat)y draft:(TSRealtimeDanMuDraft *)draft {
-    y = [self addHeading:3 title:TSLocalizedString(@"realtime_danmu.section.owner") atY:y];
-    y += 32;
-    [self addSegmentAtY:y
+- (CGFloat)renderOwnerSectionAtY:(CGFloat)offsetY draft:(TSRealtimeDanMuDraft *)draft {
+    offsetY = [self addHeading:3 title:TSLocalizedString(@"realtime_danmu.section.owner") atY:offsetY];
+    offsetY += 32;
+    [self addSegmentAtY:offsetY
                   items:@[TSLocalizedString(@"realtime_danmu.owner.mine"),
                           TSLocalizedString(@"realtime_danmu.owner.friend")]
                selected:draft.type == TSDanMuTypeFriend ? 1 : 0
                  action:@selector(changeOwner:)];
-    return y + 40;
+    return offsetY + 40;
 }
 
-/** 04 外观：颜色、字号、速度 */
-- (CGFloat)renderAppearanceSectionAtY:(CGFloat)y draft:(TSRealtimeDanMuDraft *)draft {
-    y = [self addHeading:4 title:TSLocalizedString(@"realtime_danmu.section.appearance") atY:y];
-    y += 32;
+/** 04 外观，仅调整字号与滚动速度。 */
+- (CGFloat)renderAppearanceSectionAtY:(CGFloat)offsetY draft:(TSRealtimeDanMuDraft *)draft {
+    offsetY = [self addHeading:4 title:TSLocalizedString(@"realtime_danmu.section.appearance") atY:offsetY];
+    offsetY += 32;
 
-    [self addSliderRowAtY:y
-                    title:TSLocalizedString(@"realtime_danmu.appearance.color")
-                  minimum:0
-                  maximum:UINT8_MAX
-                    value:draft.colorIndex
-                      tag:3
-                   action:@selector(changeColorIndex:)
-                valueText:[NSString stringWithFormat:@"#%u", (unsigned)draft.colorIndex]];
-    y += 38;
-
-    [self addSliderRowAtY:y
+    [self addSliderRowAtY:offsetY
                     title:TSLocalizedString(@"realtime_danmu.appearance.font_size")
                   minimum:kTSRealtimeDanMuMinFontSize
                   maximum:kTSRealtimeDanMuMaxFontSize
                     value:draft.fontSize
                       tag:0
                    action:@selector(changeFontSize:)
-                valueText:[NSString stringWithFormat:@"%d px", (int)draft.fontSize]];
-    y += 38;
+                valueText:[NSString stringWithFormat:@"%ld px", (long)draft.fontSize]];
+    offsetY += 38;
 
-    [self addSliderRowAtY:y
+    [self addSliderRowAtY:offsetY
                     title:TSLocalizedString(@"realtime_danmu.appearance.speed")
                   minimum:kTSRealtimeDanMuMinSpeed
                   maximum:kTSRealtimeDanMuMaxSpeed
                     value:draft.speed
                       tag:1
                    action:@selector(changeSpeed:)
-                valueText:[NSString stringWithFormat:@"%d px/s", (int)draft.speed]];
-    return y + 38;
+                valueText:[NSString stringWithFormat:@"%ld px/s", (long)draft.speed]];
+    return offsetY + 38;
 }
 
 /** 05 位置：随机 / 指定，量程跟随真实屏幕高度 */
-- (CGFloat)renderPositionSectionAtY:(CGFloat)y draft:(TSRealtimeDanMuDraft *)draft {
-    y = [self addHeading:5 title:TSLocalizedString(@"realtime_danmu.section.position") atY:y];
-    y += 32;
+- (CGFloat)renderPositionSectionAtY:(CGFloat)offsetY draft:(TSRealtimeDanMuDraft *)draft {
+    offsetY = [self addHeading:5 title:TSLocalizedString(@"realtime_danmu.section.position") atY:offsetY];
+    offsetY += 32;
 
     BOOL random = [draft isRandomPosition];
-    [self addSegmentAtY:y
+    [self addSegmentAtY:offsetY
                   items:@[TSLocalizedString(@"realtime_danmu.position.random"),
                           TSLocalizedString(@"realtime_danmu.position.fixed")]
                selected:random ? 0 : 1
                  action:@selector(changePositionMode:)];
-    y += 40;
+    offsetY += 40;
 
     if (!random) {
-        [self addSliderRowAtY:y
+        [self addSliderRowAtY:offsetY
                         title:TSLocalizedString(@"realtime_danmu.position.y")
                       minimum:0
                       maximum:MAX(1.f, [self screenHeight] - 1)
@@ -313,16 +322,16 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
                           tag:2
                        action:@selector(changeYCoordinate:)
                     valueText:[NSString stringWithFormat:@"y = %ld", (long)draft.yCoordinate]];
-        y += 38;
+        offsetY += 38;
     }
-    return y;
+    return offsetY;
 }
 
 /** 06 动画：四张等宽卡片 */
-- (CGFloat)renderAnimationSectionAtY:(CGFloat)y draft:(TSRealtimeDanMuDraft *)draft {
+- (CGFloat)renderAnimationSectionAtY:(CGFloat)offsetY draft:(TSRealtimeDanMuDraft *)draft {
     CGFloat width = CGRectGetWidth(self.bounds);
-    y = [self addHeading:6 title:TSLocalizedString(@"realtime_danmu.section.animation") atY:y];
-    y += 32;
+    offsetY = [self addHeading:6 title:TSLocalizedString(@"realtime_danmu.section.animation") atY:offsetY];
+    offsetY += 32;
 
     NSArray<NSString *> *symbols = @[@"—", @"♥", @"🎂", @"🎉"];
     NSArray<NSString *> *titles = @[TSLocalizedString(@"realtime_danmu.animation.none"),
@@ -334,7 +343,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     for (NSUInteger index = 0; index < titles.count; index++) {
         BOOL selected = (TSDanMuAnimation)index == draft.animation;
         UIButton *card = [self actionButton:@""
-                                      frame:CGRectMake(index * (cardWidth + 8), y, cardWidth, 58)
+                                      frame:CGRectMake(index * (cardWidth + 8), offsetY, cardWidth, 58)
                                      action:@selector(changeAnimation:)];
         card.tag = index;
         card.backgroundColor = [TSDialEditorAppearance color:selected ? 0xFFF0E8 : 0xFAFAF8];
@@ -356,10 +365,10 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
         name.userInteractionEnabled = NO;
         [card addSubview:name];
     }
-    return y + 66;
+    return offsetY + 66;
 }
 
-/** 超过 128 字节时标红，宿主据此禁用发送 */
+/** 超出 UTF-8 字节上限时标红，保留原文方便继续修改。 */
 - (void)refreshCountLabel {
     if (self.selectedIndex >= self.drafts.count) {
         return;
@@ -374,6 +383,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
 
 #pragma mark - 私有方法：事件
 
+/** 结束输入后请求切换本地草稿。 */
 - (void)selectDraft:(UIButton *)sender {
     [self endTextEditing];
     if (self.onSelectDraft) {
@@ -381,6 +391,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     }
 }
 
+/** 请求添加空白草稿。 */
 - (void)addDraft {
     [self endTextEditing];
     if (self.onAddDraft) {
@@ -388,6 +399,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     }
 }
 
+/** 请求移除当前本地草稿。 */
 - (void)removeDraft {
     [self endTextEditing];
     if (self.onRemoveDraft) {
@@ -404,6 +416,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     [self refreshCountLabel];
 }
 
+/** 将归属选项转换为 SDK 枚举值。 */
 - (void)changeOwner:(UISegmentedControl *)sender {
     [self notifyField:kTSRealtimeDanMuFieldType
                 value:@(sender.selectedSegmentIndex == 1 ? TSDanMuTypeFriend : TSDanMuTypeMine)];
@@ -425,6 +438,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     [self notifyField:kTSRealtimeDanMuFieldSpeed value:@(value)];
 }
 
+/** 回传取整后的纵坐标。 */
 - (void)changeYCoordinate:(UISlider *)sender {
     NSInteger value = lround(sender.value);
     sender.value = value;
@@ -437,18 +451,12 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     [self notifyField:kTSRealtimeDanMuFieldPositionRandom value:@(sender.selectedSegmentIndex == 0)];
 }
 
-/** 传入设备色表索引，按整数步进。 */
-- (void)changeColorIndex:(UISlider *)sender {
-    NSInteger colorIndex = lround(sender.value);
-    sender.value = colorIndex;
-    [self updateSliderOutput:sender.tag text:[NSString stringWithFormat:@"#%ld", (long)colorIndex]];
-    [self notifyField:kTSRealtimeDanMuFieldColorIndex value:@(colorIndex)];
-}
-
+/** 按动效卡片标识回传动画枚举值。 */
 - (void)changeAnimation:(UIButton *)sender {
     [self notifyField:kTSRealtimeDanMuFieldAnimation value:@(sender.tag)];
 }
 
+/** 刷新滑块右侧的当前数值。 */
 - (void)updateSliderOutput:(NSInteger)tag text:(NSString *)text {
     UILabel *output = (UILabel *)[self viewWithTag:900 + tag];
     if ([output isKindOfClass:UILabel.class]) {
@@ -456,6 +464,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
     }
 }
 
+/** 将字段键和输入值交给控制器更新草稿。 */
 - (void)notifyField:(NSString *)field value:(id)value {
     if (self.onValueChanged) {
         self.onValueChanged(field, value);
@@ -464,6 +473,7 @@ NSString *const kTSRealtimeDanMuFieldPositionRandom = @"positionRandom";
 
 #pragma mark - UITextFieldDelegate
 
+/** 按下完成键时结束输入。 */
 - (BOOL)textFieldShouldReturn:(UITextField *)textField {
     [textField resignFirstResponder];
     return YES;

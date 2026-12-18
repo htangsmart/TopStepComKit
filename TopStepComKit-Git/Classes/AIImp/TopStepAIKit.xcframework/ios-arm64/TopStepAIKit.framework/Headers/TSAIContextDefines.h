@@ -47,6 +47,23 @@ typedef NS_ENUM(NSInteger, TSAIAuthorizationState) {
     TSAIAuthorizationStateFailed,
 };
 
+/** @brief AI language catalog scenario @chinese AI 语言目录适用场景 */
+typedef NS_ENUM(NSInteger, TSAILanguageScenario) {
+    /** @brief AI chat @chinese AI 对话 */
+    TSAILanguageScenarioAIChat NS_SWIFT_NAME(aiChat),
+    /** @brief Simultaneous interpretation @chinese 同声传译 */
+    TSAILanguageScenarioSimultaneousInterpretation,
+    /** @brief Speech recognition @chinese 语音识别 */
+    TSAILanguageScenarioSpeechRecognition,
+    /** @brief Text translation @chinese 文本翻译 */
+    TSAILanguageScenarioTextTranslation,
+    /** @brief Text to speech @chinese 语音合成 */
+    TSAILanguageScenarioTextToSpeech,
+};
+
+/** @brief Ordered language codes or an error @chinese 按服务顺序返回语言码，失败时返回空数组和错误 */
+typedef void (^TSAILanguageCodesCompletion)(NSArray<NSString *> *languageCodes, NSError * _Nullable error);
+
 /**
  * @brief Fit platform identifier
  * @chinese Fit 平台标识
