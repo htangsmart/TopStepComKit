@@ -6,31 +6,31 @@
 	<dict>
 		<key>Headers/AIBudsVoiceAssistant-Swift.h</key>
 		<data>
-		/3EEyQ7lyBQfMDrR8nQG0RzFRRc=
+		/TlLSa1GJPwyF4v7PsUxfBjT4zc=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		+T41Y/Rxs9FtOJfmEMJCA6LA15k=
+		jV387J/1XMOCqEFZSHhGYOEATb8=
 		</data>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.abi.json</key>
 		<data>
-		4y0au3gd90zl4t0KWD/gUAq8KaY=
+		pCk6QMfayoQRSj00gxhqe5eTgMg=
 		</data>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<data>
-		hu8hwSTH0rhi24LCiCVU/Mixdag=
+		Cn+2Wg8MR7KfL9blQH7Pc/S/EyY=
 		</data>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<data>
-		Cg5V2U0fRUkwMZKVTyUa4asvf94=
+		r2f0Q2DqiSFgUyRdytVkpDjJtq4=
 		</data>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<data>
-		hu8hwSTH0rhi24LCiCVU/Mixdag=
+		Cn+2Wg8MR7KfL9blQH7Pc/S/EyY=
 		</data>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.swiftmodule</key>
 		<data>
-		NxOLPhgGwjIo5/2RdMCHon+vYe0=
+		nFqjZITpP697skX2a/WgteoFKFs=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -43,42 +43,42 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			k13zZcKtKDVPAqMeXYTHqbVIEm4kEVZTmIObGxLGOv8=
+			nBDUbm/wobhlClHcDB1O6Z4yq2v+Mj8oTK1WGjOp0Os=
 			</data>
 		</dict>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			tT7poJ20ABjhoR/kzZdsgpC+IUCjnLCJbTuguzBvEMM=
+			FZBgXi0qAF/9thhhB7VpVwoiYXicd3xvwwMENx+FeVg=
 			</data>
 		</dict>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			TDDnOpEEq5W4wohi/t3hk8t43t9P24DUYOuozZZDyd0=
+			ZvV1W0C/s2FkFd3ops4cSZfGHcl7jaCYks+OAD/9Lus=
 			</data>
 		</dict>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			+QJ2HJE8iR8f9kTx3OVW8AFNWttaTcBJNiUYwiP+AvM=
+			xMVqugmWJISEcLW3N1nktKCv0giXxoojWTW7/5kYgXg=
 			</data>
 		</dict>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			TDDnOpEEq5W4wohi/t3hk8t43t9P24DUYOuozZZDyd0=
+			ZvV1W0C/s2FkFd3ops4cSZfGHcl7jaCYks+OAD/9Lus=
 			</data>
 		</dict>
 		<key>Modules/AIBudsVoiceAssistant.swiftmodule/arm64-apple-ios.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			zGsodhetrJe3XtdzQNX6GxtKD/VNdRz/WiyiYyOzICc=
+			/QcwZpy/ZE9adXJab3hmABtJ26O/06Tg3UqkXeiBUkk=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

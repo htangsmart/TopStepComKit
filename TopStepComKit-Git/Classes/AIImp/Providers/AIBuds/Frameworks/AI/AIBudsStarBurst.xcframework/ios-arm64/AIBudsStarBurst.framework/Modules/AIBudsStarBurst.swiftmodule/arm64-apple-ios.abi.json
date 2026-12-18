@@ -56,6 +56,17 @@
       },
       {
         "kind": "Import",
+        "name": "AIBudsFoundation",
+        "printedName": "AIBudsFoundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsStarBurst",
+        "declAttributes": [
+          "AccessControl",
+          "SPIAccessControl"
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "AIBuds",
         "printedName": "AIBuds",
         "declKind": "Import",
@@ -551,71 +562,90 @@
             ]
           },
           {
-            "kind": "Var",
-            "name": "allSupportedLanguages",
-            "printedName": "allSupportedLanguages",
+            "kind": "Function",
+            "name": "fetchSupportedLanguages",
+            "printedName": "fetchSupportedLanguages(for:completion:)",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Array",
-                "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "AIServiceLanguage",
-                    "printedName": "AIBudsAIFoundation.AIServiceLanguage",
-                    "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
-                  }
-                ],
-                "usr": "s:Sa"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "c:@CM@AIBudsStarBurst@objc(cs)AIBudsStarBurstSDK(py)allSupportedLanguages",
-            "mangledName": "$s15AIBudsStarBurst0bC3SDKC21allSupportedLanguagesSay0A12AIFoundation17AIServiceLanguageCGvp",
-            "moduleName": "AIBudsStarBurst",
-            "objc_name": "allSupportedLanguages",
-            "declAttributes": [
-              "Final",
-              "ObjC",
-              "AccessControl",
-              "RawDocComment"
-            ],
-            "isFromExtension": true,
-            "accessors": [
+                "name": "Void",
+                "printedName": "()"
+              },
               {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
+                "kind": "TypeNominal",
+                "name": "AIServiceLanguageScenario",
+                "printedName": "AIBudsAIFoundation.AIServiceLanguageScenario",
+                "usr": "c:@M@AIBudsAIFoundation@E@AIBudsAIServiceLanguageScenario"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?) -> ()",
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Array",
-                    "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Tuple",
+                    "printedName": "([AIBudsAIFoundation.AIServiceLanguage]?, Foundation.NSError?)",
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "AIServiceLanguage",
-                        "printedName": "AIBudsAIFoundation.AIServiceLanguage",
-                        "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
+                        "name": "Optional",
+                        "printedName": "[AIBudsAIFoundation.AIServiceLanguage]?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Array",
+                            "printedName": "[AIBudsAIFoundation.AIServiceLanguage]",
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "AIServiceLanguage",
+                                "printedName": "AIBudsAIFoundation.AIServiceLanguage",
+                                "usr": "c:@M@AIBudsAIFoundation@objc(cs)AIBudsAIServiceLanguage"
+                              }
+                            ],
+                            "usr": "s:Sa"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Foundation.NSError?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "NSError",
+                            "printedName": "Foundation.NSError",
+                            "usr": "c:objc(cs)NSError"
+                          }
+                        ],
+                        "usr": "s:Sq"
                       }
-                    ],
-                    "usr": "s:Sa"
+                    ]
                   }
-                ],
-                "declKind": "Accessor",
-                "usr": "c:@CM@AIBudsStarBurst@objc(cs)AIBudsStarBurstSDK(im)allSupportedLanguages",
-                "mangledName": "$s15AIBudsStarBurst0bC3SDKC21allSupportedLanguagesSay0A12AIFoundation17AIServiceLanguageCGvg",
-                "moduleName": "AIBudsStarBurst",
-                "objc_name": "allSupportedLanguages",
-                "declAttributes": [
-                  "Final",
-                  "ObjC"
-                ],
-                "isFromExtension": true,
-                "accessorKind": "get"
+                ]
               }
-            ]
+            ],
+            "declKind": "Func",
+            "usr": "c:@CM@AIBudsStarBurst@objc(cs)AIBudsStarBurstSDK(im)fetchSupportedLanguagesForScenario:completion:",
+            "mangledName": "$s15AIBudsStarBurst0bC3SDKC23fetchSupportedLanguages3for10completiony0A12AIFoundation25AIServiceLanguageScenarioO_ySayAG0kL0CGSg_So7NSErrorCSgtctF",
+            "moduleName": "AIBudsStarBurst",
+            "objc_name": "fetchSupportedLanguagesForScenario:completion:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
           },
           {
             "kind": "Var",
@@ -3552,12 +3582,13 @@
       },
       {
         "kind": "Import",
-        "name": "Network",
-        "printedName": "Network",
+        "name": "AIBudsFoundation",
+        "printedName": "AIBudsFoundation",
         "declKind": "Import",
         "moduleName": "AIBudsStarBurst",
         "declAttributes": [
-          "AccessControl"
+          "AccessControl",
+          "SPIAccessControl"
         ]
       },
       {
@@ -4268,21 +4299,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.10\""
+      "value": "\"1.0.1-beta.32\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20260922001\""
+      "value": "\"20261215001\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-09-22\""
+      "value": "\"2026-12-15\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurst.swift",
@@ -4343,49 +4374,49 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurstSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2000,
+      "offset": 2090,
       "length": 100,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurstSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2018,
+      "offset": 2108,
       "length": 1,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurstSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2029,
+      "offset": 2119,
       "length": 1,
       "value": "\" V\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurstSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2045,
+      "offset": 2135,
       "length": 1,
       "value": "\" (Build\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurstSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2064,
+      "offset": 2154,
       "length": 1,
       "value": "\") Release Date: \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurstSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2099,
+      "offset": 2189,
       "length": 1,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurstSDK.swift",
       "kind": "StringLiteral",
-      "offset": 2464,
+      "offset": 2554,
       "length": 11,
       "value": "\"ByteDance\""
     },
@@ -5666,119 +5697,140 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "StringLiteral",
-      "offset": 2684,
+      "offset": 2619,
+      "length": 13,
+      "value": "\"music.pause\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
+      "kind": "StringLiteral",
+      "offset": 2654,
+      "length": 25,
+      "value": "\"spanish_recording.start\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
+      "kind": "StringLiteral",
+      "offset": 2706,
+      "length": 23,
+      "value": "\"video_recording.start\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
+      "kind": "StringLiteral",
+      "offset": 2973,
       "length": 17,
       "value": "\"\/audios\/ai_chat\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 2803,
+      "offset": 3092,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "StringLiteral",
-      "offset": 2829,
+      "offset": 3118,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 3151,
+      "offset": 3440,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "StringLiteral",
-      "offset": 3240,
+      "offset": 3529,
       "length": 55,
       "value": "\"Error creating ai chat audio root directory: \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "StringLiteral",
-      "offset": 3294,
+      "offset": 3583,
       "length": 3,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "IntegerLiteral",
-      "offset": 3516,
+      "offset": 3805,
       "length": 2,
       "value": "15"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "IntegerLiteral",
-      "offset": 3556,
+      "offset": 3845,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "IntegerLiteral",
-      "offset": 3461,
+      "offset": 3750,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "IntegerLiteral",
-      "offset": 5422,
+      "offset": 5711,
       "length": 2,
       "value": "80"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "IntegerLiteral",
-      "offset": 5605,
+      "offset": 5894,
       "length": 4,
       "value": "1000"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "IntegerLiteral",
-      "offset": 5985,
+      "offset": 6274,
       "length": 1,
       "value": "4"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 6420,
+      "offset": 6709,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 7859,
+      "offset": 8148,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 7994,
+      "offset": 8283,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 103107,
+      "offset": 103684,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIChatService.swift",
       "kind": "BooleanLiteral",
-      "offset": 105661,
+      "offset": 106238,
       "length": 4,
       "value": "true"
     },

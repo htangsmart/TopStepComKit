@@ -40,7 +40,6 @@ PODS:
     - onnxruntime-objc/Core (= 1.18.0)
   - onnxruntime-objc/Core (1.18.0):
     - onnxruntime-c (= 1.18.0)
-  - Protobuf (5.36.2)
   - ReactiveObjC (3.1.1)
   - SocketRocket (0.7.1)
   - SSZipArchive (2.4.3)
@@ -70,11 +69,6 @@ PODS:
     - TopStepComKit-Git/Interface
     - TopStepComKit-Git/ToolsAll
   - TopStepComKit-Git/Interface (1.0.0-31)
-  - TopStepComKit-Git/NpkAIImp (1.0.0-31):
-    - Protobuf
-    - TopStepComKit-Git/AIImp
-    - TopStepComKit-Git/Interface
-    - TopStepComKit-Git/ToolsCore
   - TopStepComKit-Git/Tools/Starburst (1.0.0-31):
     - AFNetworking (~> 4.0)
     - SocketRocket
@@ -100,12 +94,9 @@ DEPENDENCIES:
   - FitCloudKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `fa5b7be4ee807c88458ce84f184df242f6da030e`)
   - FitCloudKit/OfflineMaps (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `fa5b7be4ee807c88458ce84f184df242f6da030e`)
   - FitCloudNWFKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `fa5b7be4ee807c88458ce84f184df242f6da030e`)
-  - TopStepComKit-Git/AIImp (from `..`)
-  - TopStepComKit-Git/ComKit (from `..`)
-  - TopStepComKit-Git/FitAIImp (from `..`)
-  - TopStepComKit-Git/Interface (from `..`)
-  - TopStepComKit-Git/NpkAIImp (from `..`)
-  - TopStepComKit-Git/ToolsAll (from `..`)
+  - TopStepComKit-Git/AIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-31`)
+  - TopStepComKit-Git/ComKit (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-31`)
+  - TopStepComKit-Git/FitAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-31`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
@@ -118,7 +109,6 @@ SPEC REPOS:
     - MJExtension
     - onnxruntime-c
     - onnxruntime-objc
-    - Protobuf
     - ReactiveObjC
     - SocketRocket
     - SSZipArchive
@@ -141,7 +131,8 @@ EXTERNAL SOURCES:
     :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
   TopStepComKit-Git:
-    :path: ".."
+    :git: https://github.com/htangsmart/TopStepComKit.git
+    :tag: 1.0.0-31
 
 CHECKOUT OPTIONS:
   FitCloudDFUKit:
@@ -153,6 +144,9 @@ CHECKOUT OPTIONS:
   FitCloudNWFKit:
     :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
+  TopStepComKit-Git:
+    :git: https://github.com/htangsmart/TopStepComKit.git
+    :tag: 1.0.0-31
 
 SPEC CHECKSUMS:
   AFNetworking: 3bd23d814e976cd148d7d44c3ab78017b744cd58
@@ -167,7 +161,6 @@ SPEC CHECKSUMS:
   MJExtension: e97d164cb411aa9795cf576093a1fa208b4a8dd8
   onnxruntime-c: a909204639a1f035f575127ac406f781ac797c9c
   onnxruntime-objc: b6fab0f1787aa6f7190c2013f03037df4718bd8b
-  Protobuf: 2520aae1505ff88eabfd6a0687ad3feace61640f
   ReactiveObjC: 011caa393aa0383245f2dcf9bf02e86b80b36040
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
@@ -180,6 +173,6 @@ SPEC CHECKSUMS:
   ZIPFoundation: b1f0de4eed33e74a676f76e12559ab6b75990197
   zipzap: 940162d9c9c60472c2eab341385e4214da0fdf1c
 
-PODFILE CHECKSUM: 2771218625a2eb2f16c0e718d97e2584c865432d
+PODFILE CHECKSUM: 69a6b4f25197eaffded6a1272d5e274f589c3bde
 
 COCOAPODS: 1.16.2

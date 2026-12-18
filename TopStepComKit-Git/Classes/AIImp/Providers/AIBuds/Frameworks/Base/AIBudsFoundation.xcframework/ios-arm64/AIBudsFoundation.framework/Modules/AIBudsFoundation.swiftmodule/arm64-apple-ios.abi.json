@@ -5125,6 +5125,147 @@
             ]
           },
           {
+            "kind": "Var",
+            "name": "allowsMediaOperationsWhileCharging",
+            "printedName": "allowsMediaOperationsWhileCharging",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsDeviceHardwareConfiguration(py)allowsMediaOperationsWhileCharging",
+            "mangledName": "$s16AIBudsFoundation27DeviceHardwareConfigurationC34allowsMediaOperationsWhileChargingSbvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsDeviceHardwareConfiguration(im)allowsMediaOperationsWhileCharging",
+                "mangledName": "$s16AIBudsFoundation27DeviceHardwareConfigurationC34allowsMediaOperationsWhileChargingSbvg",
+                "moduleName": "AIBudsFoundation",
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "hasCameraWithoutStorage",
+            "printedName": "hasCameraWithoutStorage",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsDeviceHardwareConfiguration(py)hasCameraWithoutStorage",
+            "mangledName": "$s16AIBudsFoundation27DeviceHardwareConfigurationC23hasCameraWithoutStorageSbvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsDeviceHardwareConfiguration(im)hasCameraWithoutStorage",
+                "mangledName": "$s16AIBudsFoundation27DeviceHardwareConfigurationC23hasCameraWithoutStorageSbvg",
+                "moduleName": "AIBudsFoundation",
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "usesDualMicrophoneDirectionalPickup",
+            "printedName": "usesDualMicrophoneDirectionalPickup",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsDeviceHardwareConfiguration(py)usesDualMicrophoneDirectionalPickup",
+            "mangledName": "$s16AIBudsFoundation27DeviceHardwareConfigurationC35usesDualMicrophoneDirectionalPickupSbvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsDeviceHardwareConfiguration(im)usesDualMicrophoneDirectionalPickup",
+                "mangledName": "$s16AIBudsFoundation27DeviceHardwareConfigurationC35usesDualMicrophoneDirectionalPickupSbvg",
+                "moduleName": "AIBudsFoundation",
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
             "kind": "Constructor",
             "name": "init",
             "printedName": "init(normalizedBitField:)",
@@ -15375,6 +15516,150 @@
           },
           {
             "kind": "Var",
+            "name": "watchfun",
+            "printedName": "watchfun",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AISolutionCapabilities",
+                "printedName": "AIBudsFoundation.AISolutionCapabilities",
+                "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV8watchfunACvpZ",
+            "mangledName": "$s16AIBudsFoundation22AISolutionCapabilitiesV8watchfunACvpZ",
+            "moduleName": "AIBudsFoundation",
+            "static": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AISolutionCapabilities",
+                    "printedName": "AIBudsFoundation.AISolutionCapabilities",
+                    "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV8watchfunACvgZ",
+                "mangledName": "$s16AIBudsFoundation22AISolutionCapabilitiesV8watchfunACvgZ",
+                "moduleName": "AIBudsFoundation",
+                "static": true,
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "xksmart",
+            "printedName": "xksmart",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AISolutionCapabilities",
+                "printedName": "AIBudsFoundation.AISolutionCapabilities",
+                "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV7xksmartACvpZ",
+            "mangledName": "$s16AIBudsFoundation22AISolutionCapabilitiesV7xksmartACvpZ",
+            "moduleName": "AIBudsFoundation",
+            "static": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AISolutionCapabilities",
+                    "printedName": "AIBudsFoundation.AISolutionCapabilities",
+                    "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV7xksmartACvgZ",
+                "mangledName": "$s16AIBudsFoundation22AISolutionCapabilitiesV7xksmartACvgZ",
+                "moduleName": "AIBudsFoundation",
+                "static": true,
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "topstep",
+            "printedName": "topstep",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AISolutionCapabilities",
+                "printedName": "AIBudsFoundation.AISolutionCapabilities",
+                "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV7topstepACvpZ",
+            "mangledName": "$s16AIBudsFoundation22AISolutionCapabilitiesV7topstepACvpZ",
+            "moduleName": "AIBudsFoundation",
+            "static": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AISolutionCapabilities",
+                    "printedName": "AIBudsFoundation.AISolutionCapabilities",
+                    "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation22AISolutionCapabilitiesV7topstepACvgZ",
+                "mangledName": "$s16AIBudsFoundation22AISolutionCapabilitiesV7topstepACvgZ",
+                "moduleName": "AIBudsFoundation",
+                "static": true,
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
             "name": "all",
             "printedName": "all",
             "children": [
@@ -17034,6 +17319,132 @@
             "fixedbinaryorder": 7
           },
           {
+            "kind": "Var",
+            "name": "mainDevice",
+            "printedName": "mainDevice",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.BatteryComponent.Type) -> AIBudsFoundation.BatteryComponent",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "BatteryComponent",
+                    "printedName": "AIBudsFoundation.BatteryComponent",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.BatteryComponent.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "BatteryComponent",
+                        "printedName": "AIBudsFoundation.BatteryComponent",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent@AIBudsBatteryComponentMainDevice",
+            "mangledName": "$s16AIBudsFoundation16BatteryComponentO10mainDeviceyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 8
+          },
+          {
+            "kind": "Var",
+            "name": "leftGlassesTemple",
+            "printedName": "leftGlassesTemple",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.BatteryComponent.Type) -> AIBudsFoundation.BatteryComponent",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "BatteryComponent",
+                    "printedName": "AIBudsFoundation.BatteryComponent",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.BatteryComponent.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "BatteryComponent",
+                        "printedName": "AIBudsFoundation.BatteryComponent",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent@AIBudsBatteryComponentLeftGlassesTemple",
+            "mangledName": "$s16AIBudsFoundation16BatteryComponentO17leftGlassesTempleyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 9
+          },
+          {
+            "kind": "Var",
+            "name": "rightGlassesTemple",
+            "printedName": "rightGlassesTemple",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.BatteryComponent.Type) -> AIBudsFoundation.BatteryComponent",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "BatteryComponent",
+                    "printedName": "AIBudsFoundation.BatteryComponent",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.BatteryComponent.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "BatteryComponent",
+                        "printedName": "AIBudsFoundation.BatteryComponent",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsBatteryComponent@AIBudsBatteryComponentRightGlassesTemple",
+            "mangledName": "$s16AIBudsFoundation16BatteryComponentO18rightGlassesTempleyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 10
+          },
+          {
             "kind": "Constructor",
             "name": "init",
             "printedName": "init(rawValue:)",
@@ -17147,6 +17558,49 @@
                 "accessorKind": "get"
               }
             ]
+          },
+          {
+            "kind": "Var",
+            "name": "debugDescription",
+            "printedName": "debugDescription",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvp",
+            "mangledName": "$s16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvg",
+                "mangledName": "$s16AIBudsFoundation16BatteryComponentO16debugDescriptionSSvg",
+                "moduleName": "AIBudsFoundation",
+                "isFromExtension": true,
+                "accessorKind": "get"
+              }
+            ]
           }
         ],
         "declKind": "Enum",
@@ -17167,6 +17621,13 @@
             "printedName": "Copyable",
             "usr": "s:s8CopyableP",
             "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
           },
           {
             "kind": "Conformance",
@@ -23036,6 +23497,216 @@
             "fixedbinaryorder": 7
           },
           {
+            "kind": "Var",
+            "name": "screenlessBand",
+            "printedName": "screenlessBand",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceProduct.Type) -> AIBudsFoundation.DeviceProduct",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceProduct",
+                    "printedName": "AIBudsFoundation.DeviceProduct",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceProduct.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceProduct",
+                        "printedName": "AIBudsFoundation.DeviceProduct",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct@AIBudsDeviceProductScreenlessBand",
+            "mangledName": "$s16AIBudsFoundation13DeviceProductO14screenlessBandyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 8
+          },
+          {
+            "kind": "Var",
+            "name": "screenBand",
+            "printedName": "screenBand",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceProduct.Type) -> AIBudsFoundation.DeviceProduct",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceProduct",
+                    "printedName": "AIBudsFoundation.DeviceProduct",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceProduct.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceProduct",
+                        "printedName": "AIBudsFoundation.DeviceProduct",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct@AIBudsDeviceProductScreenBand",
+            "mangledName": "$s16AIBudsFoundation13DeviceProductO10screenBandyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 9
+          },
+          {
+            "kind": "Var",
+            "name": "eyeMask",
+            "printedName": "eyeMask",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceProduct.Type) -> AIBudsFoundation.DeviceProduct",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceProduct",
+                    "printedName": "AIBudsFoundation.DeviceProduct",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceProduct.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceProduct",
+                        "printedName": "AIBudsFoundation.DeviceProduct",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct@AIBudsDeviceProductEyeMask",
+            "mangledName": "$s16AIBudsFoundation13DeviceProductO7eyeMaskyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 10
+          },
+          {
+            "kind": "Var",
+            "name": "earrings",
+            "printedName": "earrings",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceProduct.Type) -> AIBudsFoundation.DeviceProduct",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceProduct",
+                    "printedName": "AIBudsFoundation.DeviceProduct",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceProduct.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceProduct",
+                        "printedName": "AIBudsFoundation.DeviceProduct",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct@AIBudsDeviceProductEarrings",
+            "mangledName": "$s16AIBudsFoundation13DeviceProductO8earringsyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 11
+          },
+          {
+            "kind": "Var",
+            "name": "electronicBadge",
+            "printedName": "electronicBadge",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceProduct.Type) -> AIBudsFoundation.DeviceProduct",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceProduct",
+                    "printedName": "AIBudsFoundation.DeviceProduct",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceProduct.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceProduct",
+                        "printedName": "AIBudsFoundation.DeviceProduct",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceProduct@AIBudsDeviceProductElectronicBadge",
+            "mangledName": "$s16AIBudsFoundation13DeviceProductO15electronicBadgeyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 12
+          },
+          {
             "kind": "Function",
             "name": "product",
             "printedName": "product(for:)",
@@ -23389,6 +24060,470 @@
             ],
             "usr": "s:SY",
             "mangledName": "$sSY"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsFoundation"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "DeviceShape",
+        "printedName": "DeviceShape",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "unknown",
+            "printedName": "unknown",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceShape.Type) -> AIBudsFoundation.DeviceShape",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceShape",
+                    "printedName": "AIBudsFoundation.DeviceShape",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceShape.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceShape",
+                        "printedName": "AIBudsFoundation.DeviceShape",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape@AIBudsDeviceShapeUnknown",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO7unknownyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 0
+          },
+          {
+            "kind": "Var",
+            "name": "round",
+            "printedName": "round",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceShape.Type) -> AIBudsFoundation.DeviceShape",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceShape",
+                    "printedName": "AIBudsFoundation.DeviceShape",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceShape.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceShape",
+                        "printedName": "AIBudsFoundation.DeviceShape",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape@AIBudsDeviceShapeRound",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO5roundyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 1
+          },
+          {
+            "kind": "Var",
+            "name": "square",
+            "printedName": "square",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceShape.Type) -> AIBudsFoundation.DeviceShape",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceShape",
+                    "printedName": "AIBudsFoundation.DeviceShape",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceShape.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceShape",
+                        "printedName": "AIBudsFoundation.DeviceShape",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape@AIBudsDeviceShapeSquare",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO6squareyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 2
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(rawValue:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "AIBudsFoundation.DeviceShape?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceShape",
+                    "printedName": "AIBudsFoundation.DeviceShape",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:16AIBudsFoundation11DeviceShapeO8rawValueACSgSi_tcfc",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO8rawValueACSgSi_tcfc",
+            "moduleName": "AIBudsFoundation",
+            "implicit": true,
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Var",
+            "name": "rawValue",
+            "printedName": "rawValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation11DeviceShapeO8rawValueSivp",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO8rawValueSivp",
+            "moduleName": "AIBudsFoundation",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation11DeviceShapeO8rawValueSivg",
+                "mangledName": "$s16AIBudsFoundation11DeviceShapeO8rawValueSivg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "allCases",
+            "printedName": "allCases",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[AIBudsFoundation.DeviceShape]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceShape",
+                    "printedName": "AIBudsFoundation.DeviceShape",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation11DeviceShapeO8allCasesSayACGvpZ",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO8allCasesSayACGvpZ",
+            "moduleName": "AIBudsFoundation",
+            "static": true,
+            "implicit": true,
+            "declAttributes": [
+              "Nonisolated"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[AIBudsFoundation.DeviceShape]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceShape",
+                        "printedName": "AIBudsFoundation.DeviceShape",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation11DeviceShapeO8allCasesSayACGvgZ",
+                "mangledName": "$s16AIBudsFoundation11DeviceShapeO8allCasesSayACGvgZ",
+                "moduleName": "AIBudsFoundation",
+                "static": true,
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "description",
+            "printedName": "description",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation11DeviceShapeO11descriptionSSvp",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO11descriptionSSvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation11DeviceShapeO11descriptionSSvg",
+                "mangledName": "$s16AIBudsFoundation11DeviceShapeO11descriptionSSvg",
+                "moduleName": "AIBudsFoundation",
+                "isFromExtension": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "debugDescription",
+            "printedName": "debugDescription",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation11DeviceShapeO16debugDescriptionSSvp",
+            "mangledName": "$s16AIBudsFoundation11DeviceShapeO16debugDescriptionSSvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation11DeviceShapeO16debugDescriptionSSvg",
+                "mangledName": "$s16AIBudsFoundation11DeviceShapeO16debugDescriptionSSvg",
+                "moduleName": "AIBudsFoundation",
+                "isFromExtension": true,
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Enum",
+        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape",
+        "mangledName": "$s16AIBudsFoundation11DeviceShapeO",
+        "moduleName": "AIBudsFoundation",
+        "objc_name": "AIBudsDeviceShape",
+        "declAttributes": [
+          "AccessControl",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "enumRawTypeName": "Int",
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "RawRepresentable",
+            "printedName": "RawRepresentable",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "RawValue",
+                "printedName": "RawValue",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:SY",
+            "mangledName": "$sSY"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CaseIterable",
+            "printedName": "CaseIterable",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "AllCases",
+                "printedName": "AllCases",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[AIBudsFoundation.DeviceShape]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceShape",
+                        "printedName": "AIBudsFoundation.DeviceShape",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceShape"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:s12CaseIterableP",
+            "mangledName": "$ss12CaseIterableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -26933,6 +28068,48 @@
             "fixedbinaryorder": 14
           },
           {
+            "kind": "Var",
+            "name": "whisperModeToggle",
+            "printedName": "whisperModeToggle",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceFunction.Type) -> AIBudsFoundation.DeviceFunction",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceFunction",
+                    "printedName": "AIBudsFoundation.DeviceFunction",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceFunction"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceFunction.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceFunction",
+                        "printedName": "AIBudsFoundation.DeviceFunction",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceFunction"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceFunction@AIBudsDeviceFunctionWhisperModeToggle",
+            "mangledName": "$s16AIBudsFoundation14DeviceFunctionO17whisperModeToggleyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 15
+          },
+          {
             "kind": "Constructor",
             "name": "init",
             "printedName": "init(rawValue:)",
@@ -28408,8 +29585,8 @@
           },
           {
             "kind": "Var",
-            "name": "touchSlideBackwardToForward",
-            "printedName": "touchSlideBackwardToForward",
+            "name": "leftTouchSlideBackwardToForward",
+            "printedName": "leftTouchSlideBackwardToForward",
             "children": [
               {
                 "kind": "TypeFunc",
@@ -28439,8 +29616,8 @@
               }
             ],
             "declKind": "EnumElement",
-            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation@AIBudsDeviceOperationTouchSlideBackwardToForward",
-            "mangledName": "$s16AIBudsFoundation15DeviceOperationO27touchSlideBackwardToForwardyA2CmF",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation@AIBudsDeviceOperationLeftTouchSlideBackwardToForward",
+            "mangledName": "$s16AIBudsFoundation15DeviceOperationO31leftTouchSlideBackwardToForwardyA2CmF",
             "moduleName": "AIBudsFoundation",
             "declAttributes": [
               "RawDocComment",
@@ -28450,8 +29627,8 @@
           },
           {
             "kind": "Var",
-            "name": "touchSlideForwardToBackward",
-            "printedName": "touchSlideForwardToBackward",
+            "name": "leftTouchSlideForwardToBackward",
+            "printedName": "leftTouchSlideForwardToBackward",
             "children": [
               {
                 "kind": "TypeFunc",
@@ -28481,14 +29658,98 @@
               }
             ],
             "declKind": "EnumElement",
-            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation@AIBudsDeviceOperationTouchSlideForwardToBackward",
-            "mangledName": "$s16AIBudsFoundation15DeviceOperationO27touchSlideForwardToBackwardyA2CmF",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation@AIBudsDeviceOperationLeftTouchSlideForwardToBackward",
+            "mangledName": "$s16AIBudsFoundation15DeviceOperationO31leftTouchSlideForwardToBackwardyA2CmF",
             "moduleName": "AIBudsFoundation",
             "declAttributes": [
               "RawDocComment",
               "ObjC"
             ],
             "fixedbinaryorder": 28
+          },
+          {
+            "kind": "Var",
+            "name": "rightTouchSlideBackwardToForward",
+            "printedName": "rightTouchSlideBackwardToForward",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceOperation.Type) -> AIBudsFoundation.DeviceOperation",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceOperation",
+                    "printedName": "AIBudsFoundation.DeviceOperation",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceOperation.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceOperation",
+                        "printedName": "AIBudsFoundation.DeviceOperation",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation@AIBudsDeviceOperationRightTouchSlideBackwardToForward",
+            "mangledName": "$s16AIBudsFoundation15DeviceOperationO32rightTouchSlideBackwardToForwardyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 29
+          },
+          {
+            "kind": "Var",
+            "name": "rightTouchSlideForwardToBackward",
+            "printedName": "rightTouchSlideForwardToBackward",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.DeviceOperation.Type) -> AIBudsFoundation.DeviceOperation",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DeviceOperation",
+                    "printedName": "AIBudsFoundation.DeviceOperation",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.DeviceOperation.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DeviceOperation",
+                        "printedName": "AIBudsFoundation.DeviceOperation",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsDeviceOperation@AIBudsDeviceOperationRightTouchSlideForwardToBackward",
+            "mangledName": "$s16AIBudsFoundation15DeviceOperationO32rightTouchSlideForwardToBackwardyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 30
           },
           {
             "kind": "Constructor",
@@ -30454,6 +31715,1350 @@
             ],
             "usr": "s:SY",
             "mangledName": "$sSY"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsFoundation"
+      },
+      {
+        "kind": "Import",
+        "name": "CoreGraphics",
+        "printedName": "CoreGraphics",
+        "declKind": "Import",
+        "moduleName": "AIBudsFoundation"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "VideoRecordingPacketKind",
+        "printedName": "VideoRecordingPacketKind",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "jpeg",
+            "printedName": "jpeg",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.VideoRecordingPacketKind.Type) -> AIBudsFoundation.VideoRecordingPacketKind",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "VideoRecordingPacketKind",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "VideoRecordingPacketKind",
+                        "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind@AIBudsVideoRecordingPacketKindJpeg",
+            "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO4jpegyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "ObjC"
+            ],
+            "fixedbinaryorder": 0
+          },
+          {
+            "kind": "Var",
+            "name": "opus",
+            "printedName": "opus",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.VideoRecordingPacketKind.Type) -> AIBudsFoundation.VideoRecordingPacketKind",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "VideoRecordingPacketKind",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "VideoRecordingPacketKind",
+                        "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind@AIBudsVideoRecordingPacketKindOpus",
+            "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO4opusyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "ObjC"
+            ],
+            "fixedbinaryorder": 1
+          },
+          {
+            "kind": "Var",
+            "name": "opusHead",
+            "printedName": "opusHead",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.VideoRecordingPacketKind.Type) -> AIBudsFoundation.VideoRecordingPacketKind",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "VideoRecordingPacketKind",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "VideoRecordingPacketKind",
+                        "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind@AIBudsVideoRecordingPacketKindOpusHead",
+            "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO8opusHeadyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "RawDocComment",
+              "ObjC"
+            ],
+            "fixedbinaryorder": 2
+          },
+          {
+            "kind": "Var",
+            "name": "opusTags",
+            "printedName": "opusTags",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(AIBudsFoundation.VideoRecordingPacketKind.Type) -> AIBudsFoundation.VideoRecordingPacketKind",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "VideoRecordingPacketKind",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "VideoRecordingPacketKind",
+                        "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                        "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind@AIBudsVideoRecordingPacketKindOpusTags",
+            "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO8opusTagsyA2CmF",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "ObjC"
+            ],
+            "fixedbinaryorder": 3
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(rawValue:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "AIBudsFoundation.VideoRecordingPacketKind?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "VideoRecordingPacketKind",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:16AIBudsFoundation24VideoRecordingPacketKindO8rawValueACSgSi_tcfc",
+            "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO8rawValueACSgSi_tcfc",
+            "moduleName": "AIBudsFoundation",
+            "implicit": true,
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Var",
+            "name": "rawValue",
+            "printedName": "rawValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation24VideoRecordingPacketKindO8rawValueSivp",
+            "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO8rawValueSivp",
+            "moduleName": "AIBudsFoundation",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation24VideoRecordingPacketKindO8rawValueSivg",
+                "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO8rawValueSivg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Enum",
+        "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind",
+        "mangledName": "$s16AIBudsFoundation24VideoRecordingPacketKindO",
+        "moduleName": "AIBudsFoundation",
+        "objc_name": "AIBudsVideoRecordingPacketKind",
+        "declAttributes": [
+          "AccessControl",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "enumRawTypeName": "Int",
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "RawRepresentable",
+            "printedName": "RawRepresentable",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "RawValue",
+                "printedName": "RawValue",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:SY",
+            "mangledName": "$sSY"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "VideoRecordingStreamPacket",
+        "printedName": "VideoRecordingStreamPacket",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "sessionIdentifier",
+            "printedName": "sessionIdentifier",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)sessionIdentifier",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC17sessionIdentifierSSvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)sessionIdentifier",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC17sessionIdentifierSSvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "kind",
+            "printedName": "kind",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "VideoRecordingPacketKind",
+                "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)kind",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC4kindAA0cdF4KindOvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "VideoRecordingPacketKind",
+                    "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                    "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)kind",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC4kindAA0cdF4KindOvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "data",
+            "printedName": "data",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Data",
+                "printedName": "Foundation.Data",
+                "usr": "s:10Foundation4DataV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)data",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC4data0B04DataVvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Data",
+                    "printedName": "Foundation.Data",
+                    "usr": "s:10Foundation4DataV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)data",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC4data0B04DataVvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "decodedImage",
+            "printedName": "decodedImage",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "CoreGraphics.CGImage?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CGImage",
+                    "printedName": "CoreGraphics.CGImage",
+                    "usr": "c:@T@CGImageRef"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)decodedImage",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC12decodedImageSo10CGImageRefaSgvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "CoreGraphics.CGImage?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "CGImage",
+                        "printedName": "CoreGraphics.CGImage",
+                        "usr": "c:@T@CGImageRef"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)decodedImage",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC12decodedImageSo10CGImageRefaSgvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "decodedPCMAudioData",
+            "printedName": "decodedPCMAudioData",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.Data?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Data",
+                    "printedName": "Foundation.Data",
+                    "usr": "s:10Foundation4DataV"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)decodedPCMAudioData",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC19decodedPCMAudioData0B00I0VSgvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.Data?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Data",
+                        "printedName": "Foundation.Data",
+                        "usr": "s:10Foundation4DataV"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)decodedPCMAudioData",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC19decodedPCMAudioData0B00I0VSgvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "pcmSampleRate",
+            "printedName": "pcmSampleRate",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)pcmSampleRate",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC13pcmSampleRateSivp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)pcmSampleRate",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC13pcmSampleRateSivg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "pcmChannelCount",
+            "printedName": "pcmChannelCount",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)pcmChannelCount",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC15pcmChannelCountSivp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)pcmChannelCount",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC15pcmChannelCountSivg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "decodingError",
+            "printedName": "decodingError",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSError?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSError",
+                    "printedName": "Foundation.NSError",
+                    "usr": "c:objc(cs)NSError"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)decodingError",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC13decodingErrorSo7NSErrorCSgvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.NSError?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "NSError",
+                        "printedName": "Foundation.NSError",
+                        "usr": "c:objc(cs)NSError"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)decodingError",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC13decodingErrorSo7NSErrorCSgvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "presentationTime",
+            "printedName": "presentationTime",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSNumber?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)presentationTime",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC16presentationTimeSo8NSNumberCSgvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.NSNumber?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "NSNumber",
+                        "printedName": "Foundation.NSNumber",
+                        "usr": "c:objc(cs)NSNumber"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)presentationTime",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC16presentationTimeSo8NSNumberCSgvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "pageGranulePosition",
+            "printedName": "pageGranulePosition",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSNumber?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)pageGranulePosition",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC19pageGranulePositionSo8NSNumberCSgvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.NSNumber?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "NSNumber",
+                        "printedName": "Foundation.NSNumber",
+                        "usr": "c:objc(cs)NSNumber"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)pageGranulePosition",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC19pageGranulePositionSo8NSNumberCSgvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "timeScale",
+            "printedName": "timeScale",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)timeScale",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC9timeScaleSivp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)timeScale",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC9timeScaleSivg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "durationSamples",
+            "printedName": "durationSamples",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSNumber?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)durationSamples",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC15durationSamplesSo8NSNumberCSgvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.NSNumber?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "NSNumber",
+                        "printedName": "Foundation.NSNumber",
+                        "usr": "c:objc(cs)NSNumber"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)durationSamples",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC15durationSamplesSo8NSNumberCSgvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "isEndOfStreamPage",
+            "printedName": "isEndOfStreamPage",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(py)isEndOfStreamPage",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC07isEndOfE4PageSbvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment",
+              "ObjC"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)isEndOfStreamPage",
+                "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC07isEndOfE4PageSbvg",
+                "moduleName": "AIBudsFoundation",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(sessionIdentifier:kind:data:presentationTime:pageGranulePosition:timeScale:durationSamples:isEndOfStreamPage:decodedImage:decodedPCMAudioData:pcmSampleRate:pcmChannelCount:decodingError:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "VideoRecordingStreamPacket",
+                "printedName": "AIBudsFoundation.VideoRecordingStreamPacket",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "VideoRecordingPacketKind",
+                "printedName": "AIBudsFoundation.VideoRecordingPacketKind",
+                "usr": "c:@M@AIBudsFoundation@E@AIBudsVideoRecordingPacketKind"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Data",
+                "printedName": "Foundation.Data",
+                "usr": "s:10Foundation4DataV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSNumber?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSNumber?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSNumber?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSNumber",
+                    "printedName": "Foundation.NSNumber",
+                    "usr": "c:objc(cs)NSNumber"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "CoreGraphics.CGImage?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CGImage",
+                    "printedName": "CoreGraphics.CGImage",
+                    "usr": "c:@T@CGImageRef"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.Data?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Data",
+                    "printedName": "Foundation.Data",
+                    "usr": "s:10Foundation4DataV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "hasDefaultArg": true,
+                "usr": "s:Si"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "hasDefaultArg": true,
+                "usr": "s:Si"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.NSError?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSError",
+                    "printedName": "Foundation.NSError",
+                    "usr": "c:objc(cs)NSError"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)initWithSessionIdentifier:kind:data:presentationTime:pageGranulePosition:timeScale:durationSamples:isEndOfStreamPage:decodedImage:decodedPCMAudioData:pcmSampleRate:pcmChannelCount:decodingError:",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC17sessionIdentifier4kind4data16presentationTime19pageGranulePosition9timeScale15durationSamples07isEndOfE4Page12decodedImage0X12PCMAudioData13pcmSampleRate15pcmChannelCount13decodingErrorACSS_AA0cdF4KindO0B04DataVSo8NSNumberCSgAXSiAXSbSo10CGImageRefaSgAUSgS2iSo7NSErrorCSgtcfc",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "AccessControl",
+              "ObjC"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "VideoRecordingStreamPacket",
+                "printedName": "AIBudsFoundation.VideoRecordingStreamPacket",
+                "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket(im)init",
+            "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketCACycfc",
+            "moduleName": "AIBudsFoundation",
+            "overriding": true,
+            "implicit": true,
+            "objc_name": "init",
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "init_kind": "Designated"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "c:@M@AIBudsFoundation@objc(cs)AIBudsVideoRecordingStreamPacket",
+        "mangledName": "$s16AIBudsFoundation26VideoRecordingStreamPacketC",
+        "moduleName": "AIBudsFoundation",
+        "objc_name": "AIBudsVideoRecordingStreamPacket",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "ObjCMembers",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "superclassUsr": "c:objc(cs)NSObject",
+        "superclassNames": [
+          "ObjectiveC.NSObject"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObservingPublishing",
+            "printedName": "_KeyValueCodingAndObservingPublishing",
+            "usr": "s:10Foundation37_KeyValueCodingAndObservingPublishingP",
+            "mangledName": "$s10Foundation37_KeyValueCodingAndObservingPublishingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
           }
         ]
       },
@@ -62126,6 +64731,171 @@
       },
       {
         "kind": "Import",
+        "name": "Network",
+        "printedName": "Network",
+        "declKind": "Import",
+        "moduleName": "AIBudsFoundation",
+        "declAttributes": [
+          "AccessControl"
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "InternetMonitor",
+        "printedName": "InternetMonitor",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "shared",
+            "printedName": "shared",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "InternetMonitor",
+                "printedName": "AIBudsFoundation.InternetMonitor",
+                "usr": "s:16AIBudsFoundation15InternetMonitorC"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation15InternetMonitorC6sharedACvpZ",
+            "mangledName": "$s16AIBudsFoundation15InternetMonitorC6sharedACvpZ",
+            "moduleName": "AIBudsFoundation",
+            "static": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "Final",
+              "HasStorage",
+              "AccessControl"
+            ],
+            "spi_group_names": [
+              "AIBudsInternal"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "InternetMonitor",
+                    "printedName": "AIBudsFoundation.InternetMonitor",
+                    "usr": "s:16AIBudsFoundation15InternetMonitorC"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation15InternetMonitorC6sharedACvgZ",
+                "mangledName": "$s16AIBudsFoundation15InternetMonitorC6sharedACvgZ",
+                "moduleName": "AIBudsFoundation",
+                "static": true,
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "spi_group_names": [
+                  "AIBudsInternal"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "isOffline",
+            "printedName": "isOffline",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:16AIBudsFoundation15InternetMonitorC9isOfflineSbvp",
+            "mangledName": "$s16AIBudsFoundation15InternetMonitorC9isOfflineSbvp",
+            "moduleName": "AIBudsFoundation",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "spi_group_names": [
+              "AIBudsInternal"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:16AIBudsFoundation15InternetMonitorC9isOfflineSbvg",
+                "mangledName": "$s16AIBudsFoundation15InternetMonitorC9isOfflineSbvg",
+                "moduleName": "AIBudsFoundation",
+                "declAttributes": [
+                  "Final"
+                ],
+                "spi_group_names": [
+                  "AIBudsInternal"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Class",
+        "usr": "s:16AIBudsFoundation15InternetMonitorC",
+        "mangledName": "$s16AIBudsFoundation15InternetMonitorC",
+        "moduleName": "AIBudsFoundation",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "SPIAccessControl",
+          "RawDocComment"
+        ],
+        "spi_group_names": [
+          "AIBudsInternal"
+        ],
+        "hasMissingDesignatedInitializers": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AIBudsFoundation",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "AIBudsLog",
         "printedName": "AIBudsLog",
         "declKind": "Import",
@@ -63837,6 +66607,13 @@
           },
           {
             "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
+          },
+          {
+            "kind": "Conformance",
             "name": "AdditiveArithmetic",
             "printedName": "AdditiveArithmetic",
             "usr": "s:s18AdditiveArithmeticP",
@@ -64290,6 +67067,13 @@
             ],
             "usr": "s:10Foundation18_FormatSpecifiableP",
             "mangledName": "$s10Foundation18_FormatSpecifiableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
           },
           {
             "kind": "Conformance",
@@ -64749,6 +67533,13 @@
           },
           {
             "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
+          },
+          {
+            "kind": "Conformance",
             "name": "AdditiveArithmetic",
             "printedName": "AdditiveArithmetic",
             "usr": "s:s18AdditiveArithmeticP",
@@ -65154,6 +67945,13 @@
             ],
             "usr": "s:10Foundation18_FormatSpecifiableP",
             "mangledName": "$s10Foundation18_FormatSpecifiableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
           },
           {
             "kind": "Conformance",
@@ -65572,6 +68370,13 @@
           },
           {
             "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
+          },
+          {
+            "kind": "Conformance",
             "name": "AdditiveArithmetic",
             "printedName": "AdditiveArithmetic",
             "usr": "s:s18AdditiveArithmeticP",
@@ -65984,6 +68789,13 @@
             ],
             "usr": "s:10Foundation18_FormatSpecifiableP",
             "mangledName": "$s10Foundation18_FormatSpecifiableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
           },
           {
             "kind": "Conformance",
@@ -66402,6 +69214,13 @@
           },
           {
             "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
+          },
+          {
+            "kind": "Conformance",
             "name": "AdditiveArithmetic",
             "printedName": "AdditiveArithmetic",
             "usr": "s:s18AdditiveArithmeticP",
@@ -66814,6 +69633,13 @@
             ],
             "usr": "s:10Foundation18_FormatSpecifiableP",
             "mangledName": "$s10Foundation18_FormatSpecifiableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "NetworkFixedWidthInteger",
+            "printedName": "NetworkFixedWidthInteger",
+            "usr": "s:7Network0A17FixedWidthIntegerP",
+            "mangledName": "$s7Network0A17FixedWidthIntegerP"
           },
           {
             "kind": "Conformance",
@@ -74598,105 +77424,210 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "IntegerLiteral",
-      "offset": 436,
+      "offset": 469,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "IntegerLiteral",
-      "offset": 470,
+      "offset": 503,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "IntegerLiteral",
-      "offset": 513,
+      "offset": 546,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "IntegerLiteral",
+      "offset": 598,
+      "length": 1,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "IntegerLiteral",
+      "offset": 642,
+      "length": 1,
+      "value": "4"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "IntegerLiteral",
+      "offset": 697,
+      "length": 1,
+      "value": "5"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 1705,
+      "offset": 2793,
       "length": 114,
       "value": "\"[DeviceHardwareConfiguration] onDeviceVoiceAssistantGuidanceRequired=\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 1816,
+      "offset": 2904,
       "length": 1,
       "value": "\", \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 1834,
+      "offset": 2922,
       "length": 31,
       "value": "\"touchInput=\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 1862,
+      "offset": 2950,
       "length": 1,
       "value": "\", \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 1880,
-      "length": 47,
+      "offset": 2968,
+      "length": 49,
       "value": "\"physicalButtonInput=\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 1926,
+      "offset": 3014,
+      "length": 1,
+      "value": "\", \""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3032,
+      "length": 77,
+      "value": "\"mediaOperationsWhileChargingAllowed=\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3106,
+      "length": 1,
+      "value": "\", \""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3124,
+      "length": 51,
+      "value": "\"cameraWithoutStorage=\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3172,
+      "length": 1,
+      "value": "\", \""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3190,
+      "length": 72,
+      "value": "\"dualMicrophoneDirectionalPickup=\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3261,
       "length": 1,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 2087,
+      "offset": 3422,
       "length": 115,
       "value": "\"[设备硬件配置] 需要离线语音助手指引=\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 2199,
+      "offset": 3534,
       "length": 1,
       "value": "\", \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 2217,
+      "offset": 3552,
       "length": 51,
       "value": "\"触控输入=\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 2265,
+      "offset": 3600,
       "length": 1,
       "value": "\", \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 2283,
-      "length": 64,
+      "offset": 3618,
+      "length": 66,
       "value": "\"实体按键输入=\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
       "kind": "StringLiteral",
-      "offset": 2346,
+      "offset": 3681,
+      "length": 1,
+      "value": "\", \""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3699,
+      "length": 105,
+      "value": "\"允许充电时录音、录像和文件传输=\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3801,
+      "length": 1,
+      "value": "\", \""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3819,
+      "length": 106,
+      "value": "\"摄像头无存储（使用即时拍照和 JPEG 串流）=\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3922,
+      "length": 1,
+      "value": "\", \""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 3940,
+      "length": 123,
+      "value": "\"双麦克风定向拾音（需佩戴眼镜通话和 AI 对话）=\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/DataModels(数据模型)\/DeviceInfo(设备信息)\/DeviceHardwareConfiguration.swift",
+      "kind": "StringLiteral",
+      "offset": 4062,
       "length": 1,
       "value": "\"\""
     },
@@ -75564,42 +78495,42 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AIImageResolution(AI图片分辨率)\/AIImageResolutionMode.swift",
       "kind": "IntegerLiteral",
-      "offset": 329,
+      "offset": 340,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AIImageResolution(AI图片分辨率)\/AIImageResolutionMode.swift",
       "kind": "IntegerLiteral",
-      "offset": 376,
+      "offset": 398,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AIImageResolution(AI图片分辨率)\/AIImageResolutionMode.swift",
       "kind": "IntegerLiteral",
-      "offset": 439,
+      "offset": 472,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AIImageResolution(AI图片分辨率)\/AIImageResolutionMode.swift",
       "kind": "IntegerLiteral",
-      "offset": 506,
+      "offset": 550,
       "length": 1,
       "value": "3"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AIImageResolution(AI图片分辨率)\/AIImageResolutionMode.swift",
       "kind": "IntegerLiteral",
-      "offset": 557,
+      "offset": 612,
       "length": 1,
       "value": "4"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AIImageResolution(AI图片分辨率)\/AIImageResolutionMode.swift",
       "kind": "IntegerLiteral",
-      "offset": 612,
+      "offset": 678,
       "length": 1,
       "value": "5"
     },
@@ -75613,30 +78544,72 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
       "kind": "IntegerLiteral",
-      "offset": 591,
+      "offset": 606,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
       "kind": "IntegerLiteral",
-      "offset": 596,
+      "offset": 611,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
       "kind": "IntegerLiteral",
-      "offset": 709,
+      "offset": 736,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
       "kind": "IntegerLiteral",
-      "offset": 714,
+      "offset": 741,
       "length": 1,
       "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
+      "kind": "IntegerLiteral",
+      "offset": 862,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
+      "kind": "IntegerLiteral",
+      "offset": 867,
+      "length": 1,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
+      "kind": "IntegerLiteral",
+      "offset": 984,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
+      "kind": "IntegerLiteral",
+      "offset": 989,
+      "length": 1,
+      "value": "4"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1113,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/AISolution(AI方案)\/AISolutionCapabilities.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1118,
+      "length": 1,
+      "value": "5"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/ANCMode(主动降噪模式)\/ANCMode.swift",
@@ -75735,6 +78708,27 @@
       "offset": 740,
       "length": 1,
       "value": "6"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Battery(电量)\/BatteryComponent.swift",
+      "kind": "IntegerLiteral",
+      "offset": 823,
+      "length": 1,
+      "value": "7"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Battery(电量)\/BatteryComponent.swift",
+      "kind": "IntegerLiteral",
+      "offset": 930,
+      "length": 1,
+      "value": "8"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Battery(电量)\/BatteryComponent.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1039,
+      "length": 1,
+      "value": "9"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Battery(电量)\/ChargingState.swift",
@@ -76276,6 +79270,62 @@
       "value": "6"
     },
     {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceProduct.swift",
+      "kind": "IntegerLiteral",
+      "offset": 742,
+      "length": 1,
+      "value": "7"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceProduct.swift",
+      "kind": "IntegerLiteral",
+      "offset": 793,
+      "length": 1,
+      "value": "8"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceProduct.swift",
+      "kind": "IntegerLiteral",
+      "offset": 831,
+      "length": 1,
+      "value": "9"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceProduct.swift",
+      "kind": "IntegerLiteral",
+      "offset": 870,
+      "length": 2,
+      "value": "10"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceProduct.swift",
+      "kind": "IntegerLiteral",
+      "offset": 925,
+      "length": 2,
+      "value": "11"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceShape.swift",
+      "kind": "IntegerLiteral",
+      "offset": 228,
+      "length": 2,
+      "value": "-1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceShape.swift",
+      "kind": "IntegerLiteral",
+      "offset": 284,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceShape.swift",
+      "kind": "IntegerLiteral",
+      "offset": 341,
+      "length": 1,
+      "value": "1"
+    },
+    {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/Common(常用)\/DeviceState.swift",
       "kind": "IntegerLiteral",
       "offset": 293,
@@ -76633,6 +79683,13 @@
       "value": "14"
     },
     {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/DeviceOperation(设备操作)\/DeviceFunction.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1311,
+      "length": 2,
+      "value": "15"
+    },
+    {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/DeviceOperation(设备操作)\/DeviceOperation.swift",
       "kind": "IntegerLiteral",
       "offset": 339,
@@ -76824,16 +79881,30 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/DeviceOperation(设备操作)\/DeviceOperation.swift",
       "kind": "IntegerLiteral",
-      "offset": 2354,
+      "offset": 2363,
       "length": 4,
       "value": "0x22"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/DeviceOperation(设备操作)\/DeviceOperation.swift",
       "kind": "IntegerLiteral",
-      "offset": 2438,
+      "offset": 2456,
       "length": 4,
       "value": "0x23"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/DeviceOperation(设备操作)\/DeviceOperation.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2551,
+      "length": 4,
+      "value": "0x24"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/DeviceOperation(设备操作)\/DeviceOperation.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2646,
+      "length": 4,
+      "value": "0x25"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/FileManage(文件管理)\/FileDeletingProgressEvent.swift",
@@ -76911,6 +79982,41 @@
       "offset": 355,
       "length": 1,
       "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/LiveStreaming(直播)\/VideoRecordingStreamPacket.swift",
+      "kind": "IntegerLiteral",
+      "offset": 236,
+      "length": 4,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/LiveStreaming(直播)\/VideoRecordingStreamPacket.swift",
+      "kind": "IntegerLiteral",
+      "offset": 337,
+      "length": 8,
+      "value": "2"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/LiveStreaming(直播)\/VideoRecordingStreamPacket.swift",
+      "kind": "IntegerLiteral",
+      "offset": 355,
+      "length": 8,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/LiveStreaming(直播)\/VideoRecordingStreamPacket.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2534,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/LiveStreaming(直播)\/VideoRecordingStreamPacket.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2560,
+      "length": 1,
+      "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Defines(定义)\/MediaInfo(媒体信息)\/MediaFileType.swift",
@@ -79720,6 +82826,27 @@
       "value": "0"
     },
     {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Utils(工具类)\/InternetMonitor.swift",
+      "kind": "StringLiteral",
+      "offset": 364,
+      "length": 43,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Utils(工具类)\/InternetMonitor.swift",
+      "kind": "StringLiteral",
+      "offset": 389,
+      "length": 1,
+      "value": "\".internet.monitor\""
+    },
+    {
+      "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/Utils(工具类)\/InternetMonitor.swift",
+      "kind": "BooleanLiteral",
+      "offset": 435,
+      "length": 5,
+      "value": "false"
+    },
+    {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsFoundation\/AIBudsFoundation.swift",
       "kind": "StringLiteral",
       "offset": 291,
@@ -79745,21 +82872,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.10\""
+      "value": "\"1.0.1-beta.32\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20260922001\""
+      "value": "\"20261215001\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-09-22\""
+      "value": "\"2026-12-15\""
     }
   ]
 }

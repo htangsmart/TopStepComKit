@@ -1,7 +1,7 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.4 effective-5.10 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+// swift-compiler-version: Apple Swift version 6.4.2 effective-5.10 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
 // swift-module-flags: -target arm64-apple-ios15.0 -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name AIBudsAI
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.2
 import AIBudsAIFoundation
 import AIBudsFoundation
 import AVFoundation
@@ -18,6 +18,19 @@ import _SwiftConcurrencyShims
   @objc final public var poi: Swift::String? {
     get
   }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @objc(AIBudsAISummaryOptions) @objcMembers final public class AISummaryOptions : ObjectiveC::NSObject {
+  @objc final public let requiresMindMap: Swift::Bool
+  @objc override convenience dynamic public init()
+  @objc(initWithRequiresMindMap:) public init(requiresMindMap: Swift::Bool)
+  @objc deinit
+}
+@objc(AIBudsAISummaryResult) @objcMembers final public class AISummaryResult : ObjectiveC::NSObject {
+  @objc final public let transcript: Swift::String?
+  @objc final public let mindMapHTML: Swift::String?
+  @objc final public let isFinal: Swift::Bool
+  @objc public init(transcript: Swift::String?, mindMapHTML: Swift::String?, isFinal: Swift::Bool)
   @objc deinit
 }
 @_inheritsConvenienceInitializers @objc final public class AIBudsAINotifications : ObjectiveC::NSObject {
@@ -130,7 +143,7 @@ extension AIBudsAIFoundation::SimultaneousInterpretationEventType : @retroactive
   @objc var sdkName: Swift::String { get }
   @objc var vendorName: Swift::String { get }
   @objc var vendor: AIBudsAIFoundation::AIServiceVendor { get }
-  @objc var allSupportedLanguages: [AIBudsAIFoundation::AIServiceLanguage] { get }
+  @objc(fetchSupportedLanguagesForScenario:completion:) func fetchSupportedLanguages(for scenario: AIBudsAIFoundation::AIServiceLanguageScenario, completion: @escaping (_ languages: [AIBudsAIFoundation::AIServiceLanguage]?, _ error: Foundation::NSError?) -> Swift::Void)
   @objc var authenticationMode: AIBudsAIFoundation::AIAuthenticationMode { get }
   @objc var isAuthenticated: Swift::Bool { get }
   @objc var aiAuthenticationService: (any AIBudsAI::AIAuthenticationServiceAPI)? { get }
@@ -167,6 +180,7 @@ extension AIBudsAIFoundation::SimultaneousInterpretationEventType : @retroactive
 }
 @objc(AIBudsAISummaryServiceAPI) public protocol AISummaryServiceAPI : ObjectiveC::NSObjectProtocol {
   @objc(summaryWithText:streamResultHandler:) func summary(withText text: Swift::String, streamResultHandler: ((_ isFinal: Swift::Bool, _ transcript: Swift::String?, _ error: (any Swift::Error)?) -> Swift::Void)?)
+  @objc(summaryWithText:options:streamResultHandler:) func summary(withText text: Swift::String, options: AIBudsAI::AISummaryOptions, streamResultHandler: @escaping (AIBudsAI::AISummaryResult?, (any Swift::Error)?) -> Swift::Void)
   @objc(cancelSummary) func cancelSummary()
 }
 @objc(AIBudsAITextTranslationServiceAPI) public protocol AITextTranslationServiceAPI : ObjectiveC::NSObjectProtocol {
@@ -516,7 +530,7 @@ extension AIBudsAIFoundation::SimultaneousInterpretationEventType : @retroactive
   @objc(initWithAISDKs:) public static func initialize(_ aiSDKs: [any AIBudsAI::AIConnectSDK]) -> Swift::Bool
   @objc(enableBackgroundRecordingForSCODevice:macAddress:) public static func enableBackgroundRecording(forSCODevice bluetoothName: Swift::String, macAddress: Swift::String)
   @objc(disableBackgroundRecordingForSCODevice) public static func disableBackgroundRecordingForSCODevice()
-  @objc(allSupportedLanguagesForVendor:) public static func allSupportedLanguages(for vendor: AIBudsAIFoundation::AIServiceVendor) -> [AIBudsAIFoundation::AIServiceLanguage]
+  @objc(fetchSupportedLanguagesForVendor:scenario:completion:) public static func fetchSupportedLanguages(for vendor: AIBudsAIFoundation::AIServiceVendor, scenario: AIBudsAIFoundation::AIServiceLanguageScenario, completion: @escaping (_ languages: [AIBudsAIFoundation::AIServiceLanguage]?, _ error: Foundation::NSError?) -> Swift::Void)
   @objc(authenticationModeForVendor:) public static func authenticationMode(for vendor: AIBudsAIFoundation::AIServiceVendor) -> AIBudsAIFoundation::AIAuthenticationMode
   @objc(isAuthenticatedForVendor:) public static func isAuthenticated(for vendor: AIBudsAIFoundation::AIServiceVendor) -> Swift::Bool
   @objc(authenticateDevice:completion:) public static func authenticateDevice(_ deviceInfo: AIBudsAIFoundation::AIDeviceInfoModel, _ completion: ((_ success: Swift::Bool, _ error: Foundation::NSError?) -> Swift::Void)? = nil)
@@ -528,6 +542,7 @@ extension AIBudsAIFoundation::SimultaneousInterpretationEventType : @retroactive
   @objc(startSimultaneousInterpretationWithConfig:onStartSuccess:onStartFailure:onStopByInterruption:onException:streamResultHandler:onEvent:onFinish:) public static func startSimultaneousInterpretation(_ config: AIBudsAIFoundation::SimultaneousInterpretationConfig = .default, onStartSuccess: ((_ session: any AIBudsAI::SimultaneousInterpretationSessionConvertible) -> Swift::Void)? = nil, onStartFailure: ((_ error: Foundation::NSError) -> Swift::Void)? = nil, onStopByInterruption: ((_ error: Foundation::NSError?) -> Swift::Void)? = nil, onException: ((_ error: Foundation::NSError) -> Swift::Void)? = nil, streamResultHandler: ((_ isFinal: Swift::Bool, _ response: AIBudsAIFoundation::SimultaneousInterpretationDataModel?, _ error: (any Swift::Error)?) -> Swift::Void)? = nil, onEvent: ((_ event: AIBudsAI::SimultaneousInterpretationEventModel) -> Swift::Void)? = nil, onFinish: ((_ report: AIBudsAI::SimultaneousInterpretationReportModel?) -> Swift::Void)? = nil)
   @objc(stopSimultaneousInterpretation) public static func stopSimultaneousInterpretation()
   @objc(summaryWithText:streamResultHandler:) public static func summary(withText text: Swift::String, streamResultHandler: ((_ isFinal: Swift::Bool, _ transcript: Swift::String?, _ error: (any Swift::Error)?) -> Swift::Void)? = nil)
+  @objc(summaryWithText:options:streamResultHandler:) public static func summary(withText text: Swift::String, options: AIBudsAI::AISummaryOptions, streamResultHandler: @escaping (AIBudsAI::AISummaryResult?, (any Swift::Error)?) -> Swift::Void)
   @objc(cancelSummary) public static func cancelSummary()
   @objc(startAIAudioRecordingWithConfig:onStartSuccess:onStartFailure:onTranscript:onEvent:onError:onFinish:) public static func startAIAudioRecording(_ config: AIBudsAIFoundation::AIAudioRecordingSessionConfig = .default, onStartSuccess: ((_ session: any AIBudsAI::AIAudioRecordingSessionConvertible) -> Swift::Void)? = nil, onStartFailure: ((_ error: any Swift::Error) -> Swift::Void)? = nil, onTranscript: ((_ transcriptData: AIBudsAIFoundation::StreamSpeechASRModel) -> Swift::Void)? = nil, onEvent: ((_ event: AIBudsAI::AIAudioRecordingEventModel) -> Swift::Void)? = nil, onError: ((_ error: Foundation::NSError) -> Swift::Void)? = nil, onFinish: ((_ report: AIBudsAI::AIAudioRecordingReportModel) -> Swift::Void)? = nil)
   @objc(stopAIAudioRecording) public static func stopAIAudioRecording()
