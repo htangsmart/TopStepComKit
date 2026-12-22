@@ -149,8 +149,9 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  * @chinese 本地会话绝对超时，单位秒
  *
  * @discussion
- * [EN]: Also bounds the logical business reservation after normal input completion.
- * [CN]: 同时约束正常输入结束后的逻辑业务占位。
+ * [EN]: Bounds business after input. Device watch face generation and building get separate
+ * deadlines. Its file transfers use protocol deadlines and preview confirmation has no deadline.
+ * [CN]: 也约束关麦后的业务。设备表盘的生图和构建独立计时，文件使用协议超时，等待安装确认不限时。
  *
  * @note
  * [EN]: Defaults to 300; must be finite and positive.
@@ -293,6 +294,15 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  */
 @protocol TSNpkAISpeechConsumer <NSObject>
 @optional
+/**
+ * @brief Check whether a device scene can replace a pending preview synchronously.
+ * @chinese 同步检查设备场景是否能接替待安装的预览，不得等待消费者队列。
+ * @param session EN: Original session. CN: 原会话。
+ * @param scene EN: Requested device scene. CN: 设备请求的场景。
+ * @return YES if the consumer supports this scene. 消费者能承接时返回 YES。
+ */
+- (BOOL)speechSession:(TSNpkAISpeechSession *)session canReplacePreviewWithScene:(TSNpkAISpeechScene)scene;
+
 /**
  * @brief Receive a device request awaiting explicit readiness
  * @chinese 接收等待显式就绪的设备请求
@@ -693,6 +703,43 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
         completion:(nullable void (^)(NSError * _Nullable error))completion;
 
 /**
+ * @brief End an original request and report its watch face business outcome separately from transport cleanup.
+ * @chinese 结束原请求，独立上报表盘业务错误与通道清理结果。
+ * @param request EN: Original request. CN: 原请求。
+ * @param lease EN: Original consumer lease. CN: 原消费者租约。
+ * @param businessError EN: Original watch face failure, if any. CN: 表盘业务首错，成功时为空。
+ * @param completion EN: Returns the cleanup result. CN: 清理结束后返回清理结果。
+ */
+- (void)endRequest:(TSNpkAISpeechRequest *)request
+     consumerLease:(NSUUID *)lease
+watchFaceBusinessError:(nullable NSError *)businessError
+        completion:(nullable void (^)(NSError * _Nullable error))completion;
+
+/**
+ * @brief Start the image generation deadline for the active watch face request.
+ * @chinese 为本轮表盘生成图片单独计时。
+ * @param request EN: Original request after input completion. CN: 已结束拾音的原请求。
+ */
+- (void)watchFaceGenerationStartedForRequest:(TSNpkAISpeechRequest *)request;
+
+/**
+ * @brief Wait for a device decision after the preview and its result have been sent.
+ * @chinese 预览及结果发送成功后，等待设备确认安装或重新拾音。
+ * @param request EN: Original watch face request. CN: 原表盘请求。
+ */
+- (void)watchFacePreviewReadyForRequest:(TSNpkAISpeechRequest *)request;
+
+/**
+ * @brief Claim a pending preview for an explicit App scene switch without waiting for BLE.
+ * @chinese 仅在等待安装时认领原预览并开始清理，不同步等待蓝牙响应。
+ * @param request EN: Original device request. CN: 原设备请求。
+ * @param completion EN: Called after cleanup if claimed. CN: 认领成功后在清理结束时回调。
+ * @return EN: Whether the preview was claimed. CN: 是否成功认领预览。
+ */
+- (BOOL)retireWatchFacePreview:(TSNpkAISpeechRequest *)request
+                    completion:(void (^)(NSError * _Nullable error))completion;
+
+/**
  * @brief Convert the original realtime owner to an exclusive file operation
  * @chinese 将原实时所有者转换为独占文件事务
  * @param request EN: Input-completed request. CN: 已完成输入的原请求。
@@ -721,13 +768,13 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  * @param request
  * EN: Original request. CN: 原始请求。
  * @param fileOperation
- * EN: Reserved file operation returned by the handoff. CN: handoff 返回的文件事务。
+ * EN: Reserved file operation, or nil for direct admission. CN: 已预留的文件事务，直接准入时可为空。
  * @param completion
  * EN: Called after the owner is reclaimed or rejected.
  * CN: 实时所有者回收成功或失败后回调。
  */
 - (void)resumeRealtimeForRequest:(TSNpkAISpeechRequest *)request
-                   fileOperation:(NSUUID *)fileOperation
+                   fileOperation:(nullable NSUUID *)fileOperation
                        completion:(void (^)(NSError * _Nullable error))completion;
 
 @end

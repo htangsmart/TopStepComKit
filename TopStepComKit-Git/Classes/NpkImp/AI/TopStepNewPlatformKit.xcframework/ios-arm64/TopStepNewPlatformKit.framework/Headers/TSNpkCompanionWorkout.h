@@ -22,7 +22,6 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 按运动类型查询实时显示项 ID 序列，空闲时也可查询。
  * @param workoutType Unified sport type. 统一运动类型。
  * @param completion Main-thread result, one byte per ID, or an error. 主线程返回每字节一个 ID 的数据或错误。
- * @return No return value. 无返回值。
  */
 - (void)fetchDisplayConfigsForWorkoutType:(TSSportTypeEnum)workoutType
                               completion:(void (^)(NSData * _Nullable displayConfigs, NSError * _Nullable error))completion;

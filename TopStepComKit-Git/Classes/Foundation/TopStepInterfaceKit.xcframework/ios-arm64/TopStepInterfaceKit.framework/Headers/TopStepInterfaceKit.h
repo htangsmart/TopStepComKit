@@ -185,6 +185,7 @@
 #import <TopStepInterfaceKit/TSComposePreviewInput.h>
 #import <TopStepInterfaceKit/TSDialTime.h>
 #import <TopStepInterfaceKit/TSDialDraft.h>
+#import <TopStepInterfaceKit/TSDialTemplateResource.h>
 #import <TopStepInterfaceKit/TSDialDraftItem.h>
 #import <TopStepInterfaceKit/TSDialVideoRequirements.h>
 #import <TopStepInterfaceKit/TSDialDanMuItem.h>

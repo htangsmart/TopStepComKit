@@ -72,6 +72,16 @@ typedef void (^TSAIDeviceAISessionStartCompletion)(
     /// 设备启动调用具有有限等待和应答超时；未实现时不延后本地输入保护。
     - (BOOL)managesDeviceAISessionStartTimeout;
 
+    /**
+     * @brief Claim an idle device preview for a validated App session, without waiting for I/O.
+     * @chinese 为已通过校验的 App 会话认领可退出的设备预览，不阻塞等待蓝牙写入。
+     * @param preview EN: Exact reserved watch face request. CN: 原表盘请求。
+     * @param request EN: New App request. CN: 新的 App 请求。
+     * @return EN: YES if the bridge will finish the preview before starting the App request.
+     * CN: 返回 YES 表示桥接层将在启动新请求前完成旧预览的清理。
+     */
+    - (BOOL)retireWatchFacePreview:(TSAIStartRequest *)preview forAppRequest:(TSAIStartRequest *)request;
+
 @required
 
     /**

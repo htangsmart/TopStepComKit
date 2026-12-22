@@ -11,6 +11,7 @@
 		0C726C8F318198A4B69E6963 /* TSAIASRFileVC.m in Sources */ = {isa = PBXBuildFile; fileRef = B7B36E917C2F95395EF2FC16 /* TSAIASRFileVC.m */; };
 		0E72B066A502DE4F0046476D /* Pods_TopStepComKit_Git_Example.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0C77EE85A0A0F3886669AD5B /* Pods_TopStepComKit_Git_Example.framework */; };
 		0E7CF9A769FC414D85E84607 /* dialResource in Resources */ = {isa = PBXBuildFile; fileRef = B18BF2C02255421EB49D496A /* dialResource */; };
+		1D89AC47D6344024A88210CF /* dial_burn.zip in Resources */ = {isa = PBXBuildFile; fileRef = 1D89AC47D6344024A88210CE /* dial_burn.zip */; };
 		2AAF1F2FBE8BA7EDE1F10C1D /* Pods_TopStepComKit_Git_Tests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 24FCA49B0114A1DEE73C1887 /* Pods_TopStepComKit_Git_Tests.framework */; };
 		316002864BBE3BCF739B4F08 /* TSOfflineMapVC.m in Sources */ = {isa = PBXBuildFile; fileRef = A0E2DC959E6114AC6154457E /* TSOfflineMapVC.m */; };
 		339875DF934F4878A2CB5283 /* TSHRMonitorConfigVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C88BC62C426439EAA13D5A8 /* TSHRMonitorConfigVC.m */; };
@@ -156,7 +157,6 @@
 		6003F598195388D20070C39A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6003F596195388D20070C39A /* InfoPlist.strings */; };
 		6003F59A195388D20070C39A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 6003F599195388D20070C39A /* main.m */; };
 		6003F5A9195388D20070C39A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6003F5A8195388D20070C39A /* Images.xcassets */; };
-		1D89AC47D6344024A88210CF /* dial_burn.zip in Resources */ = {isa = PBXBuildFile; fileRef = 1D89AC47D6344024A88210CE /* dial_burn.zip */; };
 		6003F5B0195388D20070C39A /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6003F5AF195388D20070C39A /* XCTest.framework */; };
 		6003F5B1195388D20070C39A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6003F58D195388D20070C39A /* Foundation.framework */; };
 		6003F5B2195388D20070C39A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6003F591195388D20070C39A /* UIKit.framework */; };
@@ -197,6 +197,7 @@
 		A9F100052F01000000000005 /* TSWorkoutPushVC+Transfer.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F101082F01000000000008 /* TSWorkoutPushVC+Transfer.m */; };
 		A9F100062F01000000000006 /* TSWorkoutPushVC+Table.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F101092F01000000000009 /* TSWorkoutPushVC+Table.m */; };
 		A9F200012FC0000100000001 /* TSCompanionWorkoutVC.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F201022FC0000100000002 /* TSCompanionWorkoutVC.m */; };
+		A9F201022FC00001000000FB /* TSCompanionWorkoutPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F201022FC00001000000FA /* TSCompanionWorkoutPageTests.m */; };
 		A9F300000000000000000001 /* TSRealtimeDanMuDraft.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F300000000000000000066 /* TSRealtimeDanMuDraft.m */; };
 		A9F300000000000000000002 /* TSRealtimeDanMuPreviewView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F300000000000000000068 /* TSRealtimeDanMuPreviewView.m */; };
 		A9F300000000000000000003 /* TSRealtimeDanMuEditorView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F30000000000000000006A /* TSRealtimeDanMuEditorView.m */; };
@@ -221,7 +222,6 @@
 		B6E368ADF19048C08C4D5547 /* TSUgreenConfigSessionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */; };
 		B6E368ADF19048C08C4D5549 /* TSDeviceSessionRecoveryTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */; };
 		B6E368ADF19048C08C4D554B /* TSRealtimeDanMuPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */; };
-		A9F201022FC00001000000FB /* TSCompanionWorkoutPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F201022FC00001000000FA /* TSCompanionWorkoutPageTests.m */; };
 		BC979C9894CB13AE35479007 /* TSCardEditorVC.m in Sources */ = {isa = PBXBuildFile; fileRef = E99B03C253D9118BE86EAFBA /* TSCardEditorVC.m */; };
 		C0D3A1000000000000000001 /* TSAIConversationTranslationVC.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000003 /* TSAIConversationTranslationVC.m */; };
 		C0D3A1000000000000000020 /* TSAIConversationTranslationUI.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000011 /* TSAIConversationTranslationUI.m */; };
@@ -292,6 +292,7 @@
 		13F65756B23A1A6F5801B316 /* TSAIStreamTextView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIStreamTextView.h; sourceTree = "<group>"; };
 		18D07E67E6AE4C7A5C8BF45C /* TSAIKitRootSectionHeaderView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIKitRootSectionHeaderView.m; sourceTree = "<group>"; };
 		1B776672DFEFCFC4648D80DA /* TSRootVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = TSRootVC.h; path = "TopStepComKit-Git/Source/BaseVC/VC/TSRootVC.h"; sourceTree = "<group>"; };
+		1D89AC47D6344024A88210CE /* dial_burn.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = dial_burn.zip; sourceTree = "<group>"; };
 		21346DDA790303790AA4DDE5 /* TSOfflineMapVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSOfflineMapVC.h; sourceTree = "<group>"; };
 		21AE82A47A923E1F454E0426 /* TSMapNamingModal.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSMapNamingModal.h; sourceTree = "<group>"; };
 		22126A28D342ACBCF487C0F1 /* TSAIInterpreterVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIInterpreterVC.h; sourceTree = "<group>"; };
@@ -553,7 +554,6 @@
 		6003F599195388D20070C39A /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		6003F59B195388D20070C39A /* TopStepComKit-Git-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TopStepComKit-Git-Prefix.pch"; sourceTree = "<group>"; };
 		6003F5A8195388D20070C39A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
-		1D89AC47D6344024A88210CE /* dial_burn.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = dial_burn.zip; sourceTree = "<group>"; };
 		6003F5AE195388D20070C39A /* TopStepComKit-Git_Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TopStepComKit-Git_Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6003F5AF195388D20070C39A /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 		6003F5B7195388D20070C39A /* Tests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Tests-Info.plist"; sourceTree = "<group>"; };
@@ -618,6 +618,7 @@
 		A9F101092F01000000000009 /* TSWorkoutPushVC+Table.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TSWorkoutPushVC+Table.m"; sourceTree = "<group>"; };
 		A9F201012FC0000100000001 /* TSCompanionWorkoutVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCompanionWorkoutVC.h; sourceTree = "<group>"; };
 		A9F201022FC0000100000002 /* TSCompanionWorkoutVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCompanionWorkoutVC.m; sourceTree = "<group>"; };
+		A9F201022FC00001000000FA /* TSCompanionWorkoutPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCompanionWorkoutPageTests.m; sourceTree = "<group>"; };
 		A9F300000000000000000065 /* TSRealtimeDanMuDraft.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSRealtimeDanMuDraft.h; sourceTree = "<group>"; };
 		A9F300000000000000000066 /* TSRealtimeDanMuDraft.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSRealtimeDanMuDraft.m; sourceTree = "<group>"; };
 		A9F300000000000000000067 /* TSRealtimeDanMuPreviewView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSRealtimeDanMuPreviewView.h; sourceTree = "<group>"; };
@@ -664,7 +665,6 @@
 		B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSUgreenConfigSessionTests.m; sourceTree = "<group>"; };
 		B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSDeviceSessionRecoveryTests.m; sourceTree = "<group>"; };
 		B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSRealtimeDanMuPageTests.m; sourceTree = "<group>"; };
-		A9F201022FC00001000000FA /* TSCompanionWorkoutPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCompanionWorkoutPageTests.m; sourceTree = "<group>"; };
 		B7B36E917C2F95395EF2FC16 /* TSAIASRFileVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIASRFileVC.m; sourceTree = "<group>"; };
 		B7BDF2DF6E0CEF8DC031BF69 /* TSAIInterpreterFormatter.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterFormatter.m; sourceTree = "<group>"; };
 		B7FF3BEC1FD9B9B8AED07D05 /* TSAIKitRootCapabilityCell.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootCapabilityCell.h; sourceTree = "<group>"; };
@@ -2180,6 +2180,7 @@
 				6003F588195388D20070C39A /* Resources */,
 				563E0937509F2F3E7710BF4B /* Headers */,
 				56B6B76AEC749B3C7F1CE09E /* [CP] Embed Pods Frameworks */,
+				8C24634B7DD5C720252CAF72 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2347,6 +2348,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		8C24634B7DD5C720252CAF72 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */

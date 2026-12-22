@@ -365,9 +365,11 @@ typedef void (^TSBudsVoiceWakeUpResultBlock)(BOOL enabled, NSError * _Nullable e
  *     - error: 失败时的错误信息，成功时为 nil
  *
  * @note
- * EN: Only direction reports from the current device trigger this observer. Registration and
- *     connection do not replay the current value. Read it with getVideoRecordDirection: once ready.
- * CN: 仅在当前设备上报方向时回调。注册监听和连接成功时均不补发，设备就绪后可用 getVideoRecordDirection: 读取初始方向。
+ * EN: Registration on a ready device delivers the current direction once, followed by device reports.
+ *     If the device or direction is not ready, the observer waits for a report. If switching is
+ *     unsupported, it receives Unknown and NotSupport. Use getVideoRecordDirection: to read a fixed direction.
+ * CN: 设备就绪时注册会立即回调一次当前方向，后续随设备上报更新。设备或方向信息尚未就绪时等待上报。
+ *     不支持切换时回调 Unknown 和 NotSupport，固定方向仍可通过 getVideoRecordDirection: 读取。
  */
 - (void)registerVideoRecordDirectionDidChanged:(nullable TSBudsVideoDirectionResultBlock)handler;
 

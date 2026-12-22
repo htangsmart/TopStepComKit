@@ -40,14 +40,14 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-32',
+      :tag => '1.0.0-34',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```
 
 `ComKit` 自动引入接口和工具。Fit 手表需要 AI 功能时，将 `FitCoreImp` 换为 `FitAIImp`。NPK 手表按需选择 `NpkCoreImp` 或 `NpkAIImp`。
 
-Fit 手表的聊天功能按需选装。只使用 WhatsApp 的项目保留原有 `FitWhatsApp` 声明即可。以前通过 `FitWhatsApp` 一并使用 Telegram 的项目，升级到拆分版时请同时添加 `FitTelegram`。上例的旧标签 `1.0.0-32` 尚无 `FitTelegram`，请使用包含拆分的版本。
+从 `1.0.0-34` 起，Fit 手表的 WhatsApp 和 Telegram 功能可独立选装。只使用 WhatsApp 的项目保留原有 `FitWhatsApp` 声明即可。以前通过 `FitWhatsApp` 一并使用 Telegram 的项目，升级时请同时添加 `FitTelegram`。
 
 | 使用场景 | `:subspecs` 示例 | 额外引入的框架 |
 | --- | --- | --- |

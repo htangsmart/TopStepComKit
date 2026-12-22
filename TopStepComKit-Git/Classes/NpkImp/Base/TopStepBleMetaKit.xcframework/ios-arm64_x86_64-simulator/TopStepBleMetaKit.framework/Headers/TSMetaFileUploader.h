@@ -52,6 +52,15 @@ typedef void (^TSMetaFileUploadCompletionBlock)(TSMetaFileTransferStatus status,
  * @param generation Original connection generation / 原连接代次。 */
 + (void)releaseUploadReservation:(NSUUID *)operation generation:(NSUInteger)generation;
 
+/**
+ * @brief Cancel a TP upload handed off by a realtime owner, or wait for a submitted END.
+ * @chinese 精确撤销实时会话移交的 TP 上传。END 已提交时等原任务完成。
+ * @param identifier Original handoff identifier / 原文件交接标识。
+ * @param completion Reports confirmed device cleanup after local release / 本地释放后回报设备清场是否已确认。
+ * @return YES when this handoff was recognized / 匹配当前或刚结束的 TP 交接时返回 YES。
+ */
++ (BOOL)cancelReservedUploadOperation:(nullable NSUUID *)identifier completion:(void (^)(BOOL clean))completion;
+
 /** @brief Current connected peripheral identity. @chinese 当前已连接设备标识。
  *  @return Identifier, or nil when disconnected. / 已断连时返回 nil。 */
 + (nullable NSUUID *)currentPeripheralIdentifier;

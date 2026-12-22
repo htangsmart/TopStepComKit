@@ -1907,427 +1907,427 @@
   },
   "ConstValues": [
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADStrategy.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADStrategy.swift",
       "kind": "FloatLiteral",
       "offset": 1114,
       "length": 7,
       "value": "32768.0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADStrategy.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADStrategy.swift",
       "kind": "FloatLiteral",
       "offset": 1430,
       "length": 7,
       "value": "32768.0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "Array",
       "offset": 595,
       "length": 2,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2301,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2305,
       "length": 1,
       "value": "1"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2309,
       "length": 2,
       "value": "64"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2431,
       "length": 1,
       "value": "1"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2478,
       "length": 1,
       "value": "1"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2521,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2565,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "Array",
       "offset": 2614,
       "length": 2,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "IntegerLiteral",
       "offset": 2701,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVAD.swift",
       "kind": "StringLiteral",
       "offset": 3045,
       "length": 2,
       "value": "\"\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
       "kind": "StringLiteral",
       "offset": 154,
       "length": 8,
       "value": "\"NORMAL\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
       "kind": "StringLiteral",
       "offset": 186,
       "length": 14,
       "value": "\"LOW_BITERATE\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
       "kind": "StringLiteral",
       "offset": 223,
       "length": 12,
       "value": "\"AGGRESSIVE\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/VADQuality.swift",
       "kind": "StringLiteral",
       "offset": 263,
       "length": 17,
       "value": "\"VERY_AGGRESSIVE\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/VADType.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/VADType.swift",
       "kind": "StringLiteral",
       "offset": 136,
       "length": 12,
       "value": "\"WebRTC VAD\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/VADType.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/VADType.swift",
       "kind": "StringLiteral",
       "offset": 167,
       "length": 12,
       "value": "\"Silero VAD\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/VADType.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/VADType.swift",
       "kind": "StringLiteral",
       "offset": 198,
       "length": 12,
       "value": "\"Yamnet VAD\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 156,
       "length": 2,
       "value": "80"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 179,
       "length": 3,
       "value": "160"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 203,
       "length": 3,
       "value": "240"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 227,
       "length": 3,
       "value": "320"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 251,
       "length": 3,
       "value": "256"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 275,
       "length": 3,
       "value": "480"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 299,
       "length": 3,
       "value": "512"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 323,
       "length": 3,
       "value": "640"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 347,
       "length": 3,
       "value": "768"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 371,
       "length": 3,
       "value": "960"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 396,
       "length": 4,
       "value": "1024"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 422,
       "length": 4,
       "value": "1440"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 448,
       "length": 4,
       "value": "1536"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/FrameSize.swift",
       "kind": "IntegerLiteral",
       "offset": 475,
       "length": 5,
       "value": "15600"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
       "kind": "IntegerLiteral",
       "offset": 158,
       "length": 5,
       "value": "8000"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
       "kind": "IntegerLiteral",
       "offset": 184,
       "length": 5,
       "value": "15600"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
       "kind": "IntegerLiteral",
       "offset": 210,
       "length": 6,
       "value": "16000"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
       "kind": "IntegerLiteral",
       "offset": 237,
       "length": 6,
       "value": "32000"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Base\/SampleRate.swift",
       "kind": "IntegerLiteral",
       "offset": 264,
       "length": 6,
       "value": "48000"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 834,
       "length": 2,
       "value": "10"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 890,
       "length": 4,
       "value": "1500"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "BooleanLiteral",
       "offset": 939,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "BooleanLiteral",
       "offset": 986,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 1021,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 1149,
       "length": 3,
       "value": "200"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 1207,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "StringLiteral",
       "offset": 1345,
       "length": 24,
       "value": "\"silero.vad.timer.queue\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 1529,
       "length": 4,
       "value": "1024"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "StringLiteral",
       "offset": 1587,
       "length": 34,
       "value": "\"com.magichelper.silero.vad.queue\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 1672,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 4361,
       "length": 3,
       "value": "200"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 4815,
       "length": 4,
       "value": "1000"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "StringLiteral",
       "offset": 4869,
       "length": 27,
       "value": "\"vadDidDetect ignore start\""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "BooleanLiteral",
       "offset": 5144,
       "length": 4,
       "value": "true"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 5206,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "BooleanLiteral",
       "offset": 5527,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "BooleanLiteral",
       "offset": 5588,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "BooleanLiteral",
       "offset": 5640,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "IntegerLiteral",
       "offset": 5842,
       "length": 4,
       "value": "1024"
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "StringLiteral",
       "offset": 5965,
       "length": 57,
       "value": "\"detect total packets: \""
     },
     {
-      "filePath": "\/Users\/ymz\/Desktop\/yaomz\/码云\/chatDemo\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
+      "filePath": "\/tmp\/mg215.dbMPVawH\/src\/MagicHelper\/MagicHelper\/VAD\/Silero\/SileroVADBridge.swift",
       "kind": "StringLiteral",
       "offset": 6021,
       "length": 2,

@@ -57,8 +57,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)resolveLinkEncryptOptionForSDKType:(TSSDKType)sdkType;
 
 /**
- * @brief SDK license key
- * @chinese SDK证书密钥
+ * @brief SDK license key. The debug description includes the full value.
+ * @chinese SDK 证书密钥。调试描述包含完整值。
  */
 @property (nonatomic, copy, nullable) NSString *license;
 

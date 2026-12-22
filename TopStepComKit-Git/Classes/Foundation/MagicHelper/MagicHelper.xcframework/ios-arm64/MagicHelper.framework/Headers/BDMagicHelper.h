@@ -205,6 +205,15 @@ typedef NS_ENUM(NSInteger, MGSupportLanguageType) {
 /// 单例
 + (instancetype)share;
 
+/// 创建独立实例。调用方强持有并复用同一实例完成鉴权、业务调用和取消。
++ (instancetype)createInstance;
+
+/// 结束独立实例的任务及会话。可重复调用，对 share 无效。再次使用请创建新实例。
+- (void)invalidate;
+
+/// 查询当前设备支持的多模态语言。原 AILanguageCodeUtil 类方法仍读取默认设备。
+- (NSArray<NSDictionary *> *)multimodalLanguages;
+
 /// Forward UIApplicationDelegate's background URLSession event callback here.
 /// Returns NO for a session owned by another SDK. In-memory callbacks survive suspension, not process termination.
 - (BOOL)handleEventsForBackgroundURLSession:(NSString *)identifier
@@ -235,27 +244,27 @@ typedef NS_ENUM(NSInteger, MGSupportLanguageType) {
                   language:(nullable NSString *)language;
 
 /// 文本转语音
-- (void)text2Audio:(TTSRequestBody *)body;
+- (void)text2Audio:(TTSRequestBody *)body __attribute__((deprecated("请使用 intlTtsV2: 或 intlTtsV3:onAudioChunk:completion: 替代")));
 
 /// 语音转文本
 /// 音频文件转文本 body.data设置为整个音频文件
-- (void)audio2Text:(ASRRequestBody *)body;
+- (void)audio2Text:(ASRRequestBody *)body __attribute__((deprecated("请使用 intlFileAsr: 替代")));
 
 /// 音频流转文本 body.data为实时音频流
-- (void)audioStream2Text:(ASRRequestBody *)body;
+- (void)audioStream2Text:(ASRRequestBody *)body __attribute__((deprecated("请使用 intlAsr: 替代")));
 
 /// chat gpt
-- (void)chatWithBody:(ChatRequestBody *)body;
+- (void)chatWithBody:(ChatRequestBody *)body __attribute__((deprecated("请使用 chatWithBodyV2: 替代")));
 
 /// 国内大模型
 /// ChatRequestBody.type可选大模型
 - (void)chatWithBodyV2:(ChatRequestBodyV2 *)body;
 
 /// AI image
-- (void)aiImageWithBody:(ChatPictureRequestBody *)body;
+- (void)aiImageWithBody:(ChatPictureRequestBody *)body __attribute__((deprecated("请使用 aigcV3: 替代")));
 
 /// 获取AI image场景
-- (void)aiStyle;
+- (void)aiStyle __attribute__((deprecated("请使用 aigcV3Styles: 替代")));
 
 /// 翻译
 /// 支持语种见：https://docs.qq.com/sheet/DWXhuY3dsTU11akts?tab=BB08J2
@@ -283,14 +292,14 @@ typedef NS_ENUM(NSInteger, MGSupportLanguageType) {
 
 /// 海外版语音合成(tts)
 /// 支持语种：https://docs.qq.com/document/DWWZBY0dObHVNamFI?nlc=1&_bid=1&client=drive_file&tab=v3qifl
-- (void)intlTts:(TTSIntlRequestBody *)body;
+- (void)intlTts:(TTSIntlRequestBody *)body __attribute__((deprecated("请使用 intlTtsV2: 或 intlTtsV3:onAudioChunk:completion: 替代")));
 
 /// 海外tts v2版本
 /// 支持语种：https://docs.qq.com/document/DWWZBY0dObHVNamFI?nlc=1&_bid=1&client=drive_file&tab=v3qifl
 - (void)intlTtsV2:(TTSIntlRequestBody *)body;
 
 /// 海外版aigc (aigc)
-- (void)intlAigc:(ChatPictureRequestBody *)body;
+- (void)intlAigc:(ChatPictureRequestBody *)body __attribute__((deprecated("请使用 aigcV3: 替代")));
 
 /// 海外版gpt
 - (void)intlGpt:(GptIntlRequestBody *)body;
@@ -353,7 +362,7 @@ typedef NS_ENUM(NSInteger, MGSupportLanguageType) {
 - (void)getSimultInterpretationV5Capabilities:(void (^)(SimultInterpretationV5Capabilities * _Nullable capabilities,
                                                          NSError * _Nullable error))completion;
 /// 会议纪要
-- (void)generateSummaryWithBody:(MeetingSummaryRequestBody *)body;
+- (void)generateSummaryWithBody:(MeetingSummaryRequestBody *)body __attribute__((deprecated("请使用 generateSummaryV2WithBody: 替代，音频需先转为文本")));
 
 /// 会议纪要v2
 - (void)generateSummaryV2WithBody:(MeetingSummaryV2RequestBody *)body;
@@ -368,7 +377,7 @@ typedef NS_ENUM(NSInteger, MGSupportLanguageType) {
 - (void)recognitionImage:(RecognitionImageBody *)body;
 
 /// 图片翻译
-- (void)translationImage:(TranslationImageBody *)body;
+- (void)translationImage:(TranslationImageBody *)body __attribute__((deprecated("请使用 translationImageV2: 替代")));
 
 /// 图片翻译v2
 /// 支持返回翻译后的图片

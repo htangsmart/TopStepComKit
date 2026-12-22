@@ -26,6 +26,14 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (TSPeripheralAIAbility *)abilityWithAllConfig:(nullable FitCloudAllConfigObject *)allConfig;
 
+/**
+ * @brief Check whether device scenes use individual firmware flags
+ * @chinese 检查新版设备是否因缺少场景表而使用独立功能位
+ * @param ability EN: Current peripheral snapshot. CN: 当前外设能力快照。
+ * @return EN: YES only when the new protocol omits 0x24. CN: 仅新版协议未提供 0x24 时返回 YES。
+ */
++ (BOOL)usesFirmwareDeviceScenes:(nullable TSPeripheralAIAbility *)ability;
+
 @end
 
 NS_ASSUME_NONNULL_END

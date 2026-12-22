@@ -31,6 +31,12 @@ typedef struct {
  */
 @property (atomic, assign) TSNpkConnectionTimeouts defaultConnectionTimeouts;
 
+/**
+ * @brief Local template callback shared by the dial API and device-initiated AI watch faces.
+ * @chinese 表盘注册入口与设备发起的 AI 表盘共用的本地模板回调。
+ */
+@property (atomic, copy) TSDialTemplateResource * _Nullable (^ _Nullable aiWatchFaceTemplateProvider)(TSPeripheral *peripheral);
+
 @end
 
 NS_ASSUME_NONNULL_END

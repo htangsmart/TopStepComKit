@@ -24,8 +24,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Local raw .bin file URL @chinese 本地原始 .bin 文件地址 */
 @property (nonatomic, strong, readonly) NSURL *fileURL;
-/** @brief Cloud resource metadata, nil for a local override @chinese 云资源元数据，本地覆盖时为 nil */
+/** @brief Selected metadata, retained for AI file overrides. @chinese 已选模板元数据，AI 替换文件时仍保留。 */
 @property (nonatomic, strong, readonly, nullable) TSFitDialTemplateResource *resource;
+/** @brief Time position for an app-owned AI template. @chinese App 提供的 AI 模板时间位置。 */
+@property (nonatomic, assign, readonly) TSDialTimePosition aiTimePosition;
 /** @brief Whether the SDK owns the local file @chinese 本地文件是否由 SDK 持有 */
 @property (nonatomic, assign, readonly) BOOL isSDKOwned;
 
@@ -44,6 +46,12 @@ NS_ASSUME_NONNULL_BEGIN
 typedef void (^TSFitCustomDialTemplateResolutionCompletion)(
     TSFitResolvedDialTemplate *_Nullable resolution,
     NSError *_Nullable error);
+
+/** @brief Select a local AI file or pass nil to download. @chinese 选择 AI 本地文件，传 nil 则下载模板。 */
+typedef void (^TSFitAIWatchFaceTemplateChoice)(NSString *_Nullable path, TSDialTimePosition position);
+
+/** @brief Ask for a file after metadata selection. @chinese 已选元数据后询问是否使用本地文件。 */
+typedef void (^TSFitAIWatchFaceBeforeDownload)(TSFitAIWatchFaceTemplateChoice choose);
 
 /**
  * @brief Resolves a valid raw Fit .bin for a custom dial
@@ -84,6 +92,16 @@ typedef void (^TSFitCustomDialTemplateResolutionCompletion)(
 - (TSFitCustomDialTemplateResolutionTask *)resolveTemplateForTimeStyle:(TSDialTimeStyle)style
                                                          localFilePath:(nullable NSString *)localFilePath
                                                             completion:(TSFitCustomDialTemplateResolutionCompletion)completion;
+
+/**
+ * @brief Resolve AI metadata before choosing the source of the BIN.
+ * @chinese 先解析 AI 表盘元数据，下载 BIN 前再选择文件来源。
+ * @param beforeDownload EN: Choose a file once before downloading. CN: 下载前选择一次文件。
+ * @param completion EN: Main-thread result. CN: 主线程返回解析结果。
+ * @return EN: Cancellable task. CN: 可取消的任务。
+ */
+- (TSFitCustomDialTemplateResolutionTask *)resolveAIWatchFaceTemplateBeforeDownload:(TSFitAIWatchFaceBeforeDownload)beforeDownload
+                                                                        completion:(TSFitCustomDialTemplateResolutionCompletion)completion;
 
 @end
 

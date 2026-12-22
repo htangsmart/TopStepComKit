@@ -98,6 +98,7 @@
 #import "TSDialInstallOptions.h"
 #import "TSDialModel.h"
 #import "TSDialSlotModel.h"
+#import "TSDialTemplateResource.h"
 #import "TSDialTime.h"
 #import "TSDialVideoRequirements.h"
 #import "TSEpoDefines.h"

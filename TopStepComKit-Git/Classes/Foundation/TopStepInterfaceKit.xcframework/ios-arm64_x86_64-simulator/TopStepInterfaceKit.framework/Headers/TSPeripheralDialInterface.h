@@ -36,11 +36,14 @@
 #import "TSDialArtifact.h"
 #import "TSComposePreviewInput.h"
 #import "TSDialDraft.h"
+#import "TSDialTemplateResource.h"
 #import "TSCustomDialStyleConstraint.h"
 
 #define TS_DIAL_LOCAL_TEMPLATE_LAYOUT 1
 
 NS_ASSUME_NONNULL_BEGIN
+
+@class TSPeripheral;
 
 /**
  * @brief Watch face operation completion callback
@@ -202,6 +205,32 @@ typedef void (^TSCustomDialStyleConstraintBlock)(TSCustomDialStyleConstraint *_N
                        templateFilePath:(NSString *)templateFilePath
                               draftType:(TSDialDraftType)draftType
                              completion:(TSCustomDialStyleConstraintBlock)completion;
+
+#pragma mark - AI Watch Face
+
+/**
+ * @brief Register a local template provider for device-initiated AI watch faces only.
+ * @chinese 仅为设备发起的 AI 表盘注册本地模板回调。
+ *
+ * @discussion
+ * [EN] Check respondsToSelector: before registering. Register again after switching SDK
+ * platforms. After selecting template metadata, the SDK calls the provider on a background
+ * queue immediately before the template file download. Return a ready local file without
+ * waiting for a download. Style images and preview processing follow the usual flow.
+ * Ordinary custom watch face builds never call this block.
+ * [CN] 调用前请用 respondsToSelector: 检查支持情况，切换 SDK 平台后需重新注册。
+ * SDK 按原流程获取模板信息后，仅在即将下载模板文件时于后台队列调用回调。
+ * 请直接返回已就绪的本地模板。样式图获取和预览处理保持原有流程。
+ * 模板查询失败、无需下载模板或制作普通自定义表盘时，均不会调用该回调。
+ *
+ * @param provider
+ * EN: Receives the connected device. Return a compatible template or nil to use the
+ * selected download. A new block replaces the previous one. Pass nil to unregister.
+ * CN: 接收当前连接设备，返回模板资源或 nil。重复注册会替换旧回调，传 nil 可注销。
+ * 未注册、返回 nil 或文件不可用时，SDK 继续下载已选中的模板。
+ */
+- (void)registerAIWatchFaceTemplateProvider:
+    (TSDialTemplateResource * _Nullable (^ _Nullable)(TSPeripheral *peripheral))provider;
 
 @required
 #pragma mark - Query

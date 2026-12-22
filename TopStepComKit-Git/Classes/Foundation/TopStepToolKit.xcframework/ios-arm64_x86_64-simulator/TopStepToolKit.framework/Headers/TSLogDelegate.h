@@ -12,8 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Delivers one message asynchronously on the SDK's serial log delivery queue.
  * @chinese 在 SDK 专用串行队列上异步交付一条日志。
- * @param message Formatted text after identifier redaction, without console prefixes.
- *                已展开格式参数并按现有规则遮蔽标识符的正文，不含控制台前缀。
+ * @param message Formatted text as supplied by the caller, without console prefixes.
+ *                调用方传入的正文，已展开格式参数，原样交付，不含控制台前缀。
  * @param level SDK log severity. SDK 日志级别。
  * @param category SDK log category. SDK 日志分类。
  * @param timestamp Time the SDK recorded the message. SDK 记录该日志的时刻。

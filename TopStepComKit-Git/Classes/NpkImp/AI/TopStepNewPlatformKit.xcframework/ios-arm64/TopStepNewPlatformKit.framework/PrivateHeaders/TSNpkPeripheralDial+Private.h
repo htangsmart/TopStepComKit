@@ -25,6 +25,17 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSNpkPeripheralDial ()
 
 /**
+ * @brief Build a dial with an optional device for AI template selection.
+ * @chinese 按本次草稿造包，设备端 AI 表盘可在下载模板文件前选择本地文件。
+ * @param draft EN: Original draft. CN: 原始草稿。
+ * @param peripheral EN: Device for an AI request, nil for ordinary builds. CN: AI 请求对应设备，普通表盘传 nil。
+ * @param completion EN: Build result. CN: 造包结果。
+ */
+- (void)tsnpk_buildDialWithDraft:(TSDialDraft *)draft
+           aiWatchFacePeripheral:(nullable TSPeripheral *)peripheral
+                      completion:(void (^)(TSDialArtifact *_Nullable artifact, NSError *_Nullable error))completion;
+
+/**
  * @brief Cancel the active dial build or installation
  * @chinese 取消当前表盘造包或安装任务
  * @param completion EN: Cancellation result. CN: 取消结果。

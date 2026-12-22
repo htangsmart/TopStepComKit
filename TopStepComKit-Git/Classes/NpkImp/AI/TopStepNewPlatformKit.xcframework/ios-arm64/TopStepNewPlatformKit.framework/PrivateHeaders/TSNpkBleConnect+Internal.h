@@ -16,6 +16,23 @@ NS_ASSUME_NONNULL_BEGIN
 FOUNDATION_EXPORT NSNotificationName const TSNpkRealtimeLogBindingDidInvalidateNotification;
 
 /**
+ * @brief Continue the unbind attempt once its original connection has drained.
+ * @chinese 原连接排空后继续本次解绑。
+ * @param finished Optional main-queue callback on completion or invalidation / 解绑结束或失效时在主线程解除本次保护。
+ */
+typedef void (^TSNpkUnbindContinuation)(dispatch_block_t _Nullable finished);
+
+/**
+ * @brief Prepare the original connection for unbinding without coupling Core to optional services.
+ * @chinese 可选业务在解绑前按原连接收尾，Core 不依赖具体业务模块。
+ * @param peripheral Original physical target / 原物理外设。
+ * @param generation Original connection generation / 原连接代次。
+ * @param proceed Call once after preparation, from any queue / 准备完毕后从任意队列调用一次。
+ */
+typedef void (^TSNpkUnbindPreparationHandler)(CBPeripheral *peripheral, NSUInteger generation,
+                                             TSNpkUnbindContinuation proceed);
+
+/**
  * @brief Immutable information authenticated for one physical connection
  * @chinese 一次物理连接认证后的不可变设备信息
  *
@@ -95,6 +112,9 @@ FOUNDATION_EXPORT NSNotificationName const TSNpkRealtimeLogBindingDidInvalidateN
  * [CN]: 所有连接器实例共享，不依赖 AI，也不替换公开连接回调。
  */
 @interface TSNpkBleConnect (Internal)
+
+/** @brief Optional preparation shared by connector instances. @chinese 连接器共享的可选解绑准备回调。 */
+@property (class, nonatomic, copy, nullable) TSNpkUnbindPreparationHandler unbindPreparationHandler;
 
 /**
  * @brief Publish readiness at the authenticated Connected transition.
