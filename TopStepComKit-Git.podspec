@@ -190,13 +190,20 @@ Pod::Spec.new do |s|
         fitai.dependency 'MJExtension'
     end
 
-    # FitCloudKit 在运行时发现 WhatsApp 插件，宿主可搭配任一 Fit 变体。
+    # 两个可选平台共享同一个静态插件，宿主仍可任选 FitCoreImp 或 FitAIImp。
+    s.subspec 'FitChatCore' do |chat|
+        chat.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework'
+        chat.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) -ObjC' }
+    end
+
     s.subspec 'FitWhatsApp' do |whatsapp|
-        whatsapp.vendored_frameworks = [
-            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework',
-            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework',
-            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/TdJson.xcframework'
-        ]
+        whatsapp.dependency 'TopStepComKit-Git/FitChatCore'
+        whatsapp.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework'
+    end
+
+    s.subspec 'FitTelegram' do |telegram|
+        telegram.dependency 'TopStepComKit-Git/FitChatCore'
+        telegram.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/TdJson.xcframework'
     end
     
     # 耳机设备和 AI 服务共用一份 AIBuds 动态运行库。

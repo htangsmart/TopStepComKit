@@ -63,6 +63,7 @@ static NSString * const kTSDemoSDKLicense = @"abcdef1234567890abcdef1234567890";
                              error:(nullable NSError *)error
                            sdkType:(TSSDKType)sdkType
                      sdkGeneration:(NSUInteger)sdkGeneration;
+- (void)registerAIWatchFaceTemplateWithDial:(id<TSPeripheralDialInterface>)dial;
 - (void)finishInitializationCompletions:(BOOL)success error:(nullable NSError *)error;
 - (void)bindActiveConnectorForSDKGeneration:(NSUInteger)sdkGeneration;
 - (void)handleConnectionState:(TSBleConnectionState)connectionState
@@ -472,6 +473,9 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults setInteger:sdkType forKey:kTSLastInitializedSDKTypeKey];
     [defaults setInteger:sdkType forKey:kTSPreferredSDKTypeKey];
+    if (sdkType == eTSSDKTypeTPB) {
+        [self registerAIWatchFaceTemplateWithDial:[TopStepComKit sharedInstance].dial];
+    }
     self.snapshot = [self snapshotWithSDKState:TSDemoSDKStateReady
                                  activeSDKType:sdkType
                                connectionState:eTSBleStateDisconnected
@@ -485,6 +489,32 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         return;
     }
     [self finishInitializationCompletions:YES error:nil];
+}
+
+/** 每次新平台初始化成功后注册，仅为指定项目的 AI 表盘提供随包模板。 */
+- (void)registerAIWatchFaceTemplateWithDial:(id<TSPeripheralDialInterface>)dial {
+    if (![dial respondsToSelector:@selector(registerAIWatchFaceTemplateProvider:)]) {
+        TSLog(@"[DemoAIWatchFace] 当前 SDK 不支持本地模板回调");
+        return;
+    }
+    [dial registerAIWatchFaceTemplateProvider:^TSDialTemplateResource * _Nullable(TSPeripheral *peripheral) {
+        NSString *projectId = peripheral.projectInfo.projectId;
+        if (![projectId.uppercaseString isEqualToString:@"0000620C"]) {
+            TSLog(@"[DemoAIWatchFace] 项目号不匹配，使用云端模板，projectId=%@", projectId);
+            return nil;
+        }
+        NSString *path = [NSBundle.mainBundle pathForResource:@"dial_burn" ofType:@"zip"];
+        if (!path.length) {
+            TSLog(@"[DemoAIWatchFace] 未找到 dial_burn.zip，使用云端模板，projectId=%@", projectId);
+            return nil;
+        }
+        TSDialTemplateResource *resource = [[TSDialTemplateResource alloc] init];
+        resource.templateFilePath = path;
+        resource.position = eTSDialTimePositionTop;
+        TSLog(@"[DemoAIWatchFace] 使用本地模板，projectId=%@，path=%@，position=Bottom", projectId, path);
+        return resource;
+    }];
+    TSLog(@"[DemoAIWatchFace] 已注册 AI 表盘模板回调");
 }
 
 /** 完成并清理等待中的初始化回调 */

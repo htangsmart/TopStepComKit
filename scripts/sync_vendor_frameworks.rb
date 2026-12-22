@@ -11,10 +11,10 @@ require 'fiddle/import'
 ROOT = File.expand_path('..', __dir__)
 SOURCES = File.expand_path('../TopStepComKit', ROOT)
 CLASSES = File.join(ROOT, 'TopStepComKit-Git/Classes')
-PRODUCTS = %w[TopStepFitKit/AI TopStepFitKit/WhatsApp TopStepNewPlatformKit/AI
+PRODUCTS = %w[TopStepFitKit/AI TopStepFitKit/WhatsApp TopStepFitKit/Telegram TopStepNewPlatformKit/AI
               TopStepBudsKit/AI TopStepToolKit/All TopStepAIKit/Providers/AIBudsLegacyMicrosoftSpeech].freeze
 GROUPS = %w[FitImp NpkImp Foundation AIImp BudsImp].freeze
-SUBSPECS = %w[FitCoreImp FitAIImp FitWhatsApp NpkCoreImp NpkAIImp NpkImp AIImp
+SUBSPECS = %w[FitCoreImp FitAIImp FitChatCore FitWhatsApp FitTelegram NpkCoreImp NpkAIImp NpkImp AIImp
               BudsImp BudsAIImp AIBudsCore ToolsCore ToolsAll FFmpeg PAR MagicHelper].freeze
 SDK_OUTPUTS = %w[Foundation/TopStepToolKit Foundation/TopStepInterfaceKit AIImp/TopStepAIKit
                  NpkImp/Base/TopStepBleMetaKit FitImp/Core/TopStepFitKit FitImp/AI/TopStepFitKit
@@ -77,7 +77,6 @@ def vendor_layout
   entries = {}
   source_files.sort.each do |path|
     name = File.basename(path, '.*')
-    raise "TdJson 已排除，请核对源码声明 #{path}" if name.casecmp?('TdJson')
     src = File.join(SOURCES, path)
     headers = false
     if (prefix = ROUTES.keys.find { |p| path.start_with?(p) })
@@ -130,8 +129,7 @@ def check_podspec(entries)
       declared.merge(paths)
     end
   end
-  # 已发布的 FitWhatsApp 可含 TdJson，此制品不属于当前源码同步范围。
-  unmapped = declared - SDK_OUTPUTS - entries.keys - ['FitImp/Base/WhatsApp/TdJson.xcframework']
+  unmapped = declared - SDK_OUTPUTS - entries.keys
   undeclared = entries.keys.to_set - declared
   raise "发布产物缺少源码映射 #{unmapped.to_a.join(', ')}" unless unmapped.empty?
   raise "源码依赖未在发布 podspec 声明 #{undeclared.to_a.join(', ')}" unless undeclared.empty?

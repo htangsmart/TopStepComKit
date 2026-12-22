@@ -156,6 +156,7 @@
 		6003F598195388D20070C39A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6003F596195388D20070C39A /* InfoPlist.strings */; };
 		6003F59A195388D20070C39A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 6003F599195388D20070C39A /* main.m */; };
 		6003F5A9195388D20070C39A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6003F5A8195388D20070C39A /* Images.xcassets */; };
+		1D89AC47D6344024A88210CF /* dial_burn.zip in Resources */ = {isa = PBXBuildFile; fileRef = 1D89AC47D6344024A88210CE /* dial_burn.zip */; };
 		6003F5B0195388D20070C39A /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6003F5AF195388D20070C39A /* XCTest.framework */; };
 		6003F5B1195388D20070C39A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6003F58D195388D20070C39A /* Foundation.framework */; };
 		6003F5B2195388D20070C39A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6003F591195388D20070C39A /* UIKit.framework */; };
@@ -220,6 +221,7 @@
 		B6E368ADF19048C08C4D5547 /* TSUgreenConfigSessionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */; };
 		B6E368ADF19048C08C4D5549 /* TSDeviceSessionRecoveryTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */; };
 		B6E368ADF19048C08C4D554B /* TSRealtimeDanMuPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */; };
+		A9F201022FC00001000000FB /* TSCompanionWorkoutPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F201022FC00001000000FA /* TSCompanionWorkoutPageTests.m */; };
 		BC979C9894CB13AE35479007 /* TSCardEditorVC.m in Sources */ = {isa = PBXBuildFile; fileRef = E99B03C253D9118BE86EAFBA /* TSCardEditorVC.m */; };
 		C0D3A1000000000000000001 /* TSAIConversationTranslationVC.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000003 /* TSAIConversationTranslationVC.m */; };
 		C0D3A1000000000000000020 /* TSAIConversationTranslationUI.m in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A1000000000000000011 /* TSAIConversationTranslationUI.m */; };
@@ -551,6 +553,7 @@
 		6003F599195388D20070C39A /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		6003F59B195388D20070C39A /* TopStepComKit-Git-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TopStepComKit-Git-Prefix.pch"; sourceTree = "<group>"; };
 		6003F5A8195388D20070C39A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
+		1D89AC47D6344024A88210CE /* dial_burn.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = dial_burn.zip; sourceTree = "<group>"; };
 		6003F5AE195388D20070C39A /* TopStepComKit-Git_Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TopStepComKit-Git_Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6003F5AF195388D20070C39A /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 		6003F5B7195388D20070C39A /* Tests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Tests-Info.plist"; sourceTree = "<group>"; };
@@ -661,6 +664,7 @@
 		B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSUgreenConfigSessionTests.m; sourceTree = "<group>"; };
 		B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSDeviceSessionRecoveryTests.m; sourceTree = "<group>"; };
 		B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSRealtimeDanMuPageTests.m; sourceTree = "<group>"; };
+		A9F201022FC00001000000FA /* TSCompanionWorkoutPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSCompanionWorkoutPageTests.m; sourceTree = "<group>"; };
 		B7B36E917C2F95395EF2FC16 /* TSAIASRFileVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIASRFileVC.m; sourceTree = "<group>"; };
 		B7BDF2DF6E0CEF8DC031BF69 /* TSAIInterpreterFormatter.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterFormatter.m; sourceTree = "<group>"; };
 		B7FF3BEC1FD9B9B8AED07D05 /* TSAIKitRootCapabilityCell.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIKitRootCapabilityCell.h; sourceTree = "<group>"; };
@@ -1782,6 +1786,7 @@
 				873B8AEA1B1F5CCA007FD442 /* Main.storyboard */,
 				71719F9D1E33DC2100824A3D /* LaunchScreen.storyboard */,
 				6003F5A8195388D20070C39A /* Images.xcassets */,
+				1D89AC47D6344024A88210CE /* dial_burn.zip */,
 				6003F594195388D20070C39A /* Supporting Files */,
 			);
 			name = "Example for TopStepComKit-Git";
@@ -1808,6 +1813,7 @@
 				B6E368ADF19048C08C4D5546 /* TSUgreenConfigSessionTests.m */,
 				B6E368ADF19048C08C4D5548 /* TSDeviceSessionRecoveryTests.m */,
 				B6E368ADF19048C08C4D554A /* TSRealtimeDanMuPageTests.m */,
+				A9F201022FC00001000000FA /* TSCompanionWorkoutPageTests.m */,
 				EC2026120700000000000001 /* TSCardBagDemoTests.m */,
 				EC2026120700000000000003 /* TSECardMenuTests.m */,
 				B10C00000000000000000001 /* TSOfflineUnbindTests.m */,
@@ -2174,7 +2180,6 @@
 				6003F588195388D20070C39A /* Resources */,
 				563E0937509F2F3E7710BF4B /* Headers */,
 				56B6B76AEC749B3C7F1CE09E /* [CP] Embed Pods Frameworks */,
-				38C61196B5295A2CAD35E062 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2262,6 +2267,7 @@
 				873B8AEB1B1F5CCA007FD442 /* Main.storyboard in Resources */,
 				71719F9F1E33DC2100824A3D /* LaunchScreen.storyboard in Resources */,
 				6003F5A9195388D20070C39A /* Images.xcassets in Resources */,
+				1D89AC47D6344024A88210CF /* dial_burn.zip in Resources */,
 				6003F598195388D20070C39A /* InfoPlist.strings in Resources */,
 				52487AA12FFF8A7100B6FD78 /* EPO_Prototype.html in Resources */,
 				52487AA22FFF8A7100B6FD78 /* EPO_Requirements.md in Resources */,
@@ -2324,23 +2330,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		38C61196B5295A2CAD35E062 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		56B6B76AEC749B3C7F1CE09E /* [CP] Embed Pods Frameworks */ = {
@@ -2590,6 +2579,7 @@
 				B6E368ADF19048C08C4D5547 /* TSUgreenConfigSessionTests.m in Sources */,
 				B6E368ADF19048C08C4D5549 /* TSDeviceSessionRecoveryTests.m in Sources */,
 				B6E368ADF19048C08C4D554B /* TSRealtimeDanMuPageTests.m in Sources */,
+				A9F201022FC00001000000FB /* TSCompanionWorkoutPageTests.m in Sources */,
 				EC2026120700000000000002 /* TSCardBagDemoTests.m in Sources */,
 				EC2026120700000000000004 /* TSECardMenuTests.m in Sources */,
 				B10C00000000000000000002 /* TSOfflineUnbindTests.m in Sources */,

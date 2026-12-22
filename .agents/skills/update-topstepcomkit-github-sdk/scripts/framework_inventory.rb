@@ -55,8 +55,7 @@ module DistributionUpdate
       [status, archive]
     elsif (replacement = legacy_replacement(relative)) && layout.key?(replacement)
       ['跳过旧名', "当前交付项 #{replacement}"]
-    elsif %w[FwImp SJImp SJCoreImp].include?(relative.split('/').first) ||
-          File.basename(relative, '.*').casecmp?('TdJson')
+    elsif %w[FwImp SJImp SJCoreImp].include?(relative.split('/').first)
       ['范围外', '跳过']
     else
       ['来源待核对', '核对源码 podspec、交付 podspec 和打包脚本']

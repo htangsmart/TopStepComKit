@@ -47,7 +47,16 @@ end
 
 `ComKit` 自动引入接口和工具。Fit 手表需要 AI 功能时，将 `FitCoreImp` 换为 `FitAIImp`。NPK 手表按需选择 `NpkCoreImp` 或 `NpkAIImp`。
 
-需要 Fit 手表的 WhatsApp 功能时，在所选 Fit 变体旁加上 `FitWhatsApp`，例如 `:subspecs => %w[ComKit FitCoreImp FitWhatsApp]`。该子模块引入 `FitCloudWhatsApp`、`Whatsappcore` 和 `TdJson`。
+Fit 手表的聊天功能按需选装。只使用 WhatsApp 的项目保留原有 `FitWhatsApp` 声明即可。以前通过 `FitWhatsApp` 一并使用 Telegram 的项目，升级到拆分版时请同时添加 `FitTelegram`。上例的旧标签 `1.0.0-32` 尚无 `FitTelegram`，请使用包含拆分的版本。
+
+| 使用场景 | `:subspecs` 示例 | 额外引入的框架 |
+| --- | --- | --- |
+| 无聊天功能 | `%w[ComKit FitCoreImp]` | 无 |
+| WhatsApp | `%w[ComKit FitCoreImp FitWhatsApp]` | FitCloudWhatsApp、Whatsappcore |
+| Telegram | `%w[ComKit FitCoreImp FitTelegram]` | FitCloudWhatsApp、TdJson |
+| 同时使用 | `%w[ComKit FitCoreImp FitWhatsApp FitTelegram]` | FitCloudWhatsApp、Whatsappcore、TdJson |
+
+以上组合也可将 `FitCoreImp` 替换为 `FitAIImp`。CocoaPods 会自动引入一份 `FitChatCore` 共享插件，并由宿主嵌入、签名 `TdJson.framework`（仅选装 Telegram 时需要）。
 
 `FitCoreImp` 和 `FitAIImp` 都包含 `TopStepFitKit.framework`，不能同时安装；
 `NpkCoreImp` 和 `NpkAIImp` 同理，都包含 `TopStepNewPlatformKit.framework`，不能同时安装。
