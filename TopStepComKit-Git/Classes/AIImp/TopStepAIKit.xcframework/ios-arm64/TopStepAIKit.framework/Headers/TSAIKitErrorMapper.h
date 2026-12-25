@@ -71,10 +71,10 @@ NS_ASSUME_NONNULL_BEGIN
            underlyingError:(nullable NSError *)underlyingError;
 
 /**
- * @brief Whether an authentication failure permits automatic retry
- * @chinese 判断鉴权错误是否允许自动重试，仅接受已识别的网络、超时、临时服务及限流错误
+ * @brief Allow retries for MagicHelper authentication code -1 regardless of nested details, and for transient failures
+ * @chinese MagicHelper 鉴权直接返回 -1 时允许重试，附带的诊断不影响判断。其他错误沿用临时故障重试规则，设备未注册不重试
  * @param error EN: Original or mapped error. CN: 原始或已映射的错误。
- * @return EN: YES for a recognized transient failure. CN: 已确认临时故障时返回 YES。
+ * @return EN: YES if retry is allowed. CN: 允许重试时返回 YES。
  */
 + (BOOL)isRetryableAuthenticationError:(nullable NSError *)error;
 

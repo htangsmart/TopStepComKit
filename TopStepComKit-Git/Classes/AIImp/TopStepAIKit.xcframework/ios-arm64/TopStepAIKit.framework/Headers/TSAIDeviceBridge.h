@@ -606,6 +606,20 @@ typedef NS_ENUM(NSInteger, TSAIDeviceVoicePlaybackState) {
 - (BOOL)usesRequestScopedAudioRecording;
 
 /**
+ * @brief Reserve the App recording on the main queue before preparing its audio route
+ * @chinese 在准备音频路由前，在主队列预留 App 发起的录音，不下发开麦命令
+ *
+ * @param request
+ * EN: Exact request to reuse at startup or release via cancelAudioRecordingForRequest: on failure.
+ * CN: 启动时复用的原请求，准备失败时通过 cancelAudioRecordingForRequest: 释放。
+ * @param error
+ * EN: Reason the transport could not be reserved.
+ * CN: 预留设备通道失败的原因。
+ * @return EN: YES if the request owns the transport. CN: 原请求取得通道占用时返回 YES。
+ */
+- (BOOL)reserveAudioRecordingForRequest:(TSAIStartRequest *)request error:(NSError * _Nullable * _Nullable)error;
+
+/**
  * @brief Close only the original recording input while preserving ordered EOF delivery
  * @chinese 仅关闭原录音输入并保留有序EOF交付
  *

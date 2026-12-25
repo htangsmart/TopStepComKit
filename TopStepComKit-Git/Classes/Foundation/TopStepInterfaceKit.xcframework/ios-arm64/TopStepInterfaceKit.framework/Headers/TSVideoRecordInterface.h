@@ -195,6 +195,26 @@ typedef void(^TSCameraAIPhotoResultHandler)(NSData * _Nullable photoData,
                          resultHandler:(TSCameraInstantPhotoResultHandler)resultHandler;
 
 /**
+ * @brief Receives one instant photo already triggered on the connected device.
+ * @chinese 接收当前设备主动拍摄的一张即时照片。
+ *
+ * @discussion
+ * [EN]: Call on the main thread when the device enters the confirmed takingPhoto state.
+ *       No shutter command is sent. An existing capture keeps its own callbacks.
+ * [CN]: 设备确认进入普通拍照状态时在主线程调用。不会发送快门命令，已有拍照仍由原请求接收。
+ *
+ * @param resultHandler
+ * EN: Called once on the main queue after acceptance with JPEG data or a transfer, timeout or connection error.
+ * CN: 接收成功登记后在主队列回调一次，返回 JPEG 数据或传输、超时、断连错误。
+ *
+ * @return
+ * EN: YES if registered. NO if unavailable or busy, in which case no callback follows.
+ * CN: 成功登记返回 YES。不可用或忙碌时返回 NO，不触发回调。
+ */
+- (BOOL)receiveDeviceInstantPhotoWithResultHandler:(TSCameraInstantPhotoResultHandler)resultHandler
+    NS_SWIFT_NAME(receiveDeviceInstantPhoto(resultHandler:));
+
+/**
  * @brief Starts a live JPEG preview over BLE.
  * @chinese 通过蓝牙启动 JPEG 实况预览。
  *

@@ -142,6 +142,33 @@ encryptionPreferenceProvider:(BOOL (^ _Nullable)(void))preference
 + (void)disConnectPeripheralWithConnectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
                                        completion:(TSMetaCompletionBlock)completion;
 
+/**
+ * @brief Connect and signal admission before starting this physical attempt.
+ * @chinese 连接目标，在本次物理尝试获准开始时通知一次。
+ * @param peripheral Target / 目标外设
+ * @param purpose Authentication purpose / 认证目的
+ * @param connectionTimeout Connection timeout in seconds / 连接超时秒数
+ * @param preference Encryption preference / 加密配置读取器
+ * @param connectionValidator Request ownership / 请求归属校验
+ * @param admitted Admission notification on the BLE queue / BLE 队列上的接纳通知
+ * @param completion Connection state changes / 连接状态回调
+ */
++ (void)connectPeripheral:(CBPeripheral *)peripheral
+                  purpose:(TSMetaBleConnectPurpose)purpose
+        connectionTimeout:(NSTimeInterval)connectionTimeout
+encryptionPreferenceProvider:(BOOL (^ _Nullable)(void))preference
+      connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+       connectionAdmitted:(nullable dispatch_block_t)admitted
+               completion:(nullable TSMetaBleConnectionCompletionBlock)completion;
+
+/**
+ * @brief Release only the specified previous transport on a device change.
+ * @chinese 换表时仅释放指定的原连接。
+ * @param peripheral Previous target / 原目标
+ * @param generation Previous generation / 原代次
+ */
++ (void)retireSupersededPeripheral:(CBPeripheral *)peripheral generation:(NSUInteger)generation;
+
 #pragma mark - BT Connection
 
 /**
@@ -220,6 +247,36 @@ encryptionPreferenceProvider:(BOOL (^ _Nullable)(void))preference
 + (void)beginAuthWithParam:(TSMetaAuthParam *)param
 pairingConfirmationTimeout:(NSInteger)pairingConfirmationTimeout
        connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+                completion:(TSMetaCompletionBlock)completion;
+
+/**
+ * @brief Authenticate with optional cancellation handling for a formal Bind.
+ * @chinese 对正式绑定的明确取消启用原连接终止策略，适用于登录回退。
+ * @param param Authentication parameters / 认证参数
+ * @param pairingConfirmationTimeout Confirmation wait in seconds / 绑定确认秒数
+ * @param connectionValidator Request ownership / 请求归属校验
+ * @param claim Synchronously accept cancellation on the BLE queue, or nil for legacy behavior / BLE 队列同步确认取消，传空沿用旧行为
+ * @param completion Authentication result on the main queue / 主队列交付认证结果
+ */
++ (void)beginAuthWithParam:(TSMetaAuthParam *)param
+pairingConfirmationTimeout:(NSInteger)pairingConfirmationTimeout
+       connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+     claimBindCancellation:(BOOL (^ _Nullable)(void))claim
+                completion:(TSMetaCompletionBlock)completion;
+
+/**
+ * @brief Let the owner retire its link for an explicit Bind cancellation or a local confirmation timeout.
+ * @chinese 由原所有者认领正式绑定的明确取消或本地确认超时，仅认领成功时释放原连接。
+ * @param param Authentication parameters / 认证参数
+ * @param pairingConfirmationTimeout Confirmation wait in seconds / 绑定确认秒数
+ * @param connectionValidator Request ownership / 原请求归属校验
+ * @param claim Accept the original error synchronously on the BLE queue / 在蓝牙队列同步认领原始错误
+ * @param completion One result on the main queue / 主队列交付一次认证结果
+ */
++ (void)beginAuthWithParam:(TSMetaAuthParam *)param
+pairingConfirmationTimeout:(NSInteger)pairingConfirmationTimeout
+       connectionValidator:(nullable TSMetaBleConnectionValidator)connectionValidator
+       claimBindingFailure:(BOOL (^ _Nullable)(NSError *error))claim
                 completion:(TSMetaCompletionBlock)completion;
 
 /**

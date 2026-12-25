@@ -335,6 +335,42 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 
 /**
+ * @brief Check synchronously whether a new recording may be offered before binding the microphone.
+ * @chinese 在绑定设备录音前同步检查是否可提交新请求，最终准入仍由会话编排器判定。
+ * @param activationToken EN: Activation that received the request. CN: 接收请求的激活标识。
+ * @return EN: YES if the bridge may submit the request. CN: 允许设备桥提交请求时返回 YES。
+ */
+- (BOOL)deviceBridgeCanRequestAudioRecordingWithActivationToken:(NSString *)activationToken;
+
+/**
+ * @brief Check if an on-site request arrived before event registration.
+ * @chinese 判断现场录音请求是否早于本次激活的业务监听。
+ * @param activationToken EN: Receiving activation. CN: 接收请求的激活标识。
+ * @return EN: YES only while waiting for a listener on an idle connection. CN: 仅空闲连接等待监听时返回 YES。
+ */
+- (BOOL)deviceBridgeShouldDeferAudioRecordingWithActivationToken:(NSString *)activationToken;
+
+/**
+ * @brief Request a normal stop for the original recording, before the microphone closes.
+ * @chinese 设备请求停止原录音，此时设备麦克风尚未确认关闭。
+ * @param request EN: Original recording request. CN: 原始录音请求。
+ * @param activationToken EN: Activation that received the request. CN: 接收请求的激活标识。
+ */
+- (void)deviceBridgeDidRequestStopAudioRecordingForRequest:(TSAIStartRequest *)request
+                                         activationToken:(NSString *)activationToken;
+
+/**
+ * @brief Interrupt local processing of the original recording while microphone closure is pending.
+ * @chinese 设备关麦未确认时中断原录音的本地处理，不代表设备已结束。
+ * @param request EN: Original recording request. CN: 原始录音请求。
+ * @param error EN: Cause of the interruption. CN: 中断原因。
+ * @param activationToken EN: Activation that produced the event. CN: 产生事件的激活标识。
+ */
+- (void)deviceBridgeDidInterruptAudioRecordingForRequest:(TSAIStartRequest *)request
+                                                  error:(NSError *)error
+                                        activationToken:(NSString *)activationToken;
+
+/**
  * @brief Deliver an exact recording terminal event
  * @chinese 下发带精确录音用例的终止事件
  * @param useCase EN: AIRecording or CallRecording. CN: AI 录音或通话录音用例。

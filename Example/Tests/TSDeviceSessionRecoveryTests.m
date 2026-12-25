@@ -9,6 +9,8 @@
 
 // 通过协调器实际使用的连接状态入口驱动重连。
 @interface TSDeviceCoordinator (SessionRecoveryTesting)
+// 读取实际用于初始化指定平台的 Demo 配置。
+- (TSKitConfigOptions *)configOptionsForSDKType:(TSSDKType)sdkType;
 // 投递本次初始化对应的状态。
 - (void)handleConnectionState:(TSBleConnectionState)state error:(NSError *)error sdkGeneration:(NSUInteger)generation;
 @end
@@ -91,6 +93,17 @@
 }
 
 #pragma mark - 连接状态回归
+
+// NPK 绑定确认等待十秒，物理建连和其他平台仍使用默认配置。
+- (void)testNpkUsesTenSecondBindingConfirmation {
+    TSKitConfigOptions *defaults = [[TSKitConfigOptions alloc] init];
+    TSKitConfigOptions *npk = [self.coordinator configOptionsForSDKType:eTSSDKTypeTPB];
+    TSKitConfigOptions *fit = [self.coordinator configOptionsForSDKType:eTSSDKTypeFIT];
+    XCTAssertEqual(npk.defaultPairingConfirmationTimeout, 10);
+    XCTAssertEqual(npk.defaultConnectTimeout, defaults.defaultConnectTimeout);
+    XCTAssertEqual(fit.defaultPairingConfirmationTimeout, defaults.defaultPairingConfirmationTimeout);
+    XCTAssertEqual(fit.defaultConnectTimeout, defaults.defaultConnectTimeout);
+}
 
 // 快速重连只收到认证中和已连接，也必须重新准备并递增业务连接序号。
 - (void)testAuthenticationInvalidatesReadySessionForSameDevice {

@@ -8,8 +8,8 @@ use_frameworks!
 target 'TopStepComKit-Git_Example' do
 
   # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译 framework。
-#  pod 'TopStepComKit-Git', :path => '..',
-#      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp FitWhatsApp FitTelegram NpkAIImp BudsAIImp]
+  pod 'TopStepComKit-Git', :path => '..',
+      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp FitWhatsApp FitTelegram NpkAIImp BudsAIImp]
 
 #pod 'TopStepComKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepComKit'
 #pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepAIKit', :subspecs => ['AIBuds', 'AIWoQi']
@@ -28,10 +28,10 @@ target 'TopStepComKit-Git_Example' do
 #pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepNewPlatformKit'
 #pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBleMetaKit'
 
-  pod 'TopStepComKit-Git',
-      :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-34',
-      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp FitWhatsApp FitTelegram NpkAIImp BudsAIImp]
+#  pod 'TopStepComKit-Git',
+#      :git => 'https://github.com/htangsmart/TopStepComKit.git',
+#      :tag => '1.0.0-36',
+#      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp FitWhatsApp FitTelegram NpkAIImp BudsAIImp]
 #
   target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths

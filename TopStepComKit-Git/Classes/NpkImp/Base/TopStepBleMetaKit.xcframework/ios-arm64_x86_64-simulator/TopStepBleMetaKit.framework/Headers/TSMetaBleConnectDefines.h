@@ -10,6 +10,10 @@
 #import "TSMetaScanPeripheral.h"
 #import <Foundation/Foundation.h>
 
+/** @brief Error metadata flag for a written formal Bind awaiting confirmation.
+ * @chinese 正式绑定写入成功后等待确认超时的错误标记，值为 NSNumber 类型的 YES。 */
+FOUNDATION_EXPORT NSString *const TSBindingConfirmationTimeoutKey;
+
 #pragma mark - Authentication Response Enums
 
 /**

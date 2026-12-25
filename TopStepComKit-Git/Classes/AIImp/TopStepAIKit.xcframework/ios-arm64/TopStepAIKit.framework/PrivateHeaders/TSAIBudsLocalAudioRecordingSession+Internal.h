@@ -55,6 +55,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign) BOOL isPaused;
 
+/** @brief Thread-safe expiry check for this recording's optional cloud service.
+ * @chinese 当前录音可选云服务的跨队列过期判断，开始转写前设置。
+ */
+@property (nonatomic, copy, nullable) BOOL (^authorizationExpired)(void);
+
 /** @brief Resolve the frozen owner's currently authorized cloud service
  * @chinese 动态解析冻结归属当前已鉴权的云服务；只用于显式开启的恢复策略
  */

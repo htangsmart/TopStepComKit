@@ -52,8 +52,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: SDK 上报的来源设备，可在任意队列调用。
  *
  * @return
- * EN: Local request identifier, or nil if the device has no pending instant capture.
- * CN: 该设备当前即时拍照请求的本地标识，没有待回传请求时为 nil。
+ * EN: Local identifier for the first result of a pending instant capture. Returns nil if absent or already queued.
+ * CN: 当前即时拍照首次回图的本地标识。没有待回传请求或成片已入队时返回 nil。
  */
 + (nullable NSUUID *)instantPhotoRequestIdentifierForDevice:(id<AIBudsDeviceConvertible>)device;
 

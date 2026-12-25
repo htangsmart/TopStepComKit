@@ -1229,9 +1229,11 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
     [sheet setNeedsLayout];
 }
 
-// 使用一个真实 SDK 安装任务，最终结果由完成回调决定。
+// 安装前复核导入文件与目标设备。
 - (void)startImportWithOptions:(nullable TSDialInstallOptions *)options {
-    if (self.operationInProgress || self.importPeripheral != [TopStepComKit sharedInstance].connectedPeripheral) {
+    TopStepComKit *kit = [TopStepComKit sharedInstance];
+    id<TSPeripheralDialInterface> dial = kit.dial;
+    if (self.operationInProgress || self.importPeripheral != kit.connectedPeripheral || !dial) {
         [self showToastMessage:@"连接已变化，请重新确认安装"];
         return;
     }
@@ -1239,6 +1241,13 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
         [self showFailure:@"所选文件已不存在，请重新选择。" retry:nil];
         return;
     }
+    [self installImportedDialWithOptions:options interface:dial sdkType:kit.kitOption.sdkType];
+}
+
+// 将取消按钮绑定到本次安装的接口、代次和平台规则。
+- (void)installImportedDialWithOptions:(nullable TSDialInstallOptions *)options
+                            interface:(id<TSPeripheralDialInterface>)dial
+                              sdkType:(TSSDKType)sdkType {
     self.importArtifact = [TSDialArtifact artifactWithDialType:eTSDialTypeCloud
         dialId:[@"cloud_" stringByAppendingString:NSUUID.UUID.UUIDString] filePath:self.importURL.path];
     TSDialEditorSheet *sheet = [self presentSheetWithTitle:@"安装表盘" height:210];
@@ -1259,12 +1268,15 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
     sheet.secondaryButton.hidden = NO;
     [sheet.secondaryButton setTitle:@"取消安装" forState:UIControlStateNormal];
     __weak typeof(self) weakSelf = self;
-    sheet.onSecondary = ^{ [weakSelf cancelImport]; };
+    NSUInteger generation = ++self.operationGeneration;
+    BOOL cancellationCompletesTask = sdkType == eTSSDKTypeTPB;
+    sheet.onSecondary = ^{
+        [weakSelf cancelImportForGeneration:generation interface:dial cancellationCompletesTask:cancellationCompletesTask];
+    };
     self.importing = YES;
     self.cancellationRequested = NO;
     [self setOperationBusy:YES];
-    NSUInteger generation = ++self.operationGeneration;
-    [[TopStepComKit sharedInstance].dial installDial:self.importArtifact
+    [dial installDial:self.importArtifact
         options:options
         progressBlock:^(TSDialInstallResult result, NSInteger progress) {
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -1280,11 +1292,11 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
                 if (![weakSelf acceptsOperation:generation] || !weakSelf.importing) {
                     return;
                 }
-                weakSelf.importing = NO;
-                [weakSelf setOperationBusy:NO];
+                BOOL waitedForCancellation = weakSelf.cancellationRequested && !cancellationCompletesTask;
+                [weakSelf finishImportOperation];
                 if (result == eTSDialInstallResultSuccess && !error) {
                     [weakSelf showImportSuccess];
-                } else if (weakSelf.cancellationRequested) {
+                } else if (waitedForCancellation) {
                     [weakSelf closeSheet];
                     [weakSelf refreshDevice];
                     [weakSelf showToastMessage:@"安装已结束，正在同步实际表盘状态"];
@@ -1317,27 +1329,48 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
         : [NSString stringWithFormat:@"表盘位 %ld 不接受这个表盘。\n请换一个位置，或选择自动。", (long)slotIndex];
 }
 
-// 取消指令成功后仍等待安装完成回调，避免提前开放下一次传输。
-- (void)cancelImport {
-    if (!self.importing || self.cancellationRequested) {
+// 安装和取消共用退出逻辑，先解锁弹层，再显示结果，保留导入文件供重试。
+- (void)finishImportOperation {
+    self.importing = NO;
+    self.cancellationRequested = NO;
+    [self setOperationBusy:NO];
+}
+
+// 与自定义表盘一致，只有仍会交付安装结果时才继续等待。
+- (void)cancelImportForGeneration:(NSUInteger)generation
+                        interface:(id<TSPeripheralDialInterface>)dial
+        cancellationCompletesTask:(BOOL)cancellationCompletesTask {
+    if (!self.importing || self.cancellationRequested || ![self acceptsOperation:generation]) {
         return;
     }
     self.cancellationRequested = YES;
     self.progressLabel.text = @"正在取消…";
     self.sheet.secondaryButton.enabled = NO;
-    NSUInteger generation = self.operationGeneration;
     __weak typeof(self) weakSelf = self;
-    [[TopStepComKit sharedInstance].dial cancelDialInstall:^(BOOL success, NSError *error) {
+    [dial cancelDialInstall:^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (![weakSelf acceptsOperation:generation] || !weakSelf.importing) {
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (![strongSelf acceptsOperation:generation] || !strongSelf.importing || !strongSelf.cancellationRequested) {
                 return;
             }
-            if (success && !error) {
-                weakSelf.progressLabel.text = @"正在结束传输…";
+            BOOL cancelled = success && !error;
+            BOOL mayStillFinish = error.code == eTSErrorIsBusy || error.code == eTSErrorNotReady;
+            if (cancellationCompletesTask && !mayStillFinish) {
+                [strongSelf finishImportOperation];
+                if (cancelled) {
+                    [strongSelf closeSheet];
+                    [strongSelf showToastMessage:@"安装已取消，表盘文件已保留"];
+                } else {
+                    [strongSelf showFailure:error.localizedDescription ?: @"取消未获设备确认，本地任务已结束"
+                                     retry:^{ [weakSelf prepareImport]; }];
+                }
+                [strongSelf refreshDevice];
+            } else if (cancelled) {
+                strongSelf.progressLabel.text = @"正在结束传输…";
             } else {
-                weakSelf.cancellationRequested = NO;
-                weakSelf.sheet.secondaryButton.enabled = YES;
-                weakSelf.progressLabel.text = @"取消未成功，正在等待安装结果";
+                strongSelf.cancellationRequested = NO;
+                strongSelf.sheet.secondaryButton.enabled = YES;
+                strongSelf.progressLabel.text = @"取消未成功，正在等待安装结果";
             }
         });
     }];

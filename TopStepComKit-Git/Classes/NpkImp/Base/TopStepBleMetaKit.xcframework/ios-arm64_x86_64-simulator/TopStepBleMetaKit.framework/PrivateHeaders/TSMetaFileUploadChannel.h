@@ -5,7 +5,6 @@
 
 #import <Foundation/Foundation.h>
 #import <CoreBluetooth/CoreBluetooth.h>
-#import "TSMetaFileUploadRequest.h"
 @class TSBleManager;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -73,16 +72,16 @@ typedef void (^TSMetaFileUploadWriteHandler)(NSUInteger submittedBytes, BOOL fin
 - (void)sendData:(NSData *)data packetSize:(NSUInteger)packetSize
  attemptIdentifier:(NSUUID *)attempt resendFirstPacket:(BOOL)resendFirstPacket eventHandler:(TSMetaFileUploadWriteHandler)handler;
 /** @brief Configure the bound task's DATA write policy. @chinese 配置已绑定任务的试写及协议队列许可。
- * @param mode Write policy / 写入策略。
+ * @param enabled Allow bounded background DATA probes / 是否允许后台 DATA 受限试写。
  * @param task Bound task identity / 任务身份。
  * @param deadline Return the absolute monotonic deadline, or zero to deny / 返回单调截止时间，零表示拒绝。
  */
-- (void)configureDialWriteMode:(TSMetaDialWriteMode)mode forTask:(NSUUID *)task
-                     deadline:(NSTimeInterval (^)(NSUUID *attempt))deadline;
+- (void)configureBackgroundDataProbe:(BOOL)enabled forTask:(NSUUID *)task
+                            deadline:(NSTimeInterval (^)(NSUUID *attempt))deadline;
 /** @brief Revoke exceptional writes. @chinese 在写队列上撤销指定任务后续试写。
  * @param task Task identity / 任务身份。
  */
-- (void)revokeDialWritesForTask:(NSUUID *)task;
+- (void)revokeBackgroundDataProbeForTask:(NSUUID *)task;
 /** @brief Stop unsubmitted bytes on the write queue. @chinese 在写队列停止未提交尾包并等待停发屏障；同一attempt重复调用返回相同累计提交量。
  * @param attempt Attempt to stop / 待停止身份。
  * @param completion Whether the attempt matched and how many bytes were submitted / 尝试是否匹配及已提交字节数。

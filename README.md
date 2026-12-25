@@ -40,7 +40,7 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-34',
+      :tag => '1.0.0-36',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```
@@ -217,6 +217,34 @@ if ([hrInterface isFuncSupported]) {
 ---
 
 ## 版本历史
+
+### 1.0.0-34 (2026-12-22)
+
+#### ⚠️ 从 1.0.0-33 升级
+
+- **Fit 手表的 WhatsApp 和 Telegram 可独立安装**。只用 WhatsApp 时保留 `FitWhatsApp`，使用 Telegram 时需显式添加 `FitTelegram`。两者共用的 `FitChatCore` 由 CocoaPods 自动引入，详见[安装](#安装)。
+- 耳机项目若显式指定了 `BudsCoreImp`，请改用 `BudsImp`。
+- 本版不再提供 `FitDeviceAIImp`、`NpkDeviceAIImp`、`BudsDeviceAIImp`、`AIWoQiImp` 和 `AIBudsDependencies`。使用 SDK 内置 AI 服务时，按设备选择 `FitAIImp`、`NpkAIImp` 或 `BudsAIImp`。
+- **`TopStepComKit` 不再公开 `aiBridge`**。请在 `TSAIContextConfiguration` 中指定 `platformIdentifier`，改用 `activateContextWithConfiguration:completion:` 激活会话。
+- **语言查询** `fetchSupportedLanguagesForScenario:completion:` 的回调结果由 `TSAISupportedLanguage` 对象数组改为语言码数组 `NSArray<NSString *>`。本版移除了语音翻译和会议纪要两个语言查询场景，以及 `fetchSupportedVoicesForScenario:language:completion:` 音色查询接口。
+- 使用 **AI 对话、录音或翻译**时，请移除对 `TSAIChatEventTypeRoundFailed`、`TSAIChatIntent.finishHostAction`、`TSAIAudioRecordSessionResult.stopReason` 和 `TSAIBudsConfiguration.useStreamingTTS` 的引用。
+- **日志回调不再自动遮蔽设备标识符**。`TSLogDelegate` 会原样接收格式化后的正文。`TSKitConfigOptions` 的调试描述包含完整许可证密钥，请勿记录或上传该描述。
+
+#### ✨ 新增功能
+
+- **AI 表盘支持本地模板**。App 通过 `registerAIWatchFaceTemplateProvider:` 注册回调，仅在设备发起制作时提供 `TSDialTemplateResource`。未注册、返回 `nil` 或文件不可用时，SDK 继续下载模板。时间位置支持上、下、左、右，默认在上方，其他位置返回 `TSDialErrorInvalidTimePosition`（31028）。
+- **陪伴运动**接口 `TSCompanionWorkoutInterface` 新增两个可选方法。调用前请检查设备能力和方法是否可用。
+  - `sportLinkMaxMinutes` 读取单次运动时长上限。设备未上报或上报为 0 时，返回 360 分钟。
+  - `fetchDisplayConfigsForWorkoutType:completion:` 按运动类型查询实时显示项，每字节代表一个 ID，保留设备返回的顺序和重复项。
+
+#### 🔧 改进与修复
+
+- **NPK 运动互联**根据运动状态区分户外骑行和空闲，避免两者使用相同编号 0 时误判。
+- App 发起新 AI 会话时，**NPK** 可先结束设备上空闲的 AI 表盘预览。本版同时改进了 PB、TP 文件传输超时后的取消与恢复流程。
+- **示例工程**的陪伴运动页面在重新进入或设备重连后，先查询手表的运动状态再启用控制按钮，忽略旧连接的迟到回调。
+- 随包提供 FitCloudKit `1.3.3-beta.22`、ABMate `1.0.1-beta.37` 和 AIBudsJieliOTA `1.0.1-beta.37`。
+
+---
 
 ### 1.0.0-beta12 (2026-10-15)
 

@@ -11,6 +11,12 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSBudsDeviceCapabilities : NSObject
 
 /**
+ * @brief Whether the device supports the Ximalaya app.
+ * @chinese 设备是否支持喜马拉雅 App。
+ */
+@property (nonatomic, strong, readonly, nullable) NSNumber *supportsXimalayaApp;
+
+/**
  * @brief Whether the device supports audio recording.
  * @chinese 设备是否支持录音。
  */

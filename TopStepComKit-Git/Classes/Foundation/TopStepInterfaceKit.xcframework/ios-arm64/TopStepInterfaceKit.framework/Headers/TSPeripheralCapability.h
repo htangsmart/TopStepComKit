@@ -149,6 +149,12 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) NSNumber *minimumMediaBatteryPercent;
 
+/**
+ * @brief Whether the connected device supports the Ximalaya app. Nil if unknown.
+ * @chinese 当前连接的设备是否支持喜马拉雅 App。未上报时为 nil。
+ */
+@property (nonatomic, copy, nullable) NSNumber *supportsXimalayaApp;
+
 #pragma mark - Initialization
 
 /**

@@ -27,6 +27,7 @@
 - (BOOL)synchronizeSession;
 - (void)reloadGameData;
 - (void)startPush;
+- (void)retryConfiguration;
 - (void)confirmReplacement;
 - (void)confirmCancel;
 - (TSDeviceConnectionSnapshot *)currentSnapshot;
@@ -699,6 +700,29 @@
     XCTAssertNotEqual([[self.controller valueForKey:@"transferProgress"] integerValue], 100);
 }
 
+// 传输未发 END 时，刷新后保留文件并允许手动选择槽位再次推送。
+- (void)testManualRetryAfterPreEndProtocolFailure {
+    [self.controller startPush];
+    NSString *originalPath = self.interface.receivedRequest.localFilePath;
+    XCTAssertEqual(self.interface.pushCount, 1u);
+    self.interface.pushCompletion(NO, [self gameError:eTSErrorProtocolMismatch]);
+    [self drainMainQueue];
+    XCTAssertEqualObjects(self.controller.resultTitle, @"game_push.ui.failed_title");
+    XCTAssertFalse([[self.controller valueForKey:@"installationUncertain"] boolValue]);
+    [self deliverSuccessfulQueries];
+    XCTAssertTrue([self.controller canPrepareInstallation]);
+    [self.controller retryConfiguration];
+    XCTAssertEqual(self.controller.configurationCount, 1u);
+    UIButton *slotButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    slotButton.tag = 0;
+    [self.controller selectSlot:slotButton];
+    XCTAssertEqual(self.interface.pushCount, 1u);
+    [self.controller startPush];
+    XCTAssertEqual(self.interface.pushCount, 2u);
+    XCTAssertEqualObjects(self.interface.receivedRequest.localFilePath, originalPath);
+    XCTAssertEqualObjects(self.interface.receivedRequest.targetSlotIndex, @7);
+}
+
 // 结果未确认不会因刷新到已有同类型条目而升级为成功或自动允许重推。
 - (void)testUncertainInstallationRemainsBlockedAfterSuccessfulRefresh {
     [self.controller startPush];
@@ -711,6 +735,9 @@
     XCTAssertEqualObjects(self.controller.resultTitle, @"game_push.ui.uncertain_title");
     XCTAssertTrue([[self.controller valueForKey:@"installationUncertain"] boolValue]);
     XCTAssertFalse([self.controller canPrepareInstallation]);
+    [self.controller retryConfiguration];
+    XCTAssertEqual(self.controller.configurationCount, 0u);
+    [self.controller startPush];
     XCTAssertEqual(self.interface.pushCount, 1u, @"刷新不能自动重推游戏包");
 }
 

@@ -818,6 +818,10 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 - (TSKitConfigOptions *)configOptionsForSDKType:(TSSDKType)sdkType {
     TSKitConfigOptions *options = [TSKitConfigOptions configOptionWithSDKType:sdkType
                                                                       license:kTSDemoSDKLicense];
+    // NPK 正式绑定与登录回退绑定共用确认窗口，建连和其他平台仍使用原配置。
+    if (sdkType == eTSSDKTypeTPB) {
+        options.defaultPairingConfirmationTimeout = 10;
+    }
     options.linkEncryptEnable = YES;
     TSLogConfig *logConfig = [[TSLogConfig alloc] init];
     logConfig.enabled = YES;

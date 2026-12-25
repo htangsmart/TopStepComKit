@@ -237,6 +237,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Register device request to start AI audio recording
  * @chinese 注册设备请求开始 AI 录音回调
  *
+ * @note
+ * [EN]: For Buds, use registerOnDeviceRequestStartAIAudioRecording: to obtain the original request.
+ * [CN]: Buds 请使用 registerOnDeviceRequestStartAIAudioRecording: 获取原始请求，只接纳一次。
+ *
  * @param block
  * EN: Callback invoked only after a device start request passes eligibility.
  *     Use it to call `startAIAudioRecordingWithConfig:...` for local
@@ -252,15 +256,19 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Register device request to start AI audio recording with request details
  * @chinese 注册携带请求详情的设备请求开始 AI 录音回调
  *
+ * @discussion
+ * [EN]: When sourceRequest is present, pass that same object as expectedDeviceRequest.
+ *       The identifier alone cannot accept a request from Buds. Wait for startCompletion before showing a recording state.
+ * [CN]: 如果回调携带 sourceRequest，请将原对象赋给 expectedDeviceRequest。
+ *       Buds 不能仅凭标识接纳请求。请在 startCompletion 成功后再显示录音中。
+ *
  * @param block
  * EN: Callback invoked after a device start request passes eligibility. The request
- *     carries the scene, the input channel the device selected (SCO = earbuds,
- *     Opus = charging case, BuiltInMic = phone) and the request identifier to put
- *     into `TSAIAudioRecordConfig.expectedDeviceRequestIdentifier`. Both this block
+ *     carries the scene and input channel. If sourceRequest is absent, pass the
+ *     request identifier in `TSAIAudioRecordConfig.expectedDeviceRequestIdentifier`. Both this block
  *     and the scene-only block fire when registered.
- * CN: 设备开始请求通过启动资格校验后触发。请求携带场景、设备选择的输入通道
- *     （SCO = 耳机，Opus = 充电仓，BuiltInMic = 手机）以及需要回填到
- *     `TSAIAudioRecordConfig.expectedDeviceRequestIdentifier` 的请求标识。
+ * CN: 设备开始请求通过启动资格校验后触发。请求携带场景和输入通道。
+ *     仅当没有 sourceRequest 时，将请求标识填入 `TSAIAudioRecordConfig.expectedDeviceRequestIdentifier`。
  *     与仅带场景的回调同时注册时两者都会触发。
  */
 - (void)registerOnDeviceRequestStartAIAudioRecording:(nullable TSAIAudioRecordDeviceRequestBlock)block;
@@ -268,6 +276,15 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Register device request to stop AI audio recording
  * @chinese 注册设备请求停止 AI 录音回调
+ *
+ * @discussion
+ * [EN]: Buds automatically withdraws a pending request or closes the matching recording.
+ *       This callback reports intent. A failed or unconfirmed microphone stop is reported as a
+ *       recording-level Error via didReceiveSessionResult. A Finish report may still contain a file
+ *       or transcripts. Check its error and ignore transcription-only events for microphone state.
+ * [CN]: Buds 自动撤销待处理请求或关闭对应的录音。此回调仅表示停止意图。
+ *       关麦失败或超时会通过 didReceiveSessionResult 返回录音级 Error。
+ *       Finish 仍可能包含文件或转写，请检查 error。仅转写事件不表示关麦完成。
  *
  * @param block
  * EN: Callback invoked when device requests to stop AI audio recording
@@ -319,6 +336,12 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Register AI audio recording state callback
  * @chinese 注册 AI 录音状态回调
+ *
+ * @discussion
+ * [EN]: During a Buds stop, an early Idle from the recording service is held until the original
+ *       request releases its device reservation and audio route. A disconnect invalidates the session.
+ * [CN]: Buds 停录时，若录音服务先返回空闲，SDK 会在原请求释放设备占用和音频路由后再通知。
+ *       断连时会话失效，不能据此判断耳机的物理拾音状态。
  *
  * @param block
  * EN: Callback invoked when SDK-side AI recording state changes

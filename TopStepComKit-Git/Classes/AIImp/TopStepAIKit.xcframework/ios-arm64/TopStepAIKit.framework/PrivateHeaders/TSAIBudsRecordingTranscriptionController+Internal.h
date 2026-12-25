@@ -10,6 +10,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 设备连接交接期间保留本轮开头的 PCM，启动前设置。
  */
 @property (nonatomic, assign) BOOL buffersConnectionHandoff;
+/** @brief Frozen expiry check shared by all attempts of the recording.
+ * @chinese 本次录音所有尝试共用的过期判断，转写前固定。
+ */
+@property (nonatomic, copy, nullable) BOOL (^authorizationExpired)(void);
 /** @brief End recognition for this disconnected device recording.
  * @chinese 确认设备断链后结束本轮识音，也适用于本地已经停录的会话。
  */
@@ -33,6 +37,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)environmentChanged;
 /** @brief Re-evaluate after authorization changes @chinese 鉴权变化后重新评估，不等待新的网络事件 */
 - (void)authorizationChanged;
+/** @brief Close transcription permanently when the recording authorization expires.
+ * @chinese 本段授权到期时永久结束转写，不结束本地录音。
+ * @return EN: Whether expiry closed this controller. CN: 本次检查是否因过期结束了转写。
+ */
+- (BOOL)finishIfAuthorizationExpired;
 /** @brief Accept PCM after local persistence @chinese 本地写入后接收 PCM
  * @param data EN: 16 kHz mono Int16 PCM. CN: 16 kHz 单声道 Int16 PCM。
  */

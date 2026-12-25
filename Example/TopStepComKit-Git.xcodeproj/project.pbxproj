@@ -247,6 +247,7 @@
 		D1A120261014000000000006 /* TSDialSlotSelectionView.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261014000000000005 /* TSDialSlotSelectionView.m */; };
 		D1A120261022000000000003 /* TSDialTemplateSelectionView.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261022000000000002 /* TSDialTemplateSelectionView.m */; };
 		D1A120261022000000000005 /* TSDialEditorTemplateTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261022000000000004 /* TSDialEditorTemplateTests.m */; };
+		D1A120261224000000000002 /* TSPeripheralDialCancelTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D1A120261224000000000001 /* TSPeripheralDialCancelTests.m */; };
 		D338A9FA26DE4F14B3346961 /* TSCardDeleteConfirmationVC.m in Sources */ = {isa = PBXBuildFile; fileRef = BCE7A8771D114E68B033C336 /* TSCardDeleteConfirmationVC.m */; };
 		D4CA1B134483CE0787C5C3A2 /* TSCardPageVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 61465EC2F9386BECF5F52770 /* TSCardPageVC.m */; };
 		D6331D39DA38B488C6EBFDB1 /* TSAIKitRootSectionHeaderView.m in Sources */ = {isa = PBXBuildFile; fileRef = 18D07E67E6AE4C7A5C8BF45C /* TSAIKitRootSectionHeaderView.m */; };
@@ -720,6 +721,7 @@
 		D1A120261022000000000001 /* TSDialTemplateSelectionView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSDialTemplateSelectionView.h; sourceTree = "<group>"; };
 		D1A120261022000000000002 /* TSDialTemplateSelectionView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSDialTemplateSelectionView.m; sourceTree = "<group>"; };
 		D1A120261022000000000004 /* TSDialEditorTemplateTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Dial/TSDialEditorTemplateTests.m; sourceTree = "<group>"; };
+		D1A120261224000000000001 /* TSPeripheralDialCancelTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Dial/TSPeripheralDialCancelTests.m; sourceTree = "<group>"; };
 		D3B8F8688BBD17DBE2522631 /* TSMyMapsVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSMyMapsVC.h; sourceTree = "<group>"; };
 		D548C56A10859E3032FF1EA0 /* TSAIInterpreterVC.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIInterpreterVC.m; sourceTree = "<group>"; };
 		D7B87CFBFC1C2497840FC63C /* TSCardPreviewVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSCardPreviewVC.h; sourceTree = "<group>"; };
@@ -1824,6 +1826,7 @@
 				C0DEDC012F21000100000001 /* TSDialEditorStateTests.m */,
 				C0DEDC032F21000100000003 /* TSDialEditorVideoTests.m */,
 				D1A120261022000000000004 /* TSDialEditorTemplateTests.m */,
+				D1A120261224000000000001 /* TSPeripheralDialCancelTests.m */,
 				A1C0D0033A26000000000003 /* AIAudioRecording */,
 				6003F5B6195388D20070C39A /* Supporting Files */,
 			);
@@ -2180,7 +2183,7 @@
 				6003F588195388D20070C39A /* Resources */,
 				563E0937509F2F3E7710BF4B /* Headers */,
 				56B6B76AEC749B3C7F1CE09E /* [CP] Embed Pods Frameworks */,
-				8C24634B7DD5C720252CAF72 /* [CP] Copy Pods Resources */,
+				7B05C39F35C83AE85B3ADF7A /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2350,7 +2353,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TopStepComKit-Git_Example/Pods-TopStepComKit-Git_Example-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		8C24634B7DD5C720252CAF72 /* [CP] Copy Pods Resources */ = {
+		7B05C39F35C83AE85B3ADF7A /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -2608,6 +2611,7 @@
 				C0DEDC022F21000100000002 /* TSDialEditorStateTests.m in Sources */,
 				C0DEDC042F21000100000004 /* TSDialEditorVideoTests.m in Sources */,
 				D1A120261022000000000005 /* TSDialEditorTemplateTests.m in Sources */,
+				D1A120261224000000000002 /* TSPeripheralDialCancelTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
