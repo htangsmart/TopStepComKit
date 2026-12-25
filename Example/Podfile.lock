@@ -79,10 +79,10 @@ DEPENDENCIES:
   - FitCloudDFUKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `da98ef0d546958fb53f8fea718c76eeac33a34cb`)
   - FitCloudKit/Core (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `da98ef0d546958fb53f8fea718c76eeac33a34cb`)
   - FitCloudNWFKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `da98ef0d546958fb53f8fea718c76eeac33a34cb`)
-  - TopStepComKit-Git/AIImpStarBurst (from `..`)
-  - TopStepComKit-Git/ComKit (from `..`)
-  - TopStepComKit-Git/FitAIImp (from `..`)
-  - TopStepComKit-Git/ToolsDialVideo (from `..`)
+  - TopStepComKit-Git/AIImpStarBurst (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-35`)
+  - TopStepComKit-Git/ComKit (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-35`)
+  - TopStepComKit-Git/FitAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-35`)
+  - TopStepComKit-Git/ToolsDialVideo (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-35`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
@@ -108,7 +108,8 @@ EXTERNAL SOURCES:
     :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
   TopStepComKit-Git:
-    :path: ".."
+    :git: https://github.com/htangsmart/TopStepComKit.git
+    :tag: 1.0.0-35
 
 CHECKOUT OPTIONS:
   FitCloudDFUKit:
@@ -120,6 +121,9 @@ CHECKOUT OPTIONS:
   FitCloudNWFKit:
     :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
+  TopStepComKit-Git:
+    :git: https://github.com/htangsmart/TopStepComKit.git
+    :tag: 1.0.0-35
 
 SPEC CHECKSUMS:
   AFNetworking: 3bd23d814e976cd148d7d44c3ab78017b744cd58
@@ -131,12 +135,12 @@ SPEC CHECKSUMS:
   libopus: ad5f060dcb8f30f139777244d70f9111f1c80863
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
-  TopStepComKit-Git: 08a44ea0b2eaa4203351816b244730959488deb1
+  TopStepComKit-Git: 952c66feba16b296d96c07f2776b7d81317df625
   WCDB.swift: d9c65b12e4ca9c97387c75c2393a50d9649d99e0
   WCDBOptimizedSQLCipher: 871994f7f620302fdf87a2729c099a1efa2223da
   ZIPFoundation: b1f0de4eed33e74a676f76e12559ab6b75990197
   zipzap: 940162d9c9c60472c2eab341385e4214da0fdf1c
 
-PODFILE CHECKSUM: 0c67e52af68628c3db164cb00e792175f5bdde07
+PODFILE CHECKSUM: 8ff31412a559ba3a5a69aa2e7548eb1d6a206f93
 
 COCOAPODS: 1.16.2
