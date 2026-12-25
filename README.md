@@ -93,24 +93,20 @@ pod install
 
 ### 1. 初始化 SDK
 
-在 `AppDelegate.m` 中完成初始化：
+在宿主 App 的 `AppDelegate.m` 中初始化 SDK。使用 Telegram 时，选装 `FitTelegram`，并在每次启动首次初始化 SDK 前由宿主提供 API ID 和 API Hash。宿主需嵌入并签名 `TdJson.framework`。
 
 ```objc
 #import <TopStepComKit/TopStepComKit.h>
 
-TSKitConfigOptions *configs = [TSKitConfigOptions configOptionWithSDKType:TSSDKTypeFIT
-                                                                  license:@"your_license_key"];
-configs.isDebugMode = YES; // 发布时改为 NO
-
-__weak typeof(self) weakSelf = self;
-[[TopStepComKit sharedInstance] initSDKWithConfigOptions:configs
-                                             completion:^(BOOL isSuccess, NSError *error) {
-    if (isSuccess) {
-        [[[TopStepComKit sharedInstance] log] quickConfigureWithSaveEnabled:YES completion:nil];
-        [weakSelf autoConnect];
-    }
-}];
+TSKitConfigOptions *configs = [TSKitConfigOptions configOptionWithSDKType:eTSSDKTypeFIT
+                                                                 license:license];
+// 仅在启用 Telegram 时设置。apiID 和 apiHash 均由宿主提供。
+configs.telegramAPIID = apiID;     // NSInteger
+configs.telegramAPIHash = apiHash; // NSString *
+[[TopStepComKit sharedInstance] initSDKWithConfigOptions:configs completion:completion];
 ```
+
+API ID 范围为 1～2147483647，API Hash 须为 32 个十六进制字符。缺失或格式无效时，Telegram 保持关闭，不影响 SDK 初始化。初始化成功不代表 Telegram 已登录。更换凭据后下次启动生效。仅使用 WhatsApp 时省略两行 Telegram 配置。不要将真实凭据写入示例、版本库或日志。
 
 ### 2. 扫描设备
 
