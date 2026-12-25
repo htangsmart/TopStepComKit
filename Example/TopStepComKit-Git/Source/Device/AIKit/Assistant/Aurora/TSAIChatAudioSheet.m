@@ -191,8 +191,11 @@
 @property (nonatomic, strong) UIButton *okButton;
 @property (nonatomic, strong) CAGradientLayer *okGradient;
 @property (nonatomic, assign) BOOL headsetConnected;
-// 页面会话模式：对话（SingleRound）下「耳机仓」播放置灰
+// 页面会话模式及建行时的偏好。切换设备或提供方后重新生成选项。
 @property (nonatomic, assign) TSAIChatConversationMode conversationMode;
+@property (nonatomic, strong) TSAIChatAudioPreference *displayedPreference;
+// 单轮由页面统一刷新路由，畅聊维持自己的实时查询。
+@property (nonatomic, strong, nullable) TSAIChatAudioPreference *preparedPreference;
 @property (nonatomic, copy, nullable) void (^onChange)(void);
 /// 确认样式：遮罩不关闭，「完成」关闭后回调 onConfirm
 @property (nonatomic, assign) BOOL confirmStyle;
@@ -204,6 +207,22 @@
 
 #pragma mark - 公开方法
 
+// 绑定预加载快照后再创建选项。
++ (instancetype)showInView:(UIView *)hostView
+          headsetConnected:(BOOL)headsetConnected
+                preference:(TSAIChatAudioPreference *)preference
+                  onChange:(void (^)(void))onChange {
+    return [self showInView:hostView headsetConnected:headsetConnected conversationMode:preference.conversationMode
+                 preference:preference confirmStyle:NO onChange:onChange onConfirm:nil];
+}
+
+// 只替换使用预加载的面板，避免影响畅聊。
+- (void)updatePreference:(TSAIChatAudioPreference *)preference {
+    if (!self.preparedPreference || self.preparedPreference == preference) return;
+    self.preparedPreference = preference;
+    [self refresh];
+}
+
 + (instancetype)showInView:(UIView *)hostView
           headsetConnected:(BOOL)headsetConnected
           conversationMode:(TSAIChatConversationMode)conversationMode
@@ -211,6 +230,7 @@
     return [self showInView:hostView
            headsetConnected:headsetConnected
            conversationMode:conversationMode
+                 preference:nil
                confirmStyle:NO
                    onChange:onChange
                   onConfirm:nil];
@@ -224,6 +244,7 @@
     return [self showInView:hostView
            headsetConnected:headsetConnected
            conversationMode:conversationMode
+                 preference:nil
                confirmStyle:YES
                    onChange:onChange
                   onConfirm:onConfirm];
@@ -232,6 +253,7 @@
 + (instancetype)showInView:(UIView *)hostView
           headsetConnected:(BOOL)headsetConnected
           conversationMode:(TSAIChatConversationMode)conversationMode
+                preference:(nullable TSAIChatAudioPreference *)preference
               confirmStyle:(BOOL)confirmStyle
                   onChange:(void (^)(void))onChange
                  onConfirm:(void (^)(void))onConfirm {
@@ -239,10 +261,10 @@
     sheet.hostView = hostView;
     sheet.headsetConnected = headsetConnected;
     sheet.conversationMode = conversationMode;
+    sheet.preparedPreference = preference;
     sheet.confirmStyle = confirmStyle;
     sheet.onChange = onChange;
     sheet.onConfirm = onConfirm;
-    [sheet buildOptionRows];
     sheet.subtitleLabel.text = conversationMode == TSAIChatConversationModeContinuous
         ? (confirmStyle ? @"AI 畅聊专用 · 选好后点「完成」开始畅聊" : @"AI 畅聊专用 · 下一次畅聊生效")
         : @"AI 对话专用 · 下一次提问生效";
@@ -256,15 +278,14 @@
     }
     [hostView addSubview:sheet.scrim];
     [hostView addSubview:sheet];
-    // 系统蓝牙耳机连上 / 断开时刷新「耳机」播放项；SDK 耳机麦克风状态变化时刷新「耳机」拾音项
-    [[NSNotificationCenter defaultCenter] addObserver:sheet
-                                             selector:@selector(onAudioRouteChanged:)
-                                                 name:AVAudioSessionRouteChangeNotification
-                                               object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:sheet
-                                             selector:@selector(onAudioRouteChanged:)
-                                                 name:TSAIEarbudsMicrophoneStatusDidChangeNotification
-                                               object:nil];
+    // 使用页面快照时由页面统一监听通知，避免两处同时查端口。
+    if (!preference) {
+        NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+        [center addObserver:sheet selector:@selector(onAudioRouteChanged:)
+                       name:AVAudioSessionRouteChangeNotification object:nil];
+        [center addObserver:sheet selector:@selector(onAudioRouteChanged:)
+                       name:TSAIEarbudsMicrophoneStatusDidChangeNotification object:nil];
+    }
     [sheet refresh];
     [sheet layoutInHost];
     sheet.transform = CGAffineTransformMakeTranslation(0, CGRectGetHeight(sheet.bounds) * 1.1);
@@ -452,7 +473,7 @@
     CGFloat hostHeight = CGRectGetHeight(self.hostView.bounds);
     CGFloat width = CGRectGetWidth(self.hostView.bounds);
     CGFloat bottomSafe = self.hostView.safeAreaInsets.bottom;
-    // 行数随线路变化（对话没有「耳机仓」两行）
+    // 行数由当前线路能力决定，内容超过可用高度时由 bodyScroll 滚动。
     CGFloat rowsHeight = (CGFloat)(self.inputRows.count + self.outputRows.count) * 62 - 12 + 2 * (16 + 8) + 10 + 10 + 12;
     CGFloat noteHeight = 50;
     CGFloat wanted = 29 + 24 + 3 + 15 + 6 + 10 + rowsHeight + noteHeight + 16 + 12 + 50 + 12 + bottomSafe;
@@ -501,23 +522,24 @@
 
 /// 本面板编辑的线路偏好
 - (TSAIChatAudioPreference *)preference {
-    return [TSAIChatAudioPreference preferenceForConversationMode:self.conversationMode];
+    return self.preparedPreference ?: [TSAIChatAudioPreference preferenceForConversationMode:self.conversationMode];
 }
 
-/// 按线路生成选项行：AI 对话没有「耳机仓」拾音 / 播放
-- (void)buildOptionRows {
+// 按当前线路生成选项，明确区分 BLE 数据链路和系统蓝牙音频。
+- (void)buildOptionRowsForPreference:(TSAIChatAudioPreference *)preference {
     for (UIView *row in self.inputRows) [row removeFromSuperview];
     for (UIView *row in self.outputRows) [row removeFromSuperview];
-    TSAIChatAudioPreference *preference = [self preference];
+    self.displayedPreference = preference;
     NSMutableArray *inputRows = [NSMutableArray array];
     for (NSNumber *optionNumber in [preference orderedInputOptions]) {
         TSAIChatAudioInputOption option = (TSAIChatAudioInputOption)optionNumber.integerValue;
         TSAIChatAudioOptionRow *row = [[TSAIChatAudioOptionRow alloc] init];
         row.tag = option;
-        [row configureTitle:[TSAIChatAudioPreference titleForInputOption:option]
+        BOOL device = preference.usesExplicitRoutes && option == TSAIChatAudioInputOptionDevice;
+        [row configureTitle:device ? @"BLE 设备" : [TSAIChatAudioPreference titleForInputOption:option]
                        code:[TSAIChatAudioPreference codeForInputOption:option]
-                   subtitle:[self subtitleForInputOption:option]
-                     symbol:[TSAIChatAudioPreference symbolForInputOption:option]
+                   subtitle:device ? @"设备麦克风经 BLE 上传语音" : [self subtitleForInputOption:option]
+                     symbol:device ? @"waveform" : [TSAIChatAudioPreference symbolForInputOption:option]
                    gradient:[self gradientForInputOption:option]];
         [row addTarget:self action:@selector(onInputRowTapped:) forControlEvents:UIControlEventTouchUpInside];
         [self.bodyScroll addSubview:row];
@@ -530,35 +552,118 @@
         TSAIChatAudioOutputOption option = (TSAIChatAudioOutputOption)optionNumber.integerValue;
         TSAIChatAudioOptionRow *row = [[TSAIChatAudioOptionRow alloc] init];
         row.tag = option;
-        [row configureTitle:[TSAIChatAudioPreference titleForOutputOption:option]
-                       code:[TSAIChatAudioPreference codeForOutputOption:option]
-                   subtitle:[TSAIChatAudioPreference subtitleForOutputOption:option]
-                     symbol:[TSAIChatAudioPreference symbolForOutputOption:option]
+        BOOL device = preference.usesExplicitRoutes && option == TSAIChatAudioOutputOptionDevice;
+        BOOL earbuds = preference.usesExplicitRoutes && option == TSAIChatAudioOutputOptionA2DP;
+        NSString *subtitle = [TSAIChatAudioPreference subtitleForOutputOption:option];
+        if (device) {
+            subtitle = @"经 BLE 下发到设备扬声器";
+        } else if (earbuds) {
+            subtitle = @"耳机拾音时使用通话音频";
+        }
+        [row configureTitle:device ? @"BLE 设备" : [TSAIChatAudioPreference titleForOutputOption:option]
+                       code:earbuds ? @"SCO / A2DP" : [TSAIChatAudioPreference codeForOutputOption:option]
+                   subtitle:subtitle
+                     symbol:device ? @"speaker.wave.2" : [TSAIChatAudioPreference symbolForOutputOption:option]
                    gradient:[self gradientForOutputOption:option]];
         [row addTarget:self action:@selector(onOutputRowTapped:) forControlEvents:UIControlEventTouchUpInside];
         [self.bodyScroll addSubview:row];
         [outputRows addObject:row];
     }
     self.outputRows = outputRows;
-    self.inputHint.text = [preference offersCaseOptions] ? @"畅聊全程按这里拾音" : @"仅按住说话 · 文字提问不拾音";
+    self.inputHint.text = preference.usesAutomaticInput ? @"自动 · 耳机优先，未连接用手机"
+        : (self.conversationMode == TSAIChatConversationModeContinuous
+           ? @"畅聊全程按这里拾音" : @"仅按住说话 · 文字提问不拾音");
     [self setNeedsLayout];
 }
 
-/// 「自动」的副标随线路变化：对话线路没有耳机仓
+// 单轮自动拾音沿用原有优先级。
 - (NSString *)subtitleForInputOption:(TSAIChatAudioInputOption)option {
-    if (option == TSAIChatAudioInputOptionAuto && ![self preference].offersCaseOptions) {
+    if (option == TSAIChatAudioInputOptionAuto && self.conversationMode == TSAIChatConversationModeSingleRound) {
         return @"蓝牙耳机优先，没连就用手机";
     }
     return [TSAIChatAudioPreference subtitleForInputOption:option];
 }
 
+// 输入按独立采集能力显示。输出分别检查语音和文字组合，避免失效的麦克风阻止用户发文字。
+- (void)refreshSingleRoundForPreference:(TSAIChatAudioPreference *)preference {
+    BOOL connected = self.headsetConnected;
+    BOOL bluetooth = preference.bluetoothConnected;
+    BOOL microphone = !preference.usesAutomaticInput && preference.earbudsMicrophoneSelectable;
+    TSAIAudioInputChannel input = [preference inputChannelWithHeadset:connected];
+    NSMutableIndexSet *inputs = [NSMutableIndexSet indexSet];
+    NSMutableIndexSet *voiceOutputs = [NSMutableIndexSet indexSet];
+    NSMutableIndexSet *textOutputs = [NSMutableIndexSet indexSet];
+    NSArray<TSAIAudioRouteCapability *> *capabilities = preference.routeCapabilities;
+    for (TSAIAudioRouteCapability *route in capabilities) {
+        if (![TSAIChatAudioPreference canRequestRoute:route inCapabilities:capabilities]) {
+            continue;
+        }
+        if (route.inputChannel != TSAIAudioInputChannelNone) {
+            [inputs addIndex:[TSAIChatAudioPreference inputOptionForChannel:route.inputChannel]];
+        }
+        TSAIChatAudioOutputOption output = [TSAIChatAudioPreference outputOptionForChannel:route.outputChannel];
+        BOOL hostInput = route.inputChannel == TSAIAudioInputChannelBuiltInMic ||
+            route.inputChannel == TSAIAudioInputChannelSCO;
+        if (preference.usesAutomaticInput ? hostInput : route.inputChannel == input) {
+            [voiceOutputs addIndex:output];
+        } else if (route.inputChannel == TSAIAudioInputChannelNone) {
+            [textOutputs addIndex:output];
+        }
+    }
+    for (TSAIChatAudioOptionRow *row in self.inputRows) {
+        TSAIChatAudioInputOption option = row.tag;
+        BOOL automatic = option == TSAIChatAudioInputOptionAuto;
+        BOOL device = option == TSAIChatAudioInputOptionDevice;
+        BOOL earbuds = option == TSAIChatAudioInputOptionSCO;
+        row.available = automatic || ([inputs containsIndex:option] &&
+            (!device || connected) && (!earbuds || microphone));
+        row.on = preference.input == option;
+        NSString *badge = row.on ? @"已选择" : nil;
+        if (!row.available) {
+            badge = device && !connected ? @"未连接" : @"不可用";
+        } else if (automatic && row.on) {
+            badge = input == TSAIAudioInputChannelSCO ? @"使用耳机" : @"使用手机";
+        }
+        [row setBadge:badge live:row.on && row.available];
+    }
+    for (TSAIChatAudioOptionRow *row in self.outputRows) {
+        TSAIChatAudioOutputOption option = row.tag;
+        BOOL voice = [voiceOutputs containsIndex:option];
+        BOOL text = [textOutputs containsIndex:option];
+        BOOL device = option == TSAIChatAudioOutputOptionDevice;
+        BOOL earbuds = option == TSAIChatAudioOutputOptionA2DP;
+        BOOL linkReady = (!device || connected) && (!earbuds || bluetooth);
+        row.available = linkReady && (voice || text);
+        row.on = preference.output == option;
+        NSString *badge = row.on ? @"已选择" : nil;
+        if (!row.available) {
+            badge = linkReady ? @"不可用" : @"未连接";
+        } else if (!voice || !text) {
+            badge = voice ? @"仅语音提问" : @"仅文字提问";
+        }
+        [row setBadge:badge live:row.on && row.available];
+    }
+    self.noteLabel.text = preference.usesAutomaticInput
+        ? @"文字提问不拾音。BLE 设备仅用于播放。指定的播放通道不可用时，请重新连接或更换播放方式。"
+        : @"BLE 设备使用数据连接，耳机使用系统蓝牙音频。文字提问不拾音。指定的通道不可用时，请重新连接或更换选项。";
+    [self setNeedsLayout];
+}
+
 /// 按偏好、两条链路（耳机仓 BLE / 系统蓝牙耳机）状态与会话模式刷新选中 / 可用 / 徽标
 - (void)refresh {
     TSAIChatAudioPreference *preference = [self preference];
+    if (self.displayedPreference != preference) {
+        [self buildOptionRowsForPreference:preference];
+        [self layoutInHost];
+    }
+    if (preference.usesExplicitRoutes) {
+        [self refreshSingleRoundForPreference:preference];
+        return;
+    }
     BOOL headset = self.headsetConnected;   // 耳机仓 BLE 已连接
-    BOOL bluetoothHeadset = [TSAIChatAudioPreference isSystemBluetoothAudioConnected];
+    BOOL bluetoothHeadset = preference.bluetoothConnected;
     // 「耳机」拾音由 SDK 判断（earbudsMicrophoneStatusForFeature:AIChat）
-    TSAIEarbudsMicrophoneStatus *earbudsStatus = [TSAIChatAudioPreference earbudsMicrophoneStatus];
+    TSAIEarbudsMicrophoneStatus *earbudsStatus = preference.microphoneStatus;
     BOOL earbudsMicrophone = [TSAIEarbudsMicrophoneUI isSelectableStatus:earbudsStatus];
     TSAIChatAudioInputOption effectiveInput = [preference effectiveInputWithHeadset:headset];
     for (TSAIChatAudioOptionRow *row in self.inputRows) {
@@ -617,13 +722,21 @@
 #pragma mark - 事件
 
 - (void)onInputRowTapped:(TSAIChatAudioOptionRow *)row {
-    [self preference].input = (TSAIChatAudioInputOption)row.tag;
+    if (!row.available || [self preference] != self.displayedPreference) {
+        [self refresh];
+        return;
+    }
+    self.displayedPreference.input = (TSAIChatAudioInputOption)row.tag;
     [self refresh];
     if (self.onChange) self.onChange();
 }
 
 - (void)onOutputRowTapped:(TSAIChatAudioOptionRow *)row {
-    [self preference].output = (TSAIChatAudioOutputOption)row.tag;
+    if (!row.available || [self preference] != self.displayedPreference) {
+        [self refresh];
+        return;
+    }
+    self.displayedPreference.output = (TSAIChatAudioOutputOption)row.tag;
     [self refresh];
     if (self.onChange) self.onChange();
 }

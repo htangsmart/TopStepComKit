@@ -14,6 +14,7 @@
 #import "TSDeviceCoordinator.h"
 #import "TSAISummaryVC.h"
 #import "TSAIChatVC.h"
+#import "TSFitAudioProbeVC.h"
 #import "TSAIInterpreterSetupVC.h"
 #import "TSAIConversationTranslationSetupVC.h"
 #import "TSAITTSVC.h"
@@ -111,6 +112,12 @@ static NSString * const kSectionHeaderID  = @"TSAIKitRootSectionHeaderView";
                                           iconType:TSAIKitRootCapabilityIconVoiceChat
                                         widthStyle:TSAIKitRootCapabilityWidthHalf
                                            vcClass:[TSAIChatVC class]],
+        [TSAIKitRootCapability capabilityWithTitle:@"BLE 音频验证"
+                                          subtitle:@"FitCloudKit · 独立播放 / AIAsking 拾音"
+                                         tintColor:assistantTint
+                                          iconType:TSAIKitRootCapabilityIconASRMic
+                                        widthStyle:TSAIKitRootCapabilityWidthFull
+                                           vcClass:[TSFitAudioProbeVC class]],
     ];
 
     NSArray<TSAIKitRootCapability *> *questionAnswerItems = @[

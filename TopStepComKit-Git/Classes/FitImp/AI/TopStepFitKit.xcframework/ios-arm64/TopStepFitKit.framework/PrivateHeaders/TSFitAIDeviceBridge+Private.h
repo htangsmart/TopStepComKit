@@ -51,6 +51,37 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
 @interface TSFitAIDeviceBridge (SessionState)
 
 /**
+ * @brief Get the immutable identity of the current ready audio connection.
+ * @chinese 读取已就绪的音频连接凭据。即便重连同一设备也会更换。
+ * @return EN: Opaque token, or nil if unavailable. CN: 连接凭据，不可用时返回 nil。
+ */
+- (nullable id)singleRoundAudioConnectionToken;
+
+/**
+ * @brief Start independent PCM playback on the connection reserved by this turn.
+ * @chinese 仅在本轮选路时预留的连接上启动独立播放。
+ * @param taskId EN: Playback owner. CN: 播放任务标识。
+ * @param sampleRate EN: Sample rate in Hz. CN: 采样率。
+ * @param channelCount EN: Channel count. CN: 声道数。
+ * @param bitsPerSample EN: Bits per sample. CN: 采样位深。
+ * @param connectionToken EN: Original connection identity. CN: 本轮原始连接凭据。
+ * @param completion EN: Start acknowledgement. CN: 启动回执。
+ */
+- (void)startPCMOutputForTaskId:(NSString *)taskId
+                     sampleRate:(NSUInteger)sampleRate
+                   channelCount:(NSUInteger)channelCount
+                  bitsPerSample:(NSUInteger)bitsPerSample
+                connectionToken:(id)connectionToken
+                     completion:(nullable TSAICompletionBlock)completion;
+
+/**
+ * @brief Check the regular device AI coordination slot.
+ * @chinese 查询常规设备 AI 协同槽位是否已有请求。
+ * @return EN: Whether a request is pending or active. CN: 是否有尚未释放的请求。
+ */
+- (BOOL)hasReservedDeviceAISession;
+
+/**
  * @brief Register the only pending Fit device-start request
  * @chinese 登记唯一待应答的 Fit 设备启动请求
  * @param request EN: Request created from the current activation callback. CN: 当前激活回调生成的请求。

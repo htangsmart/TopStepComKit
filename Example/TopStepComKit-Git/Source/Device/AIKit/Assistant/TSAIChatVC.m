@@ -44,7 +44,7 @@
 /// 对话模式状态（规范 §3.5）
 typedef NS_ENUM(NSInteger, TSAIChatChatState) {
     TSAIChatChatStateIdle = 0,
-    /// 按住说话：已按下，麦克风还没出数据（等 InputReady）
+    /// 按住说话：已按下，等待 InputReady（分阶段采集可能已有数据）
     TSAIChatChatStatePreparing,
     /// 按住说话：正在听（InputReady 之后）
     TSAIChatChatStateRecording,
@@ -65,7 +65,7 @@ typedef NS_ENUM(NSInteger, TSAIChatFlowState) {
     TSAIChatFlowStateEnded,
 };
 
-/// 最短有效时长（秒）：准备中按下不足、或正在听收听不足都按「说话时间太短」丢弃
+/// 最短有效时长（秒）。分阶段采集按实际按压计时，其他采集沿用就绪时间。
 static const NSTimeInterval kTSAIChatMinimumPressDuration = 0.5;
 /// 最长收听时长（秒，从 InputReady 起），满时自动结束输入
 static const NSTimeInterval kTSAIChatMaximumPressDuration = 60;
@@ -101,6 +101,8 @@ static NSString * const kTSAIChatVoiceExitReply = @"好的，已退出 AI 对话
 @property (nonatomic, strong, nullable) TSAIChatRoundModel *currentRound;
 // 待发送的文字（SessionStarted 后发）
 @property (nonatomic, copy, nullable) NSString *pendingText;
+// 提交时恰有路由查询，复用结果确定播放方式，再启动文字会话。
+@property (nonatomic, copy, nullable) NSString *textAwaitingRoute;
 // 会话是否已启动（SessionStarted）
 @property (nonatomic, assign) BOOL sessionStarted;
 // 正在丢弃当前轮（取消 / 太短），completion 不按错误处理
@@ -139,7 +141,7 @@ static NSString * const kTSAIChatVoiceExitReply = @"好的，已退出 AI 对话
 
 // 键盘遮挡高度
 @property (nonatomic, assign) CGFloat keyboardOverlap;
-// 上次已知的耳机连接状态
+// 上次已知的 BLE 设备连接状态
 @property (nonatomic, assign) BOOL lastHeadsetConnected;
 // PCM 播放器（长按菜单「播放」）
 @property (nonatomic, strong) TSAIChatPCMPlayer *pcmPlayer;
@@ -149,6 +151,30 @@ static NSString * const kTSAIChatVoiceExitReply = @"好的，已退出 AI 对话
 @property (nonatomic, weak, nullable) TSAIChatContextMenu *contextMenu;
 // 当前音频设置面板
 @property (nonatomic, weak, nullable) TSAIChatAudioSheet *audioSheet;
+// 当前页面的单轮路由快照。畅聊使用原来的实时路由。
+@property (nonatomic, strong, nullable) TSAIChatAudioPreference *singleRoundPreference;
+// 本轮实际选中的路由，只用于展示。
+@property (nonatomic, strong, nullable) TSAIAudioRouteConfiguration *activeSingleRoundRoute;
+// 查询时绑定的 SDK 路由接口，用于识别 Context 切换。
+@property (nonatomic, strong, nullable) id<TSAIAudioRoutingInterface> routeSource;
+// 页面离开后不再启动查询或接收迟到的结果。
+@property (nonatomic, assign) BOOL routePageVisible;
+// 转场中保留准备提示，避免缓存命中时首次可见画面直接跳到就绪。
+@property (nonatomic, assign) BOOL voicePageAppearing;
+// 本次进入单轮页面的单调时钟起点，路由补查不重置。
+@property (nonatomic, assign) NSTimeInterval voiceEntryUptime;
+// 记录最近一次观察到的鉴权状态，避免重复阶段通知刷日志。
+@property (nonatomic, assign) TSAIAuthorizationState lastVoiceAuthorizationState;
+// 仅最新一代查询可更新按钮。
+@property (nonatomic, assign) NSUInteger routeRevision;
+// 合并路由变化通知，最多同时执行一次查询。
+@property (nonatomic, assign) BOOL routeCheckInFlight;
+// 会话期间延迟刷新，避免和录音图同时访问音频服务。
+@property (nonatomic, assign) BOOL routeRefreshPending;
+// 记录查询开始时的资格，鉴权成功后仅补查未通过的快照。
+@property (nonatomic, assign) BOOL routeRequestedBeforeAuthorization;
+// 只有当前快照通过语音预检，才接受下一次按压。
+@property (nonatomic, assign) BOOL voiceRouteAvailable;
 
 // 公共视图
 @property (nonatomic, strong) TSAIChatAuroraView *auroraView;
@@ -288,6 +314,9 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
+    self.routePageVisible = YES;
+    self.voicePageAppearing = YES;
+    [self prepareSingleRoundVoiceEntry];
     // 已有定位权限时静默取一次位置：天气 / 附近类问题启动时就能带上位置，不弹框
     [self.intentCoordinator prepareLocationContextSilently];
     [self.heroView restartAnimations];
@@ -297,6 +326,11 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
+    self.voicePageAppearing = NO;
+    if (self.mode == TSAIChatPageModeChat) {
+        TSLog(@"[voicePrepare] appeared sinceEntry=%.0fms", [self voiceEntryElapsedMilliseconds]);
+        [self refreshSingleRoundVoicePreparation];
+    }
     // DEBUG：主线程卡顿探测（> 100 ms 打印），回归按下无响应的问题
     [TSAIMainThreadStallDetector startMonitoringForOwner:@"TSAIChatVC"];
 }
@@ -308,6 +342,9 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 
 - (void)viewWillDisappear:(BOOL)animated {
     [super viewWillDisappear:animated];
+    self.routePageVisible = NO;
+    self.voicePageAppearing = NO;
+    [self invalidateSingleRoundRoutes];
     [self.dockView.textField resignFirstResponder];
     [self.contextMenu dismiss];
     [self.audioSheet dismiss];
@@ -356,12 +393,23 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     // SDK 耳机麦克风状态变化（入仓 / 取出、权限、充电仓连接）：「耳机」拾音的生效结果会变
     [center addObserver:self selector:@selector(onAudioRouteChanged:)
                    name:TSAIEarbudsMicrophoneStatusDidChangeNotification object:nil];
+    [center addObserver:self selector:@selector(onAudioRouteChanged:)
+                   name:UIApplicationWillEnterForegroundNotification object:nil];
+    [center addObserver:self selector:@selector(onAudioRouteChanged:)
+                   name:AVAudioSessionMediaServicesWereResetNotification object:nil];
 }
 
 /// 系统音频路由变化
 - (void)onAudioRouteChanged:(NSNotification *)notification {
+    NSNumber *feature = notification.userInfo[TSAIEarbudsMicrophoneFeatureKey];
+    if (feature && feature.unsignedIntegerValue != TSAIFeatureAIChat) return;
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self refreshRoutePill];
+        if (!self.routePageVisible) return;
+        if (self.mode == TSAIChatPageModeChat) {
+            [self reloadSingleRoundRoutes];
+        } else {
+            [self refreshRoutePill];
+        }
     });
 }
 
@@ -395,7 +443,6 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
         [self.contentView addSubview:self.heroView];
         [self.contentView addSubview:self.dockView];
         [self.heroView playEntrance];
-        TSAIChatPopIn(self.dockView, 0.5, 0.1);
     } else {
         [self.contentView addSubview:self.flowView];
         [self.contentView addSubview:self.transcriptView];
@@ -412,7 +459,8 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 /// 是否忙碌（规范 §5.1）
 - (BOOL)isBusy {
     if (self.mode == TSAIChatPageModeChat) {
-        return self.chatState != TSAIChatChatStateIdle && self.chatState != TSAIChatChatStateError;
+        return self.textAwaitingRoute.length ||
+            (self.chatState != TSAIChatChatStateIdle && self.chatState != TSAIChatChatStateError);
     }
     return self.flowState != TSAIChatFlowStateIdle && self.flowState != TSAIChatFlowStateEnded;
 }
@@ -451,7 +499,6 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
         self.heroView.hidden = self.rounds.count > 0;
         self.roundsScrollView.hidden = self.rounds.count == 0;
         self.dockView.busy = busy;
-        self.dockView.pulseEnabled = self.chatState == TSAIChatChatStateIdle && self.rounds.count == 0;
         switch (self.chatState) {
             case TSAIChatChatStateRecognizing: self.dockView.hintText = @"正在识别…"; break;
             case TSAIChatChatStateAnswering:   self.dockView.hintText = @"AI 正在回答…"; break;
@@ -461,13 +508,12 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
                     ? [NSString stringWithFormat:@"播放中 · %@", interruptionHint] : @"播放中";
                 break;
             }
-            default: {
-                NSError *error = [self.coordinator startAvailabilityError];
-                self.dockView.hintText = error.code == TSAIErrorCodeAuthorizationRequired ? @"AI 未鉴权" : @"";
-                break;
-            }
+            // 空闲提示统一由语音准备状态控制，鉴权进行中不显示失败文案。
+            default: self.dockView.hintText = nil; break;
         }
-        if ([self.coordinator isSessionActive] && self.coordinator.phase == TSAIChatDeviceSessionPhaseClosedByDevice) {
+        if (self.textAwaitingRoute.length) {
+            self.dockView.hintText = @"正在发送…";
+        } else if ([self.coordinator isSessionActive] && self.coordinator.phase == TSAIChatDeviceSessionPhaseClosedByDevice) {
             self.dockView.hintText = @"正在结束当前会话…";
         }
     } else {
@@ -554,12 +600,195 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     }
 }
 
+#pragma mark - 私有方法 - 单轮路由
+
+// 鉴权由 AppDelegate 发起并转发，页面同时检查音频路由，不重复发起鉴权。
+- (void)prepareSingleRoundVoiceEntry {
+    if (!self.routePageVisible || self.mode != TSAIChatPageModeChat) return;
+    self.voiceEntryUptime = NSProcessInfo.processInfo.systemUptime;
+    self.lastVoiceAuthorizationState = self.coordinator.currentAuthorizationState;
+    TSLog(@"[voicePrepare] enter authState=%ld authReady=%d sinceEntry=0ms",
+          (long)self.lastVoiceAuthorizationState,
+          self.lastVoiceAuthorizationState == TSAIAuthorizationStateAuthenticated);
+    [self reloadSingleRoundRoutes];
+}
+
+// 统一以页面开始进入为零点，避免系统时间调整影响耗时。
+- (NSTimeInterval)voiceEntryElapsedMilliseconds {
+    if (self.voiceEntryUptime <= 0) return 0;
+    return (NSProcessInfo.processInfo.systemUptime - self.voiceEntryUptime) * 1000.0;
+}
+
+// 路由、鉴权和入场动画可以任意顺序完成。按压资格只在主线程统一更新。
+- (void)refreshSingleRoundVoicePreparation {
+    if (!self.routePageVisible || self.mode != TSAIChatPageModeChat) return;
+    TSAIAuthorizationState authorization = self.coordinator.currentAuthorizationState;
+    BOOL authenticated = authorization == TSAIAuthorizationStateAuthenticated;
+    if (authorization != self.lastVoiceAuthorizationState) {
+        self.lastVoiceAuthorizationState = authorization;
+        TSLog(@"[voicePrepare] authChanged authState=%ld authReady=%d sinceEntry=%.0fms",
+              (long)authorization, authenticated, [self voiceEntryElapsedMilliseconds]);
+    }
+    BOOL checkingRoute = self.routeCheckInFlight || self.routeRefreshPending || !self.singleRoundPreference;
+    if (authenticated && !checkingRoute && self.routeRequestedBeforeAuthorization && !self.voiceRouteAvailable) {
+        self.routeRequestedBeforeAuthorization = NO;
+        TSLog(@"[voicePrepare] retryAfterAuthorization revision=%lu sinceEntry=%.0fms",
+              (unsigned long)self.routeRevision, [self voiceEntryElapsedMilliseconds]);
+        [self reloadSingleRoundRoutes];
+        return;
+    }
+    TSAIChatVoicePreparationState state;
+    NSString *phase;
+    if (self.voicePageAppearing || checkingRoute) {
+        state = TSAIChatVoicePreparationStateCheckingRoute;
+        phase = @"preparing";
+    } else if (authorization == TSAIAuthorizationStateAuthenticating) {
+        state = TSAIChatVoicePreparationStateAuthorizing;
+        phase = @"authorizing";
+    } else if (!authenticated) {
+        state = TSAIChatVoicePreparationStateAuthorizationFailed;
+        phase = @"authUnavailable";
+    } else if (!self.voiceRouteAvailable || [self.coordinator startAvailabilityError]) {
+        state = TSAIChatVoicePreparationStateRouteFailed;
+        phase = @"voiceUnavailable";
+    } else {
+        state = TSAIChatVoicePreparationStateReady;
+        phase = @"ready";
+    }
+    if (self.dockView.voicePreparationState == state) return;
+    self.dockView.voicePreparationState = state;
+    TSLog(@"[voicePrepare] state=%@ authReady=%d routeReady=%d revision=%lu sinceEntry=%.0fms",
+          phase, authenticated, self.voiceRouteAvailable, (unsigned long)self.routeRevision,
+          [self voiceEntryElapsedMilliseconds]);
+}
+
+// 切换页面或模式后，上一轮的异步结果不得点亮按钮。
+- (void)invalidateSingleRoundRoutes {
+    [self restoreTextAwaitingRoute];
+    self.routeRevision++;
+    self.singleRoundPreference = nil;
+    self.activeSingleRoundRoute = nil;
+    self.routeSource = nil;
+    self.routeRefreshPending = NO;
+    self.routeRequestedBeforeAuthorization = NO;
+    self.voiceRouteAvailable = NO;
+    self.dockView.voicePreparationState = TSAIChatVoicePreparationStateIdle;
+    self.voiceEntryUptime = 0;
+}
+
+// 单独控制语音入口。按住期间只标记过期，松手事件仍交给原手势处理。
+- (void)reloadSingleRoundRoutes {
+    if (!self.routePageVisible || self.mode != TSAIChatPageModeChat) return;
+    self.routeRevision++;
+    self.voiceRouteAvailable = NO;
+    self.routeRefreshPending = YES;
+    [self refreshSingleRoundVoicePreparation];
+    [self loadPendingSingleRoundRoutes];
+}
+
+// 路由通知可能连续到达。旧查询完成后只补查一次最新设备，不排队重复取端口。
+- (void)loadPendingSingleRoundRoutes {
+    if (!self.routeRefreshPending || self.routeCheckInFlight || [self.coordinator isSessionActive] ||
+        !self.routePageVisible || self.mode != TSAIChatPageModeChat) return;
+    self.routeRefreshPending = NO;
+    self.routeCheckInFlight = YES;
+    NSUInteger revision = self.routeRevision;
+    id<TSAIAudioRoutingInterface> routing = [TSAIKit sharedInstance].activeContext.audioRouting;
+    if (self.routeSource != routing) {
+        if (self.routeSource) [self restoreTextAwaitingRoute];
+        self.singleRoundPreference = nil;
+    }
+    self.routeSource = routing;
+    self.routeRequestedBeforeAuthorization = self.coordinator.currentAuthorizationState != TSAIAuthorizationStateAuthenticated;
+    NSTimeInterval startUptime = NSProcessInfo.processInfo.systemUptime;
+    TSLog(@"[voicePrepare] routeStart revision=%lu sinceEntry=%.0fms",
+          (unsigned long)revision, [self voiceEntryElapsedMilliseconds]);
+    __weak typeof(self) weakSelf = self;
+    [TSAIChatAudioPreference loadSingleRoundPreferenceWithRouting:routing completion:^(TSAIChatAudioPreference *preference) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        strongSelf.routeCheckInFlight = NO;
+        BOOL sourceChanged = routing != [TSAIKit sharedInstance].activeContext.audioRouting;
+        TSLog(@"[voicePrepare] routeEnd revision=%lu elapsed=%.0fms count=%lu stale=%d",
+              (unsigned long)revision, (NSProcessInfo.processInfo.systemUptime - startUptime) * 1000.0,
+              (unsigned long)preference.routeCapabilities.count, revision != strongSelf.routeRevision || sourceChanged);
+        if (revision != strongSelf.routeRevision) {
+            [strongSelf loadPendingSingleRoundRoutes];
+            return;
+        }
+        if (sourceChanged) {
+            [strongSelf reloadSingleRoundRoutes];
+            return;
+        }
+        [strongSelf applySingleRoundPreference:preference];
+    }];
+}
+
+// 预检与按下共用一份候选列表，SDK 仍在实际启动时核验端口。
+- (void)applySingleRoundPreference:(TSAIChatAudioPreference *)preference {
+    self.singleRoundPreference = preference;
+    BOOL available = NO;
+    if (preference.usesExplicitRoutes) {
+        TSAIChatConfig *config = [self.coordinator sessionConfigForPreference:preference voiceInput:YES endsInputOnSilence:NO];
+        NSString *reason = [preference unavailableReasonForRoute:config.audioRouteConfiguration
+                                                deviceConnected:[self.coordinator isHeadsetConnected]];
+        available = reason.length == 0;
+    } else {
+        // 允许 SDK 自动回退的线路至少要有一个可用的拾音通道。
+        for (TSAIAudioRouteCapability *route in preference.routeCapabilities) {
+            if (route.isAvailable && route.inputChannel != TSAIAudioInputChannelNone) {
+                available = YES;
+                break;
+            }
+        }
+    }
+    self.voiceRouteAvailable = available;
+    if (available) self.routeRequestedBeforeAuthorization = NO;
+    [self refreshSingleRoundVoicePreparation];
+    // 若鉴权完成触发补查，等待最新快照后再刷新设置面板或继续发送文字。
+    if (self.routeCheckInFlight || self.routeRefreshPending) return;
+    if (preference.routeCapabilities.count) {
+        [self.audioSheet updatePreference:preference];
+    } else {
+        [self.audioSheet dismiss];
+    }
+    [self refreshRoutePill];
+    if (self.textAwaitingRoute.length && [self.coordinator isSessionActive]) {
+        [self restoreTextAwaitingRoute];
+    } else if (self.textAwaitingRoute.length) {
+        NSString *text = self.textAwaitingRoute;
+        self.textAwaitingRoute = nil;
+        [self refreshUI];
+        [self sendTextQuestion:text];
+    }
+}
+
+// 会话受理后异步读取生效路由，避免界面刷新同步等待 SDK 路由队列。
+- (void)loadActiveSingleRoundRoute {
+    NSString *taskId = self.coordinator.currentTaskId;
+    id<TSAIAudioRoutingInterface> routing = self.routeSource;
+    if (!taskId.length || !routing) return;
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        TSAIAudioRouteSnapshot *snapshot = [routing activeAudioRouteForFeature:TSAIFeatureAIChat];
+        if (snapshot.state != TSAIAudioRouteStateActive && snapshot.state != TSAIAudioRouteStateActivating) return;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (routing != strongSelf.routeSource || ![taskId isEqualToString:strongSelf.coordinator.currentTaskId]) return;
+            strongSelf.activeSingleRoundRoute = snapshot.effectiveRoute;
+            [strongSelf refreshRoutePill];
+        });
+    });
+}
+
 #pragma mark - 私有方法 - 启动资格与错误
 
 /// 三入口统一门禁；文字失败保留原问题，语音失败不进入准备或收听态
 - (BOOL)ensureAIReadyForText:(nullable NSString *)text {
     NSError *error = [self.coordinator startAvailabilityError];
     if (!error) {
+        // 启动前撤销排队或正在进行的历史重播，避免它抢占新会话。
+        [self.pcmPlayer stop];
         return YES;
     }
     if (text.length > 0) {
@@ -575,10 +804,32 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     return NO;
 }
 
+// 启动前复核已确定的路由。失效时保留文字，语音不进入等待状态。
+- (BOOL)ensureSingleRoundRouteForConfig:(TSAIChatConfig *)config text:(nullable NSString *)text {
+    TSAIAudioRouteConfiguration *route = config.audioRouteConfiguration;
+    if (!route || route.routeUnavailablePolicy != TSAIAudioRouteUnavailablePolicyFail) {
+        return YES;
+    }
+    BOOL connected = [self.coordinator isHeadsetConnected];
+    NSString *reason = [self.singleRoundPreference unavailableReasonForRoute:route deviceConnected:connected];
+    if (!reason.length) {
+        return YES;
+    }
+    if (text.length && !self.dockView.textField.text.length) {
+        self.dockView.textField.text = text;
+        [self.dockView.textField sendActionsForControlEvents:UIControlEventEditingChanged];
+    }
+    __weak typeof(self) weakSelf = self;
+    [self.bannerView showText:reason symbol:@"speaker.slash.fill" style:TSAIChatBannerStyleWarn
+                  actionTitle:@"更换通道" action:^{
+        [weakSelf onRoutePillTapped];
+    } duration:5];
+    return NO;
+}
+
 /// 用现有鉴权入口恢复，不创建页面自己的重试状态机
 - (void)retryAIAuthorization {
-    TSAIContext *context = [TSAIKit sharedInstance].activeContext;
-    if (context.authorizationState == TSAIAuthorizationStateAuthenticating) {
+    if (self.coordinator.currentAuthorizationState == TSAIAuthorizationStateAuthenticating) {
         [TSAIChatToastView showText:@"AI 正在鉴权，请稍候" inView:self.view];
         return;
     }
@@ -607,6 +858,13 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 
 /// 按下：新建语音轮、进入「准备中」并启动单轮会话；麦克风出数据（InputReady）后才进入「正在听」并开始计时
 - (void)beginVoiceRound {
+    if (!self.routePageVisible || self.mode != TSAIChatPageModeChat ||
+        self.dockView.voicePreparationState != TSAIChatVoicePreparationStateReady ||
+        !self.voiceRouteAvailable || !self.singleRoundPreference) return;
+    if (self.routeSource != [TSAIKit sharedInstance].activeContext.audioRouting) {
+        [self reloadSingleRoundRoutes];
+        return;
+    }
     NSTimeInterval pressUptime = NSProcessInfo.processInfo.systemUptime;
     [TSAIMainThreadStallDetector markContext:@"chat.press"];
     if ([self isBusy]) return;
@@ -621,9 +879,20 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
         return;
     }
     if (![self ensureAIReadyForText:nil]) {
+        [self refreshSingleRoundVoicePreparation];
         return;
     }
-    if (![self ensureMicrophonePermissionForVoiceRound]) return;
+    TSAIChatConfig *config = [self.coordinator sessionConfigForPreference:self.singleRoundPreference
+                                                             voiceInput:YES endsInputOnSilence:NO];
+    if (![self ensureSingleRoundRouteForConfig:config text:nil]) {
+        return;
+    }
+    TSAIAudioInputChannel input = config.audioRouteConfiguration.inputChannel;
+    if ((input == TSAIAudioInputChannelAutomatic || input == TSAIAudioInputChannelBuiltInMic ||
+         input == TSAIAudioInputChannelSCO) &&
+        ![self ensureMicrophonePermissionForVoiceRound]) {
+        return;
+    }
     [self.contextMenu dismiss];
     self.sessionStarted = NO;
     self.discardingRound = NO;
@@ -634,9 +903,6 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     self.chatState = TSAIChatChatStatePreparing;
     [self refreshUI];
     [self startPreparingSlowTimer];
-    TSAIChatConfig *config = [self.coordinator sessionConfigForMode:TSAIChatConversationModeSingleRound
-                                                        voiceInput:YES
-                                                endsInputOnSilence:NO];
     [self.coordinator startSessionFromAppWithConfig:config];
     self.voiceStartReturnedUptime = NSProcessInfo.processInfo.systemUptime;
 }
@@ -658,10 +924,6 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 /// 手机麦克风或耳机麦克风路由下检查录音权限（TSAIKit）：手机麦没有权限时只会送出静音，
 /// 耳机麦没有权限时 SDK 以 1021 失败
 - (BOOL)ensureMicrophonePermissionForVoiceRound {
-    BOOL headset = [self.coordinator isHeadsetConnected];
-    TSAIAudioInputChannel input =
-        [[TSAIChatAudioPreference preferenceForConversationMode:TSAIChatConversationModeSingleRound] inputChannelWithHeadset:headset];
-    if (input != TSAIAudioInputChannelBuiltInMic && input != TSAIAudioInputChannelSCO) return YES;
     switch ([TSAIKit microphonePermissionStatus]) {
         case TSAIMicrophonePermissionStatusGranted:
             return YES;
@@ -707,8 +969,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
                      duration:6];
 }
 
-/// 松手（方案图 19）：准备中 → 丢弃（按下不足 0.5 秒「说话时间太短」，否则「麦克风还没准备好」）；
-/// 正在听 → 收听不足 0.5 秒丢弃，否则结束输入；其他（SDK 已静默收口）→ 只收起录音 UI
+/// 分阶段采集可在服务就绪前收到音频，松手立即封口，由 SDK 判断是否有有效输入。
 - (void)handleVoicePressEndedCancelled:(BOOL)cancelled {
     NSTimeInterval releaseUptime = NSProcessInfo.processInfo.systemUptime;
     [TSAIMainThreadStallDetector markContext:@"chat.release"];
@@ -716,16 +977,21 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
         [self discardVoiceRoundWithToast:@"已取消" outcome:@"cancelled" releaseUptime:releaseUptime];
         return;
     }
-    if (self.chatState == TSAIChatChatStatePreparing) {
-        // 麦克风还没出过任何数据：这一轮没有可用的录音，直接丢弃
+    TSAIChatConfig *config = self.coordinator.activeSessionConfig;
+    BOOL stagedCapture = config && config.conversationMode == TSAIChatConversationModeSingleRound &&
+        !config.endsInputOnSilence && config.audioRouteConfiguration.inputChannel != TSAIAudioInputChannelNone &&
+        config.audioRouteConfiguration.routeUnavailablePolicy == TSAIAudioRouteUnavailablePolicyFail;
+    if (self.chatState == TSAIChatChatStatePreparing && !stagedCapture) {
+        // 旧版采集在就绪之前没有可提交的音频。
         BOOL tooShort = releaseUptime - self.voicePressUptime < kTSAIChatMinimumPressDuration;
         [self discardVoiceRoundWithToast:tooShort ? @"说话时间太短" : @"麦克风还没准备好，等提示后再说"
                                  outcome:tooShort ? @"tooShort" : @"notReady"
                            releaseUptime:releaseUptime];
         return;
     }
-    if (self.chatState == TSAIChatChatStateRecording &&
-        releaseUptime - self.voiceInputReadyUptime < kTSAIChatMinimumPressDuration) {
+    NSTimeInterval began = stagedCapture ? self.voicePressUptime : self.voiceInputReadyUptime;
+    if ((self.chatState == TSAIChatChatStatePreparing || self.chatState == TSAIChatChatStateRecording) &&
+        releaseUptime - began < kTSAIChatMinimumPressDuration) {
         [self discardVoiceRoundWithToast:@"说话时间太短" outcome:@"tooShort" releaseUptime:releaseUptime];
         return;
     }
@@ -736,7 +1002,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 /// SDK 可能在松手前已静默收口并把本轮推进到识别 / 回答态，此时只收 UI、不回退状态，
 /// finishInputFromApp 对已结束的输入是 no-op。releaseUptime 为 0 表示满 60 秒自动结束
 - (void)finishVoiceInputWithReleaseUptime:(NSTimeInterval)releaseUptime {
-    BOOL listening = self.chatState == TSAIChatChatStateRecording;
+    BOOL listening = self.chatState == TSAIChatChatStateRecording || self.chatState == TSAIChatChatStatePreparing;
     NSTimeInterval endUptime = releaseUptime > 0 ? releaseUptime : NSProcessInfo.processInfo.systemUptime;
     NSString *outcome = listening ? (releaseUptime > 0 ? @"sent" : @"maxDuration") : @"closedBySDK";
     [self exitVoiceRecordingWithOutcome:outcome releaseUptime:releaseUptime];
@@ -754,8 +1020,8 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     }
     [self refreshRound:round];
     [self refreshUI];
-    // InputReady 一定在 SessionStarted 之后，正在听时会话必然已启动
-    [self.coordinator finishInputFromApp];
+    // 用当前任务 ID 封口。迟到的 InputReady 不允许重新开启收听 UI。
+    if (listening) [self.coordinator finishInputFromApp];
 }
 
 /// 丢弃当前语音轮（上滑取消 / 太短 / 麦克风还没准备好）并结束会话
@@ -925,9 +1191,20 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 
 #pragma mark - 私有方法 - 对话模式 · 文字提问
 
+// 页面离开或设备更换时，取消尚未启动的文字会话，保留草稿。
+- (void)restoreTextAwaitingRoute {
+    if (!self.textAwaitingRoute.length) return;
+    if (!self.dockView.textField.text.length) {
+        self.dockView.textField.text = self.textAwaitingRoute;
+        [self.dockView.textField sendActionsForControlEvents:UIControlEventEditingChanged];
+    }
+    self.textAwaitingRoute = nil;
+    [self refreshUI];
+}
+
 /// 文字提问：None 路由启动单轮，SessionStarted 后 sendChatText
 - (void)sendTextQuestion:(NSString *)text {
-    if (text.length == 0 || [self isBusy]) return;
+    if (!text.length || !self.routePageVisible || self.mode != TSAIChatPageModeChat || [self isBusy]) return;
     if ([self.coordinator isSessionActive]) {
         [self.coordinator stopSessionFromApp];
         if (self.dockView.textField.text.length == 0) {
@@ -945,6 +1222,20 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     if (![self ensureAIReadyForText:text]) {
         return;
     }
+    if (!self.routeCheckInFlight && !self.routeRefreshPending &&
+        (!self.singleRoundPreference || self.routeSource != [TSAIKit sharedInstance].activeContext.audioRouting)) {
+        [self reloadSingleRoundRoutes];
+    }
+    if (self.routeCheckInFlight || self.routeRefreshPending) {
+        self.textAwaitingRoute = text;
+        [self refreshUI];
+        return;
+    }
+    TSAIChatConfig *config = [self.coordinator sessionConfigForPreference:self.singleRoundPreference
+                                                             voiceInput:NO endsInputOnSilence:YES];
+    if (![self ensureSingleRoundRouteForConfig:config text:text]) {
+        return;
+    }
     [self.contextMenu dismiss];
     self.sessionStarted = NO;
     self.discardingRound = NO;
@@ -958,9 +1249,6 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     self.chatState = TSAIChatChatStateAnswering;
     [self refreshRound:round];
     [self refreshUI];
-    TSAIChatConfig *config = [self.coordinator sessionConfigForMode:TSAIChatConversationModeSingleRound
-                                                        voiceInput:NO
-                                                endsInputOnSilence:YES];
     [self.coordinator startSessionFromAppWithConfig:config];
 }
 
@@ -995,10 +1283,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
             break;
         case TSAIChatEventTypeAIPlaybackEnded:
         case TSAIChatEventTypeAIPlaybackInterrupted:
-            if (round && [round isInProgress]) {
-                round.state = TSAIChatRoundStateDone;
-                [self refreshRound:round];
-            }
+            [self finishPlaybackForRound:round];
             break;
         case TSAIChatEventTypeRoundCompleted:
             // 本轮完成；胶囊在 completion 到达后恢复（SDK 随即优雅停止会话）
@@ -1025,8 +1310,18 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
             [self failCurrentRoundWithText:@"网络异常"];
             break;
         case TSAIChatEventTypeBleDisconnected:
-            [self failCurrentRoundWithText:@"耳机已断开"];
+            [self failCurrentRoundWithText:@"BLE 设备已断开"];
             break;
+        case TSAIChatEventTypeAIPlaybackFailed: {
+            // SDK 仍会发送文字与结束回调，不能因播放失败而丢弃本轮回答。
+            TSAIAudioRouteConfiguration *route = self.coordinator.activeSessionConfig.audioRouteConfiguration;
+            if (route && route.routeUnavailablePolicy == TSAIAudioRouteUnavailablePolicyFail) {
+                [self.bannerView showText:@"语音播放失败，请查看文字回答或在下一轮更换播放通道。"
+                                   symbol:@"speaker.slash.fill" style:TSAIChatBannerStyleWarn
+                              actionTitle:nil action:nil duration:5];
+            }
+            break;
+        }
         case TSAIChatEventTypeIntentActionTimedOut:
             if (round && [round isInProgress]) {
                 [self.intentCoordinator handleIntentActionTimedOutForRound:round];
@@ -1035,6 +1330,15 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
         default:
             break;
     }
+}
+
+// 播放可能先于文字定稿结束。保留接收后续文字的资格，最终由轮次完成事件收口。
+- (void)finishPlaybackForRound:(TSAIChatRoundModel *)round {
+    if (!round || ![round isInProgress]) return;
+    round.state = round.answerFinal ? TSAIChatRoundStateDone : TSAIChatRoundStateAnswering;
+    if (!round.answerFinal) self.chatState = TSAIChatChatStateAnswering;
+    [self refreshRound:round];
+    [self refreshUI];
 }
 
 /// 对话模式内容
@@ -1565,6 +1869,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 - (void)handleEvent:(TSAIChatEvent *)event {
     if (event.eventType == TSAIChatEventTypeSessionStarted) {
         self.audioProcessingSnapshot = nil;
+        if (self.mode == TSAIChatPageModeChat) [self loadActiveSingleRoundRoute];
     }
     if (event.audioProcessingSnapshot) {
         self.audioProcessingSnapshot = event.audioProcessingSnapshot;
@@ -1594,6 +1899,17 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 
 /// 协调器阶段变化：设备发起的会话固定为 AI 畅聊，页面切到「AI 畅聊」并跟随
 - (void)onSessionPhaseDidChange:(NSNotification *)notification {
+    if (self.mode == TSAIChatPageModeChat && ![self.coordinator isSessionActive]) {
+        if (self.routeSource != [TSAIKit sharedInstance].activeContext.audioRouting) {
+            [self reloadSingleRoundRoutes];
+        } else {
+            [self loadPendingSingleRoundRoutes];
+        }
+    }
+    [self refreshSingleRoundVoicePreparation];
+    if (self.mode == TSAIChatPageModeChat && self.audioSheet) {
+        [self.audioSheet updateHeadsetConnected:[self.coordinator isHeadsetConnected]];
+    }
     NSError *error = [self.coordinator startAvailabilityError];
     if (error.code == TSAIErrorCodeAuthorizationRequired && [self.coordinator isSessionActive]) {
         [self exitVoiceRecordingWithOutcome:@"authorizationLost" releaseUptime:0];
@@ -1602,6 +1918,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     [self refreshUI];
     TSAIChatDeviceSessionPhase phase = [notification.userInfo[TSAIChatDeviceSessionPhaseUserInfoKey] integerValue];
     if (phase != TSAIChatDeviceSessionPhaseStartRequested) return;
+    [self.pcmPlayer stop];
     if (!self.coordinator.activeSessionDeviceInitiated) return;
     [self.currentLogSheet clearAll];
     if (self.presentedViewController) {
@@ -1649,6 +1966,8 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 }
 
 - (void)onSessionDidComplete:(NSNotification *)notification {
+    self.activeSingleRoundRoute = nil;
+    [self loadPendingSingleRoundRoutes];
     TSAIChatReport *report = notification.userInfo[TSAIChatDeviceSessionReportUserInfoKey];
     NSError *error = notification.userInfo[TSAIChatDeviceSessionErrorUserInfoKey];
     self.audioProcessingSnapshot = report.audioProcessingSnapshot;
@@ -1677,14 +1996,29 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     [TSAIChatToastView showText:@"已有 AI 会话，忽略耳机唤醒" inView:self.view];
 }
 
-/// 耳机连接变化（规范 §5.3）；会话中的断开由 BleDisconnected 事件处理
+/// BLE 设备连接变化。会话中的断开由 BleDisconnected 事件处理。
 - (void)onDeviceSnapshotChanged:(NSNotification *)notification {
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self onDeviceSnapshotChanged:notification]; });
+        return;
+    }
     BOOL connected = [self.coordinator isHeadsetConnected];
+    [self reloadSingleRoundRoutes];
+    // 同为已连接也可能换了设备或拿到新的固件能力，面板需重新读取可选项。
+    if (self.audioSheet) {
+        [self.audioSheet updateHeadsetConnected:connected];
+    }
     if (connected == self.lastHeadsetConnected) return;
     self.lastHeadsetConnected = connected;
     [self refreshRoutePill];
-    [self.audioSheet updateHeadsetConnected:connected];
     [self.view setNeedsLayout];
+    if (self.mode == TSAIChatPageModeChat) {
+        if (![self isBusy]) {
+            NSString *message = connected ? @"BLE 设备已连接" : @"BLE 设备已断开";
+            [TSAIChatToastView showText:message inView:self.view];
+        }
+        return;
+    }
     if (connected) {
         [TSAIChatToastView showText:@"耳机仓已连接，恢复耳机仓拾音与播放" inView:self.view];
     } else if (![self isBusy]) {
@@ -1717,6 +2051,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     [self.contextMenu dismiss];
     [self.bannerView dismiss];
     self.mode = mode;
+    [self invalidateSingleRoundRoutes];
     [self rebuildContentForMode];
     if (mode == TSAIChatPageModeFlow) {
         [self presentFlowAudioSheetThenStart];
@@ -1724,6 +2059,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
         self.chatState = TSAIChatChatStateIdle;
         [self.flowRounds removeAllObjects];
         [self.transcriptView clear];
+        [self prepareSingleRoundVoiceEntry];
         [self refreshUI];
     }
 }
@@ -1858,11 +2194,15 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 /// 「更多」= 原配置弹层（路由 / Agent / prompt）
 - (void)onMoreTapped {
     TSAIChatConfigSheet *sheet = [[TSAIChatConfigSheet alloc] initWithConfig:self.coordinator.config];
+    // 自动拾音的单轮只从播放面板选输出，避免「更多」重复暴露旧的完整路由选择。
+    sheet.hidesAudioRouteSelection = self.mode == TSAIChatPageModeChat &&
+        (!self.singleRoundPreference || self.singleRoundPreference.usesAutomaticInput);
     __weak typeof(self) weakSelf = self;
     sheet.onApply = ^(TSAIChatConfig *config) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         [strongSelf.coordinator updateConfig:config];
+        [strongSelf reloadSingleRoundRoutes];
         [TSAIChatToastView showText:@"配置已保存" inView:strongSelf.view];
         [strongSelf refreshUI];
     };
@@ -1879,6 +2219,22 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
     [self.contextMenu dismiss];
     [self.dockView.textField resignFirstResponder];
     __weak typeof(self) weakSelf = self;
+    if (self.mode == TSAIChatPageModeChat) {
+        if (!self.singleRoundPreference) {
+            [self reloadSingleRoundRoutes];
+            return;
+        }
+        self.audioSheet = [TSAIChatAudioSheet showInView:self.view
+                                       headsetConnected:[self.coordinator isHeadsetConnected]
+                                             preference:self.singleRoundPreference
+                                               onChange:^{
+            // 面板只改变用户偏好，硬件变化由通知触发刷新。
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf.routePageVisible || strongSelf.routeCheckInFlight || strongSelf.routeRefreshPending) return;
+            [strongSelf applySingleRoundPreference:strongSelf.singleRoundPreference];
+        }];
+        return;
+    }
     self.audioSheet = [TSAIChatAudioSheet showInView:self.view
                                     headsetConnected:[self.coordinator isHeadsetConnected]
                                     conversationMode:[self currentConversationMode]
@@ -1896,22 +2252,34 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 - (void)refreshRoutePill {
     BOOL headset = [self.coordinator isHeadsetConnected];
     // 胶囊显示当前页面所在线路（AI 对话 / AI 畅聊）自己的选择
-    TSAIChatAudioPreference *preference = [TSAIChatAudioPreference preferenceForConversationMode:[self currentConversationMode]];
+    BOOL singleRound = self.mode == TSAIChatPageModeChat;
+    TSAIChatAudioPreference *preference = singleRound ? self.singleRoundPreference
+        : [TSAIChatAudioPreference preferenceForConversationMode:TSAIChatConversationModeContinuous];
+    self.routePill.hidden = singleRound && !preference.routeCapabilities.count;
+    if (self.routePill.hidden) return;
     TSAIChatAudioInputOption input = [preference effectiveInputWithHeadset:headset];
     TSAIChatAudioOutputOption output = [preference effectiveOutputWithHeadset:headset];
     // 会话进行中以 SDK 解析后的生效路由为准：请求的组合不可用时 SDK 会自动回退，
     // 胶囊若仍显示偏好值，用户会对着手机说话而实际在用耳机仓拾音（18:55 日志）
     if ([self.coordinator isSessionActive]) {
-        id<TSAIAudioRoutingInterface> audioRouting = [TSAIKit sharedInstance].activeContext.audioRouting;
-        TSAIAudioRouteSnapshot *snapshot = [audioRouting activeAudioRouteForFeature:TSAIFeatureAIChat];
-        TSAIAudioRouteConfiguration *effective = snapshot.effectiveRoute;
-        if (effective && (snapshot.state == TSAIAudioRouteStateActivating || snapshot.state == TSAIAudioRouteStateActive)) {
-            BOOL voiceRound = effective.inputChannel != TSAIAudioInputChannelNone;
+        TSAIAudioRouteConfiguration *effective = self.activeSingleRoundRoute;
+        if (!singleRound) {
+            id<TSAIAudioRoutingInterface> audioRouting = [TSAIKit sharedInstance].activeContext.audioRouting;
+            TSAIAudioRouteSnapshot *snapshot = [audioRouting activeAudioRouteForFeature:TSAIFeatureAIChat];
+            if (snapshot.state == TSAIAudioRouteStateActivating || snapshot.state == TSAIAudioRouteStateActive) {
+                effective = snapshot.effectiveRoute;
+            }
+        }
+        if (effective) {
+            BOOL voiceRound = effective.inputChannel == TSAIAudioInputChannelBuiltInMic ||
+                effective.inputChannel == TSAIAudioInputChannelSCO ||
+                (!preference.usesAutomaticInput && effective.inputChannel == TSAIAudioInputChannelOpus);
             if (voiceRound) {
                 TSAIChatAudioInputOption effectiveInput = [TSAIChatAudioPreference inputOptionForChannel:effective.inputChannel];
                 if (effectiveInput != input) {
                     NSString *taskId = self.coordinator.currentTaskId;
-                    if (taskId.length > 0 && ![taskId isEqualToString:self.routeFallbackNoticeTaskId]) {
+                    if (input != TSAIChatAudioInputOptionAuto && taskId.length > 0 &&
+                        ![taskId isEqualToString:self.routeFallbackNoticeTaskId]) {
                         self.routeFallbackNoticeTaskId = taskId;
                         [self.bannerView showText:[NSString stringWithFormat:@"「%@」拾音当前不可用，本次改用「%@」",
                                                    [TSAIChatAudioPreference titleForInputOption:input],
@@ -1925,11 +2293,13 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
             output = [TSAIChatAudioPreference outputOptionForChannel:effective.outputChannel];
         }
     }
-    self.routePill.inputTitle = [TSAIChatAudioPreference shortTitleForInputOption:input];
-    self.routePill.inputSymbol = [TSAIChatAudioPreference symbolForInputOption:input];
-    self.routePill.outputTitle = [TSAIChatAudioPreference shortTitleForOutputOption:output];
+    BOOL deviceInput = preference.usesExplicitRoutes && input == TSAIChatAudioInputOptionDevice;
+    BOOL deviceOutput = preference.usesExplicitRoutes && output == TSAIChatAudioOutputOptionDevice;
+    self.routePill.inputTitle = deviceInput ? @"BLE 设备" : [TSAIChatAudioPreference shortTitleForInputOption:input];
+    self.routePill.inputSymbol = deviceInput ? @"waveform" : [TSAIChatAudioPreference symbolForInputOption:input];
+    self.routePill.outputTitle = deviceOutput ? @"BLE 设备" : [TSAIChatAudioPreference shortTitleForOutputOption:output];
     self.routePill.voiceOff = output == TSAIChatAudioOutputOptionNone;
-    [self.view setNeedsLayout];
+    [self.viewIfLoaded setNeedsLayout];
 }
 
 - (void)onLogTapped {
@@ -2103,8 +2473,7 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
 
 - (void)roundViewDidTapSpeakingBubble:(TSAIChatRoundView *)roundView {
     [self.coordinator interruptPlaybackFromApp];
-    roundView.model.state = TSAIChatRoundStateDone;
-    [self refreshRound:roundView.model];
+    [self finishPlaybackForRound:roundView.model];
     [TSAIChatToastView showText:@"已停止播放" inView:self.view];
 }
 
@@ -2125,8 +2494,12 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
                     [TSAIChatToastView showText:isUserBubble ? @"这段录音未缓存" : @"这段回答没有语音" inView:strongSelf.view];
                     return;
                 }
-                [strongSelf.pcmPlayer playPCM:pcm completion:nil];
-                [TSAIChatToastView showText:@"播放这段语音" inView:strongSelf.view];
+                if ([strongSelf.coordinator isSessionActive] || [strongSelf isBusy]) {
+                    [TSAIChatToastView showText:@"请在本轮结束后重播" inView:strongSelf.view];
+                    return;
+                }
+                BOOL accepted = [strongSelf.pcmPlayer playPCM:pcm completion:nil];
+                [TSAIChatToastView showText:accepted ? @"播放这段语音" : @"暂时无法播放" inView:strongSelf.view];
                 break;
             }
             case TSAIChatContextMenuActionCopy:
@@ -2252,6 +2625,14 @@ static const NSTimeInterval kTSAIChatModeSwitchTimeout = 12.0;
         };
         _dockView.onPressBegan = ^{
             [weakSelf beginVoiceRound];
+        };
+        _dockView.onVoiceRouteRetry = ^{
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf.routePageVisible || strongSelf.mode != TSAIChatPageModeChat) return;
+            if (strongSelf.coordinator.currentAuthorizationState != TSAIAuthorizationStateAuthenticated) {
+                [strongSelf retryAIAuthorization];
+            }
+            [strongSelf reloadSingleRoundRoutes];
         };
         _dockView.onPressMoved = ^(BOOL cancelling) {
             weakSelf.dockView.recordingCancelling = cancelling;

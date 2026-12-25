@@ -2,7 +2,7 @@
 
 适用于已经通过 CocoaPods 集成 FitCloudKit、现在需要增加 TopStepComKit 的 iOS 项目。
 
-请使用 **`1.0.0-31`** 标签。该版本从 `develop_fitcloudkit_pod` 分支发布，宿主 App 与 TopStepComKit 通过 CocoaPods 共用 FitCloud 组件，避免重复引入同名框架。
+宿主 App 与 TopStepComKit 通过 CocoaPods 共用 FitCloud 组件，避免重复引入同名框架。基础 Fit 见第 2.1 节，**Fit + StarBurst** 见第 2.3 节。完整的静态宿主 Podfile 见 [README 安装示例](README.md#安装)。
 
 | 项目 | 配置 |
 | --- | --- |
@@ -10,12 +10,11 @@
 | 接入分支 | `develop_fitcloudkit_pod` |
 | CocoaPods 名称 | `TopStepComKit-Git` |
 | Objective-C 导入 | `#import <TopStepComKit/TopStepComKit.h>` |
-| 本文对应版本 | `1.0.0-31` |
-| 文档日期 | 2026-12-15 |
+| 二进制发布标签 | `1.0.0-35` |
 
 ## 1. 接入前确认
 
-- 本文以基础 Fit 功能为例，只选择 `ComKit` 和 `FitCoreImp`；`Interface`、`ToolsAll/ToolsCore` 会自动引入。
+- 基础 Fit 选择 `ComKit` 和 `FitCoreImp`。Fit AI 选择 `ComKit`、`FitAIImp` 和一个 AIKit 入口。两种方案都会自动引入 `Interface` 和 `ToolsCore`。当前分支的 `FitAIImp` 默认保留普通表盘，视频表盘通过 `ToolsDialVideo` 选装。
 - 已通过 Pod 集成 FitCloudKit 的项目使用上述专用分支。`main` 使用内置 FitCloud xcframework 的接入方式，不适用于本文场景。
 - 当前 SDK 与 GPSAccelerate 的最低系统要求为 **iOS 15.0**。
 - 使用 **arm64 真机**验证。当前分支的 podspec 排除了 `arm64` 和 `x86_64` 模拟器架构。
@@ -25,12 +24,12 @@
 
 ## 2. 合并 Podfile
 
-### 2.1 最小接入示例
+### 2.1 仅接入 Fit，包含离线地图与 GPS 星历加速
 
 将下面配置合并进现有 Podfile，替换 `YourAppTarget`。保留原项目的其他依赖、Specs 源和安装钩子。
 
 已有同名 FitCloud Pod 时合并声明，核对旧版本与当前二进制的兼容性。
-FitCloudWFKit、GPSAccelerate、OTAGenKit、LogMate 已内置于 SDK，WF 资源包随 Fit 变体复制。
+`FitCoreImp` 包含离线地图、GPS 星历加速和视频表盘，随包提供 FitCloudWFKit、WF 资源包、GPSAccelerate、OTAGenKit 和 LogMate。
 `TSParTool` 统一由工具模块提供。需移除宿主中独立的 `pod 'FitCloudWFKit'`，
 以及上述内置组件对应的独立 Pod 声明或手动重复框架引用。
 
@@ -43,16 +42,15 @@ use_frameworks!
 target 'YourAppTarget' do
   fitcloud_source = {
     :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-    :commit => 'fa5b7be4ee807c88458ce84f184df242f6da030e'
+    :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
   }
-  pod 'FitCloudKit', fitcloud_source
-  pod 'FitCloudKit/OfflineMaps', fitcloud_source
+  pod 'FitCloudKit/OfflineMaps', fitcloud_source  # 同时引入 Core
   pod 'FitCloudDFUKit', fitcloud_source
   pod 'FitCloudNWFKit', fitcloud_source
 
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-31',
+      :tag => '1.0.0-35',
       :subspecs => ['ComKit', 'FitCoreImp']
 end
 ```
@@ -61,21 +59,22 @@ end
 
 ### 2.2 FitCloud 依赖与配套组件
 
-`FitCoreImp` 和 `FitAIImp` 都通过 Pod 获取下列组件。FitCloudKit 主库和 OfflineMaps 精确依赖 `1.3.3-beta.20`，DFU、NWF 按上面的官方提交配套安装。
+两个 Fit 入口共用 FitCloudKit Core、DFU 和 NWF。三者须使用同一 Git 提交，选装的 OfflineMaps 与 Core 版本一致。
+`1.0.0-35` 固定使用 FitCloudKit `1.3.3-beta.22`。从 `1.0.0-31` 升级时，请将 `1.3.3-beta.20` 对应的 Git 提交同步更新为第 2.1 节中的提交。静态宿主还需按第 4.2 节配置动态依赖。
+
 源码 ToolKit/PAR 与预编译 ToolsCore 都提供 `TSParTool.framework`。
 Fit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 `TSParTool`。
 单独使用 NPK 或工具模块不会因此安装 WF。
 
 | Pod | 用途与配套组件 |
 | --- | --- |
-| `FitCloudKit` + `OfflineMaps` | 核心通信、离线地图及资源；OfflineMaps 需显式启用 |
+| `FitCloudKit/Core` | 核心通信及资源 |
+| `FitCloudKit/OfflineMaps` | 离线地图，已依赖 Core |
 | `FitCloudDFUKit` | 固件升级、RTK 系列组件及 `iOSDFULibrary` |
 | `FitCloudNWFKit` | 表盘相关框架及 `zipzap` |
-| `ReactiveObjC`、`MJExtension` | 内置 GPSAccelerate 所需依赖 |
+| `ReactiveObjC`、`MJExtension` | GPS 星历加速插件的依赖 |
 
-`FitImp/Base` 包含 GPSAccelerate、OTAGenKit、LogMate、FitCloudWFKit 四个 xcframework
-及 FitCloudWFKit.bundle，随 Core/AI 变体自动集成，不提供自维护 podspec。
-打包脚本从 TopStepFitKit/Vendor 复制这五项；其余 FitCloud 框架及资源继续由 Pod 提供。
+新版二进制仓中，`FitImp/Base` 的 FitCloudWFKit 和资源包由两种主库共用。FitCloudGPSAccelerate、FitCloudOTAGenKit、LogMate 仅随 GPS 星历加速插件链接。设备固件 OTA 由 DFU 提供，未选 GPS 插件时仍可使用。
 
 同名 Pod 需要由依赖解析器选定同一份来源和满足各方要求的版本。不要把 SDK 的 Git 仓库写成 `source 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git'`；`source` 用于 Specs 源，SDK Git 地址放在 `:git` 中。[CocoaPods 配置说明](https://guides.cocoapods.org/syntax/podfile.html#pod)
 
@@ -83,19 +82,60 @@ Fit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 `TSParToo
 
 ### 2.3 需要 Fit AI 时
 
-将 TopStepComKit 声明中的模块选择改为：
+`FitAIImp` 包含 Fit 基础功能和 AI 设备桥接。它与 `FitCoreImp` 都提供 `TopStepFitKit.framework`，必须二选一。Fit 设备使用 AI 时请选择 `FitAIImp`，同时引入一个 AIKit 入口。
+
+以 **Fit + StarBurst** 为例，在 target 内将第 2.1 节的 `fitcloud_source` 和所有 FitCloud、TopStepComKit 的 Pod 声明一起替换为以下代码，合并文末附录的安装配置。
 
 ```ruby
-:subspecs => ['ComKit', 'FitAIImp']
+fitcloud_source = {
+  :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
+  :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
+}
+sdk_subspecs = %w[ComKit FitAIImp AIImpStarBurst]
+# sdk_subspecs << 'FitOfflineMaps'    # 离线地图
+# sdk_subspecs << 'FitGPSAccelerate'  # GPS 星历加速
+# sdk_subspecs << 'ToolsDialVideo'    # 视频表盘和配套 FFmpeg
+
+if (sdk_subspecs & %w[FitCoreImp FitOfflineMaps]).any?
+  pod 'FitCloudKit/OfflineMaps', fitcloud_source
+else
+  pod 'FitCloudKit/Core', fitcloud_source
+end
+pod 'FitCloudDFUKit', fitcloud_source
+pod 'FitCloudNWFKit', fitcloud_source
+pod 'TopStepComKit-Git',
+    :git => 'https://github.com/htangsmart/TopStepComKit.git',
+    :tag => '1.0.0-35',
+    :subspecs => sdk_subspecs
 ```
 
-这是替换第 2.1 节声明中的同名选项，不是新增一条 Pod 声明。`FitAIImp` 自动引入 `AIImp`；`FitCoreImp` 与 `FitAIImp` 都提供 `TopStepFitKit.framework`，必须二选一。
+**选装 Fit 功能时**，取消相应行的注释。三项功能可任意组合。全部省略时仍保留普通表盘、运动记录和固件 OTA。GPS 星历加速用于更新设备的 EPO 文件，与运动轨迹同步相互独立。
 
-不要省略 `:subspecs`：当前默认模块还包括 `FitAIImp`、`NpkAIImp` 和 `FwImp`。AI 的业务授权及麦克风等权限，按所选 AI 能力另行接入。
+| 插件 | 随包实现 | 功能与设备能力检查 |
+| --- | --- | --- |
+| `FitOfflineMaps` | `TopStepFitOfflineMaps.xcframework` | 确认 `offlineMap` 有值，再检查 `isSupportOfflineMap` |
+| `FitGPSAccelerate` | `TopStepFitGPSAccelerate.xcframework` | 确认 `epo` 有值，再检查 `isSupportEpo` |
+| `ToolsDialVideo` | `TopStepDialVideo.xcframework` 和配套 FFmpeg | 检查 `dialCapability.supportsVideo`，按 `videoRequirementsForQuality:` 返回的要求准备素材 |
+
+只选装视频表盘时沿用 `FitCloudKit/Core`。`ToolsDialVideo` 自动引入 `ToolsCore` 和 `FFmpeg`，无需单独声明。只需要 TS 系列 FFmpeg 的项目可以独立引入 `TopStepComKit-Git/FFmpeg`。源码接入时在 `TopStepFitKit/AI` 基础上追加 `TopStepToolKit/DialVideo`。本仓 [Example/Podfile](Example/Podfile) 的 `ToolsDialVideo` 开关同时适用于源码和二进制模式。
+
+请为 FitCloudKit 只声明一个 Git 来源子项。安装 `FitOfflineMaps`、`FitCoreImp`、根 Pod 或宿主其他业务需要地图时，使用 `FitCloudKit/OfflineMaps`，它已依赖 Core。其余场景使用 `FitCloudKit/Core`。切换时同步替换旧声明，避免 CocoaPods 沿用错误的下载来源。单独引入底层地图库不会提供 TopStep 的 `offlineMap` 实现。
+
+按需选择一行作为 `sdk_subspecs` 的初始值。
+
+| 方案 | `sdk_subspecs` | `preferredVendor` |
+| --- | --- | --- |
+| StarBurst | `['ComKit', 'FitAIImp', 'AIImpStarBurst']` | `TSAIBudsVendorTypeStarBurst` |
+| MagicHelper | `['ComKit', 'FitAIImp', 'AIImpMagicHelper']` | `TSAIBudsVendorTypeMltCloud` |
+| 双厂商完整包 | `['ComKit', 'FitAIImp', 'AIImp']` | 按设备选择 |
+
+**从厂商拆分前的版本升级**时，若要保留双厂商 AI、离线地图、GPS 星历加速和视频表盘，请使用 `['ComKit', 'FitAIImp', 'AIImp', 'FitOfflineMaps', 'FitGPSAccelerate', 'ToolsDialVideo']`。仅选择 `AIImp` 不会自动带入这三项功能。纯 Fit 的 `FitCoreImp` 和省略 `:subspecs` 的根 Pod 仍包含以上三项 Fit 功能。
+
+三个入口都提供 `TopStepAIKit`，每个 App 只能选一个。根 Pod 和 `NpkAIImp` 都会引入 `AIImp`。单厂商项目请显式指定 `:subspecs`，并排除 `NpkAIImp`。业务授权及麦克风等权限按所选 AI 能力配置。
 
 ## 3. 安装与版本管理
 
-在宿主 App 的 Podfile 所在目录执行：
+使用 `FitAIImp` 且需要视频表盘时，在原列表追加 `ToolsDialVideo`。只用普通表盘无需增加模块。更新 SDK 标签和 FitCloud 提交后，在宿主 App 的 Podfile 所在目录执行以下命令。
 
 ```bash
 pod install
@@ -105,12 +145,16 @@ pod install
 
 检查 `Podfile.lock`：
 
-- `TopStepComKit-Git` 的 `EXTERNAL SOURCES` 指向本文仓库和 `1.0.0-31` 标签。
-- `CHECKOUT OPTIONS` 下的 FitCloudKit 提交必须为 `fa5b7be4ee807c88458ce84f184df242f6da030e`。
-- FitCloud Pod 的版本和来源符合本次接入方案；内置四个框架及 WF 资源包与配套官方提交一致。
-- 基础方案包含 `ComKit`、`Interface`、`ToolsAll/ToolsCore`、`FitCoreImp`，不同时出现 `FitAIImp`。
+- `TopStepComKit-Git` 的 `EXTERNAL SOURCES` 指向选定的发布标签或本地二进制仓路径。
+- `CHECKOUT OPTIONS` 下的 FitCloudKit、DFU 和 NWF 应指向第 2.1 节的同一 Git 提交。
+- `DEPENDENCIES` 中显式声明 `FitCloudKit/Core` 或 `FitCloudKit/OfflineMaps` 之一，`PODS` 中始终包含 `FitCloudKit/Core`。
+- 使用新版 Fit 插件时，选装离线地图应同时出现 `FitOfflineMaps` 和 `FitCloudKit/OfflineMaps`，选装星历加速应出现 `FitGPSAccelerate`、`ReactiveObjC` 和 `MJExtension`。默认的 Fit + StarBurst 示例不引入这些依赖。
+- 基础方案包含 `ComKit`、`Interface`、`ToolsCore`、`FitCoreImp`，不同时出现 `FitAIImp`。
+- 当前分支默认的 Fit + StarBurst 包含 `ToolsCore`，不含 `ToolsAll`、`ToolsDialVideo` 或 `TopStepComKit-Git/FFmpeg`。选装视频表盘后应出现 `ToolsDialVideo` 和 `TopStepComKit-Git/FFmpeg`。`FitCoreImp`、`NpkCoreImp`、`NpkAIImp` 和 `ToolsAll` 均直接依赖 `ToolsDialVideo`。根 Pod 默认包含 `ToolsAll`。
+- Fit + StarBurst 的 `DEPENDENCIES` 应有 `ComKit`、`FitAIImp` 和 `AIImpStarBurst`。`PODS` 还应包含 `AIAdapters/StarBurst`、`Tools/Starburst`、`AIAdapters/Codec`、`AIBuds/AI` 和 `WCDB.swift`。
+- 此组合不应同时出现 `FitCoreImp`、`AIImp` 或 `AIImpMagicHelper`。未单独选装 MagicHelper 时，锁文件中也不应有 `ToolsMagicHelper`。
 
-后续升级时，先修改 Podfile 中的版本标签，再执行定向更新。
+使用 Git 标签接入的项目升级时，先修改 Podfile 中的版本标签，再执行定向更新。
 
 ```bash
 pod update TopStepComKit-Git
@@ -278,21 +322,40 @@ id<TSBleConnectInterface> connector = [TopStepComKit sharedInstance].bleConnecto
 
 ## 8. 依赖版本核对
 
-本仓库的 [Example/Podfile.lock](Example/Podfile.lock) 记录如下版本。引入 Fit 后，构建阶段的 `Verify FitCloudKit` 会核对已安装的 Core 和 OfflineMaps 版本、FitCloudKit 的 Git 提交和真机、模拟器库的入页通知符号。若报错，请对照期望值和实际值修正 Podfile 并重新安装。旧版不具备弹幕列表接口，不能与本次发布包混用。
+[Example/Podfile.lock](Example/Podfile.lock) 中的 `EXTERNAL SOURCES` 可用于确认接入方式。Example 默认使用本仓二进制，已额外选装 `ToolsDialVideo`。验证精简 Fit + StarBurst 时，先从 [Example/Podfile](Example/Podfile) 的 `sdk_subspecs` 中移除 `ToolsDialVideo`，再在 `Example` 目录执行 `TOPSTEP_USE_SOURCE=0 pod install`。源码联调时各 TopStep 模块指向 `../../TopStepComKit` 下的对应目录。
 
-| 依赖 | 示例锁文件中的版本 |
+验证本地 **Fit + StarBurst** 组合时，还可以核对 CocoaPods 生成的框架复制脚本。下列路径以 `TopStepComKit-Git/Classes/` 为起点。
+
+| 用途 | 应选中的文件 |
 | --- | --- |
-| `FitCloudKit` / `FitCloudKit/OfflineMaps` | `1.3.3-beta.20` |
+| 公共接口和工具库 | `Interface/TopStepInterfaceKit.xcframework`、`Tools/TopStepToolKit.xcframework` |
+| 普通表盘 | `Tools/PAR/TSParTool.xcframework` |
+| Fit 主库 | `FitImp/AI/TopStepFitKit.xcframework` |
+| AI 主库 | `AIImp/StarBurst/TopStepAIKit.xcframework` |
+| 适配器 | `AIImp/Adapters/AIBudsStarBurst.xcframework` |
+| 运行库 | `Tools/Starburst/StarburstSdk.framework` |
+
+此组合不应选中 `AIImp/Full` 或 `AIImp/MagicHelper` 下的主库，也不应选中 `AIBudsMagicHelper.xcframework`。其他入口的文件归属见 [SDK 目录结构](README.md#架构说明)。
+
+默认组合不应选中 `Tools/DialVideo/` 和 `Tools/FFmpeg/` 下的框架。添加 `ToolsDialVideo` 后，应链接静态插件 `Tools/DialVideo/TopStepDialVideo.xcframework`，并嵌入 `Tools/FFmpeg/` 下的 7 个动态框架（`TSavcodec`、`TSavdevice`、`TSavfilter`、`TSavformat`、`TSavutil`、`TSswresample`、`TSswscale`）。
+
+构建阶段的 `Verify FitCloudKit` 会核对 Core 版本、FitCloudKit 的 Git 提交和真机、模拟器库的入页通知符号。只有选用地图时才校验 OfflineMaps 版本。若报错，请对照期望值和实际值修正 Podfile 并重新安装。旧版不具备弹幕列表接口，不能与本次发布包混用。
+
+| 依赖 | 当前分支配套版本 |
+| --- | --- |
+| `FitCloudKit/Core` 与选装的 `FitCloudKit/OfflineMaps` | `1.3.3-beta.22` |
 | `FitCloudDFUKit` | `1.3.4-beta.3` |
 | `FitCloudNWFKit` | `1.0.2-beta.1` |
 | `iOSDFULibrary` | `4.11.1` |
 | `zipzap` | `8.1.1` |
+| `WCDB.swift`（Fit AI） | `2.1.16` |
+| `WCDBOptimizedSQLCipher`（由 WCDB 引入） | `1.4.8` |
 
-内置框架版本为 WF `1.2.1-beta.6`、GPSAccelerate `1.0.1-beta.4`、OTAGenKit `1.0.0-beta.8`、LogMate `1.0.0`
-（LogMate 官方 podspec 标记为 `1.0.1-beta.3`）；它们不再作为独立 Pod 出现在锁文件中。
-FitCloudKit、DFU、NWF 的 Pod 来源固定到官方提交 `fa5b7be4ee807c88458ce84f184df242f6da030e`。
+内置 WF 版本为 `1.2.1-beta.6`。GPS 星历加速插件配套 GPSAccelerate `1.0.1-beta.4`、OTAGenKit `1.0.0-beta.8`、LogMate `1.0.0`
+（LogMate 官方 podspec 标记为 `1.0.1-beta.3`）。这些内置框架不作为独立 Pod 出现在锁文件中。
+当前分支的 FitCloudKit、DFU、NWF 固定到官方提交 `da98ef0d546958fb53f8fea718c76eeac33a34cb`。
 
-TopStepComKit 使用 `:tag` 固定版本，FitCloud 组件使用各自的 `:commit`。请保留锁文件，分别核对两个仓库的提交号。
+远程接入时，TopStepComKit 使用 `:tag` 固定版本，FitCloud 组件使用各自的 `:commit`。请保留锁文件，分别核对两个仓库的提交号。
 
 例如，上述 `FitCloudDFUKit` 声明 `iOSDFULibrary ~> 4.11.0`，不能与宿主的 `~> 4.13.0` 同时满足。应先确认双方可以使用的依赖组合，再调整约束；只有确认旧约束多余时才移除，并按冲突涉及的 Pod 定向更新。
 
@@ -303,8 +366,10 @@ TopStepComKit 使用 `:tag` 固定版本，FitCloud 组件使用各自的 `:comm
 | `duplicate symbols` 或同名 framework 冲突 | 移除宿主独立的 `pod 'FitCloudWFKit'`，WF 已随 SDK 提供，`TSParTool` 归属工具模块。检查宿主手动引用和 Fit Core/AI 是否混用 |
 | 提示同一 Pod 存在不同 external sources | 合并该 Pod 的声明，统一 Git 地址、分支或提交；检查不同 target、公共依赖块中的声明 |
 | 找不到 `FitCloudDFUKit` 等 Podspec | 检查对应 Pod 的来源是否已声明、Git 仓库是否可访问；SDK Git 仓库应使用 `:git`，不应配置为 Specs 源 |
-| `could not find compatible versions` | 对照冲突链和原锁文件核对版本；例如 `iOSDFULibrary` 的约束，按第 8 节处理 |
+| `Remote branch ... not found` | 按所选版本使用第 2.1 或 2.3 节的 FitCloud Git 提交。Demo 源码联调可在 `Example` 目录执行 `TOPSTEP_USE_SOURCE=1 pod install` |
+| `could not find compatible versions` | 若已预下载 FitCloudKit，先核对该提交的 podspec 版本与 `TopStepFitKit/Base` 或 `TopStepComKit-Git` 要求的版本是否一致。其他依赖冲突见第 8 节 |
 | 启动时报 `SSZipArchive.framework` 未加载 | 检查第 4.2 节动态构建配置及 CocoaPods 的框架嵌入脚本是否生效 |
+| 已连接设备支持地图或星历，但 `offlineMap` 或 `epo` 为空 | 检查第 2.3 节插件和锁文件，确认主 Target 继承 `-ObjC` 以加载静态插件 |
 | `selector not recognized` 或类别方法缺失 | 确认 `-ObjC`、`$(inherited)` 和 CocoaPods 构建配置生效，核对调用接口与实际安装版本 |
 | 模拟器构建失败、最低 iOS 版本不匹配 | 使用 arm64 真机和 iOS 15.0 及以上配置；当前 podspec 排除了模拟器架构 |
 | 初始化成功但无法连接 | 核对蓝牙权限、旧业务是否还在连接或重连、用户身份和认证参数；初始化成功不等于设备就绪 |
@@ -324,13 +389,15 @@ TopStepComKit 使用 `:tag` 固定版本，FitCloud 组件使用各自的 `:comm
 
 ## 附录：Fit AI 的附加安装配置
 
-仅选择 `FitAIImp` 时使用。若采用静态 Pod 链接，将第 4.2 节钩子的筛选条件改为以下名单，以匹配随 SDK 提供的示例配置：
+三个 AIKit 入口都通过 `AIAdapters/Codec` 引入 `AIBuds/AI`。即使只选 StarBurst，`AIBudsAI` 也需要 `WCDB.swift` 和它依赖的 SQLCipher。工具库使用系统 SQLite，静态宿主需将 WCDB 和 SQLCipher 单独构建成动态框架，避免混用两套 SQLite 实现。
+
+使用 `use_frameworks! :linkage => :static` 时，将第 4.2 节 `pre_install` 中的筛选条件替换为下列代码。
 
 ```ruby
-next unless ['SSZipArchive', 'AFNetworking', 'SocketRocket'].include?(pod_target.name)
+next unless %w[AFNetworking SocketRocket SSZipArchive zipzap WCDB.swift WCDBOptimizedSQLCipher].include?(pod_target.name)
 ```
 
-同时将下列逻辑合并到现有 `post_install` 中；没有该钩子时再新增。它用于生成 `WCDB.swift` 的稳定 Swift 模块接口：
+无论采用静态还是动态 Pod 链接，都请将以下配置合并到现有 `post_install`，用于生成 `WCDB.swift` 的稳定 Swift 模块接口。
 
 ```ruby
 post_install do |installer|
@@ -343,6 +410,10 @@ post_install do |installer|
   end
 end
 ```
+
+构建 Fit + StarBurst 后，检查 App 的 `Frameworks` 目录中是否包含 `WCDBSwift.framework` 和 `sqlcipher.framework`。检查 App 根目录中的 `AIBudsAudio.bundle`、`StarburstVadAssets.bundle` 和 `FitCloudWFKit.bundle`，避免资源缺失。默认单厂商配置不应嵌入 `MagicHelper.framework` 和微软语音框架。
+
+如 Xcode 27 编译 AFNetworking 4.0.1 时提示私有头 `netinet6/in6.h` 不可用，请参考 [PodHooks.rb](Example/BuildCompatibility/PodHooks.rb) 中的 `patch_afnetworking`。
 
 ## 配套资料
 

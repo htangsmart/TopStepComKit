@@ -16,163 +16,127 @@ PODS:
     - AFNetworking/NSURLSession
   - FitCloudDFUKit (1.3.4-beta.3):
     - iOSDFULibrary (~> 4.11.0)
-  - FitCloudKit (1.3.3-beta.20):
-    - FitCloudKit/Core (= 1.3.3-beta.20)
-  - FitCloudKit/Core (1.3.3-beta.20)
-  - FitCloudKit/OfflineMaps (1.3.3-beta.20):
-    - FitCloudKit/Core
+  - FitCloudKit (1.3.3-beta.22):
+    - FitCloudKit/Core (= 1.3.3-beta.22)
+  - FitCloudKit/Core (1.3.3-beta.22)
   - FitCloudNWFKit (1.0.2-beta.1):
     - zipzap (~> 8.1.1)
-  - GCDWebServer (3.5.4):
-    - GCDWebServer/Core (= 3.5.4)
-  - GCDWebServer/Core (3.5.4)
   - iOSDFULibrary (4.11.1):
     - ZIPFoundation (= 0.9.11)
-  - iOSLogBrowserSDK (1.1.2):
-    - YYWebImage
   - libogg (1.3.5)
   - libopus (1.1):
     - libopus/float (= 1.1)
   - libopus/float (1.1)
-  - MJExtension (3.4.2)
-  - onnxruntime-c (1.18.0)
-  - onnxruntime-objc (1.18.0):
-    - onnxruntime-objc/Core (= 1.18.0)
-  - onnxruntime-objc/Core (1.18.0):
-    - onnxruntime-c (= 1.18.0)
-  - ReactiveObjC (3.1.1)
   - SocketRocket (0.7.1)
   - SSZipArchive (2.4.3)
-  - TopStepComKit-Git/AIImp (1.0.0-31):
-    - GCDWebServer
-    - iOSLogBrowserSDK
+  - TopStepComKit-Git/AIAdapters/Codec (1.0.0-35):
     - libogg (= 1.3.5)
     - libopus (= 1.1)
-    - onnxruntime-objc (= 1.18.0)
-    - TopStepComKit-Git/Interface
+    - TopStepComKit-Git/AIBuds/AI
+  - TopStepComKit-Git/AIAdapters/StarBurst (1.0.0-35):
+    - TopStepComKit-Git/AIAdapters/Codec
     - TopStepComKit-Git/Tools/Starburst
-    - TopStepComKit-Git/ToolsCore
+  - TopStepComKit-Git/AIBuds/AI (1.0.0-35):
+    - TopStepComKit-Git/AIBuds/Audio
     - WCDB.swift (= 2.1.16)
-    - YYWebImage
+  - TopStepComKit-Git/AIBuds/Audio (1.0.0-35):
+    - TopStepComKit-Git/AIBuds/Core
+  - TopStepComKit-Git/AIBuds/Core (1.0.0-35):
+    - TopStepComKit-Git/AIBuds/Log
+  - TopStepComKit-Git/AIBuds/Log (1.0.0-35):
     - zipzap
-  - TopStepComKit-Git/ComKit (1.0.0-31):
+  - TopStepComKit-Git/AIImpStarBurst (1.0.0-35):
+    - TopStepComKit-Git/AIAdapters/StarBurst
     - TopStepComKit-Git/Interface
     - TopStepComKit-Git/ToolsCore
-  - TopStepComKit-Git/FitAIImp (1.0.0-31):
-    - FitCloudDFUKit
-    - FitCloudKit (= 1.3.3-beta.20)
-    - FitCloudKit/OfflineMaps (= 1.3.3-beta.20)
-    - FitCloudNWFKit
-    - MJExtension
-    - ReactiveObjC
-    - TopStepComKit-Git/AIImp
+  - TopStepComKit-Git/ComKit (1.0.0-35):
     - TopStepComKit-Git/Interface
-    - TopStepComKit-Git/ToolsAll
-  - TopStepComKit-Git/Interface (1.0.0-31)
-  - TopStepComKit-Git/Tools/Starburst (1.0.0-31):
+    - TopStepComKit-Git/ToolsCore
+  - TopStepComKit-Git/FFmpeg (1.0.0-35)
+  - TopStepComKit-Git/FitAIImp (1.0.0-35):
+    - FitCloudDFUKit
+    - FitCloudKit (= 1.3.3-beta.22)
+    - FitCloudNWFKit
+    - TopStepComKit-Git/Interface
+    - TopStepComKit-Git/ToolsCore
+  - TopStepComKit-Git/Interface (1.0.0-35):
+    - TopStepComKit-Git/ToolsCore
+  - TopStepComKit-Git/Tools/Starburst (1.0.0-35):
     - AFNetworking (~> 4.0)
     - SocketRocket
-  - TopStepComKit-Git/ToolsAll (1.0.0-31):
-    - TopStepComKit-Git/ToolsCore
-  - TopStepComKit-Git/ToolsCore (1.0.0-31):
+  - TopStepComKit-Git/ToolsCore (1.0.0-35):
     - SSZipArchive
+  - TopStepComKit-Git/ToolsDialVideo (1.0.0-35):
+    - TopStepComKit-Git/FFmpeg
+    - TopStepComKit-Git/ToolsCore
   - WCDB.swift (2.1.16):
     - WCDBOptimizedSQLCipher (= 1.4.8)
   - WCDBOptimizedSQLCipher (1.4.8)
-  - YYCache (1.0.4)
-  - YYImage (1.0.4):
-    - YYImage/Core (= 1.0.4)
-  - YYImage/Core (1.0.4)
-  - YYWebImage (1.0.5):
-    - YYCache
-    - YYImage
   - ZIPFoundation (0.9.11)
   - zipzap (8.1.1)
 
 DEPENDENCIES:
-  - FitCloudDFUKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `fa5b7be4ee807c88458ce84f184df242f6da030e`)
-  - FitCloudKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `fa5b7be4ee807c88458ce84f184df242f6da030e`)
-  - FitCloudKit/OfflineMaps (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `fa5b7be4ee807c88458ce84f184df242f6da030e`)
-  - FitCloudNWFKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `fa5b7be4ee807c88458ce84f184df242f6da030e`)
-  - TopStepComKit-Git/AIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-31`)
-  - TopStepComKit-Git/ComKit (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-31`)
-  - TopStepComKit-Git/FitAIImp (from `https://github.com/htangsmart/TopStepComKit.git`, tag `1.0.0-31`)
+  - FitCloudDFUKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `da98ef0d546958fb53f8fea718c76eeac33a34cb`)
+  - FitCloudKit/Core (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `da98ef0d546958fb53f8fea718c76eeac33a34cb`)
+  - FitCloudNWFKit (from `https://github.com/htangsmart/FitCloudPro-SDK-iOS.git`, commit `da98ef0d546958fb53f8fea718c76eeac33a34cb`)
+  - TopStepComKit-Git/AIImpStarBurst (from `..`)
+  - TopStepComKit-Git/ComKit (from `..`)
+  - TopStepComKit-Git/FitAIImp (from `..`)
+  - TopStepComKit-Git/ToolsDialVideo (from `..`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
     - AFNetworking
-    - GCDWebServer
     - iOSDFULibrary
-    - iOSLogBrowserSDK
     - libogg
     - libopus
-    - MJExtension
-    - onnxruntime-c
-    - onnxruntime-objc
-    - ReactiveObjC
     - SocketRocket
     - SSZipArchive
     - WCDB.swift
     - WCDBOptimizedSQLCipher
-    - YYCache
-    - YYImage
-    - YYWebImage
     - ZIPFoundation
     - zipzap
 
 EXTERNAL SOURCES:
   FitCloudDFUKit:
-    :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
+    :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
   FitCloudKit:
-    :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
+    :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
   FitCloudNWFKit:
-    :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
+    :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
   TopStepComKit-Git:
-    :git: https://github.com/htangsmart/TopStepComKit.git
-    :tag: 1.0.0-31
+    :path: ".."
 
 CHECKOUT OPTIONS:
   FitCloudDFUKit:
-    :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
+    :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
   FitCloudKit:
-    :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
+    :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
   FitCloudNWFKit:
-    :commit: fa5b7be4ee807c88458ce84f184df242f6da030e
+    :commit: da98ef0d546958fb53f8fea718c76eeac33a34cb
     :git: https://github.com/htangsmart/FitCloudPro-SDK-iOS.git
-  TopStepComKit-Git:
-    :git: https://github.com/htangsmart/TopStepComKit.git
-    :tag: 1.0.0-31
 
 SPEC CHECKSUMS:
   AFNetworking: 3bd23d814e976cd148d7d44c3ab78017b744cd58
   FitCloudDFUKit: 5d053ba3480fd19bd844f6640753194215d1d8fa
-  FitCloudKit: 6a27470d75ed219b91b97f8d12df29b4fcb688d3
+  FitCloudKit: 0c9e9032f123e39cc8facd667fcd1901a3fbc43d
   FitCloudNWFKit: 42ba3b81663d38570ddac47cfa348ead5b6f2c45
-  GCDWebServer: 2c156a56c8226e2d5c0c3f208a3621ccffbe3ce4
   iOSDFULibrary: 1f4139c6c1bb2b2f1f7b127f67dc52504778f8be
-  iOSLogBrowserSDK: 56e787d73154a192771813e436c318bea011c3f6
   libogg: a355eccc76b1ec82b20f97a9f9d78a3683d28371
   libopus: ad5f060dcb8f30f139777244d70f9111f1c80863
-  MJExtension: e97d164cb411aa9795cf576093a1fa208b4a8dd8
-  onnxruntime-c: a909204639a1f035f575127ac406f781ac797c9c
-  onnxruntime-objc: b6fab0f1787aa6f7190c2013f03037df4718bd8b
-  ReactiveObjC: 011caa393aa0383245f2dcf9bf02e86b80b36040
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
-  TopStepComKit-Git: b73f38e3d321b6ccabe833a9c3925b477168f557
+  TopStepComKit-Git: 08a44ea0b2eaa4203351816b244730959488deb1
   WCDB.swift: d9c65b12e4ca9c97387c75c2393a50d9649d99e0
   WCDBOptimizedSQLCipher: 871994f7f620302fdf87a2729c099a1efa2223da
-  YYCache: 8105b6638f5e849296c71f331ff83891a4942952
-  YYImage: 1e1b62a9997399593e4b9c4ecfbbabbf1d3f3b54
-  YYWebImage: 5f7f36aee2ae293f016d418c7d6ba05c4863e928
   ZIPFoundation: b1f0de4eed33e74a676f76e12559ab6b75990197
   zipzap: 940162d9c9c60472c2eab341385e4214da0fdf1c
 
-PODFILE CHECKSUM: 69a6b4f25197eaffded6a1272d5e274f589c3bde
+PODFILE CHECKSUM: 0c67e52af68628c3db164cb00e792175f5bdde07
 
 COCOAPODS: 1.16.2

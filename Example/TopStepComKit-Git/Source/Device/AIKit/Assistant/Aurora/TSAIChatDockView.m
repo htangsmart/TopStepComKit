@@ -14,13 +14,21 @@ static const CGFloat kTSAIChatDockCancelThreshold = 70;
 static const NSInteger kTSAIChatDockWaveCount = 26;
 /// 波形刷新间隔（秒）
 static const NSTimeInterval kTSAIChatDockWaveInterval = 0.11;
-/// 「准备中」呼吸波形的周期（秒）
-static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
+// 仅设备检查耗时较长时显示具体进度。
+static const NSTimeInterval kTSAIChatDockRouteSlowDelay = 2.6;
 
 @interface TSAIChatDockView () <UITextFieldDelegate>
 
 // 提示行
 @property (nonatomic, strong) UILabel *hintLabel;
+// 当前通道检查是否已超过慢速提示阈值
+@property (nonatomic, assign) BOOL slowVoiceRouteCheck;
+// 让上一次检查的延时提示失效
+@property (nonatomic, assign) NSUInteger voiceRouteGeneration;
+// 语音通道重试入口
+@property (nonatomic, strong) UIButton *voiceRouteRetryButton;
+// 检查中的流光环
+@property (nonatomic, strong) CALayer *voiceRouteOrbit;
 // 胶囊
 @property (nonatomic, strong) UIView *capsule;
 // 输入框
@@ -63,10 +71,6 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
 @property (nonatomic, copy, nullable) NSString *recordingHint;
 // 录音条是否为「准备中」样式（麦克风还没出数据）
 @property (nonatomic, assign, readwrite) BOOL isPreparing;
-// 「准备中」呼吸波形的相位
-@property (nonatomic, assign) CGFloat breathPhase;
-// 按下触感（light）
-@property (nonatomic, strong) UIImpactFeedbackGenerator *pressFeedback;
 // 麦克风就绪触感（selection）
 @property (nonatomic, strong) UISelectionFeedbackGenerator *readyFeedback;
 
@@ -88,6 +92,18 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
         _hintLabel.textColor = TSAIChatInk3Color();
         _hintLabel.textAlignment = NSTextAlignmentCenter;
         [self addSubview:_hintLabel];
+
+        _voiceRouteRetryButton = [UIButton buttonWithType:UIButtonTypeSystem];
+        _voiceRouteRetryButton.hidden = YES;
+        _voiceRouteRetryButton.tintColor = TSAIChatVioletColor();
+        _voiceRouteRetryButton.titleLabel.font = TSAIChatFont(12, UIFontWeightSemibold);
+        [_voiceRouteRetryButton setImage:TSAIChatSymbol(@"arrow.clockwise", 11, UIImageSymbolWeightSemibold)
+                               forState:UIControlStateNormal];
+        [_voiceRouteRetryButton setTitle:@" 重试" forState:UIControlStateNormal];
+        _voiceRouteRetryButton.accessibilityLabel = @"重试语音准备";
+        [_voiceRouteRetryButton addTarget:self action:@selector(onVoiceRouteRetryTapped)
+                         forControlEvents:UIControlEventTouchUpInside];
+        [self addSubview:_voiceRouteRetryButton];
 
         // 取消靶点（dock 内绝对定位，录音时浮出）
         _cancelTarget = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 44, 44)];
@@ -214,6 +230,8 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
         _pressGesture.allowableMovement = CGFLOAT_MAX;
         [_micButton addGestureRecognizer:_pressGesture];
 
+        [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(onReduceMotionChanged:)
+            name:UIAccessibilityReduceMotionStatusDidChangeNotification object:nil];
         [self applyBusy];
         [self applyHint];
     }
@@ -221,13 +239,19 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
 }
 
 - (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
     [_waveTimer invalidate];
 }
 
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat width = CGRectGetWidth(self.bounds);
-    self.hintLabel.frame = CGRectMake(16, 10, width - 32, 16);
+    CGFloat retryWidth = self.voiceRouteRetryButton.hidden ? 0 : 54;
+    self.hintLabel.frame = CGRectMake(16, 10, width - 32 - retryWidth, 16);
+    if (retryWidth > 0) {
+        CGFloat retryLeft = CGRectGetMidX(self.hintLabel.frame) + self.hintLabel.intrinsicContentSize.width / 2;
+        self.voiceRouteRetryButton.frame = CGRectMake(retryLeft, 0, retryWidth, 36);
+    }
     self.capsule.frame = CGRectMake(16, 10 + 16 + 6, width - 32, 60);
     self.focusRing.frame = CGRectInset(self.capsule.frame, -4, -4);
     CGFloat capsuleWidth = CGRectGetWidth(self.capsule.bounds);
@@ -260,13 +284,44 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
 
 - (void)didMoveToWindow {
     [super didMoveToWindow];
-    if (self.window) [self restartAnimations];
+    [self restartAnimations];
 }
 
 #pragma mark - 公开方法
 
 + (CGFloat)contentHeight {
     return 10 + 16 + 6 + 60 + 10;
+}
+
+/// 立即展示准备状态，录音期间只记录最新结果，松手后再更新麦克风。
+- (void)setVoicePreparationState:(TSAIChatVoicePreparationState)voicePreparationState {
+    if (_voicePreparationState == voicePreparationState) {
+        return;
+    }
+    _voicePreparationState = voicePreparationState;
+    self.slowVoiceRouteCheck = NO;
+    NSUInteger generation = ++self.voiceRouteGeneration;
+    if (voicePreparationState == TSAIChatVoicePreparationStateCheckingRoute) {
+        __weak typeof(self) weakSelf = self;
+        dispatch_time_t deadline = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kTSAIChatDockRouteSlowDelay * NSEC_PER_SEC));
+        dispatch_after(deadline, dispatch_get_main_queue(), ^{
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (strongSelf.voiceRouteGeneration == generation) {
+                strongSelf.slowVoiceRouteCheck = YES;
+                [strongSelf applyHint];
+            }
+        });
+    }
+    if (self.isRecording) {
+        return;
+    }
+    [self applyMicrophoneAvailability];
+    [self applyHint];
+    [self restartAnimations];
+    if (voicePreparationState == TSAIChatVoicePreparationStateReady && self.window &&
+        !self.busy && !self.hintText.length && !TSAIChatReduceMotion()) {
+        [self animateMicrophoneReady];
+    }
 }
 
 - (void)setBusy:(BOOL)busy {
@@ -277,11 +332,6 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
 - (void)setHintText:(NSString *)hintText {
     _hintText = [hintText copy];
     [self applyHint];
-}
-
-- (void)setPulseEnabled:(BOOL)pulseEnabled {
-    _pulseEnabled = pulseEnabled;
-    [self restartAnimations];
 }
 
 - (void)setRecordingElapsed:(NSTimeInterval)recordingElapsed {
@@ -300,10 +350,8 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
     if (self.isRecording) {
         return;
     }
-    [self.pressFeedback impactOccurred];
-    [self.readyFeedback prepare];
+    // 按下时不初始化触感引擎，等 SDK 确认拾音后再反馈。
     self.isPreparing = YES;
-    self.breathPhase = 0;
     [self morphIntoRecordingWithCancelTarget:showCancelTarget hint:hint];
     [self playPressAnimation];
 }
@@ -343,27 +391,97 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
 }
 
 - (void)restartAnimations {
+    BOOL motion = self.window && !TSAIChatReduceMotion();
+    BOOL idle = !self.busy && !self.isRecording;
+    BOOL waiting = self.voicePreparationState == TSAIChatVoicePreparationStateCheckingRoute ||
+        self.voicePreparationState == TSAIChatVoicePreparationStateAuthorizing;
+    [self setVoiceRouteOrbitVisible:motion && idle && waiting];
+    if (!motion || !idle || self.voicePreparationState != TSAIChatVoicePreparationStateReady) {
+        [self.micButton.layer removeAnimationForKey:@"tsai.readyPop"];
+        [self.micGradient removeAnimationForKey:@"tsai.readyFill"];
+        [self.pulseRing.layer removeAnimationForKey:@"tsai.readyEcho"];
+    }
     [self.pulseRing.layer removeAnimationForKey:@"tsai.pulse"];
-    BOOL recording = self.isRecording;
-    BOOL show = recording || (self.pulseEnabled && !self.busy);
-    show = show && !TSAIChatReduceMotion();
-    self.pulseRing.hidden = !show;
-    if (!show) return;
-    CAAnimationGroup *group = [CAAnimationGroup animation];
-    CABasicAnimation *scale = [CABasicAnimation animationWithKeyPath:@"transform.scale"];
-    scale.fromValue = @0.9;
-    scale.toValue = @1.5;
-    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
-    fade.fromValue = @0.8;
-    fade.toValue = @0;
-    group.animations = @[scale, fade];
-    group.duration = recording ? 1.4 : 2.2;
-    group.repeatCount = HUGE_VALF;
-    group.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
-    [self.pulseRing.layer addAnimation:group forKey:@"tsai.pulse"];
+    BOOL pulse = motion && self.isRecording;
+    self.pulseRing.alpha = pulse ? 1 : 0;
+    self.pulseRing.hidden = !pulse && ![self.pulseRing.layer animationForKey:@"tsai.readyEcho"];
+    if (pulse) {
+        [self animatePulseForReadiness:NO];
+    }
 }
 
 #pragma mark - 私有方法
+
+/// 复用录音外环，就绪时只扩散一次。
+- (void)animatePulseForReadiness:(BOOL)ready {
+    self.pulseRing.hidden = NO;
+    CAAnimationGroup *group = [CAAnimationGroup animation];
+    CABasicAnimation *scale = [CABasicAnimation animationWithKeyPath:@"transform.scale"];
+    scale.fromValue = ready ? @0.84 : @0.9;
+    scale.toValue = ready ? @1.3 : @1.5;
+    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
+    fade.fromValue = ready ? @1 : @0.8;
+    fade.toValue = @0;
+    group.animations = @[scale, fade];
+    group.duration = ready ? 0.52 : 1.4;
+    group.repeatCount = ready ? 0 : HUGE_VALF;
+    group.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
+    [self.pulseRing.layer addAnimation:group forKey:ready ? @"tsai.readyEcho" : @"tsai.pulse"];
+}
+
+/// 通道检查和鉴权共用同一圈流光，切换时保持相位。
+- (void)setVoiceRouteOrbitVisible:(BOOL)visible {
+    if (!visible) {
+        [_voiceRouteOrbit removeAnimationForKey:@"tsai.routeOrbit"];
+        [_voiceRouteOrbit removeFromSuperlayer];
+        [self.micButton.layer removeAnimationForKey:@"tsai.routeGlow"];
+        return;
+    }
+    if ([self.voiceRouteOrbit animationForKey:@"tsai.routeOrbit"]) {
+        return;
+    }
+    [self.micButton.layer addSublayer:self.voiceRouteOrbit];
+    CABasicAnimation *rotation = [CABasicAnimation animationWithKeyPath:@"transform.rotation.z"];
+    rotation.fromValue = @0;
+    rotation.toValue = @(2 * M_PI);
+    rotation.duration = 1.35;
+    rotation.repeatCount = HUGE_VALF;
+    rotation.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionLinear];
+    [self.voiceRouteOrbit addAnimation:rotation forKey:@"tsai.routeOrbit"];
+    CABasicAnimation *glow = [CABasicAnimation animationWithKeyPath:@"shadowOpacity"];
+    glow.fromValue = @0.06;
+    glow.toValue = @0.24;
+    glow.duration = 1.2;
+    glow.autoreverses = YES;
+    glow.repeatCount = HUGE_VALF;
+    glow.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
+    [self.micButton.layer addAnimation:glow forKey:@"tsai.routeGlow"];
+}
+
+/// 点亮、回弹与扩散都只改变显示，不延迟手势响应。
+- (void)animateMicrophoneReady {
+    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
+    fade.fromValue = @0;
+    fade.toValue = @1;
+    fade.duration = 0.18;
+    CABasicAnimation *fill = [CABasicAnimation animationWithKeyPath:@"transform.scale"];
+    fill.fromValue = @0.85;
+    fill.toValue = @1;
+    fill.duration = 0.26;
+    CAAnimationGroup *lighting = [CAAnimationGroup animation];
+    lighting.animations = @[fade, fill];
+    lighting.duration = fill.duration;
+    lighting.timingFunction = TSAIChatEaseTiming();
+    [self.micGradient addAnimation:lighting forKey:@"tsai.readyFill"];
+
+    CAKeyframeAnimation *pop = [CAKeyframeAnimation animationWithKeyPath:@"transform.scale"];
+    pop.values = @[@0.98, @1.055, @1];
+    pop.keyTimes = @[@0, @0.57, @1];
+    pop.duration = 0.3;
+    pop.calculationMode = kCAAnimationCubic;
+    [self.micButton.layer addAnimation:pop forKey:@"tsai.readyPop"];
+    [self animatePulseForReadiness:YES];
+}
 
 /// 胶囊原位变形为录音条：输入框 / 发送键淡出，录音条与取消靶点弹入
 - (void)morphIntoRecordingWithCancelTarget:(BOOL)showCancelTarget hint:(NSString *)hint {
@@ -381,7 +499,13 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
     TSAIChatPopIn(self.recordBar, 0.3, 0);
     [self applyRecordingTint];
     [self applyHint];
-    [self startWave];
+    // 清除上一轮的波形，收到 InputReady 后才启动刷新。
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    for (CALayer *bar in self.waveBars) {
+        bar.bounds = CGRectMake(0, 0, 3, 4);
+    }
+    [CATransaction commit];
     [self restartAnimations];
 
     if (showCancelTarget) {
@@ -423,23 +547,37 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
         [self applyHint];
         return;
     }
-    self.micButton.userInteractionEnabled = !busy;
-    [CATransaction begin];
-    [CATransaction setAnimationDuration:0.25];
-    if (busy) {
-        self.micGradient.colors = @[(id)TSAIChatHexColor(0xCFCDE0).CGColor, (id)TSAIChatHexColor(0xCFCDE0).CGColor];
-        self.micButton.layer.shadowOpacity = 0;
-    } else {
-        self.micGradient.colors = @[(id)TSAIChatVioletColor().CGColor, (id)TSAIChatSkyColor().CGColor];
-        self.micButton.layer.shadowOpacity = 0.27;
-    }
-    [CATransaction commit];
+    [self applyMicrophoneAvailability];
     [self restartAnimations];
     [self applyHint];
 }
 
-/// 提示行：录音态紫 / 取消态玫红加粗 / busy 紫 / 其它弱色
+/// 通道检查只禁用新的语音按压，输入框和发送键仍按会话忙碌状态管理。
+- (void)applyMicrophoneAvailability {
+    BOOL available = self.voicePreparationState == TSAIChatVoicePreparationStateReady;
+    BOOL enabled = !self.busy && available;
+    self.micButton.userInteractionEnabled = enabled;
+    self.micIcon.tintColor = available || self.busy ? UIColor.whiteColor : TSAIChatInk2Color();
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    self.micButton.backgroundColor = TSAIChatHexColor(self.busy ? 0xCFCDE0 : 0xE4E3ED);
+    self.micGradient.opacity = enabled ? 1 : 0;
+    self.micGradient.colors = available
+        ? @[(id)TSAIChatHexColor(0x546AFA).CGColor, (id)TSAIChatHexColor(0x7654F6).CGColor]
+        : @[(id)TSAIChatVioletColor().CGColor, (id)TSAIChatSkyColor().CGColor];
+    self.micButton.layer.shadowOpacity = enabled ? 0.27 : 0;
+    [CATransaction commit];
+}
+
+/// 录音和会话状态提示优先于语音准备提示。
 - (void)applyHint {
+    BOOL showPreparation = !self.isRecording && !self.busy && self.hintText.length == 0;
+    BOOL showRetry = showPreparation && (self.voicePreparationState == TSAIChatVoicePreparationStateRouteFailed ||
+        self.voicePreparationState == TSAIChatVoicePreparationStateAuthorizationFailed);
+    if (self.voiceRouteRetryButton.hidden == showRetry) {
+        self.voiceRouteRetryButton.hidden = !showRetry;
+        [self setNeedsLayout];
+    }
     if (self.isRecording) {
         BOOL cancelling = self.recordingCancelling;
         self.hintLabel.text = cancelling ? @"松开取消" : (self.recordingHint ?: @"正在听你说 · 松开发送，上滑取消");
@@ -450,6 +588,30 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
     self.hintLabel.text = self.hintText ?: @"";
     self.hintLabel.textColor = self.busy ? TSAIChatVioletColor() : TSAIChatInk3Color();
     self.hintLabel.font = TSAIChatFont(11.5, UIFontWeightMedium);
+    if (!showPreparation) {
+        return;
+    }
+    switch (self.voicePreparationState) {
+        case TSAIChatVoicePreparationStateCheckingRoute:
+            self.hintLabel.text = self.slowVoiceRouteCheck ? @"正在检查音频设备…" : @"正在准备语音…";
+            break;
+        case TSAIChatVoicePreparationStateAuthorizing:
+            self.hintLabel.text = @"正在准备语音…";
+            break;
+        case TSAIChatVoicePreparationStateRouteFailed:
+            self.hintLabel.text = @"语音暂不可用";
+            break;
+        case TSAIChatVoicePreparationStateAuthorizationFailed:
+            self.hintLabel.text = @"AI 未鉴权";
+            break;
+        case TSAIChatVoicePreparationStateReady:
+            self.hintLabel.text = @"按住说话";
+            break;
+        case TSAIChatVoicePreparationStateIdle:
+            return;
+    }
+    self.hintLabel.textColor = self.voicePreparationState == TSAIChatVoicePreparationStateReady
+        ? TSAIChatVioletColor() : TSAIChatInk2Color();
 }
 
 /// 录音态着色：紫 / 取消态玫红（胶囊描边、波形、计时、麦克风、靶点）；准备中计时淡显、红点不闪
@@ -569,27 +731,28 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
 
 #pragma mark - 事件
 
+/// 系统切换减弱动态效果后立即调整流光和外环。
+- (void)onReduceMotionChanged:(NSNotification *)notification {
+    [self restartAnimations];
+}
+
+/// 只在语音准备失败且允许重试时回调。
+- (void)onVoiceRouteRetryTapped {
+    if (!self.voiceRouteRetryButton.hidden && self.onVoiceRouteRetry) {
+        self.onVoiceRouteRetry();
+    }
+}
+
 - (void)onWaveTick {
     CGFloat level = self.inputLevel;
     CGFloat half = kTSAIChatDockWaveCount / 2.0;
-    // 准备中：还没有声音，所有波形条一起低幅缓慢起伏（呼吸）
-    CGFloat breath = 0;
-    if (self.isPreparing) {
-        self.breathPhase += 2 * M_PI * kTSAIChatDockWaveInterval / kTSAIChatDockBreathPeriod;
-        breath = 0.06 + 0.10 * (0.5 + 0.5 * sin(self.breathPhase));
-    }
     [CATransaction begin];
     [CATransaction setAnimationDuration:0.12];
     [CATransaction setAnimationTimingFunction:[CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut]];
     for (NSInteger index = 0; index < kTSAIChatDockWaveCount; index++) {
         CGFloat weight = 1 - 0.6 * fabs(index - half) / half;
-        CGFloat base = 0;
-        if (self.isPreparing) {
-            base = breath;
-        } else {
-            CGFloat random = arc4random_uniform(1000) / 1000.0;
-            base = level >= 0 ? MIN(1, level * 1.4) * (0.55 + random * 0.45) : random;
-        }
+        CGFloat random = arc4random_uniform(1000) / 1000.0;
+        CGFloat base = level >= 0 ? MIN(1, level * 1.4) * (0.55 + random * 0.45) : random;
         self.waveBars[index].bounds = CGRectMake(0, 0, 3, 4 + 24 * base * weight);
     }
     [CATransaction commit];
@@ -658,11 +821,39 @@ static const NSTimeInterval kTSAIChatDockBreathPeriod = 1.6;
 
 #pragma mark - 属性（懒加载）
 
-- (UIImpactFeedbackGenerator *)pressFeedback {
-    if (!_pressFeedback) {
-        _pressFeedback = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+/// 用锥形渐变和圆形描边生成带亮点的流光。
+- (CALayer *)voiceRouteOrbit {
+    if (!_voiceRouteOrbit) {
+        _voiceRouteOrbit = [CALayer layer];
+        _voiceRouteOrbit.frame = CGRectInset(_micButton.bounds, -4, -4);
+        CAGradientLayer *arc = [CAGradientLayer layer];
+        arc.frame = _voiceRouteOrbit.bounds;
+        arc.type = kCAGradientLayerConic;
+        arc.startPoint = CGPointMake(0.5, 0.5);
+        arc.endPoint = CGPointMake(0.5, 0);
+        UIColor *violet = TSAIChatHexColor(0x7654F6);
+        arc.colors = @[(id)UIColor.clearColor.CGColor, (id)[violet colorWithAlphaComponent:0.12].CGColor,
+                       (id)TSAIChatHexColor(0x546AFA).CGColor, (id)violet.CGColor];
+        arc.locations = @[@0.4, @0.58, @0.86, @1];
+        CAShapeLayer *ring = [CAShapeLayer layer];
+        ring.frame = arc.bounds;
+        ring.path = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(arc.bounds, 2, 2)].CGPath;
+        ring.fillColor = UIColor.clearColor.CGColor;
+        ring.strokeColor = UIColor.whiteColor.CGColor;
+        ring.lineWidth = 2;
+        arc.mask = ring;
+        [_voiceRouteOrbit addSublayer:arc];
+        CALayer *spark = [CALayer layer];
+        spark.frame = CGRectMake(CGRectGetMidX(arc.bounds) - 2, 0, 4, 4);
+        spark.cornerRadius = 2;
+        spark.backgroundColor = violet.CGColor;
+        spark.shadowColor = violet.CGColor;
+        spark.shadowOpacity = 0.7;
+        spark.shadowOffset = CGSizeZero;
+        spark.shadowRadius = 3;
+        [_voiceRouteOrbit addSublayer:spark];
     }
-    return _pressFeedback;
+    return _voiceRouteOrbit;
 }
 
 - (UISelectionFeedbackGenerator *)readyFeedback {

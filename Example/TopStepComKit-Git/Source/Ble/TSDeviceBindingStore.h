@@ -25,6 +25,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy) NSString *macAddress;
 /** @brief Bound user identifier @chinese 绑定用户标识 */
 @property (nonatomic, copy) NSString *userIdentifier;
+/** @brief Suppress launch reconnect for this binding. @chinese 用户已暂停当前绑定的启动回连。 */
+@property (nonatomic, assign) BOOL automaticReconnectPaused;
 
 @end
 

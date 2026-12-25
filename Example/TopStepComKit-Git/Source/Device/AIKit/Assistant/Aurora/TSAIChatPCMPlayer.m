@@ -33,6 +33,7 @@
 
 #pragma mark - 公开方法
 
+// 空闲时直接播放，否则等待上一轮音频会话释放。
 - (BOOL)playPCM:(NSData *)pcmData completion:(void (^)(void))completion {
     [self stop];
     if (pcmData.length < 2) return NO;
@@ -63,13 +64,16 @@
         void (^pendingCompletion)(void) = strongSelf.completion;
         strongSelf.completion = nil;
         strongSelf.isPlaying = NO;
-        if (![strongSelf startPlaybackWithBuffer:buffer completion:pendingCompletion]) {
+        // 旧空闲通知可能比新会话更晚到达，超时也不代表已取得音频会话。
+        if (timedOut || ![TSAIAudioSessionIdleWaiter isAudioSessionIdle] ||
+            ![strongSelf startPlaybackWithBuffer:buffer completion:pendingCompletion]) {
             if (pendingCompletion) pendingCompletion();
         }
     }];
     return YES;
 }
 
+// 一并撤销未开始的回放请求。
 - (void)stop {
     if (!self.isPlaying) return;
     self.generation += 1;
@@ -84,8 +88,10 @@
 - (BOOL)startPlaybackWithBuffer:(AVAudioPCMBuffer *)buffer completion:(nullable void (^)(void))completion {
     NSError *error = nil;
     AVAudioSession *session = [AVAudioSession sharedInstance];
-    [session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeDefault options:0 error:&error];
-    [session setActive:YES error:&error];
+    if (![session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeDefault options:0 error:&error] ||
+        ![session setActive:YES error:&error]) {
+        return NO;
+    }
 
     AVAudioEngine *engine = [[AVAudioEngine alloc] init];
     AVAudioPlayerNode *node = [[AVAudioPlayerNode alloc] init];

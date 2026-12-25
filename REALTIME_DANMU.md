@@ -1,6 +1,6 @@
 # 实时弹幕与绿联全局颜色
 
-**iOS SDK 1.0.0-31 · FitCloudKit 1.3.3-beta.20 · 2026-12-15**
+**iOS SDK 1.0.0-35 · FitCloudKit 1.3.3-beta.22 · 2026-12-25**
 
 [方法定义](#api) · [弹幕字段核对](#itemfields) · [配置字段核对](#configfields) · [流程图与时序图](#flows) · [错误处理](#errors) · [落地清单](#changes) · [50 条测试用例](tests/realtime-danmu-test-cases.md)
 
@@ -20,7 +20,7 @@
 
 **发布依赖**　Demo 从本地 Podspec 加载本仓库的预编译包。Fit Core 和 AI 均使用 `FitCloudUgreenConfig.danmakuColorIndex` 设置全局颜色。下文 beta.19 的模型实测记录保留作接口演进参考。
 
-**交付前检查**　Fit Core、AI、Demo 与接入示例统一使用 `1.3.3-beta.20`，对应提交 `fa5b7be4ee807c88458ce84f184df242f6da030e`。构建时校验 Core 和 OfflineMaps 的版本、Git 提交及入页通知符号。详见[接入指南](FITCLOUDKIT_POD_INTEGRATION.md)。
+**交付前检查**　Fit Core、AI、Demo 与接入示例统一使用 `1.3.3-beta.22`，对应提交 `da98ef0d546958fb53f8fea718c76eeac33a34cb`。构建时校验 Core 版本、Git 提交及入页通知符号。选装离线地图时还会核对 OfflineMaps 版本。详见[接入指南](FITCLOUDKIT_POD_INTEGRATION.md)。
 
 | 已完成的最小检查 | beta.18 | beta.19 |
 |---|---|---|
@@ -775,7 +775,7 @@ sequenceDiagram
 
 | 顺序 | 位置 | 改动与验收内容 |
 |---|---|---|
-| 0 | 依赖与构建 · 两个工程的 Podfile 和锁文件、`TopStepFitKit.podspec`、`TopStepComKit-Git.podspec`、`FITCLOUDKIT_POD_INTEGRATION.md` | 发布包和接入示例使用 beta.20。验证配套包通过检查且旧依赖被拒绝 |
+| 0 | 依赖与构建 · 两个工程的 Podfile 和锁文件、`TopStepFitKit.podspec`、`TopStepComKit-Git.podspec`、`FITCLOUDKIT_POD_INTEGRATION.md` | 发布包和接入示例使用 beta.22。验证配套包通过检查且旧依赖被拒绝 |
 | 1 | TopStepInterfaceKit · `TSRealtimeDanMuInterface.h`、`TSDanMuItem.h/.m`、`TSRealtimeDanMuDefines.h` | 增加三个方法和查询 Block。删除单条颜色属性及初始化、复制逻辑。移除弹幕错误枚举，模型校验改用 `eTSErrorInvalidParam`，补固定纵坐标上限 |
 | 2 | TopStepInterfaceKit · `TSUgreenConfigModel.h/.m`、`TSUgreenInterface.h` | 增加颜色属性，更新默认值、复制、描述和整包读写说明 |
 | 3 | TopStepFitKit · `TSFitRealtimeDanMu.m` | 移除单条颜色，显式转换六个字段。复用业务就绪及 `withUgreenDanmaku` 判断。接入查询、单删和入页通知。处理会话失效、注销观察者、写失败兜底与单次回调 |

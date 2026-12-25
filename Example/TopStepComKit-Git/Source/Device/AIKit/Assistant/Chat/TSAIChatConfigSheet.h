@@ -47,6 +47,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil
                           bundle:(nullable NSBundle *)nibBundleOrNil NS_UNAVAILABLE;
 
+/** @brief Hide manual routes when the chat page manages playback and automatic capture.
+ *  @chinese 由对话页管理播放和自动拾音时，隐藏手动路由设置。
+ */
+@property (nonatomic, assign) BOOL hidesAudioRouteSelection;
+
 /**
  * @brief Apply callback; invoked once with the edited config
  * @chinese 应用回调；用编辑后的配置触发一次

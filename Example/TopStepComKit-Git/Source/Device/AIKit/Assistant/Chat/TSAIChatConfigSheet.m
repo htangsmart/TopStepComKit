@@ -95,7 +95,10 @@ static NSArray<TSAIChatAgentEntry *> *TSAIChatBuiltInAgents(void) {
     [self.view addSubview:self.scrollView];
     [self.scrollView addSubview:self.formStack];
 
-    [self refreshAudioRouteCapabilities];
+    // 自动拾音的单轮隐藏完整路由选择，无需在打开设置时同步查询端口。
+    if (!self.hidesAudioRouteSelection) {
+        [self refreshAudioRouteCapabilities];
+    }
     [self buildFormRows];
     [self setupLayoutConstraints];
     [self syncFormFromConfig];
@@ -129,9 +132,11 @@ static NSArray<TSAIChatAgentEntry *> *TSAIChatBuiltInAgents(void) {
 - (void)buildFormRows {
     [self.formStack addArrangedSubview:[self rowWithTitle:@"languageHint" detail:@"BCP-47 语言提示"
                                                   control:self.languageSegment]];
-    [self.formStack addArrangedSubview:[self rowWithTitle:@"audioRouteConfiguration"
-                                                  detail:@"仅可选择当前能力查询返回的完整路由对"
-                                                 control:self.audioRouteButton]];
+    if (!self.hidesAudioRouteSelection) {
+        [self.formStack addArrangedSubview:[self rowWithTitle:@"audioRouteConfiguration"
+                                                      detail:@"仅可选择当前能力查询返回的完整路由对"
+                                                     control:self.audioRouteButton]];
+    }
     [self.formStack addArrangedSubview:self.agentSelector];
     [self.formStack addArrangedSubview:[self rowWithTitle:@"usagePlan"
                                                   detail:@"云端计费套餐：Lite 仅普通语音对话（默认）/ Pro 全部能力"

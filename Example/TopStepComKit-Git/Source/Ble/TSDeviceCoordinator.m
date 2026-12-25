@@ -36,10 +36,20 @@ static NSString * const kTSDemoSDKLicense = @"abcdef1234567890abcdef1234567890";
 @property (nonatomic, strong) NSMutableArray *initializationCompletions;
 /** 当前连接请求设备 */
 @property (nonatomic, strong, nullable) TSPeripheral *pendingPeripheral;
-/** 当前连接请求参数 */
-@property (nonatomic, strong, nullable) TSPeripheralConnectParam *pendingConnectParam;
-/** 当前连接请求结果回调 */
-@property (nonatomic, copy, nullable) TSCompletionBlock pendingConnectCompletion;
+/** 本次用户选择的设备和账号，普通请求已结束时仍可用于核验恢复后的会话 */
+@property (nonatomic, strong, nullable) TSDeviceBindingRecord *authorizedBinding;
+/** 同目标多个调用方等待同一次会话就绪 */
+@property (nonatomic, strong) NSMutableArray<TSCompletionBlock> *pendingConnectCompletions;
+/** 同一物理断开操作的所有等待者 */
+@property (nonatomic, strong, nullable) NSMutableArray<TSCompletionBlock> *disconnectCompletions;
+/** 解绑独立于连接请求，先收到断开时仍须交付解绑结果 */
+@property (nonatomic, strong, nullable) NSObject *unbindOperation;
+/** 已收到当前请求的断开通知，失败回调不得重复覆盖后续恢复状态 */
+@property (nonatomic, assign) BOOL pendingRequestSawDisconnect;
+/** SDK 成功先于状态通知时，断开仍能结束等待业务准备的请求 */
+@property (nonatomic, assign) BOOL pendingRequestSucceeded;
+/** 撤销授权后拒绝迟到状态，直到用户重新选择目标 */
+@property (nonatomic, assign) BOOL connectionRevoked;
 /** 是否有连接请求正在执行 */
 @property (nonatomic, assign) BOOL connectionOperationInProgress;
 /** 是否正在准备连接后会话 */
@@ -124,6 +134,7 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     if (self) {
         _bindingStore = [[TSDeviceBindingStore alloc] init];
         _initializationCompletions = [NSMutableArray array];
+        _pendingConnectCompletions = [NSMutableArray array];
         _snapshot = [self snapshotWithSDKState:TSDemoSDKStateIdle
                                  activeSDKType:eTSSDKTypeUnknow
                                connectionState:eTSBleStateDisconnected
@@ -236,7 +247,8 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         }
         return;
     }
-    if (self.connectionOperationInProgress || self.sessionPreparationInProgress ||
+    if (self.disconnectCompletions || self.unbindOperation ||
+        self.connectionOperationInProgress || self.sessionPreparationInProgress ||
         self.snapshot.connectionState != eTSBleStateDisconnected) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
                                             description:@"Disconnect the current device before switching SDK Provider"];
@@ -249,6 +261,8 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     }
     self.sdkGeneration += 1;
     NSUInteger sdkGeneration = self.sdkGeneration;
+    self.authorizedBinding = nil;
+    self.connectionRevoked = NO;
     if (self.snapshot.sdkState != TSDemoSDKStateIdle) {
         [self.connector stopSearchPeripheral];
         self.connector = nil;
@@ -317,20 +331,41 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 - (void)connectPeripheral:(TSPeripheral *)peripheral
                     param:(TSPeripheralConnectParam *)param
                completion:(TSCompletionBlock)completion {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self connectPeripheral:peripheral param:param completion:completion];
+        });
+        return;
+    }
     if (self.snapshot.sdkState != TSDemoSDKStateReady || !self.connector) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorSDKNotReady
                                             description:@"The SDK is not ready"];
         [self complete:completion success:NO error:error];
         return;
     }
-    if (self.connectionOperationInProgress || self.sessionPreparationInProgress) {
+    TSSDKType activeType = self.snapshot.activeSDKType;
+    BOOL sameTarget = activeType == eTSSDKTypeFIT && !self.connectionRevoked &&
+        [self.authorizedBinding.userIdentifier isEqualToString:param.userId] &&
+        [self matchesAddress:peripheral.systemInfo.mac other:self.authorizedBinding.macAddress];
+    if (sameTarget && self.snapshot.isReady && self.connector.isConnected) {
+        [self complete:completion success:YES error:nil];
+        return;
+    }
+    if (sameTarget && (self.connectionOperationInProgress || self.sessionPreparationInProgress)) {
+        self.connectionOperationInProgress = YES;
+        if (completion) {
+            [self.pendingConnectCompletions addObject:[completion copy]];
+        }
+        return;
+    }
+    if (self.connectionOperationInProgress || self.sessionPreparationInProgress ||
+        self.disconnectCompletions || self.unbindOperation) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
                                             description:@"Another connection operation is in progress"];
         [self complete:completion success:NO error:error];
         return;
     }
     TSDeviceBindingRecord *record = [self.bindingStore bindingRecord];
-    TSSDKType activeType = self.snapshot.activeSDKType;
     if (record && record.sdkType != activeType) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingConflict
                                             description:@"The binding belongs to another SDK Provider"];
@@ -338,21 +373,55 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         return;
     }
 
+    if (activeType == eTSSDKTypeFIT && ![param.userId isEqualToString:TSDemoDefaultUserIdentifier]) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingConflict
+                                            description:@"The connection belongs to another user"];
+        [self complete:completion success:NO error:error];
+        return;
+    }
+    if (activeType == eTSSDKTypeFIT && record &&
+        ![self matchesAddress:peripheral.systemInfo.mac other:record.macAddress]) {
+        [self pauseBindingIfNeeded];
+    }
+    TSDeviceBindingRecord *target = [[TSDeviceBindingRecord alloc] init];
+    target.schemaVersion = 1;
+    target.sdkType = activeType;
+    target.macAddress = peripheral.systemInfo.mac;
+    target.userIdentifier = param.userId;
+    self.authorizedBinding = target;
+    self.connectionRevoked = NO;
     self.pendingPeripheral = peripheral;
-    self.pendingConnectParam = param;
-    self.pendingConnectCompletion = [completion copy];
+    if (completion) {
+        [self.pendingConnectCompletions addObject:[completion copy]];
+    }
     self.connectionOperationInProgress = YES;
+    NSUInteger sdkGeneration = self.sdkGeneration;
+    self.connectionOperationGeneration += 1;
+    NSUInteger operationGeneration = self.connectionOperationGeneration;
     [self publishConnectionState:eTSBleStateConnecting
                       peripheral:peripheral
                     sessionReady:NO
                            error:nil];
 
-    NSUInteger sdkGeneration = self.sdkGeneration;
-    self.connectionOperationGeneration += 1;
-    NSUInteger operationGeneration = self.connectionOperationGeneration;
+    // 同步通知内可能已断开、忘记设备或撤销当前调用。
+    if (self.sdkGeneration != sdkGeneration || self.connectionOperationGeneration != operationGeneration ||
+        !self.connectionOperationInProgress) {
+        return;
+    }
+    if (activeType == eTSSDKTypeFIT &&
+        (![target.userIdentifier isEqualToString:param.userId] ||
+         (target.macAddress.length && ![self matchesAddress:target.macAddress other:peripheral.systemInfo.mac]))) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingConflict
+                                            description:@"The selected target changed before connection"];
+        self.connectionRevoked = YES;
+        self.authorizedBinding = nil;
+        [self finishPendingConnection:NO error:error];
+        [self publishConnectionState:eTSBleStateDisconnected peripheral:nil sessionReady:NO error:error];
+        return;
+    }
     __weak typeof(self) weakSelf = self;
     [self.connector connectWithPeripheral:peripheral param:param completion:^(BOOL success, NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
+        dispatch_block_t settle = ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
             if (!strongSelf || strongSelf.sdkGeneration != sdkGeneration ||
                 strongSelf.connectionOperationGeneration != operationGeneration ||
@@ -360,25 +429,58 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
                 return;
             }
             if (success) {
-                [strongSelf logConnectedPeripheral:[TopStepComKit sharedInstance].connectedPeripheral ?: peripheral
+                strongSelf.pendingRequestSucceeded = YES;
+                TSPeripheral *connected = [strongSelf connectedPeripheralOrTarget:peripheral];
+                if (![strongSelf acceptsConnectedPeripheral:connected]) {
+                    NSError *mismatch = [strongSelf coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingConflict
+                                                                description:@"The connected device does not match"];
+                    [strongSelf finishPendingConnection:NO error:mismatch];
+                    [strongSelf publishConnectionState:eTSBleStateDisconnected peripheral:nil sessionReady:NO error:mismatch];
+                    return;
+                }
+                [strongSelf logConnectedPeripheral:connected
                                             source:@"connectWithPeripheral 回调成功"];
+                if (activeType == eTSSDKTypeFIT && strongSelf.snapshot.connectionState != eTSBleStateConnected) {
+                    if (strongSelf.connector.isConnected) {
+                        [strongSelf handleConnectionState:eTSBleStateConnected error:nil sdkGeneration:sdkGeneration];
+                    } else {
+                        [strongSelf waitForReadyStateAfterSuccess:operationGeneration];
+                    }
+                    return;
+                }
                 [strongSelf prepareConnectedSessionIfNeeded];
             } else {
                 NSError *connectionError = error ?:
                     [strongSelf coordinatorErrorWithCode:TSDeviceCoordinatorErrorConnectionFailed
                                                description:@"The SDK connection request failed"];
-                [strongSelf publishConnectionState:eTSBleStateDisconnected
-                                         peripheral:nil
-                                       sessionReady:NO
-                                              error:connectionError];
+                // 仅 Fit 可在请求失败后继续恢复，其他平台需同时作废本次校时。
+                BOOL preserveRecovery = activeType == eTSSDKTypeFIT &&
+                    (strongSelf.pendingRequestSawDisconnect || strongSelf.snapshot.connectionState == eTSBleStateConnected);
                 [strongSelf finishPendingConnection:NO error:connectionError];
+                if (!preserveRecovery && strongSelf.snapshot.connectionState != eTSBleStateDisconnected) {
+                    [strongSelf publishConnectionState:eTSBleStateDisconnected
+                                             peripheral:nil
+                                           sessionReady:NO
+                                                  error:connectionError];
+                }
             }
-        });
+        };
+        if (NSThread.isMainThread) {
+            settle();
+        } else {
+            dispatch_async(dispatch_get_main_queue(), settle);
+        }
     }];
 }
 
 /** 使用持久化绑定记录重连 */
 - (void)reconnectWithCompletion:(TSCompletionBlock)completion {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self reconnectWithCompletion:completion];
+        });
+        return;
+    }
     TSDeviceBindingRecord *record = [self.bindingStore bindingRecord];
     if (!record) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingMissing
@@ -395,6 +497,12 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     }
 
     if (![record.userIdentifier isEqualToString:TSDemoDefaultUserIdentifier]) {
+        if (record.sdkType == eTSSDKTypeFIT) {
+            NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingConflict
+                                                description:@"The saved binding belongs to another user"];
+            [self complete:completion success:NO error:error];
+            return;
+        }
         record.userIdentifier = TSDemoDefaultUserIdentifier;
         [self.bindingStore saveBindingRecord:record];
     }
@@ -406,51 +514,102 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 /** 主动断开并保留绑定记录 */
 - (void)disconnectWithCompletion:(TSCompletionBlock)completion {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self disconnectWithCompletion:completion];
+        });
+        return;
+    }
     if (!self.connector) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorSDKNotReady
                                             description:@"The SDK connector is unavailable"];
         [self complete:completion success:NO error:error];
         return;
     }
-    if (self.connectionOperationInProgress) {
-        self.connectionOperationGeneration += 1;
-        NSError *cancelError = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationCancelled
-                                                   description:@"The connection operation was cancelled"];
-        [self finishPendingConnection:NO error:cancelError];
+    if (self.unbindOperation) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
+                                            description:@"The device is being unbound"];
+        [self complete:completion success:NO error:error];
+        return;
     }
+    BOOL waiting = self.disconnectCompletions != nil;
+    if (!waiting) {
+        self.disconnectCompletions = [NSMutableArray array];
+    }
+    if (completion) {
+        [self.disconnectCompletions addObject:[completion copy]];
+    }
+    if (waiting) {
+        return;
+    }
+    [self revokeConnection];
+    NSArray *operation = self.disconnectCompletions;
     __weak typeof(self) weakSelf = self;
     [self.connector disconnectCompletion:^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
-            if (success) {
+            if (!strongSelf || strongSelf.disconnectCompletions != operation) {
+                return;
+            }
+            strongSelf.disconnectCompletions = nil;
+            for (TSCompletionBlock callback in operation) {
+                [strongSelf complete:callback success:success error:error];
+            }
+            if ((success && strongSelf.snapshot.connectionState != eTSBleStateDisconnected) ||
+                (!success && strongSelf.snapshot.activeSDKType == eTSSDKTypeFIT)) {
                 [strongSelf publishConnectionState:eTSBleStateDisconnected
                                          peripheral:nil
                                        sessionReady:NO
-                                              error:nil];
+                                              error:error];
             }
-            [strongSelf complete:completion success:success error:error];
         });
     }];
 }
 
 /** 在线解绑设备；离线场景由页面显式选择是否忘记本地绑定 */
 - (void)unbindWithCompletion:(TSCompletionBlock)completion {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self unbindWithCompletion:completion];
+        });
+        return;
+    }
+    if (self.unbindOperation || self.disconnectCompletions) {
+        NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationInProgress
+                                            description:@"The device is being released"];
+        [self complete:completion success:NO error:error];
+        return;
+    }
     if (!self.connector || ![self.connector isConnected]) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorDeviceNotConnected
                                             description:@"Connect the device before unbinding it"];
         [self complete:completion success:NO error:error];
         return;
     }
+    NSObject *operation = [[NSObject alloc] init];
+    self.unbindOperation = operation;
+    if (self.snapshot.activeSDKType == eTSSDKTypeFIT) {
+        [self revokeConnection];
+    }
     __weak typeof(self) weakSelf = self;
     [self.connector unbindPeripheralCompletion:^(BOOL success, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf || strongSelf.unbindOperation != operation) {
+                return;
+            }
+            strongSelf.unbindOperation = nil;
+            NSUInteger operationGeneration = strongSelf.connectionOperationGeneration;
             if (success) {
                 [strongSelf.bindingStore clearBindingRecord];
+            }
+            if (success || strongSelf.snapshot.activeSDKType == eTSSDKTypeFIT) {
                 [strongSelf publishConnectionState:eTSBleStateDisconnected
                                          peripheral:nil
                                        sessionReady:NO
-                                              error:nil];
+                                              error:error];
+            }
+            if (success && strongSelf.connectionOperationGeneration == operationGeneration) {
                 [[NSNotificationCenter defaultCenter] postNotificationName:TSDeviceBindingDidClearNotification
                                                                     object:strongSelf];
             }
@@ -461,16 +620,34 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 /** 忘记离线本地绑定 */
 - (void)clearLocalBinding {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self clearLocalBinding];
+        });
+        return;
+    }
+    if (self.snapshot.activeSDKType == eTSSDKTypeFIT &&
+        !self.unbindOperation && !self.disconnectCompletions && self.connector) {
+        [self disconnectWithCompletion:^(BOOL success, NSError *error) {
+            if (!success) {
+                TSLog(@"[TSDeviceCoordinator] 忘记设备后断开未确认，错误码 %ld", (long)error.code);
+            }
+        }];
+    }
     [self.bindingStore clearBindingRecord];
-    [self publishConnectionState:self.snapshot.connectionState
-                      peripheral:self.snapshot.peripheral
-                    sessionReady:self.snapshot.sessionReady
-                           error:self.snapshot.error];
+    [self publishConnectionState:eTSBleStateDisconnected peripheral:nil sessionReady:NO error:nil];
     [[NSNotificationCenter defaultCenter] postNotificationName:TSDeviceBindingDidClearNotification
                                                         object:self];
 }
 
 #pragma mark - SDK 初始化处理
+
+// 只在初始化成功后保存当前平台选择。
+- (void)rememberActiveSDKType:(TSSDKType)sdkType {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults setInteger:sdkType forKey:kTSLastInitializedSDKTypeKey];
+    [defaults setInteger:sdkType forKey:kTSPreferredSDKTypeKey];
+}
 
 /** 处理当前 SDK 初始化结果 */
 - (void)handleInitializationResult:(BOOL)success
@@ -492,27 +669,35 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
                                         peripheral:nil
                                       sessionReady:NO
                                              error:initializationError];
-        [self postSnapshotDidChange];
         [self finishInitializationCompletions:NO error:initializationError];
+        [self postSnapshotDidChange];
         return;
     }
 
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    [defaults setInteger:sdkType forKey:kTSLastInitializedSDKTypeKey];
-    [defaults setInteger:sdkType forKey:kTSPreferredSDKTypeKey];
+    [self rememberActiveSDKType:sdkType];
     self.snapshot = [self snapshotWithSDKState:TSDemoSDKStateReady
                                  activeSDKType:sdkType
                                connectionState:eTSBleStateDisconnected
                                     peripheral:nil
                                   sessionReady:NO
                                          error:nil];
-    [self postSnapshotDidChange];
+    TSDeviceBindingRecord *record = [self.bindingStore bindingRecord];
+    if (sdkType == eTSSDKTypeFIT) {
+        self.connectionRevoked = !record || record.sdkType != sdkType || record.automaticReconnectPaused ||
+            ![record.userIdentifier isEqualToString:TSDemoDefaultUserIdentifier];
+        self.authorizedBinding = self.connectionRevoked ? nil : record;
+    }
+    TSDeviceConnectionSnapshot *initialSnapshot = self.snapshot;
     [self bindActiveConnectorForSDKGeneration:sdkGeneration];
     if (!self.connector) {
         [self finishInitializationCompletions:NO error:self.snapshot.error];
+        [self postSnapshotDidChange];
         return;
     }
     [self finishInitializationCompletions:YES error:nil];
+    if (self.snapshot == initialSnapshot) {
+        [self postSnapshotDidChange];
+    }
 }
 
 /** 完成并清理等待中的初始化回调 */
@@ -524,9 +709,14 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
     }
 }
 
+// 始终从当前 SDK 取得活动连接器。
+- (id<TSBleConnectInterface>)activeConnector {
+    return [TopStepComKit sharedInstance].bleConnector;
+}
+
 /** 绑定当前进程连接器的唯一全局状态监听 */
 - (void)bindActiveConnectorForSDKGeneration:(NSUInteger)sdkGeneration {
-    self.connector = [TopStepComKit sharedInstance].bleConnector;
+    self.connector = [self activeConnector];
     if (!self.connector) {
         NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorSDKNotReady
                                             description:@"The active Provider did not create a BLE connector"];
@@ -536,7 +726,6 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
                                         peripheral:nil
                                       sessionReady:NO
                                              error:error];
-        [self postSnapshotDidChange];
         return;
     }
 
@@ -554,21 +743,26 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
             dispatch_async(dispatch_get_main_queue(), publish);
         }
     }];
-    NSUInteger initialStateGeneration = self.connectionStateGeneration;
+    TSDeviceConnectionSnapshot *initialSnapshot = self.snapshot;
+    NSUInteger operationGeneration = self.connectionOperationGeneration;
     [self.connector getConnectState:^(TSBleConnectionState connectionState, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
             // 初始化查询不能覆盖监听已收到的更新。
             if (!strongSelf || strongSelf.sdkGeneration != sdkGeneration ||
-                strongSelf.connectionStateGeneration != initialStateGeneration) {
+                strongSelf.connectionOperationGeneration != operationGeneration) {
                 return;
             }
-            [strongSelf handleConnectionState:connectionState
-                                        error:error
-                                sdkGeneration:sdkGeneration];
+            if (strongSelf.snapshot == initialSnapshot) {
+                [strongSelf handleConnectionState:connectionState error:error sdkGeneration:sdkGeneration];
+            }
             TSDeviceBindingRecord *record = [strongSelf.bindingStore bindingRecord];
-            BOOL shouldReconnect = connectionState == eTSBleStateDisconnected &&
+            BOOL shouldReconnect = strongSelf.snapshot.connectionState == eTSBleStateDisconnected &&
+                strongSelf.connectionOperationGeneration == operationGeneration &&
+                !strongSelf.connectionRevoked && !strongSelf.connectionOperationInProgress &&
+                strongSelf.sdkGeneration == sdkGeneration &&
                 record && record.sdkType == strongSelf.snapshot.activeSDKType &&
+                !record.automaticReconnectPaused &&
                 strongSelf.automaticReconnectGeneration != sdkGeneration;
             if (shouldReconnect) {
                 strongSelf.automaticReconnectGeneration = sdkGeneration;
@@ -584,6 +778,71 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 #pragma mark - 连接状态与会话
 
+// SDK 的完成回调先到时，先等真实状态。若丢了监听则有界复核，不能长期占用请求。
+- (void)waitForReadyStateAfterSuccess:(NSUInteger)operationGeneration {
+    __weak typeof(self) weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf || strongSelf.connectionOperationGeneration != operationGeneration ||
+            !strongSelf.connectionOperationInProgress || strongSelf.snapshot.connectionState == eTSBleStateConnected) {
+            return;
+        }
+        if (strongSelf.connector.isConnected &&
+            [strongSelf acceptsConnectedPeripheral:[strongSelf connectedPeripheralOrTarget:strongSelf.pendingPeripheral]]) {
+            [strongSelf handleConnectionState:eTSBleStateConnected error:nil sdkGeneration:strongSelf.sdkGeneration];
+            return;
+        }
+        NSError *lost = [strongSelf coordinatorErrorWithCode:TSDeviceCoordinatorErrorConnectionFailed
+                                                description:@"The device is no longer connected"];
+        [strongSelf finishPendingConnection:NO error:lost];
+        [strongSelf publishConnectionState:eTSBleStateDisconnected peripheral:nil sessionReady:NO error:lost];
+    });
+}
+
+// 比较同一地址的常见写法，空值不能作为匹配证据。
+- (BOOL)matchesAddress:(NSString *)address other:(NSString *)otherAddress {
+    NSCharacterSet *separators = [NSCharacterSet characterSetWithCharactersInString:@":- "];
+    NSString *normalized = [[address componentsSeparatedByCharactersInSet:separators] componentsJoinedByString:@""];
+    NSString *other = [[otherAddress componentsSeparatedByCharactersInSet:separators] componentsJoinedByString:@""];
+    return normalized.length > 0 && [normalized.uppercaseString isEqualToString:other.uppercaseString];
+}
+
+// 已授权的 Fit 会话只接受本次选择的设备。
+- (BOOL)acceptsConnectedPeripheral:(TSPeripheral *)peripheral {
+    if (self.snapshot.activeSDKType != eTSSDKTypeFIT || !self.authorizedBinding) {
+        return YES;
+    }
+    return peripheral.systemInfo.mac.length > 0 &&
+        (self.authorizedBinding.macAddress.length == 0 ||
+         [self matchesAddress:self.authorizedBinding.macAddress other:peripheral.systemInfo.mac]);
+}
+
+// 将暂停意愿存入当前绑定，用户再次成功连接时由新记录解除。
+- (void)pauseBindingIfNeeded {
+    TSDeviceBindingRecord *record = [self.bindingStore bindingRecord];
+    if (self.snapshot.activeSDKType == eTSSDKTypeFIT && record.sdkType == eTSSDKTypeFIT &&
+        [record.userIdentifier isEqualToString:TSDemoDefaultUserIdentifier] &&
+        !record.automaticReconnectPaused) {
+        record.automaticReconnectPaused = YES;
+        [self.bindingStore saveBindingRecord:record];
+    }
+}
+
+// 撤销旧操作后再通知外部，防止迟到的成功回调重新写入绑定。
+- (void)revokeConnection {
+    [self pauseBindingIfNeeded];
+    self.connectionRevoked = self.snapshot.activeSDKType == eTSSDKTypeFIT;
+    self.connectionOperationGeneration += 1;
+    self.sessionPreparationInProgress = NO;
+    self.authorizedBinding = nil;
+    NSError *error = [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorOperationCancelled
+                                        description:@"The connection operation was cancelled"];
+    [self finishPendingConnection:NO error:error];
+    if (self.connectionRevoked && self.snapshot.connectionState != eTSBleStateDisconnected) {
+        [self publishConnectionState:eTSBleStateDisconnected peripheral:nil sessionReady:NO error:nil];
+    }
+}
+
 // 连接完成时优先采用 SDK 的当前设备，尚未更新时保留本次请求的目标。
 - (nullable TSPeripheral *)connectedPeripheralOrTarget:(nullable TSPeripheral *)target {
     return [TopStepComKit sharedInstance].connectedPeripheral ?: target;
@@ -594,23 +853,37 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
                         error:(NSError *)error
                 sdkGeneration:(NSUInteger)sdkGeneration {
     if (self.sdkGeneration != sdkGeneration ||
-        self.snapshot.sdkState != TSDemoSDKStateReady) {
+        self.snapshot.sdkState != TSDemoSDKStateReady ||
+        (self.connectionRevoked && connectionState != eTSBleStateDisconnected)) {
         return;
     }
     TSPeripheral *peripheral = connectionState == eTSBleStateConnected ?
         [self connectedPeripheralOrTarget:self.pendingPeripheral] : self.pendingPeripheral;
+    if (connectionState == eTSBleStateConnected &&
+        (![self acceptsConnectedPeripheral:peripheral] ||
+         (self.snapshot.activeSDKType == eTSSDKTypeFIT && self.snapshot.sessionReady && !error))) {
+        return;
+    }
     BOOL preserveSession = connectionState == eTSBleStateConnected && self.snapshot.sessionReady;
-    [self publishConnectionState:connectionState
-                      peripheral:connectionState == eTSBleStateDisconnected ? nil : peripheral
-                    sessionReady:preserveSession
-                           error:error];
+    // Fit 重绑中临时掉线仍会继续原请求。已在校时的请求则不能跨会话报告成功。
     if (connectionState == eTSBleStateDisconnected && self.connectionOperationInProgress) {
+        self.pendingRequestSawDisconnect = YES;
+    }
+    if (connectionState == eTSBleStateDisconnected && self.connectionOperationInProgress &&
+        (self.snapshot.activeSDKType != eTSSDKTypeFIT || self.pendingRequestSucceeded ||
+         self.snapshot.connectionState == eTSBleStateConnected)) {
         NSError *connectionError = error ?:
             [self coordinatorErrorWithCode:TSDeviceCoordinatorErrorConnectionFailed
                                description:@"The connection ended before the device session became ready"];
         [self finishPendingConnection:NO error:connectionError];
     }
-    if (connectionState == eTSBleStateConnected) {
+    NSUInteger operationGeneration = self.connectionOperationGeneration;
+    [self publishConnectionState:connectionState
+                      peripheral:connectionState == eTSBleStateDisconnected ? nil : peripheral
+                    sessionReady:preserveSession
+                           error:error];
+    if (connectionState == eTSBleStateConnected && self.sdkGeneration == sdkGeneration &&
+        self.connectionOperationGeneration == operationGeneration && !self.connectionRevoked) {
         [self logConnectedPeripheral:peripheral source:@"连接状态回调 eTSBleStateConnected"];
         [self prepareConnectedSessionIfNeeded];
     }
@@ -623,7 +896,8 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         TSLog(@"[TSDeviceCoordinator] TSPeripheral 为空");
         return;
     }
-    TSLog(@"[TSDeviceCoordinator] TSPeripheral: %@", peripheral.debugDescription);
+    TSLog(@"[TSDeviceCoordinator] hasMAC=%d hasUUID=%d", peripheral.systemInfo.mac.length > 0,
+          peripheral.systemInfo.peripheral.identifier != nil);
 }
 
 // 发起本轮设备校时，完成后在主线程核对连接代次。
@@ -633,23 +907,25 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
 
 /** 完成连接后的统一会话准备并提交绑定记录 */
 - (void)prepareConnectedSessionIfNeeded {
-    if (self.sessionPreparationInProgress || self.snapshot.sessionReady ||
+    if (self.connectionRevoked || self.sessionPreparationInProgress || self.snapshot.sessionReady ||
         self.snapshot.sdkState != TSDemoSDKStateReady ||
         self.snapshot.connectionState != eTSBleStateConnected) {
         return;
     }
     self.sessionPreparationInProgress = YES;
+    self.connectionStateGeneration += 1;
     NSUInteger sdkGeneration = self.sdkGeneration;
     NSUInteger connectionStateGeneration = self.connectionStateGeneration;
     TSPeripheral *requestedPeripheral = self.pendingPeripheral;
-    TSPeripheralConnectParam *connectParam = self.pendingConnectParam;
+    TSDeviceBindingRecord *authorization = self.authorizedBinding;
 
     __weak typeof(self) weakSelf = self;
-    [self prepareDeviceWithCompletion:^{
+    dispatch_block_t finishPreparation = ^{
         __strong typeof(weakSelf) strongSelf = weakSelf;
         // 旧连接结束后，新连接可能已经开始准备，旧结果不能清理新任务或结束新请求。
         if (!strongSelf || strongSelf.sdkGeneration != sdkGeneration ||
             strongSelf.connectionStateGeneration != connectionStateGeneration ||
+            strongSelf.authorizedBinding != authorization || strongSelf.connectionRevoked ||
             !strongSelf.sessionPreparationInProgress) {
             return;
         }
@@ -665,32 +941,67 @@ static TSDeviceCoordinator *deviceCoordinator = nil;
         }
 
         TSPeripheral *peripheral = [strongSelf connectedPeripheralOrTarget:requestedPeripheral];
-        if (peripheral.systemInfo.mac.length > 0 && connectParam.userId.length > 0) {
+        if (![strongSelf acceptsConnectedPeripheral:peripheral]) {
+            NSError *error = [strongSelf coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingConflict
+                                                       description:@"The connected device changed during setup"];
+            [strongSelf finishPendingConnection:NO error:error];
+            return;
+        }
+        if (peripheral.systemInfo.mac.length > 0 && authorization.userIdentifier.length > 0) {
             TSDeviceBindingRecord *record = [[TSDeviceBindingRecord alloc] init];
             record.schemaVersion = 1;
             record.sdkType = strongSelf.snapshot.activeSDKType;
             record.macAddress = peripheral.systemInfo.mac;
-            record.userIdentifier = connectParam.userId;
+            record.userIdentifier = authorization.userIdentifier;
             [strongSelf.bindingStore saveBindingRecord:record];
+            TSDeviceBindingRecord *saved = [strongSelf.bindingStore bindingRecord];
+            if (record.sdkType == eTSSDKTypeFIT &&
+                (saved.sdkType != record.sdkType || saved.automaticReconnectPaused ||
+                 ![saved.userIdentifier isEqualToString:record.userIdentifier] ||
+                 ![strongSelf matchesAddress:record.macAddress other:saved.macAddress])) {
+                NSError *error = [strongSelf coordinatorErrorWithCode:TSDeviceCoordinatorErrorBindingMissing
+                                                           description:@"The device binding could not be saved"];
+                [strongSelf finishPendingConnection:NO error:error];
+                [strongSelf publishConnectionState:eTSBleStateConnected
+                                        peripheral:peripheral
+                                      sessionReady:NO
+                                             error:error];
+                return;
+            }
+            strongSelf.authorizedBinding = record;
         }
         strongSelf.connectionGeneration += 1;
+        [strongSelf finishPendingConnection:YES error:nil];
         [strongSelf logConnectedPeripheral:peripheral source:@"会话准备完成 sessionReady"];
         [strongSelf publishConnectionState:eTSBleStateConnected
                                  peripheral:peripheral
                                sessionReady:YES
                                       error:nil];
-        [strongSelf finishPendingConnection:YES error:nil];
-    }];
+    };
+    [self prepareDeviceWithCompletion:finishPreparation];
+    // 校时与现有显式失败采用同一非致命策略，迟到结果受本轮代次约束。
+    if (self.snapshot.activeSDKType == eTSSDKTypeFIT) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC), dispatch_get_main_queue(), finishPreparation);
+    }
 }
 
 /** 完成并清理一次连接请求 */
 - (void)finishPendingConnection:(BOOL)success error:(NSError *)error {
-    TSCompletionBlock completion = self.pendingConnectCompletion;
-    self.pendingConnectCompletion = nil;
+    NSArray *completions = [self.pendingConnectCompletions copy];
+    [self.pendingConnectCompletions removeAllObjects];
+    if (self.connectionOperationInProgress) {
+        self.connectionOperationGeneration += 1;
+    }
     self.connectionOperationInProgress = NO;
+    self.pendingRequestSawDisconnect = NO;
+    self.pendingRequestSucceeded = NO;
+    if (self.snapshot.activeSDKType != eTSSDKTypeFIT) {
+        self.authorizedBinding = nil;
+    }
     self.pendingPeripheral = nil;
-    self.pendingConnectParam = nil;
-    [self complete:completion success:success error:error];
+    for (TSCompletionBlock callback in completions) {
+        [self complete:callback success:success error:error];
+    }
 }
 
 /** 发布新的不可变连接快照 */

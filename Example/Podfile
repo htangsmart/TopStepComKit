@@ -1,135 +1,52 @@
-#source 'https://gitee.com/topstep/podspecs.git'
-source 'https://github.com/CocoaPods/Specs.git'  # 官方源
+require_relative 'BuildCompatibility/PodHooks'
 
+source 'https://github.com/CocoaPods/Specs.git'
 platform :ios, '15.0'
-
 use_frameworks! :linkage => :static
 
-# 预编译 SDK 的二进制框架按动态框架链接了以下传递依赖
-# （运行时 @rpath 加载），故强制这些传递依赖编为动态框架并嵌入 App，
-# 否则启动时 dyld 会因找不到对应 framework 而崩溃。
-# TopStepToolKit/AIBuds 依赖 zipzap，需同步动态构建以满足传递依赖检查。
-dynamic_frameworks = ['AFNetworking', 'Protobuf', 'SocketRocket', 'SSZipArchive', 'TopStepToolKit', 'zipzap']
-pre_install do |installer|
-  installer.pod_targets.each do |pod|
-    if dynamic_frameworks.include?(pod.name)
-      def pod.static_framework?; false; end
-      def pod.build_type; Pod::BuildType.dynamic_framework; end
-    end
-  end
-end
+# 默认使用本仓 TopStepComKit-Git/Classes 下的二进制，源码联调时执行 TOPSTEP_USE_SOURCE=1 pod install。
+source_root = '../../TopStepComKit'
+use_source = ENV.fetch('TOPSTEP_USE_SOURCE', '0') == '1'
 
+# Fit + StarBurst + 视频表盘，ToolsDialVideo 自动引入 FFmpeg。
+sdk_subspecs = %w[ComKit FitAIImp AIImpStarBurst ToolsDialVideo]
+# sdk_subspecs << 'FitOfflineMaps'    # 离线地图
+# sdk_subspecs << 'FitGPSAccelerate'  # GPS 星历加速
 
 target 'TopStepComKit-Git_Example' do
-
-  # 与 TopStepFitKit 使用同一官方提交，包含显式启用的 OfflineMaps。
-  fitcloud_source = {
+  # FitCloud 三个组件使用同一提交。OfflineMaps 已包含 Core。
+  fitcloud = {
     :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-    :commit => 'fa5b7be4ee807c88458ce84f184df242f6da030e'
+    :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
   }
-  pod 'FitCloudKit', fitcloud_source
-  pod 'FitCloudKit/OfflineMaps', fitcloud_source
-  pod 'FitCloudDFUKit', fitcloud_source
-  pod 'FitCloudNWFKit', fitcloud_source
+  if sdk_subspecs.include?('FitCoreImp') || sdk_subspecs.include?('FitOfflineMaps')
+    pod 'FitCloudKit/OfflineMaps', fitcloud
+  else
+    pod 'FitCloudKit/Core', fitcloud
+  end
+  pod 'FitCloudDFUKit', fitcloud
+  pod 'FitCloudNWFKit', fitcloud
 
+  if use_source
+    Pod::UI.puts '[TopStep] 源码联调'
+    pod 'TopStepComKit',            :path => "#{source_root}/TopStepComKit"
+    pod 'TopStepFitKit/AI',         :path => "#{source_root}/TopStepFitKit"
+    pod 'TopStepAIKit',             :path => "#{source_root}/TopStepAIKit"
+#    pod 'TopStepNewPlatformKit/AI', :path => "#{source_root}/TopStepNewPlatformKit"
+#    pod 'TopStepBleMetaKit',        :path => "#{source_root}/TopStepBleMetaKit"
+    pod 'TopStepInterfaceKit',      :path => "#{source_root}/TopStepInterfaceKit"
+    pod 'TopStepToolKit/Core',      :path => "#{source_root}/TopStepToolKit"
+    pod 'TopStepToolKit/DialVideo', :path => "#{source_root}/TopStepToolKit" if sdk_subspecs.include?('ToolsDialVideo')
+  else
+    Pod::UI.puts "[TopStep] 二进制接入 #{sdk_subspecs.join(' + ')}"
+    pod 'TopStepComKit-Git', :path => '..', :subspecs => sdk_subspecs
+  end
 
-#pod 'TopStepComKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepComKit'
-#pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepFitKit'
-## Demo 使用 AIBuds 配置与设备鉴权；Provider 会传递引入 Core。
-#pod 'TopStepAIKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepAIKit'
-#### Persimwear(Fw) 暂不接入：persimwearSDK.framework 与 TopStepAIKit(AIBuds) 内置的 openssl.framework
-#### 存在 1200+ 个重复 C 符号（静态链接下 ld 报 duplicate symbols），且 Demo 源码未引用该平台。
-###pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepPersimwearKit'
-#pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepNewPlatformKit'
-#pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBleMetaKit'
-#pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepInterfaceKit'
-#pod 'TopStepToolKit/Core', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepToolKit'
-
-#  local framework
-#topstep_comkit_path = '..'
-#pod 'TopStepComKit-Git/Interface', :path => topstep_comkit_path
-#pod 'TopStepComKit-Git/ToolsAll', :path => topstep_comkit_path
-#pod 'TopStepComKit-Git/ComKit', :path => topstep_comkit_path
-#pod 'TopStepComKit-Git/AIImp', :path => topstep_comkit_path
-### Fit + AI
-#pod 'TopStepComKit-Git/FitAIImp', :path => topstep_comkit_path
-### NPK + AI（与 NpkCoreImp 二选一）
-#pod 'TopStepComKit-Git/NpkAIImp', :path => topstep_comkit_path
-## 纯 NPK
-##pod 'TopStepComKit-Git/NpkCoreImp', :path => topstep_comkit_path
-
-
-#  remote branch
-#pod 'TopStepComKit', :git => 'https://gitee.com/topstep/TopStepComKit.git', :branch => 'develop'
-#pod 'TopStepFitKit/AI', :git => 'https://gitee.com/topstep/TopStepFitKit.git', :branch => 'develop'
-#pod 'TopStepAIKit', :git => 'https://gitee.com/topstep/TopStepAIKit.git', :branch => 'develop'
-#pod 'TopStepNewPlatformKit', :git => 'https://gitee.com/topstep/TopStepNewPlatformKit.git', :branch => 'develop'
-#pod 'TopStepBleMetaKit', :git => 'https://gitee.com/topstep/TopStepBleMetaKit.git', :branch => 'develop'
-#pod 'TopStepInterfaceKit', :git => 'https://gitee.com/topstep/TopStepInterfaceKit.git', :branch => 'develop'
-#pod 'TopStepPersimwearKit', :git => 'https://gitee.com/topstep/TopStepPersimwearKit.git', :branch => 'develop'
-#pod 'TopStepToolKit', :git => 'https://gitee.com/topstep/TopStepToolKit.git', :branch => 'develop'
-
-#  release
-#pod 'TopStepComKit-Git',
-#    :git => 'https://github.com/htangsmart/TopStepComKit.git',
-#    :branch => 'develop_fitcloudkit_pod',
-#    :subspecs => ['ComKit','AIImp','FitAIImp']
-    
-  pod 'TopStepComKit-Git',
-    :git => 'https://github.com/htangsmart/TopStepComKit.git',
-    :tag => '1.0.0-31',
-    :subspecs => ['ComKit','AIImp','FitAIImp']
-
-target 'TopStepComKit-Git_Tests' do
+  target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths
   end
 end
 
-# TopStepFitKit 仍需写入 TSDialTime 的内部可写属性；仅在编译该 Pod 时补充兼容声明。
-fit_compatibility_header = '$(PODS_ROOT)/../BuildCompatibility/TSDialTime+TopStepFitKitCompatibility.h'
-
-# AIBudsAI 预编译库依赖 WCDBSwift 的稳定 Swift ABI 符号。
-post_install do |installer|
-  # AFNetworking 4.0.1 直接引用了私有头 <netinet6/in6.h>，iOS 27 SDK 将其视为模块私有头而报错。
-  # <netinet/in.h> 已包含其内容，这里在每次 pod install 后移除该行。
-  Dir.glob(File.join(installer.sandbox.root, 'AFNetworking', 'AFNetworking', '*.m')).each do |file|
-    content = File.read(file)
-    next unless content.include?('#import <netinet6/in6.h>')
-    File.chmod(0644, file)
-    File.write(file, content.gsub("#import <netinet6/in6.h>\n", ''))
-  end
-
-  installer.pods_project.targets.each do |target|
-    # Xcode 27 / iOS 27 SDK 仅支持 15.0 及以上的部署版本，统一抬高低于 15.0 的 Pod。
-    target.build_configurations.each do |configuration|
-      current = configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
-      if current.nil? || Gem::Version.new(current) < Gem::Version.new('15.0')
-        configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-      end
-    end
-
-    if target.name == 'WCDB.swift'
-      target.build_configurations.each do |configuration|
-        configuration.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
-      end
-    end
-
-    if target.name == 'TopStepFitKit'
-      target.build_configurations.each do |configuration|
-        other_cflags = Array(configuration.build_settings['OTHER_CFLAGS'] || '$(inherited)')
-        configuration.build_settings['OTHER_CFLAGS'] = other_cflags + ['-include', fit_compatibility_header]
-      end
-    end
-
-    # libopus 1.1 的 src/ 头文件通过 "arch.h" 引用 celt/arch.h，Podspec 未声明该搜索路径。
-    if target.name == 'libopus'
-      target.build_configurations.each do |configuration|
-        # TopStepAIKit 也提供名为 arch.h 的 SpeexDSP 头文件，避免 Header Map 误匹配。
-        configuration.build_settings['USE_HEADERMAP'] = 'NO'
-        header_search_paths = configuration.build_settings['HEADER_SEARCH_PATHS']
-        header_search_paths = '$(inherited)' if header_search_paths.nil?
-        configuration.build_settings['HEADER_SEARCH_PATHS'] = "#{header_search_paths} \"$(PODS_ROOT)/libopus/include\" \"$(PODS_ROOT)/libopus/celt\" \"$(PODS_ROOT)/libopus/src\" \"$(PODS_ROOT)/libopus/silk/float\""
-      end
-    end
-  end
-end
+pre_install   { |installer| TopStepPodHooks.configure_linkage(installer, use_source, sdk_subspecs) }
+pre_integrate { |installer| TopStepPodHooks.copy_app_bundles(installer) }
+post_install  { |installer| TopStepPodHooks.configure_build(installer) }

@@ -3,10 +3,15 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 71;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		565DFD63FF7F6EB70B61F295 /* TSFitAudioProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = F794D66F37EA730E7C482C13 /* TSFitAudioProbe.m */; };
+		177F3C18874971188DF53509 /* TSFitAudioProbeVC.m in Sources */ = {isa = PBXBuildFile; fileRef = ED7397AED3515DB33227F7A5 /* TSFitAudioProbeVC.m */; };
+		B7B0DDB94F776CD2496AB8D2 /* TSFitAudioSample.m in Sources */ = {isa = PBXBuildFile; fileRef = D52D41A6DCF3313253CD5C73 /* TSFitAudioSample.m */; };
+		5B783380F01B08746D3D5293 /* TSFitNativeAudioTransport.m in Sources */ = {isa = PBXBuildFile; fileRef = 84109098934A6DE5F78CD7F1 /* TSFitNativeAudioTransport.m */; };
+		ABE4FA9F3AE2F4047FA6DC6A /* TSFitAudioProbeTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D7F0B67D735FB15CFC695274 /* TSFitAudioProbeTests.m */; };
 		0B7C075BFC74B5A163774460 /* TSAIKitRootIconView.m in Sources */ = {isa = PBXBuildFile; fileRef = C0ED151B017A977C89FCD0C6 /* TSAIKitRootIconView.m */; };
 		0C726C8F318198A4B69E6963 /* TSAIASRFileVC.m in Sources */ = {isa = PBXBuildFile; fileRef = B7B36E917C2F95395EF2FC16 /* TSAIASRFileVC.m */; };
 		0E72B066A502DE4F0046476D /* Pods_TopStepComKit_Git_Example.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0C77EE85A0A0F3886669AD5B /* Pods_TopStepComKit_Git_Example.framework */; };
@@ -263,6 +268,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		FDA2F33C5D640C0843A7EC1B /* TSFitAudioProbe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSFitAudioProbe.h; sourceTree = "<group>"; };
+		F794D66F37EA730E7C482C13 /* TSFitAudioProbe.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSFitAudioProbe.m; sourceTree = "<group>"; };
+		883B805EDE1D13D8B1F40337 /* TSFitAudioProbeVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSFitAudioProbeVC.h; sourceTree = "<group>"; };
+		ED7397AED3515DB33227F7A5 /* TSFitAudioProbeVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSFitAudioProbeVC.m; sourceTree = "<group>"; };
+		58CAD3148C5C72A9EB239AEE /* TSFitAudioSample.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSFitAudioSample.h; sourceTree = "<group>"; };
+		D52D41A6DCF3313253CD5C73 /* TSFitAudioSample.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSFitAudioSample.m; sourceTree = "<group>"; };
+		84109098934A6DE5F78CD7F1 /* TSFitNativeAudioTransport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSFitNativeAudioTransport.m; sourceTree = "<group>"; };
+		D7F0B67D735FB15CFC695274 /* TSFitAudioProbeTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TSFitAudioProbeTests.m; path = AIChat/TSFitAudioProbeTests.m; sourceTree = "<group>"; };
 		04223DDFBF4148AD9E1B58E7 /* TSBOMonitorConfigVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSBOMonitorConfigVC.m; sourceTree = "<group>"; };
 		0AEEC5A1EAAD48F9ACC13D9A /* TSBaseMonitorConfigVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSBaseMonitorConfigVC.m; sourceTree = "<group>"; };
 		0C77EE85A0A0F3886669AD5B /* Pods_TopStepComKit_Git_Example.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TopStepComKit_Git_Example.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -840,6 +853,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		FC38F1E4B76568200B2B84B5 /* FitAudioProbe */ = {
+			isa = PBXGroup;
+			children = (
+				FDA2F33C5D640C0843A7EC1B /* TSFitAudioProbe.h */,
+				F794D66F37EA730E7C482C13 /* TSFitAudioProbe.m */,
+				883B805EDE1D13D8B1F40337 /* TSFitAudioProbeVC.h */,
+				ED7397AED3515DB33227F7A5 /* TSFitAudioProbeVC.m */,
+				58CAD3148C5C72A9EB239AEE /* TSFitAudioSample.h */,
+				D52D41A6DCF3313253CD5C73 /* TSFitAudioSample.m */,
+				84109098934A6DE5F78CD7F1 /* TSFitNativeAudioTransport.m */,
+			);
+			path = FitAudioProbe;
+			sourceTree = "<group>";
+		};
 		1934AD7BE1E7A3BB70868576 /* Category */ = {
 			isa = PBXGroup;
 			children = (
@@ -1764,6 +1791,7 @@
 				A1C0D0033A26000000000003 /* AIAudioRecording */,
 				6003F5B6195388D20070C39A /* Supporting Files */,
 				85B9A3D3041E4300218A78D1 /* TSAIChatConfigSheetTests.m */,
+				D7F0B67D735FB15CFC695274 /* TSFitAudioProbeTests.m */,
 				C0DEAC012F21000100000001 /* TSAIChatAuthorizationTests.m */,
 			);
 			path = Tests;
@@ -1859,6 +1887,7 @@
 			children = (
 				44CE3DF73C34718354CF9400 /* TSAIKitRootVC.h */,
 				C451FBF2000CF07BFE24F29B /* TSAIKitRootVC.m */,
+				FC38F1E4B76568200B2B84B5 /* FitAudioProbe */,
 				6795545F1A1721E0E48489DA /* Common */,
 				5A036F331A5CF40BFBCFA9A0 /* Assistant */,
 				7FD3B258A88E388F216C20DB /* Interpreter */,
@@ -2434,6 +2463,10 @@
 				FB38F688909B14167A516FC4 /* TSMyMapsVC.m in Sources */,
 				9A5578D5F2079FF0558289D0 /* UIViewController+TSToast.m in Sources */,
 				E7DD5F2489ACB469E77CC2C7 /* TSAIKitRootVC.m in Sources */,
+				565DFD63FF7F6EB70B61F295 /* TSFitAudioProbe.m in Sources */,
+				177F3C18874971188DF53509 /* TSFitAudioProbeVC.m in Sources */,
+				B7B0DDB94F776CD2496AB8D2 /* TSFitAudioSample.m in Sources */,
+				5B783380F01B08746D3D5293 /* TSFitNativeAudioTransport.m in Sources */,
 				438D2E3E75AC11F17DF5EA70 /* TSAILogView.m in Sources */,
 				D70A572BDB420F78467E43BE /* TSAIStreamTextView.m in Sources */,
 				EC4105360C1C41C7D00E1357 /* TSAIAudioPlayer.m in Sources */,
@@ -2487,6 +2520,7 @@
 				C0DEDC042F21000100000004 /* TSDialEditorVideoTests.m in Sources */,
 				D1A120261022000000000005 /* TSDialEditorTemplateTests.m in Sources */,
 				78D25BEE277F971A1E98F6A8 /* TSAIChatConfigSheetTests.m in Sources */,
+				ABE4FA9F3AE2F4047FA6DC6A /* TSFitAudioProbeTests.m in Sources */,
 				C0DEAC022F21000100000002 /* TSAIChatAuthorizationTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2675,6 +2709,8 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = "Tests/Tests-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.demo.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 4.0;
@@ -2696,6 +2732,8 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Tests/Tests-Prefix.pch";
 				INFOPLIST_FILE = "Tests/Tests-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.demo.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 4.0;

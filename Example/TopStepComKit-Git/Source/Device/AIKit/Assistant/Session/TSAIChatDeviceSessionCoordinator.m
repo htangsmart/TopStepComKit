@@ -54,6 +54,10 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
 @property (nonatomic, assign) BOOL hasCachedLocation;
 // 当前绑定的助手
 @property (nonatomic, strong, nullable) id<TSAIAssistantInterface> assistant;
+// 绑定代次隔离已在主队列排队的旧设备事件。
+@property (nonatomic, assign) NSUInteger bindingGeneration;
+// 每轮至多向旧服务发送一次停止命令。
+@property (nonatomic, assign) BOOL stopRequested;
 // 当前云端任务标识
 @property (nonatomic, copy, nullable, readwrite) NSString *currentTaskId;
 // 下一次设备请求使用的配置
@@ -142,7 +146,7 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
         });
         return;
     }
-    if (!context || context.state != TSAIContextStateActive ||
+    if (!context || context != [self currentAIContext] || context.state != TSAIContextStateActive ||
         context.authorizationState != TSAIAuthorizationStateAuthenticated) {
         TSLog(@"[TSAIChatDeviceSessionCoordinator] bind ignored: context is not authenticated");
         return;
@@ -154,9 +158,10 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
         return;
     }
 
-    if (self.assistant && self.assistant != assistant) {
-        [self.assistant registerOnAIChatDeviceEvent:nil];
-        [self closeCurrentSessionForOrigin:TSAIChatDeviceSessionEndOriginRuntimeError];
+    if (self.context && (self.context != context || self.assistant != assistant)) {
+        [self detachContextForOrigin:TSAIChatDeviceSessionEndOriginRuntimeError];
+        // 完成通知期间外部可能已重新绑定更新的 Context。
+        if (self.context || context != [self currentAIContext]) return;
     }
     self.context = context;
     self.assistant = assistant;
@@ -165,9 +170,14 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
     }
 
     __weak typeof(self) weakSelf = self;
+    // 仅解绑时切换代次，启动会话时重复绑定同一设备不能丢弃已排队的结束事件。
+    NSUInteger binding = self.bindingGeneration;
     [assistant registerOnAIChatDeviceEvent:^(TSAIChatDeviceEvent event) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            [weakSelf handleDeviceEvent:event];
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf || strongSelf.bindingGeneration != binding ||
+                strongSelf.context != [strongSelf currentAIContext]) return;
+            [strongSelf handleDeviceEvent:event];
         });
     }];
     TSLog(@"[TSAIChatDeviceSessionCoordinator] device event listener registered");
@@ -183,14 +193,8 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
         });
         return;
     }
-    if (context && self.context &&
-        ![context.contextIdentifier isEqualToString:self.context.contextIdentifier]) {
-        return;
-    }
-    [self.assistant registerOnAIChatDeviceEvent:nil];
-    [self closeCurrentSessionForOrigin:TSAIChatDeviceSessionEndOriginBleDisconnected];
-    self.context = nil;
-    self.assistant = nil;
+    if (context && context != self.context) return;
+    [self detachContextForOrigin:TSAIChatDeviceSessionEndOriginBleDisconnected];
     TSLog(@"[TSAIChatDeviceSessionCoordinator] context unbound");
     [self postPhaseDidChange];
 }
@@ -213,6 +217,12 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
                                           NSLocalizedRecoverySuggestionErrorKey: @"请稍后重试。"}];
     }
     return nil;
+}
+
+// 与启动资格检查读取同一上下文，不单独注册 SDK 监听。
+- (TSAIAuthorizationState)currentAuthorizationState {
+    TSAIContext *context = [self currentAIContext];
+    return context ? context.authorizationState : TSAIAuthorizationStateDisconnected;
 }
 
 /** 鉴权变化只由 AppDelegate 的现有监听转发，不覆盖 SDK 的单个监听槽 */
@@ -339,56 +349,61 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
 - (TSAIChatConfig *)sessionConfigForMode:(TSAIChatConversationMode)mode
                               voiceInput:(BOOL)voiceInput
                       endsInputOnSilence:(BOOL)endsInputOnSilence {
+    return [self sessionConfigForPreference:[TSAIChatAudioPreference preferenceForConversationMode:mode]
+                                 voiceInput:voiceInput endsInputOnSilence:endsInputOnSilence];
+}
+
+// 配置与页面预检共用同一份路由信息。
+- (TSAIChatConfig *)sessionConfigForPreference:(TSAIChatAudioPreference *)preference
+                                   voiceInput:(BOOL)voiceInput
+                           endsInputOnSilence:(BOOL)endsInputOnSilence {
+    TSAIChatConversationMode mode = preference.conversationMode;
     TSAIChatConfig *config = [(self.config ?: [TSAIChatConfig defaultConfig]) copy];
     config.conversationMode = mode;
     config.endsInputOnSilence = endsInputOnSilence;
     config.maximumInputDuration = 60;
-    config.audioRouteConfiguration = voiceInput ? [self voiceRouteConfigurationForMode:mode] : [self textRouteConfigurationForMode:mode];
+    config.audioRouteConfiguration = voiceInput ? [self voiceRouteForPreference:preference]
+                                                : [self textRouteForPreference:preference];
     config.enableVoiceOutput = config.audioRouteConfiguration.outputChannel != TSAIAudioOutputChannelNone;
-    // AI 畅聊始终打开设备端 AI 对话（FitCloud startAIChatSession），与拾音 / 播放选择无关；
-    // AI 对话（文字提问、按住说话）从不拉起设备
+    // 仅畅聊请求打开设备对话，分阶段单轮只独立使用设备播放。
     config.opensDeviceChatSession = mode == TSAIChatConversationModeContinuous;
     // 定位意图需要覆盖「系统权限弹窗 + 一次定位 + 逆地理」，比 SDK 默认 20s 再宽一些
     config.intentActionTimeout = kTSAIChatIntentActionTimeout;
     return config;
 }
 
-/** 语音输入路由：按该线路自己的音频偏好解析（AI 对话 / AI 畅聊各存各的，互不影响）。
- *  AI 对话线路没有「耳机仓」选项：自动 = 蓝牙耳机 > 手机；AI 畅聊线路：自动 = 蓝牙耳机 > 耳机仓 > 手机；
- *  依赖的链路未连接时回落手机。
- *  手机麦克风拾音 +「耳机仓」(Opus) 播放：SDK 已声明 BuiltInMic/Opus 完整路由，PCM 经设备通道下发到耳机仓，原样请求。
- *  手机麦克风拾音 +「耳机」(A2DP) 播放改走系统音频（SystemDefault）：BuiltInMic/A2DP 要求设备当前通道为
- *  OpusInA2DPOut（手表固件是 OpusInOpusOut），直接请求会被 SDK 回退；系统音频本身会路由到已配对的蓝牙耳机。 */
-- (TSAIAudioRouteConfiguration *)voiceRouteConfigurationForMode:(TSAIChatConversationMode)mode {
+// 分阶段单轮每次传入自动拾音与指定播放，其余线路保留原路由策略。
+- (TSAIAudioRouteConfiguration *)voiceRouteForPreference:(TSAIChatAudioPreference *)preference {
     BOOL headset = [self isHeadsetConnected];
-    TSAIChatAudioPreference *preference = [TSAIChatAudioPreference preferenceForConversationMode:mode];
     TSAIAudioInputChannel input = [preference inputChannelWithHeadset:headset];
     TSAIAudioOutputChannel output = [preference outputChannelWithHeadset:headset];
     if (input == TSAIAudioInputChannelSCO && output == TSAIAudioOutputChannelA2DP) {
         // 同一副耳机采音并播放时使用双向通话路由。
         output = TSAIAudioOutputChannelSCO;
-    } else if (input == TSAIAudioInputChannelBuiltInMic && output == TSAIAudioOutputChannelA2DP) {
+    } else if (!preference.usesExplicitRoutes && input == TSAIAudioInputChannelBuiltInMic &&
+               output == TSAIAudioOutputChannelA2DP) {
         output = TSAIAudioOutputChannelSystemDefault;
     }
+    TSAIAudioRouteUnavailablePolicy policy = preference.usesExplicitRoutes
+        ? TSAIAudioRouteUnavailablePolicyFail : TSAIAudioRouteUnavailablePolicyUseAutomaticRoute;
     return [TSAIAudioRouteConfiguration configurationWithInputChannel:input
                                                         outputChannel:output
-                                               routeUnavailablePolicy:TSAIAudioRouteUnavailablePolicyUseAutomaticRoute];
+                                               routeUnavailablePolicy:policy];
 }
 
-/** 文字输入路由：不拾音，只按该线路的「语音播放」偏好。文字轮只存在于 AI 对话线路，该线路本就没有「耳机仓」播放；
- *  这里再兜底把 Opus 与「耳机」（A2DP）都改走系统音频（SystemDefault）——Opus 播放需要拉起设备会话，
- *  A2DP 的可用性取决于设备当前通道，文字轮不拉起设备会话，系统音频自会路由到已配对的蓝牙耳机，保持纯 App ↔ SDK。
- *  policy 保持 UseAutomaticRoute：SDK 对 None 输入的自动回落只会更换播放通道、不会升级为拾音（TSAIAudioRouteCoordinator / TSAIKitAssistantAdapter 双重保证），这样系统播放不可用时文字轮仍能静默完成 */
-- (TSAIAudioRouteConfiguration *)textRouteConfigurationForMode:(TSAIChatConversationMode)mode {
+// 文字轮只申请播放通道，不受麦克风设置和拾音权限影响。
+- (TSAIAudioRouteConfiguration *)textRouteForPreference:(TSAIChatAudioPreference *)preference {
     BOOL headset = [self isHeadsetConnected];
-    TSAIChatAudioPreference *preference = [TSAIChatAudioPreference preferenceForConversationMode:mode];
     TSAIAudioOutputChannel output = [preference outputChannelWithHeadset:headset];
-    if (output == TSAIAudioOutputChannelOpus || output == TSAIAudioOutputChannelA2DP) {
+    if (!preference.usesExplicitRoutes &&
+        (output == TSAIAudioOutputChannelOpus || output == TSAIAudioOutputChannelA2DP)) {
         output = TSAIAudioOutputChannelSystemDefault;
     }
+    TSAIAudioRouteUnavailablePolicy policy = preference.usesExplicitRoutes
+        ? TSAIAudioRouteUnavailablePolicyFail : TSAIAudioRouteUnavailablePolicyUseAutomaticRoute;
     return [TSAIAudioRouteConfiguration configurationWithInputChannel:TSAIAudioInputChannelNone
                                                         outputChannel:output
-                                               routeUnavailablePolicy:TSAIAudioRouteUnavailablePolicyUseAutomaticRoute];
+                                               routeUnavailablePolicy:policy];
 }
 
 /** 由 App 主动停止当前会话 */
@@ -541,6 +556,7 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
     self.lastReport = nil;
     self.lastError = nil;
     self.completionDelivered = NO;
+    self.stopRequested = NO;
     self.authorizationTerminationError = nil;
     [self.missingTaskCompletionTimer invalidate];
     self.missingTaskCompletionTimer = nil;
@@ -550,6 +566,14 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
     [self.mutableContentHistory removeAllObjects];
     [self.mutableEventHistory removeAllObjects];
     [self postPhaseDidChange];
+    if (self.sessionState.generation != generation || self.completionDelivered) return;
+    if (![self.sessionState canAcceptTaskForGeneration:generation]) {
+        // 启动通知中同步取消，SDK 尚未受理，不会再有厂商回调。
+        NSError *cancelled = [NSError errorWithDomain:TSAIErrorDomain code:TSAIErrorCodeCancelled
+            userInfo:@{NSLocalizedDescriptionKey: @"AI 对话启动已取消。"}];
+        [self handleCompletionWithReport:nil error:cancelled generation:generation];
+        return;
+    }
     if (availabilityError) {
         [self handleCompletionWithReport:nil error:availabilityError generation:generation];
         return;
@@ -598,6 +622,11 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
         });
     }];
 
+    // SDK 启动期间可能重入解绑并开始新任务，旧任务不得覆盖新标识或新增兜底计时器。
+    if (self.sessionState.generation != generation || self.completionDelivered) {
+        if (taskId.length) [assistant stopChatWithTaskId:taskId];
+        return;
+    }
     if (taskId.length == 0) {
         TSLog(@"[TSAIChatDeviceSessionCoordinator] empty taskId; awaiting original completion");
         self.missingTaskCompletionTimer = [NSTimer
@@ -613,8 +642,7 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
     }
     self.currentTaskId = taskId;
     if (![self.sessionState canAcceptTaskForGeneration:generation]) {
-        [assistant stopChatWithTaskId:taskId];
-        self.currentTaskId = nil;
+        [self stopCurrentCloudTask];
         TSLog(@"[TSAIChatDeviceSessionCoordinator] late task cancelled: generation=%lu",
               (unsigned long)generation);
         return;
@@ -671,6 +699,7 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
             break;
     }
 
+    if (self.sessionState.generation != generation || self.completionDelivered) return;
     [[NSNotificationCenter defaultCenter]
         postNotificationName:TSAIChatDeviceSessionDidReceiveEventNotification
                       object:self
@@ -685,7 +714,7 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
         return;
     }
     [self postPhaseDidChange];
-    if (self.currentSessionDeviceInitiated) {
+    if (self.currentSessionDeviceInitiated && [self.sessionState canAcceptTaskForGeneration:generation]) {
         [[NSNotificationCenter defaultCenter]
             postNotificationName:TSAIChatDeviceSessionDidRequestPresentationNotification
                           object:self];
@@ -733,8 +762,7 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
     TSAIChatDeviceSessionEndOrigin origin =
         [self completionOriginForReport:report error:error];
     [self.sessionState markClosedByDeviceWithOrigin:origin];
-    [self postPhaseDidChange];
-
+    // 先提交完整终态再通知，避免通知内启动的新会话被旧状态覆盖。
     self.lastReport = report;
     self.lastError = error;
     self.currentTaskId = nil;
@@ -751,6 +779,7 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
         postNotificationName:TSAIChatDeviceSessionDidCompleteNotification
                       object:self
                     userInfo:userInfo];
+    if (self.sessionState.generation == generation) [self postPhaseDidChange];
     TSLog(@"[TSAIChatDeviceSessionCoordinator] cloud task completed: "
           @"generation=%lu, endReason=%ld, error=%@",
           (unsigned long)generation, (long)report.endReason, error.localizedDescription);
@@ -776,19 +805,32 @@ static const NSTimeInterval kTSAIChatMissingTaskCompletionTimeout = 10.0;
 
 #pragma mark - 私有方法 - 清理与通知
 
-/** 关闭当前任务并标记设备侧不可用 */
-- (void)closeCurrentSessionForOrigin:(TSAIChatDeviceSessionEndOrigin)origin {
+// Context 脱离后不再依赖旧 Provider 回调。普通停止仍等待 SDK 给出真实结果。
+- (void)detachContextForOrigin:(TSAIChatDeviceSessionEndOrigin)origin {
+    self.bindingGeneration += 1;
+    [self.assistant registerOnAIChatDeviceEvent:nil];
+    NSUInteger generation = self.sessionState.generation;
+    BOOL closing = self.activeSessionConfig && !self.completionDelivered;
+    NSError *error = self.authorizationTerminationError ?: [self authorizationErrorForContext:self.context];
     [self.sessionState markClosedByDeviceWithOrigin:origin];
-    [self postPhaseDidChange];
     [self stopCurrentCloudTask];
+    self.context = nil;
+    self.assistant = nil;
+    if (!closing) return;
+    if (!error) {
+        error = [NSError errorWithDomain:TSAIErrorDomain code:TSAIErrorCodeContextInactive
+            userInfo:@{NSLocalizedDescriptionKey: @"当前 AI 会话已断开，请在重新连接后重试。"}];
+    }
+    [self handleCompletionWithReport:nil error:error generation:generation];
 }
 
 /** 停止当前云端任务 */
 - (void)stopCurrentCloudTask {
     NSString *taskId = self.currentTaskId;
-    if (taskId.length == 0 || !self.assistant) {
+    if (taskId.length == 0 || !self.assistant || self.stopRequested) {
         return;
     }
+    self.stopRequested = YES;
     TSLog(@"[TSAIChatDeviceSessionCoordinator] stop cloud task: taskId=%@", taskId);
     [self.assistant stopChatWithTaskId:taskId];
 }

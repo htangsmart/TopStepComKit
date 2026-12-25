@@ -21,9 +21,9 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 原始值已持久化，不要调整顺序；显示顺序由 `orderedInputOptions` 决定。
  */
 typedef NS_ENUM(NSInteger, TSAIChatAudioInputOption) {
-    /// 自动：蓝牙耳机 > 耳机仓 > 手机（默认）
+    /// 自动：单轮优先耳机，其次手机。畅聊还可自动选用 BLE 设备。
     TSAIChatAudioInputOptionAuto = 0,
-    /// 耳机仓：Opus 经 BLE 上传（FitCloud 数据链路）
+    /// BLE 设备拾音：设备麦克风上传 Opus。
     TSAIChatAudioInputOptionDevice,
     /// 耳机：系统蓝牙耳机通话麦（HFP / SCO）
     TSAIChatAudioInputOptionSCO,
@@ -41,7 +41,7 @@ typedef NS_ENUM(NSInteger, TSAIChatAudioInputOption) {
  * [CN]: 原始值已持久化，不要调整顺序；显示顺序由 `orderedOutputOptions` 决定。
  */
 typedef NS_ENUM(NSInteger, TSAIChatAudioOutputOption) {
-    /// 耳机仓：PCM 经 BLE 推给设备播放（Opus，默认）
+    /// BLE 设备播放：通过设备 PCM 输出通道下发音频。
     TSAIChatAudioOutputOptionDevice = 0,
     /// 耳机：系统蓝牙音频（A2DP，需在 iOS 蓝牙中配对）
     TSAIChatAudioOutputOptionA2DP,
@@ -58,24 +58,10 @@ typedef NS_ENUM(NSInteger, TSAIChatAudioOutputOption) {
  * @chinese AI 对话页某一条对话线路的拾音 / 语音播放偏好（规范 §2.8）
  *
  * @discussion
- * [EN]: AI chat (对话, SingleRound) and AI flow (畅聊, Continuous) are two
- *       independent lines; each keeps its own persisted selection and they never
- *       affect each other. The chat line never involves the charging case: no
- *       case pick-up and no case playback, so neither text nor press-to-talk
- *       rounds open the device AI chat. The flow line offers every option and
- *       always opens the device AI chat (see
- *       `TSAIChatConfig.opensDeviceChatSession`). Availability is resolved
- *       against two independent links: the BLE data link to the case
- *       (`caseConnected`, Opus in / out) and the system Bluetooth audio pairing
- *       of the earbuds (`isSystemBluetoothAudioConnected`, HFP / SCO in, A2DP
- *       out). Unavailable options fall back while the preference itself is kept.
- * [CN]: AI 对话（SingleRound）与 AI 畅聊（Continuous）是两条独立线路，各自持久化
- *       自己的选择，互不影响。AI 对话线路不涉及耳机仓：没有「耳机仓」拾音与播放，
- *       文字提问与按住说话都不会打开设备端 AI 对话。AI 畅聊线路提供全部选项，并始终
- *       打开设备端 AI 对话（见 `TSAIChatConfig.opensDeviceChatSession`）。
- *       可用性由两条独立链路决定：耳机仓 BLE 数据链路（`caseConnected`，Opus 上传 / 下发）
- *       与耳机在 iOS 系统蓝牙中的音频配对（`isSystemBluetoothAudioConnected`，
- *       HFP/SCO 拾音、A2DP 播放）。不可用时生效项回落，偏好本身保留。
+ * [EN]: Single rounds with independent playback request automatic capture.
+ *       Other providers and continuous chat keep independent preferences.
+ * [CN]: 支持独立播放的单轮由 SDK 每轮自动选择耳机麦或手机麦，只保存播放选择。
+ *       其他厂商和畅聊保留各自的拾音与播放偏好。
  */
 @interface TSAIChatAudioPreference : NSObject
 
@@ -93,6 +79,35 @@ typedef NS_ENUM(NSInteger, TSAIChatAudioOutputOption) {
  */
 + (instancetype)preferenceForConversationMode:(TSAIChatConversationMode)mode;
 
+/**
+ * @brief Read the audio ports and capabilities off the main thread without activating capture.
+ * @chinese 后台读取单轮可用路由和端口，不激活麦克风。
+ * @param routing EN: Routing interface of the current context. CN: 当前上下文的路由接口。
+ * @param completion EN: Main-thread snapshot with an empty route list if unavailable.
+ *                   CN: 主线程返回偏好快照，查询不到路由时能力列表为空。
+ */
++ (void)loadSingleRoundPreferenceWithRouting:(nullable id<TSAIAudioRoutingInterface>)routing
+                                 completion:(void (^)(TSAIChatAudioPreference *preference))completion;
+
+/** @brief Route combinations for this preference. @chinese 当前偏好对应的路由能力。 */
+@property (nonatomic, copy, readonly) NSArray<TSAIAudioRouteCapability *> *routeCapabilities;
+/** @brief Bluetooth audio connection for playback. @chinese 系统蓝牙音频播放连接状态。 */
+@property (nonatomic, assign, readonly) BOOL bluetoothConnected;
+/** @brief Earbuds microphone state for this route. @chinese 当前路由的耳机麦克风状态。 */
+@property (nonatomic, strong, readonly, nullable) TSAIEarbudsMicrophoneStatus *microphoneStatus;
+/** @brief Whether the earbuds microphone can be selected. @chinese 耳机麦克风是否可以选择。 */
+@property (nonatomic, assign, readonly) BOOL earbudsMicrophoneSelectable;
+
+/**
+ * @brief Validate a route using this preference's captured ports and capabilities.
+ * @chinese 用同一份端口和能力快照检查指定路由。
+ * @param route EN: Requested route. CN: 本轮请求路由。
+ * @param deviceConnected EN: Device readiness. CN: 设备是否就绪。
+ * @return EN: Failure reason, or nil for an available route. CN: 不可用原因，可用时为空。
+ */
+- (nullable NSString *)unavailableReasonForRoute:(TSAIAudioRouteConfiguration *)route
+                                deviceConnected:(BOOL)deviceConnected;
+
 /** @brief Conversation mode of this line @chinese 本线路的会话模式 */
 @property (nonatomic, assign, readonly) TSAIChatConversationMode conversationMode;
 
@@ -102,8 +117,41 @@ typedef NS_ENUM(NSInteger, TSAIChatAudioOutputOption) {
 /** @brief Output preference @chinese 语音播放偏好 */
 @property (nonatomic, assign) TSAIChatAudioOutputOption output;
 
-/** @brief Whether this line offers the charging case options (flow only) @chinese 本线路是否提供「耳机仓」选项（仅畅聊） */
+/** @brief Whether this line offers BLE audio @chinese 本线路是否提供 BLE 设备选项 */
 @property (nonatomic, assign, readonly) BOOL offersCaseOptions;
+
+/** @brief Whether the requested routes are strict @chinese 当前线路是否严格保留所选通道 */
+@property (nonatomic, assign, readonly) BOOL usesExplicitRoutes;
+
+/** @brief Whether only the SDK can select the microphone @chinese 是否只允许 SDK 自动选择麦克风 */
+@property (nonatomic, assign, readonly) BOOL usesAutomaticInput;
+
+/**
+ * @brief Current SDK route capabilities for AI chat
+ * @chinese 当前 SDK 的 AI 对话路由能力
+ * @return EN: All advertised combinations. CN: 当前声明的全部组合。
+ */
++ (NSArray<TSAIAudioRouteCapability *> *)chatCapabilities;
+
+/**
+ * @brief Check if a route can be requested with strict activation
+ * @chinese 检查路由是否可以交给 SDK 严格激活
+ * @param route EN: The candidate route. CN: 候选路由。
+ * @param capabilities EN: The same capability snapshot. CN: 同一次查询得到的能力列表。
+ * @return EN: YES if activation can be attempted. CN: 可以尝试激活时返回 YES。
+ */
++ (BOOL)canRequestRoute:(TSAIAudioRouteCapability *)route
+         inCapabilities:(NSArray<TSAIAudioRouteCapability *> *)capabilities;
+
+/**
+ * @brief Check the frozen single-round route before starting a question
+ * @chinese 发起提问前检查本轮已确定的音频通道
+ * @param route EN: Requested route. CN: 本轮请求路由。
+ * @param deviceConnected EN: BLE device readiness. CN: BLE 设备是否已就绪。
+ * @return EN: Localized reason or nil when ready. CN: 不可用原因，可用时返回 nil。
+ */
++ (nullable NSString *)unavailableReasonForRoute:(TSAIAudioRouteConfiguration *)route
+                                deviceConnected:(BOOL)deviceConnected;
 
 /** @brief Input options of this line in display order @chinese 本线路的拾音选项（显示顺序） */
 - (NSArray<NSNumber *> *)orderedInputOptions;

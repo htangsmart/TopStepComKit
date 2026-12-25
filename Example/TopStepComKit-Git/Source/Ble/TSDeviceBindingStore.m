@@ -63,6 +63,7 @@ static NSString * const kTSLegacyUserIdentifierKey = @"kUserId";
         @"sdkType": @(record.sdkType),
         @"macAddress": record.macAddress,
         @"userIdentifier": record.userIdentifier,
+        @"automaticReconnectPaused": @(record.automaticReconnectPaused),
     };
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults setObject:dictionary forKey:kTSDeviceBindingRecordKey];
@@ -91,7 +92,8 @@ static NSString * const kTSLegacyUserIdentifierKey = @"kUserId";
     }
     NSString *macAddress = dictionary[@"macAddress"];
     NSString *userIdentifier = dictionary[@"userIdentifier"];
-    if (macAddress.length == 0 || userIdentifier.length == 0) {
+    if (![macAddress isKindOfClass:NSString.class] || macAddress.length == 0 ||
+        ![userIdentifier isKindOfClass:NSString.class] || userIdentifier.length == 0) {
         return nil;
     }
     TSDeviceBindingRecord *record = [[TSDeviceBindingRecord alloc] init];
@@ -99,6 +101,8 @@ static NSString * const kTSLegacyUserIdentifierKey = @"kUserId";
     record.sdkType = (TSSDKType)[dictionary[@"sdkType"] unsignedIntegerValue];
     record.macAddress = macAddress;
     record.userIdentifier = userIdentifier;
+    NSNumber *paused = dictionary[@"automaticReconnectPaused"];
+    record.automaticReconnectPaused = [paused isKindOfClass:NSNumber.class] && paused.boolValue;
     return record;
 }
 

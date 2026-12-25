@@ -14,6 +14,7 @@
 #import <TopStepAIKit/TopStepAIKit.h>
 
 @class TSAIChatContent;
+@class TSAIChatAudioPreference;
 @class TSAIChatEvent;
 @class TSAIChatReport;
 @class TSAIContext;
@@ -110,6 +111,14 @@ FOUNDATION_EXTERN NSString * const TSAIChatDeviceSessionErrorUserInfoKey;
  * CN: 当前资格错误，就绪时为 nil。
  */
 - (nullable NSError *)startAvailabilityError;
+
+/**
+ * @brief Read the authorization state of the current AI context.
+ * @chinese 读取当前 AI 上下文的鉴权状态，供页面区分鉴权中与鉴权失败。
+ * @return EN: Current authorization state or disconnected when no context exists.
+ *         CN: 当前鉴权状态，无上下文时返回已断开。
+ */
+- (TSAIAuthorizationState)currentAuthorizationState;
 
 /**
  * @brief Relay authorization changes from the existing App observer
@@ -218,6 +227,18 @@ FOUNDATION_EXTERN NSString * const TSAIChatDeviceSessionErrorUserInfoKey;
 - (TSAIChatConfig *)sessionConfigForMode:(TSAIChatConversationMode)mode
                               voiceInput:(BOOL)voiceInput
                       endsInputOnSilence:(BOOL)endsInputOnSilence;
+
+/**
+ * @brief Build a session config from a prepared audio preference.
+ * @chinese 使用预加载的音频偏好构造会话配置，无需重新查询路由。
+ * @param preference EN: Loaded preference. CN: 已加载的偏好。
+ * @param voiceInput EN: Whether to capture speech. CN: 是否拾音。
+ * @param endsInputOnSilence EN: End input on silence. CN: 是否在静默时结束输入。
+ * @return EN: A new session config. CN: 本轮独立配置。
+ */
+- (TSAIChatConfig *)sessionConfigForPreference:(TSAIChatAudioPreference *)preference
+                                   voiceInput:(BOOL)voiceInput
+                           endsInputOnSilence:(BOOL)endsInputOnSilence;
 
 /**
  * @brief Whether the chat interface is ready to receive a start action

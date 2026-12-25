@@ -24,7 +24,7 @@ typedef NS_ENUM(NSInteger, TSFitDialVideoErrorCode) {
 
 /**
  * @brief Injectable synchronous FFmpeg argument executor.
- * @chinese 可注入的同步 FFmpeg 参数执行器，FitKit/Video 提供 libav 实现。
+ * @chinese 可注入的同步 FFmpeg 参数执行器，选装 TopStepToolKit/DialVideo 后可使用 libav 后端。
  * @discussion Arguments exclude the executable name and must be passed directly to FFmpeg, without shell parsing.
  * 参数不含可执行文件名称，必须直接传给 FFmpeg，不得经过 shell 解析。执行完成后才能返回。
  */
@@ -103,8 +103,8 @@ typedef NS_ENUM(NSInteger, TSFitDialVideoErrorCode) {
 /**
  * @brief Android-compatible MJPEG AVI command construction and size reduction.
  * @chinese 与 Android 一致的 MJPEG AVI 参数构造与限容降级算法。
- * @discussion Call synchronously on a worker queue. The optional FitKit/Video component supplies a libav executor.
- * 在工作队列同步调用；可选 FitKit/Video 组件提供 libav 执行器，不执行 shell。
+ * @discussion Call synchronously on a worker queue. The optional TopStepToolKit/DialVideo component enables the libav backend.
+ * 在工作队列同步调用。选装 TopStepToolKit/DialVideo 后使用 libav 后端，不执行 shell。
  * 并发任务必须使用独立目录及支持并发的执行器。
  */
 @interface TSFitDialVideoConverter : NSObject

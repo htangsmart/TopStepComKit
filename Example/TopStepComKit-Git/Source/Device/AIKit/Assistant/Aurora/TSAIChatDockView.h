@@ -11,6 +11,19 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
+ * @brief Voice entry state before the user presses the microphone.
+ * @chinese 用户按下麦克风前的语音准备状态。
+ */
+typedef NS_ENUM(NSUInteger, TSAIChatVoicePreparationState) {
+    TSAIChatVoicePreparationStateIdle,
+    TSAIChatVoicePreparationStateCheckingRoute,
+    TSAIChatVoicePreparationStateAuthorizing,
+    TSAIChatVoicePreparationStateReady,
+    TSAIChatVoicePreparationStateRouteFailed,
+    TSAIChatVoicePreparationStateAuthorizationFailed,
+};
+
+/**
  * @brief Bottom capsule of chat mode: hint line + text field + send + press-to-talk mic (spec §3.3)
  * @chinese 对话模式底部胶囊：提示行 + 输入框 + 发送 + 按住说话麦克风（规范 §3.3）
  *
@@ -19,11 +32,11 @@ NS_ASSUME_NONNULL_BEGIN
  *       field and send button fade out, a red dot + timer + 26-bar waveform fade
  *       in, and a cancel target floats 84pt above the mic. The mic never moves
  *       and is never covered. The recording bar has two looks: preparing (pressed,
- *       the microphone is not capturing yet: gentle breathing waveform, timer held
+ *       the microphone is not capturing yet: static waveform, timer held
  *       at 00:00) and listening (after InputReady: live waveform, running timer).
  * [CN]: 录音时（规范 §3.4 v1.3）胶囊原位变形：输入框与发送键淡出，红点 + 计时 +
  *       26 根波形淡入，麦克风上方 84pt 浮出取消靶点。麦克风键位置不变、不被遮挡。
- *       录音条有两种样式：准备中（已按下、麦克风还没出数据：波形平缓呼吸，计时停在
+ *       录音条有两种样式：准备中（已按下、麦克风还没出数据：波形静止，计时停在
  *       00:00）与正在听（InputReady 之后：波形跳动、开始计时）。
  */
 @interface TSAIChatDockView : UIView
@@ -34,8 +47,11 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Hint text (empty hides) @chinese 提示行文案（空则隐藏） */
 @property (nonatomic, copy, nullable) NSString *hintText;
 
-/** @brief Idle pulse ring around the mic (only when idle and no rounds) @chinese 麦克风空闲脉冲（仅空闲且无记录时） */
-@property (nonatomic, assign) BOOL pulseEnabled;
+/**
+ * @brief Only Ready permits a new voice press. Changes preserve active presses and text entry.
+ * @chinese 默认空闲，仅准备就绪时允许新的按压。状态变化不影响已开始的按压和文字输入。
+ */
+@property (nonatomic, assign) TSAIChatVoicePreparationState voicePreparationState;
 
 /** @brief Text field @chinese 输入框 */
 @property (nonatomic, strong, readonly) UITextField *textField;
@@ -74,6 +90,9 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Press ended; `cancelled` when released in the cancel zone @chinese 松开；取消区松开时 `cancelled` 为 YES */
 @property (nonatomic, copy, nullable) void (^onPressEnded)(BOOL cancelled);
 
+/** @brief Retry route checking or AI authorization. @chinese 用户点击重试语音通道检查或 AI 鉴权时回调。 */
+@property (nonatomic, copy, nullable) void (^onVoiceRouteRetry)(void);
+
 /** @brief Content height without the safe-area inset @chinese 不含安全区的内容高度 */
 + (CGFloat)contentHeight;
 
@@ -82,10 +101,10 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 胶囊原位进入录音态的「准备中」样式（已按下，麦克风还没出数据）
  *
  * @discussion
- * [EN]: Light haptic, press animation of the mic, the recording bar pops in. The waveform only
- *       breathes gently and the timer stays at 00:00. Call -enterListeningWithHint: once the SDK
+ * [EN]: The mic animates and the recording bar appears. The waveform stays still
+ *       and the timer stays at 00:00. Call -enterListeningWithHint: once the SDK
  *       reports InputReady. Ignored while already recording.
- * [CN]: 轻触感、麦克风按下动画、录音条弹入。波形只平缓呼吸，计时停在 00:00。SDK 报告 InputReady 后
+ * [CN]: 麦克风按下动画、录音条弹入。波形静止，计时停在 00:00。SDK 报告 InputReady 后
  *       调用 -enterListeningWithHint:。已在录音态时忽略。
  *
  * @param showCancelTarget

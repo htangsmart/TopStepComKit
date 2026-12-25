@@ -760,8 +760,8 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: SDK初始化的配置选项，不能为空
  *
  * @param completion
- * [EN]: Completion callback with success status and error information, cannot be nil
- * [CN]: 完成回调，包含成功状态和错误信息，不能为空
+ * [EN]: Optional callback reporting initialization success or failure. Pass nil to skip the callback.
+ * [CN]: 可选的初始化结果回调。无需接收结果时可传 nil。
  *
  * @discussion
  * [EN]: This method must be called before using any SDK features.
@@ -770,7 +770,7 @@ NS_ASSUME_NONNULL_BEGIN
  *       它将验证证书并设置所有必要的组件。
  */
 - (void)initSDKWithConfigOptions:(TSKitConfigOptions *)options
-                      completion:(TSCompletionBlock)completion;
+                      completion:(nullable TSCompletionBlock)completion;
 
 @end
 

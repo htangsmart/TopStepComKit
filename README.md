@@ -31,36 +31,131 @@ TopStepComKit 是 TopStep 智能穿戴设备的 iOS SDK，为 App 与手表设�
 
 ## 安装
 
-在 Podfile 中添加：
+**Fit + StarBurst** 只需选择 `ComKit`、`FitAIImp` 和 `AIImpStarBurst`。以下示例使用 `1.0.0-35` 的 Git 标签。已有安装钩子时请合并对应逻辑。已接入 FitCloudKit 的项目请同时核对 [Fit 接入指南](FITCLOUDKIT_POD_INTEGRATION.md)。
 
 ```ruby
 source 'https://github.com/CocoaPods/Specs.git'
-
 platform :ios, '15.0'
-use_frameworks!
+use_frameworks! :linkage => :static
 
-fitcloud_source = {
-  :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-  :commit => 'fa5b7be4ee807c88458ce84f184df242f6da030e'
-}
-pod 'FitCloudKit', fitcloud_source
-pod 'FitCloudKit/OfflineMaps', fitcloud_source
-pod 'FitCloudDFUKit', fitcloud_source
-pod 'FitCloudNWFKit', fitcloud_source
+# 预编译框架依赖以下动态库。将 WCDB 和 SQLCipher 与系统 SQLite 分开链接。
+dynamic_frameworks = %w[AFNetworking SocketRocket SSZipArchive zipzap WCDB.swift WCDBOptimizedSQLCipher Protobuf ReactiveObjC]
+pre_install do |installer|
+  installer.pod_targets.each do |pod_target|
+    next unless dynamic_frameworks.include?(pod_target.name)
 
-# Fit + AI 时将 FitCoreImp 改为 FitAIImp；两种变体均要求 iOS 15+。
-# 按需加入 NpkCoreImp 或 NpkAIImp；FwImp 仅支持 arm64 真机。
-pod 'TopStepComKit-Git',
-    :git => 'https://github.com/htangsmart/TopStepComKit.git',
-    :tag => '1.0.0-31',
-    :subspecs => ['ComKit', 'FitCoreImp']
+    def pod_target.static_framework?
+      false
+    end
+
+    def pod_target.build_type
+      Pod::BuildType.dynamic_framework
+    end
+  end
+end
+
+target 'YourAppTarget' do
+  sdk_subspecs = %w[ComKit FitAIImp AIImpStarBurst]
+  # 可把 AIImpStarBurst 换为 AIImpMagicHelper 或 AIImp，三个入口只能选一个。
+  # sdk_subspecs << 'FitOfflineMaps'
+  # sdk_subspecs << 'FitGPSAccelerate'
+  # sdk_subspecs << 'ToolsDialVideo'  # 视频表盘和配套 FFmpeg
+
+  fitcloud_source = {
+    :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
+    :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
+  }
+  if (sdk_subspecs & %w[FitCoreImp FitOfflineMaps]).any?
+    pod 'FitCloudKit/OfflineMaps', fitcloud_source
+  else
+    pod 'FitCloudKit/Core', fitcloud_source
+  end
+  pod 'FitCloudDFUKit', fitcloud_source
+  pod 'FitCloudNWFKit', fitcloud_source
+
+  pod 'TopStepComKit-Git',
+      :git => 'https://github.com/htangsmart/TopStepComKit.git',
+      :tag => '1.0.0-35',
+      :subspecs => sdk_subspecs
+end
+
+post_install do |installer|
+  # 沿用示例在 Xcode 27 下对 AFNetworking 4.0.1 旧头文件引用的处理。
+  Dir.glob(File.join(installer.sandbox.root.to_s, 'AFNetworking', 'AFNetworking', '*.m')).each do |file|
+    original = File.read(file)
+    patched = original.gsub(/^#import <netinet6\/in6\.h>\n/, '')
+    next if patched == original
+
+    mode = File.stat(file).mode & 07777
+    begin
+      File.chmod(mode | 0200, file)
+      File.write(file, patched)
+    ensure
+      File.chmod(mode, file)
+    end
+  end
+  installer.pods_project.targets.each do |pod_target|
+    pod_target.build_configurations.each do |configuration|
+      current = configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      if current.nil? || Gem::Version.new(current) < Gem::Version.new('15.0')
+        configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+      if pod_target.name == 'WCDB.swift'
+        configuration.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
+      end
+    end
+  end
+end
 ```
 
-`FitCoreImp` 和 `FitAIImp` 都包含 `TopStepFitKit.framework`，不能同时安装；
-`NpkCoreImp` 和 `NpkAIImp` 同理，都包含 `TopStepNewPlatformKit.framework`，不能同时安装。
-直接使用 `pod 'TopStepComKit-Git'` 时，默认选择 `FitAIImp`、`NpkAIImp`
-和 `FwImp`，其中 `AIImp` 由 `FitAIImp` / `NpkAIImp` 自动引入。
+替换 `YourAppTarget` 后，按下表设置 `sdk_subspecs`。
+
+| 功能 | `:subspecs` |
+| --- | --- |
+| Fit + StarBurst | `['ComKit', 'FitAIImp', 'AIImpStarBurst']` |
+| Fit + StarBurst + 视频表盘 | `['ComKit', 'FitAIImp', 'AIImpStarBurst', 'ToolsDialVideo']` |
+| Fit + MagicHelper | `['ComKit', 'FitAIImp', 'AIImpMagicHelper']` |
+| Fit + 双厂商完整包 | `['ComKit', 'FitAIImp', 'AIImp']` |
+| 仅 Fit，含离线地图、GPS 星历加速和视频表盘 | `['ComKit', 'FitCoreImp']` |
+
+使用 **Fit AI** 时，默认保留设备通信、固件 OTA、普通表盘和 AI 设备桥接。离线地图、GPS 星历加速和视频表盘可独立选装，取消上面对应行的注释即可。默认的 Fit + StarBurst 不引入视频表盘和 FFmpeg。
+
+在宿主 Podfile 中只声明一个 FitCloudKit 子项。需要地图或安装根 Pod 时选 `FitCloudKit/OfflineMaps`，它已依赖 Core。其他情况选 `FitCloudKit/Core`。单独选装视频表盘无需切换 FitCloudKit 子项。
+
+**已按厂商接入的项目**可沿用现有导入语句和表盘接口。使用 `FitAIImp` 且需要视频表盘时，在原有列表追加 `ToolsDialVideo`。只用普通表盘的项目无需修改 Podfile。请配套更新 podspec 和重新打包的二进制，再执行 `pod install`。旧版工具库仍依赖 FFmpeg，不能与新版 podspec 混用。若自定义脚本写死了文件路径，请对照[目录结构](#架构说明)更新。
+
+**从厂商拆分前的版本升级**时，原来只写 `['ComKit', 'FitAIImp']` 的项目，保留双厂商功能时请补上 `AIImp`。其余选装项可按需追加。若需保留原有全部功能，选择 `['ComKit', 'FitAIImp', 'AIImp', 'FitOfflineMaps', 'FitGPSAccelerate', 'ToolsDialVideo']`。
+
+`FitCoreImp` 和 `FitAIImp` 都提供 `TopStepFitKit.framework`，只能选一个。`NpkCoreImp` 和 `NpkAIImp` 同理。
+省略 `:subspecs` 时，根 Pod 默认安装 `FitAIImp`、`ToolsAll`、离线地图、GPS 星历加速、`AIImp`、`NpkAIImp` 和 `FwImp` 等模块。`FitCoreImp`、`NpkCoreImp`、`NpkAIImp` 和 `ToolsAll` 均直接依赖 `ToolsDialVideo`，无需额外声明视频表盘。
 旧的 `NpkImp` 仍可用，但只是 `NpkCoreImp` 的兼容别名（已弃用），需要 NPK AI 能力请显式改用 `NpkAIImp`。
+
+### AIKit 按厂商接入
+
+下表三个入口都提供 `TopStepAIKit`，每个 App 只能选一种。根 Pod 和 `NpkAIImp` 仍会引入完整包 `AIImp`，请勿与单厂商入口混用。
+
+| Podfile 入口 | 随包能力 | preferredVendor |
+| --- | --- | --- |
+| `TopStepComKit-Git/AIImp` | 双厂商和原有诊断、崩溃、离线助手、日志扩展 | 沿用原配置 |
+| `TopStepComKit-Git/AIImpStarBurst` | 仅 StarBurst | `TSAIBudsVendorTypeStarBurst` |
+| `TopStepComKit-Git/AIImpMagicHelper` | 仅 MagicHelper | `TSAIBudsVendorTypeMltCloud` |
+
+单厂商和双厂商都通过 `AIAdapters/Codec` 引入 `AIBuds/AI`，后者依赖 `WCDB.swift` 2.1.16。静态宿主按示例将 `WCDB.swift` 和 `WCDBOptimizedSQLCipher` 单独构建为动态框架，避免与工具库使用的系统 SQLite 混用。`ToolsCore` 保留普通表盘使用的 PAR。视频表盘使用的 TS 系列 FFmpeg 随 `ToolsDialVideo` 引入，直播模块使用的 FFmpeg 另行选装。
+
+两家沿用 `TSAIProviderTypeAIBuds` 和现有对话、录音、同传及对话翻译接口，具体能力取决于设备和授权。
+
+```ruby
+# Fit + MagicHelper 并选装日志浏览时，替换上方 sdk_subspecs 的初始值。
+sdk_subspecs = ['ComKit', 'FitAIImp', 'AIImpMagicHelper', 'AIBuds/XLFacility']
+```
+
+通过 `TopStepComKit-Git/AIBuds/<模块名>` 选装 `Dashboard`、`CrashReporter`、`VoiceAssistant`、`XLFacility` 或 `LiveStream`。Dashboard 自动引入 AI 基础库和 XLFacility，直播引入配套 FFmpeg 60。这些插件均可独立使用，无需安装任一厂商适配器。
+
+AIKit 根据所选入口引入对应的 StarBurst 或 MagicHelper 适配器。旧版 `AIBudsModules/<模块名>` 路径仍可用。请指定所需子项，直接声明 `AIBuds` 会安装全部工具，直接声明 `AIBudsModules` 还会带上两家适配器。
+
+### 共用厂商运行库
+
+只需原厂 MagicHelper 的第三方 SDK 可依赖 `TopStepComKit-Git/ToolsMagicHelper`。它与 AIKit 共用同一个动态库和微软语音，要求真机 arm64，并动态嵌入 SocketRocket。MagicHelper 内置 ONNX、Dscrow、QPlay 和 VAD 模型。请勿额外添加这些二进制或向主包复制 MGBundle。使用 Swift 的宿主可直接 `import MagicHelper`。
 
 第三方 SDK 可以在自己的 podspec 中单独依赖 Starburst。
 
@@ -70,22 +165,25 @@ s.dependency 'TopStepComKit-Git/Tools/Starburst'
 
 第三方 SDK 应链接该动态库，并从自己的发布包中移除原先静态合入或单独附带的 Starburst。
 与 `AIImp` 同时安装时，两者共用一份 `StarburstSdk.framework`。该二进制仅支持 arm64 真机。
-宿主需要以动态框架方式构建并嵌入 `AFNetworking` 和 `SocketRocket`（如使用上面的 `use_frameworks!`）。
+宿主需要以动态框架方式构建并嵌入 `AFNetworking` 和 `SocketRocket`。静态 Pod 项目可参照上面的 `pre_install` 配置。
 如果第三方 SDK 通过 CocoaPods 从源码构建，使用上述配置时，请在其 podspec 中设置 `s.static_framework = true`，以满足 CocoaPods 对静态传递依赖的校验。
 
-`FitCoreImp` 和 `FitAIImp` 均要求 FitCloudKit 和 OfflineMaps 为 `1.3.3-beta.20`。
-请按上述提交引入 FitCloudKit、DFU 和 NWF。编译时会检查实际版本、FitCloudKit 提交和弹幕入页通知符号。
-项目内 Demo 默认使用本仓库的预编译包。在 `Example` 目录执行 `pod install`。
-`OfflineMaps` 需要显式启用，主库默认只包含 Core。`FitImp/Base` 内置 GPSAccelerate、
-OTAGenKit、LogMate、FitCloudWFKit 四个框架和 WF 资源包，随所选 Fit 变体自动集成。
-官方 Pod 和内置框架使用同一官方提交，与当前 TopStepFitKit 保持一致。
+### Fit 共享依赖和可选插件
 
-| Pod | 配套依赖 |
+当前分支的 `FitCoreImp` 和 `FitAIImp` 均要求 FitCloudKit `1.3.3-beta.22`。请按上述提交引入 FitCloudKit、DFU 和 NWF。构建时校验版本、FitCloudKit 提交和弹幕入页通知符号。选装离线地图时，`FitCloudKit/OfflineMaps` 必须与主库版本一致。
+
+在 `Example` 目录执行 `pod install` 时，[Demo](Example/Podfile) 默认使用本仓的预编译包，选择 Fit + StarBurst 并额外启用视频表盘。若只验证最小组合，请从 `sdk_subspecs` 中移除 `ToolsDialVideo`，再执行 `pod install`。
+
+本机有同级源码仓时，可用 `TOPSTEP_USE_SOURCE=1 pod install` 联调源码，视频表盘对应 `TopStepToolKit/DialVideo`。执行 `TOPSTEP_USE_SOURCE=0 pod install` 可切回本仓二进制。Demo 按设备上报的厂商选择 AI 服务，请用上报 StarBurst 的设备验证此配置。
+
+| 组件 | 配套依赖 |
 | --- | --- |
-| FitCloudKit + OfflineMaps | 核心通信、离线地图及资源 |
+| FitCloudKit | 核心通信及资源 |
 | FitCloudDFUKit | RTKLEFoundation、RTKOTASDK、RTKLocalPlaybackSDK、iOSDFULibrary |
 | FitCloudNWFKit | zipzap |
-| ReactiveObjC、MJExtension | 内置 GPSAccelerate 的源码依赖 |
+| FitOfflineMaps | FitCloudKit/OfflineMaps |
+| FitGPSAccelerate | FitCloudGPSAccelerate、FitCloudOTAGenKit、LogMate、ReactiveObjC、MJExtension，复用 FitCloudKit 和 FitCloudDFUKit |
+| ToolsDialVideo | ToolsCore、FFmpeg |
 
 源码 ToolKit/PAR 和预编译 ToolsCore 都提供 `TSParTool.framework`。
 FitKit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 PAR 实现。
@@ -186,19 +284,36 @@ if ([hrInterface isFuncSupported]) {
 
 ## 架构说明
 
+[Podspec](TopStepComKit-Git.podspec) 按以下目录选择框架和资源。应用通过 `TopStepComKit` 调用功能，底层框架交给 CocoaPods 解析。
+
+```text
+TopStepComKit-Git/Classes/
+├── ComKit/                           SDK 主入口
+├── Interface/
+│   └── TopStepInterfaceKit.xcframework
+├── Tools/
+│   ├── TopStepToolKit.xcframework
+│   ├── PAR/                          表盘格式
+│   ├── DialVideo/                    TopStepDialVideo.xcframework
+│   ├── FFmpeg/                       视频表盘使用的 TS 系列
+│   ├── AIBuds/                       Frameworks 与 Dependencies
+│   ├── Starburst/                    StarburstSdk.framework
+│   └── MagicHelper/                  一份运行库、微软语音及 ONNX 模块声明
+├── AIImp/
+│   ├── Full/TopStepAIKit.xcframework          AIImp
+│   ├── StarBurst/TopStepAIKit.xcframework     AIImpStarBurst
+│   ├── MagicHelper/TopStepAIKit.xcframework   AIImpMagicHelper
+│   └── Adapters/
+│       ├── AIBudsStarBurst.xcframework
+│       └── AIBudsMagicHelper.xcframework
+├── FitImp/                           Base、Core、AI、OfflineMaps、GPSAccelerate
+├── NpkImp/                           Base、Core、AI
+└── FwImp/
 ```
-┌─────────────────────────────────────┐
-│           TopStepComKit             │  ← 统一入口，仅需一次 import
-├─────────────────────────────────────┤
-│        TopStepInterfaceKit          │  ← 协议、数据模型、枚举定义
-├──────────┬──────────────────────────┤
-│ FitKit   │   FwKit   |    TPBKit    │  ← 各平台具体实现
-├─────────────────────────────────────┤
-│              BleMetaKit             │  ← BLE 指令封装与通信协议
-├─────────────────────────────────────┤
-│               ToolKit               │  ← 日志、数据库、加密工具
-└─────────────────────────────────────┘
-```
+
+Podspec 显式声明 `AIImp`、`AIImpStarBurst` 和 `AIImpMagicHelper`。三个入口分别选择一份主库，按需复用 `AIImp/Adapters` 下的适配器。完整包选用两个适配器，单厂商包只选用对应的一个。
+
+StarBurst 运行库位于 `Tools/Starburst/StarburstSdk.framework`。MagicHelper 运行库仅保留一份，位于 `Tools/MagicHelper/MagicHelper.framework`。选择 StarBurst 单厂商时，CocoaPods 不会自动引入 MagicHelper 或微软语音。
 
 ---
 
@@ -206,17 +321,27 @@ if ([hrInterface isFuncSupported]) {
 
 | 模块 | 组件 | 说明 |
 |------|------|------|
-| Interface | TopStepInterfaceKit.xcframework | 公共接口与模型 |
-| ToolsCore / ToolsAll | TopStepToolKit.xcframework、TSParTool、FFmpeg | 完整工具二进制及运行时依赖，ToolsAll 为兼容别名 |
+| Interface | TopStepInterfaceKit.xcframework | 公共接口与模型，依赖 ToolsCore |
+| ToolsCore | TopStepToolKit.xcframework、TSParTool | 基础工具和普通表盘 |
+| FFmpeg | 7 个 TS 系列动态框架 | 可通过 `TopStepComKit-Git/FFmpeg` 独立引入 |
+| ToolsDialVideo | TopStepDialVideo.xcframework | Fit 和 NPK 共用的视频表盘静态插件，依赖 ToolsCore 和 FFmpeg |
+| ToolsAll | ToolsCore、ToolsDialVideo | 完整工具集，保留视频表盘 |
 | Tools/Starburst | StarburstSdk.framework | 可独立集成的动态库，由 AIImp 和第三方 SDK 共用 |
+| ToolsMagicHelper | MagicHelper.framework、微软语音 | 由第三方与 AIKit 共用 |
+| AIBuds/* | 基础库和可选插件 | 按需安装指定子项 |
+| AIAdapters/* | AIKit 厂商适配器和编码依赖 | 由所选 AIKit 入口引入 |
+| AIBudsModules/* | 兼容别名 | 转到对应的 AIBuds 或 AIAdapters 子项 |
 | ComKit | TopStepComKit.xcframework | 设备通信核心，依赖 Interface 与 ToolsCore |
-| FitCoreImp | Core 版 TopStepFitKit.xcframework | 纯 Fit 实现 |
-| FitAIImp | AI 版 TopStepFitKit.xcframework | 完整 Fit AI 实现，依赖 AIImp |
-| AIImp | TopStepAIKit.xcframework<br>AIBuds SDK | AI 运行时、Provider 与资源 |
+| FitCoreImp | Core 版 TopStepFitKit.xcframework | 纯 Fit 实现，包含离线地图、GPS 星历加速和视频表盘 |
+| FitAIImp | AI 版 TopStepFitKit.xcframework | Fit 基础功能和 AI 设备桥接，需搭配一个 AIKit 入口 |
+| FitOfflineMaps | TopStepFitOfflineMaps.xcframework | 离线地图，通过 `offlineMap` 调用 |
+| FitGPSAccelerate | TopStepFitGPSAccelerate.xcframework | GPS 星历加速，通过 `epo` 调用 |
+| AIImp | TopStepAIKit.xcframework、AIBuds SDK | 原完整包，支持双厂商 |
+| AIImpStarBurst / AIImpMagicHelper | 各自的 TopStepAIKit.xcframework | 两种单厂商入口，按需引入共享资源 |
 | NpkCoreImp | Core 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | 纯 NPK 实现 |
 | NpkAIImp | AI 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | NPK + AI DeviceBridge，依赖 AIImp |
 | NpkImp | （别名） | 已弃用，等价于 NpkCoreImp |
-| FwImp | TopStepPersimwearKit.xcframework | 当前只发布 Core 实现，仅支持 arm64 真机 |
+| FwImp | TopStepPersimwearKit.xcframework | 依赖动态框架 ReactiveObjC，当前只发布 Core 实现，仅支持 arm64 真机 |
 
 > **注意**：FwImp 不支持模拟器（x86_64/arm64-simulator）。lint 和发布时需跳过模拟器校验：
 > ```sh
@@ -239,6 +364,13 @@ if ([hrInterface isFuncSupported]) {
 ---
 
 ## 版本历史
+
+### 1.0.0-35 (2026-12-25)
+
+- 本版适用于通过 CocoaPods 共用 FitCloudKit 的项目，配套版本为 `1.3.3-beta.22`。请同步更新 [FitCloud 依赖](FITCLOUDKIT_POD_INTEGRATION.md)。
+- `FitAIImp` 需搭配 `AIImpStarBurst`、`AIImpMagicHelper` 或双厂商入口 `AIImp`。普通表盘和固件 OTA 默认保留。
+- 离线地图、GPS 星历加速和视频表盘分别通过 `FitOfflineMaps`、`FitGPSAccelerate` 和 `ToolsDialVideo` 选装。视频表盘会自动引入 FFmpeg。
+- Example 更新蓝牙连接恢复和 AI 音频设置，增加 Fit 音频检测示例。
 
 ### 1.0.0-31 (2026-12-15)
 

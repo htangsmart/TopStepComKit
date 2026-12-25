@@ -42,6 +42,72 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 /** @brief Shared internal connection state. @chinese 主实现及通知适配共享的私有声明。 */
 @interface TSFitBleConnect ()
 
+/** @brief Latest queued central edge. @chinese 最近入队的中心状态变化，用于跳过过时的开启动作。 */
+@property (atomic, strong, nullable) NSObject *centralEdge;
+/** @brief Last observed power loss. @chinese 本轮是否已处理蓝牙关闭。 */
+@property (nonatomic, assign) BOOL handledPowerLoss;
+/** @brief Operation identity. @chinese 请求更替、断开或注销时更换的标识。 */
+@property (nonatomic, strong, nullable) NSObject *connectionOperation;
+/** @brief Unclaimed restored connection. @chinese 系统已恢复但尚未核实归属的链路。 */
+@property (nonatomic, assign) BOOL unclaimedConnection;
+/** @brief Identity evidence timer. @chinese 等待本次恢复外设和身份的截止时间。 */
+@property (nonatomic, strong, nullable) NSTimer *identityTimer;
+/** @brief Frozen account. @chinese 当前请求已核实的用户。 */
+@property (nonatomic, copy, nullable) NSString *requestedUser;
+/** @brief Frozen device address. @chinese 当前请求规范化后的设备地址。 */
+@property (nonatomic, copy, nullable) NSString *requestedAddress;
+/** @brief Frozen device identifier. @chinese 由入参或已核实历史记录独立确定的设备标识。 */
+@property (nonatomic, strong, nullable) NSUUID *requestedIdentifier;
+/** @brief Quarantine after a failed release. @chinese 旧链释放超时后的隔离状态。 */
+@property (nonatomic, assign) BOOL awaitingLinkRelease;
+/** @brief Pending remote unbind. @chinese 当前解绑操作独立的完成回调。 */
+@property (nonatomic, copy, nullable) TSCompletionBlock unbindCompletion;
+/** @brief Unbind identity. @chinese 解绑异步结果的操作归属。 */
+@property (nonatomic, strong, nullable) NSObject *unbindOperation;
+/** @brief Waiting for an initial restore. @chinese 本次显式请求仍在等待初始中心状态，尚未发送连接命令。 */
+@property (nonatomic, assign) BOOL checkingInitialRestore;
+/** @brief Recovery verification timer. @chinese 在厂商通知缺失时重新核实是否需要继续。 */
+@property (nonatomic, strong, nullable) NSTimer *recoveryCheckTimer;
+/** @brief Actual reconnect attempts. @chinese 本次异常断开后实际发起的历史回连次数。 */
+@property (nonatomic, assign) NSUInteger recoveryAttempts;
+/** @brief Expects a recovery action. @chinese 已授权且正在等中心恢复或厂商回连。 */
+@property (nonatomic, assign) BOOL recoveryPending;
+/** @brief Peripheral from the current loss or failure event, for observation only.
+ *  @chinese 本轮断链或失败通知中的外设，仅供观察静默重连，不作已连接凭据。 */
+@property (nonatomic, strong, nullable) CBPeripheral *recoveryPeripheral;
+/** @brief Consecutive passive checks, separate from active attempts.
+ *  @chinese 连续观察静默回连的次数，不占主动重试额度。 */
+@property (nonatomic, assign) NSUInteger passiveReviewCount;
+/** @brief Waiting for an obsolete attempt. @chinese 等待旧连接退出的最晚时间。 */
+@property (nonatomic, assign) NSTimeInterval residualBusyDeadline;
+/** @brief In-flight operation timeout. @chinese 当前连接流程无终态时退出等待。 */
+@property (nonatomic, strong, nullable) NSTimer *operationTimer;
+/** @brief Binding acknowledged. @chinese 本次绑定已成功但尚未提交资料。 */
+@property (nonatomic, assign) BOOL bindingConfirmed;
+/** @brief Unverified binding. @chinese 上轮确认仍未核实，禁止重复弹框。 */
+@property (nonatomic, assign) BOOL bindingUncertain;
+/** @brief Temporary authorization limit. @chinese 首绑及重绑中断后的最晚续接时间。 */
+@property (nonatomic, strong, nullable) NSTimer *authorizationTimer;
+/** @brief Targeted scan identity. @chinese 当前连接定向扫描的所有者。 */
+@property (nonatomic, strong, nullable) NSObject *targetScan;
+/** @brief Previous binding timestamp. @chinese 发送绑定前该设备最后一次绑定的时间。 */
+@property (nonatomic, copy, nullable) NSDate *previousBindTime;
+/** @brief Queued vendor events. @chinese 保持排队中的厂商事件按先后顺序消费。 */
+@property (nonatomic, assign) NSUInteger queuedVendorEvents;
+/** @brief Awaiting safe upgrade exit. @chinese 升级期间等待安全退出的断开期限。 */
+@property (nonatomic, strong, nullable) NSTimer *transferDisconnectTimer;
+/** @brief DFU release deadline. @chinese 传输结束后等设备退出升级模式的截止时间。 */
+@property (nonatomic, assign) NSTimeInterval dfuReleaseDeadline;
+/** @brief Binding command in flight. @chinese 仅在当前实际下发的绑定命令内接收结果。 */
+@property (nonatomic, assign) BOOL bindingInFlight;
+/** @brief Successful login on this link. @chinese 本次物理连接已收到登录成功。 */
+@property (nonatomic, assign) BOOL loginConfirmed;
+/** @brief Diagnostic request sequence. @chinese 当前显式请求序号，仅用于匿名诊断。 */
+@property (nonatomic, assign) NSUInteger requestSequence;
+/** @brief Diagnostic link sequence. @chinese 当前物理连接序号，仅用于匿名诊断。 */
+@property (nonatomic, assign) NSUInteger linkSequence;
+/** @brief Interrupted history attempt. @chinese 蓝牙关闭打断的同用户历史连接仍待厂商释放。 */
+@property (nonatomic, assign) BOOL interruptedHistoryAttempt;
 /** @brief Target peripheral. @chinese 当前目标外设。 */
 @property (nonatomic, strong, nullable) TSPeripheral *currentPeripheral;
 /** @brief Connection parameters. @chinese 当前连接参数。 */
@@ -159,8 +225,16 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 - (BOOL)isRebinding;
 /** @brief Advance central state. @chinese 处理蓝牙中心状态变化。 */
 - (void)handleBluetoothStateChange;
+/** @brief Consume an observed central state. @chinese 处理入队时的中心状态。 @param state Observed state / 已观察状态。 */
+- (void)handleObservedBluetoothState:(FITCLOUDBLECENTRALSTATE)state;
 /** @brief Route physical disconnection. @chinese 按当前收尾状态和用户意图处理物理断开。 */
 - (void)handlePhysicalDisconnect;
+/** @brief Review an interrupted connection. @chinese 在通知丢失时按当前状态复核。 */
+- (void)scheduleRecoveryCheck;
+/** @brief Bound a running attempt. @chinese 为真实在途任务设置最晚复核期限。 */
+- (void)armOperationTimer;
+/** @brief Recheck the link after the transfer releases it. @chinese 传输归还通道后复核链路。 */
+- (void)reviewTransferExit;
 /** @brief Advance binding result. @chinese 根据绑定结果推进恢复或失败。 @param success Success / 是否成功。 @param error Error / 底层错误。 */
 - (void)handleBindingResult:(BOOL)success error:(nullable NSError *)error;
 /** @brief Resolve central state error. @chinese 映射蓝牙中心错误。 @param state State / 中心状态。 @return Mapped error / 统一错误。 */
@@ -183,6 +257,10 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 - (BOOL)isSDKConnectionReady;
 /** @brief Match the physical target. @chinese 检查当前物理连接是否属于目标设备。 @return Match / 是否匹配。 */
 - (BOOL)isSDKConnectedToTarget;
+/** @brief Verify request identity. @chinese 核对请求参数是否仍然有效。 @return Same identity / 身份仍然一致。 */
+- (BOOL)hasCurrentRequestIdentity;
+/** @brief Resolve the recovered link. @chinese 复核恢复外设，禁止误断其他账号的链路。 */
+- (void)resolveRestoredConnection;
 /** @brief Update the target from SDK data. @chinese 将 SDK 快照补充到当前目标。 */
 - (void)updateCurrentPeripheralFromSDK;
 /** @brief Clear the physical snapshot. @chinese 清理物理连接及设备信息就绪快照。 */
@@ -197,8 +275,6 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 /** @brief Connection notification adapter. @chinese 统一管理通知订阅、分发与连接状态发布。 */
 @interface TSFitBleConnect (ConnectionNotifications)
 
-/** @brief Register a state listener. @chinese 注册持续连接状态监听。 @param completion Listener / 状态回调，传 nil 取消监听。 */
-- (void)registerConnectionStateDidChanged:(nullable TSBleConnectionStateBlock)completion;
 /** @brief Register SDK notifications. @chinese 注册当前连接器接收的 SDK 通知。 */
 - (void)registerConnectionNotifications;
 /** @brief Remove notification observers. @chinese 移除当前连接器持有的通知观察者。 */
