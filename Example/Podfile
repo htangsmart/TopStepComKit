@@ -17,7 +17,7 @@ target 'TopStepComKit-Git_Example' do
   # FitCloud 三个组件使用同一提交。OfflineMaps 已包含 Core。
   fitcloud = {
     :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-    :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
+    :commit => 'f2ee8909374aac15abb8ca56624aa8b66a556c36'
   }
   if sdk_subspecs.include?('FitCoreImp') || sdk_subspecs.include?('FitOfflineMaps')
     pod 'FitCloudKit/OfflineMaps', fitcloud
@@ -28,26 +28,26 @@ target 'TopStepComKit-Git_Example' do
   pod 'FitCloudNWFKit', fitcloud
   
   
-  pod 'TopStepComKit-Git',
-      :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-35',
-      :subspecs => %w[ComKit FitAIImp AIImpStarBurst ToolsDialVideo]
+#  pod 'TopStepComKit-Git',
+#      :git => 'https://github.com/htangsmart/TopStepComKit.git',
+#      :tag => '1.0.0-37',
+#      :subspecs => %w[ComKit FitAIImp AIImpStarBurst ToolsDialVideo]
   
 #
-#  if use_source
-#    Pod::UI.puts '[TopStep] 源码联调'
-#    pod 'TopStepComKit',            :path => "#{source_root}/TopStepComKit"
-#    pod 'TopStepFitKit/AI',         :path => "#{source_root}/TopStepFitKit"
-#    pod 'TopStepAIKit',             :path => "#{source_root}/TopStepAIKit"
-##    pod 'TopStepNewPlatformKit/AI', :path => "#{source_root}/TopStepNewPlatformKit"
-##    pod 'TopStepBleMetaKit',        :path => "#{source_root}/TopStepBleMetaKit"
-#    pod 'TopStepInterfaceKit',      :path => "#{source_root}/TopStepInterfaceKit"
-#    pod 'TopStepToolKit/Core',      :path => "#{source_root}/TopStepToolKit"
-#    pod 'TopStepToolKit/DialVideo', :path => "#{source_root}/TopStepToolKit" if sdk_subspecs.include?('ToolsDialVideo')
-#  else
-#    Pod::UI.puts "[TopStep] 二进制接入 #{sdk_subspecs.join(' + ')}"
-#    pod 'TopStepComKit-Git', :path => '..', :subspecs => sdk_subspecs
-#  end
+  if use_source
+    Pod::UI.puts '[TopStep] 源码联调'
+    pod 'TopStepComKit',            :path => "#{source_root}/TopStepComKit"
+    pod 'TopStepFitKit/AI',         :path => "#{source_root}/TopStepFitKit"
+    pod 'TopStepAIKit',             :path => "#{source_root}/TopStepAIKit"
+#    pod 'TopStepNewPlatformKit/AI', :path => "#{source_root}/TopStepNewPlatformKit"
+#    pod 'TopStepBleMetaKit',        :path => "#{source_root}/TopStepBleMetaKit"
+    pod 'TopStepInterfaceKit',      :path => "#{source_root}/TopStepInterfaceKit"
+    pod 'TopStepToolKit/Core',      :path => "#{source_root}/TopStepToolKit"
+    pod 'TopStepToolKit/DialVideo', :path => "#{source_root}/TopStepToolKit" if sdk_subspecs.include?('ToolsDialVideo')
+  else
+    Pod::UI.puts "[TopStep] 二进制接入 #{sdk_subspecs.join(' + ')}"
+    pod 'TopStepComKit-Git', :path => '..', :subspecs => sdk_subspecs
+  end
 
   target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths

@@ -61,6 +61,21 @@ NS_ASSUME_NONNULL_BEGIN
 @property (atomic, assign, readonly) TSAIAuthorizationState authorizationState;
 
 /**
+ * @brief Default speech detection threshold for new voice chat and device microphone recognition sessions.
+ * @chinese 后续语音对话和设备麦克风识别会话的默认人声检测阈值。
+ *
+ * @discussion
+ * [EN]: Initialized from the provider configuration or 0.85. Values outside [0, 1]
+ *       and nonfinite values reset to 0.85. Higher values require stronger evidence
+ *       of speech. Voice chat sessions snapshot the threshold at startup unless
+ *       overridden. Changes do not affect active sessions, text input or separate streaming ASR.
+ * [CN]: 初值取自厂商配置，未提供时为 0.85。超出 0～1 或非有限值回退到 0.85。
+ *       值越高，判定为人声的条件越严格。仅走语音对话通道的会话在启动时读取，
+ *       会话配置可单独覆盖。修改不影响进行中的会话、纯文字输入或独立流式转写。
+ */
+@property (atomic, assign) float vadThreshold;
+
+/**
  * @brief Assistant capability bound to this Context
  * @chinese 绑定到当前 Context 的 AI 助手能力
  */

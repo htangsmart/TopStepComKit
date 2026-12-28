@@ -17,12 +17,48 @@
 #import "../../TopStepComKit-Git/Source/Device/AIKit/Assistant/Chat/TSAIChatConfigSheet.h"
 #import "../../TopStepComKit-Git/Source/Device/AIKit/Assistant/Session/TSAIChatDeviceSessionCoordinator.h"
 #import "../../TopStepComKit-Git/Source/Device/AIKit/Assistant/TSAIChatVC.h"
+#import "../../TopStepComKit-Git/Source/Device/AIKit/Common/TSAIVadThresholdView.h"
+#import "../../TopStepComKit-Git/Source/Device/AIKit/Speech/AIASRMic/TSAIASRDeviceMicVC.h"
 
 // 只在测试中读取编辑快照，不增加正式公开接口。
 @interface TSAIChatConfigSheet (AudioProcessingTests)
 
 @property (nonatomic, strong, readonly) TSAIChatConfig *editingConfig;
 @property (nonatomic, strong, readonly) UIButton *audioRouteButton;
+@property (nonatomic, strong, readonly) TSAIVadThresholdView *vadThresholdView;
+- (TSAIChatConfig *)snapshotFromForm;
+
+@end
+
+// 使用真实页面生成请求，仅替换设备识别服务。
+@interface TSAIASRDeviceMicVC (ThresholdTests)
+@property (nonatomic, strong, readonly) TSAIVadThresholdView *vadThresholdView;
+@property (nonatomic, assign) TSAILanguage selectedLanguage;
+- (void)onStartTap;
+@end
+
+@interface TSAIVadTestMicVC : TSAIASRDeviceMicVC
+// 记录交给识别服务的配置。
+@property (nonatomic, strong) TSAIASRDeviceMicConfig *receivedConfig;
+// 由用例控制会话结束。
+@property (nonatomic, copy) TSAIASRDeviceMicCompletionBlock finishRecognition;
+@end
+
+@implementation TSAIVadTestMicVC
+
+// 测试不依赖蓝牙、鉴权或网络连接。
+- (id<TSAISpeechInterface>)speech {
+    return (id<TSAISpeechInterface>)self;
+}
+
+// 截获页面提交的配置和回调，不启动真实录音。
+- (NSString *)recognizeSpeechWithDeviceMicConfig:(TSAIASRDeviceMicConfig *)config
+                                onPartialResult:(TSAIASRPartialBlock)onPartialResult
+                                     completion:(TSAIASRDeviceMicCompletionBlock)completion {
+    self.receivedConfig = config;
+    self.finishRecognition = completion;
+    return @"mic-threshold-test";
+}
 
 @end
 
@@ -33,6 +69,66 @@
 @implementation TSAIChatConfigSheetTests
 
 #pragma mark - 公开方法
+
+// 默认继承，拖动按百分之一取值，重新打开后回显，恢复全局不改原会话。
+- (void)testChatThresholdSnapshotAndReset {
+    TSAIChatConfigSheet *sheet = [[TSAIChatConfigSheet alloc] initWithConfig:nil];
+    sheet.hidesAudioRouteSelection = YES;
+    [sheet loadViewIfNeeded];
+    if (![TSAIChatConfig instancesRespondToSelector:NSSelectorFromString(@"setVadThreshold:")]) {
+        XCTAssertNil(sheet.vadThresholdView);
+        return;
+    }
+    XCTAssertTrue([sheet.vadThresholdView isDescendantOfView:sheet.view]);
+    XCTAssertNil([[sheet snapshotFromForm] valueForKey:@"vadThreshold"]);
+    UISlider *slider = [sheet.vadThresholdView valueForKey:@"slider"];
+    slider.value = 0.203f;
+    [slider sendActionsForControlEvents:UIControlEventValueChanged];
+    TSAIChatConfig *saved = [sheet snapshotFromForm];
+    XCTAssertEqualObjects([saved valueForKey:@"vadThreshold"], @(0.2f));
+    XCTAssertNil([sheet.editingConfig valueForKey:@"vadThreshold"]);
+    XCTAssertEqualWithAccuracy(saved.silenceBeforeReplyInterval, 0.8, 0.001);
+
+    TSAIChatConfigSheet *reopened = [[TSAIChatConfigSheet alloc] initWithConfig:saved];
+    [reopened loadViewIfNeeded];
+    UILabel *label = [reopened.vadThresholdView valueForKey:@"valueLabel"];
+    XCTAssertEqualObjects(label.text, @"0.20");
+    UIButton *reset = [reopened.vadThresholdView valueForKey:@"resetButton"];
+    [reset sendActionsForControlEvents:UIControlEventTouchUpInside];
+    XCTAssertNil([[reopened snapshotFromForm] valueForKey:@"vadThreshold"]);
+    XCTAssertEqualObjects([saved valueForKey:@"vadThreshold"], @(0.2f));
+}
+
+// 真实启动入口传递 0、1 和 nil，识别中锁定，完成后允许下一次修改。
+- (void)testDeviceMicThresholdBoundariesAndSessionIsolation {
+    TSAIVadTestMicVC *page = [[TSAIVadTestMicVC alloc] init];
+    [page loadViewIfNeeded];
+    if (![TSAIASRDeviceMicConfig instancesRespondToSelector:NSSelectorFromString(@"setVadThreshold:")]) {
+        XCTAssertNil(page.vadThresholdView);
+        return;
+    }
+    page.selectedLanguage = TSAILanguageChineseSimplified;
+    XCTAssertTrue([page.vadThresholdView isDescendantOfView:page.view]);
+    UISlider *slider = [page.vadThresholdView valueForKey:@"slider"];
+    UIButton *reset = [page.vadThresholdView valueForKey:@"resetButton"];
+    for (NSNumber *threshold in @[@0, @1, @0.9f]) {
+        slider.value = threshold.floatValue;
+        [slider sendActionsForControlEvents:UIControlEventValueChanged];
+        [page onStartTap];
+        XCTAssertEqualObjects([page.receivedConfig valueForKey:@"vadThreshold"], threshold);
+        XCTAssertFalse(page.vadThresholdView.userInteractionEnabled);
+        XCTAssertNotNil(page.finishRecognition);
+        if (!page.finishRecognition) { return; }
+        page.finishRecognition(nil, nil);
+        XCTAssertTrue(page.vadThresholdView.userInteractionEnabled);
+    }
+    TSAIASRDeviceMicConfig *previous = page.receivedConfig;
+    [reset sendActionsForControlEvents:UIControlEventTouchUpInside];
+    [page onStartTap];
+    XCTAssertNil([page.receivedConfig valueForKey:@"vadThreshold"]);
+    XCTAssertEqualObjects([previous valueForKey:@"vadThreshold"], @(0.9f));
+    page.finishRecognition(nil, nil);
+}
 
 // 打开配置表不能共享调用方的可变处理偏好，取消后外部配置仍保持原值。
 - (void)testEditingSnapshotDoesNotMutateCallerProcessingPreferences {

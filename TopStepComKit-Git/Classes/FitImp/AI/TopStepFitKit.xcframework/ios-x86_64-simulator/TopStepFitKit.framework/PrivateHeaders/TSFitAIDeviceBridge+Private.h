@@ -290,10 +290,12 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
 /** @brief Handle an audio-recording start request. @chinese 处理录音开始请求。
  * @param scene EN: Recording scene. CN: 录音场景。
  * @param audioSource EN: Device-selected audio source. CN: 设备选择的音频源。
+ * @param inputLanguage EN: Spoken language or FITCLOUDLANGUAGE_NOTSET. CN: 转写输入语言，缺失时为 FITCLOUDLANGUAGE_NOTSET。
  * @param eventProxy EN: Source proxy. CN: 事件源代理。
  */
 - (void)handleAudioRecordingStartWithScene:(FitCloudAIAudioRecordingScene)scene
                                audioSource:(FitCloudAIAudioSource)audioSource
+                             inputLanguage:(FITCLOUDLANGUAGE)inputLanguage
                                 eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
 /** @brief Handle an audio-recording stop request. @chinese 处理录音停止请求。
  * @param scene EN: Recording scene that ended. CN: 已结束的录音场景。

@@ -6,14 +6,25 @@
 //
 
 #import "TSAIBudsSpeechProvider.h"
+#import "../../../Core/Provider/TSAISpeechProvider+Internal.h"
 
 @class TSAIBudsSessionStore;
 @class TSAIBudsManager;
 @class TSAIBudsPCMRecognitionTask;
+@class TSAIBudsAssistantProvider;
 
 NS_ASSUME_NONNULL_BEGIN
 
 FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
+
+/** @brief Device microphone handoff and vendor call state
+ * @chinese 设备麦克风交接与厂商调用状态 */
+typedef NS_ENUM(NSUInteger, TSAIBudsDeviceMicPhase) {
+    TSAIBudsDeviceMicPhaseWaiting,  // 等待对话释放服务
+    TSAIBudsDeviceMicPhaseAcquiring, // 申请对话服务和检测器
+    TSAIBudsDeviceMicPhaseRunning,  // 可以提交停止命令
+    TSAIBudsDeviceMicPhaseStopping, // 已请求停止
+};
 
 @interface TSAIBudsSpeechProvider ()
 
@@ -64,7 +75,22 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 
 /** @brief Current device-microphone ASR task identifier
  * @chinese 当前设备麦克风 ASR 任务标识 */
-@property (nonatomic, copy, nullable) NSString *currentASRDeviceMicTaskId;
+@property (atomic, copy, nullable) NSString *currentASRDeviceMicTaskId;
+/** @brief Assistant sharing the vendor chat service
+ * @chinese 共享厂商对话服务的助手 */
+@property (nonatomic, weak, nullable) TSAIBudsAssistantProvider *chatProvider;
+/** @brief Serial queue for device microphone vendor commands and PCM
+ * @chinese 串行提交设备麦克风厂商启停命令和 PCM 音频 */
+@property (nonatomic, strong) dispatch_queue_t deviceMicControlQueue;
+/** @brief Current device microphone handoff phase
+ * @chinese 当前设备麦任务的交接阶段 */
+@property (nonatomic, assign) TSAIBudsDeviceMicPhase currentASRDeviceMicPhase;
+/** @brief One-time callback for the connected device microphone PCM input
+ * @chinese 设备麦克风 PCM 输入通道就绪后交付一次的回调 */
+@property (nonatomic, copy, nullable) TSAIDeviceMicInputReadyBlock currentASRDeviceMicInputReady;
+/** @brief PCM bytes submitted to the current device microphone session
+ * @chinese 已向本次设备麦克风会话提交的 PCM 字节数 */
+@property (nonatomic, assign) NSUInteger currentASRDeviceMicPCMBytes;
 /** @brief Current device-microphone ASR partial callback
  * @chinese 当前设备麦克风 ASR 中间结果回调 */
 @property (nonatomic, copy, nullable) TSAIASRPartialBlock currentASRDeviceMicPartialBlock;
@@ -74,12 +100,16 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 /** @brief Current device-microphone ASR configuration
  * @chinese 当前设备麦克风 ASR 配置 */
 @property (nonatomic, strong, nullable) TSAIASRDeviceMicConfig *currentASRDeviceMicConfig;
-/** @brief Finalized device-microphone ASR text
- * @chinese 已封板的设备麦克风 ASR 文本 */
+/** @brief Stable prefix before the current question
+ * @chinese 当前问句之前已确定的识别文本 */
 @property (nonatomic, copy) NSString *currentASRDeviceMicFinalizedText;
 /** @brief Last device-microphone ASR question identifier
  * @chinese 上一个设备麦克风 ASR 问句标识 */
 @property (nonatomic, copy, nullable) NSString *currentASRDeviceMicLastQuestionId;
+/** @brief Whether the current question is final @chinese 当前问句是否已定稿 */
+@property (nonatomic, assign) BOOL currentASRDeviceMicQuestionFinal;
+/** @brief Retired questions in this task @chinese 本次任务已切出的问句标识，用于过滤迟到的回答分片 */
+@property (nonatomic, strong, nullable) NSMutableSet<NSString *> *currentASRDeviceMicRetiredQuestionIds;
 /** @brief Current device-microphone ASR sentence number
  * @chinese 当前设备麦克风 ASR 句子序号 */
 @property (nonatomic, assign) NSInteger currentASRDeviceMicSentenceNo;
@@ -95,6 +125,12 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 /** @brief Current device-microphone ASR pending error
  * @chinese 当前设备麦克风 ASR 待处理错误 */
 @property (nonatomic, strong, nullable) NSError *currentASRDeviceMicPendingError;
+/** @brief Unconfirmed service error before the first final transcript.
+ *  @chinese 首句定稿前待核实的响应错误，与停止时的真实错误分开处理。 */
+@property (nonatomic, strong, nullable) NSError *currentASRDeviceMicResponseError;
+/** @brief Monotonic deadline for first-question recognition progress.
+ *  @chinese 首句响应错误等待识别进展的截止时间，使用系统运行时间。 */
+@property (nonatomic, assign) NSTimeInterval currentASRDeviceMicResponseDeadline;
 /** @brief Device-microphone recognition state callback
  * @chinese 设备麦克风识别状态回调 */
 @property (nonatomic, copy, nullable) TSAIDeviceMicRecognitionStateBlock deviceMicRecognitionStateBlock;
@@ -205,7 +241,7 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 
 @end
 
-@interface TSAIBudsSpeechProvider (DeviceMicASR)
+@interface TSAIBudsSpeechProvider (DeviceMicASR) <TSAIDeviceMicPCMProvider>
 
 /**
  * @brief Execute device-microphone ASR

@@ -8,6 +8,7 @@
 #import "TSAIBudsAssistantProvider.h"
 #import "TSAIBudsChatAudioIngress+Internal.h"
 #import "TSAIBudsSessionStore.h"
+#import "TSAIBudsRuntimeCoordinator+Internal.h"
 #import "TSAIAssistantProvider+Internal.h"
 #import "TSAIChatAudioProcessor+Internal.h"
 #import "TSAIChatAudioProcessingSnapshot.h"
@@ -26,6 +27,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Shared assistant state @chinese 助手共享状态 */
 @interface TSAIBudsAssistantProvider () <TSAIChatAudioProcessingProvider, TSAIChatTerminationProviding>
+
+/** @brief Runtime shared with device microphone recognition. @chinese 与设备麦克风识别共用的运行时。 */
+@property (nonatomic, strong) TSAIBudsRuntimeCoordinator *chatRuntime;
 
 /** @brief Identity of the manual voice turn, through playback @chinese 手动语音轮标识，保留至回放结束 */
 @property (nonatomic, strong, nullable) TSAIBudsChatTranscription *currentChatTranscription;
@@ -72,6 +76,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL currentChatInputBoundaryConfirmed;
 /** @brief Vendor stop call that has not returned @chinese 尚未返回的厂商 stop 调用标识 */
 @property (nonatomic, copy, nullable) NSString *vendorStopExecutingTaskId;
+
+/**
+ * @brief Retire an idle chat before device microphone recognition uses the same service.
+ * @chinese 设备麦识别复用对话服务前清退空闲连接，不抢占进行中的对话。
+ * @param completion Called when the service is idle, busy or times out. / 服务空闲、占用或等待超时时回调。
+ */
+- (void)tsai_prepareForDeviceMicWithCompletion:(TSAICompletionBlock)completion;
 
 /**
  * @brief Join exact task cleanup without blocking the chat queue
@@ -476,6 +487,14 @@ NS_ASSUME_NONNULL_BEGIN
                             completion:(nullable TSAIChatCompletionBlock)completion;
 /** @brief Adopt or open the answer session @chinese 接管或启动回答会话 */
 - (void)tsai_startCurrentVendorChat;
+
+/**
+ * @brief Reserve the detector only when the vendor receives speech input.
+ * @chinese 仅在厂商对话接收语音输入时申请检测器。
+ * @param vendorTaskId Physical vendor session identifier. / 底层会话标识。
+ * @return Whether this chat can start or reuse the specified session. / 能否启动或接管该会话。
+ */
+- (BOOL)tsai_reserveChatForVendorTaskId:(NSString *)vendorTaskId;
 
 /**
  * @brief Execute chat session start

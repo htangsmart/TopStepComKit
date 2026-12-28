@@ -137,6 +137,18 @@ typedef NS_ENUM(NSInteger, TSFitAIChatSessionEvent) {
 @optional
 
 /**
+ * @brief Receive a recording request in place of the legacy callback when implemented
+ * @chinese 实现此方法后，录音请求只通过此方法回调
+ *
+ * @param scene EN: Raw FitCloud recording scene. CN: FitCloud 原始录音场景。
+ * @param audioSource EN: Device-selected audio source. CN: 设备选择的音频源。
+ * @param inputLanguage EN: Spoken language or FITCLOUDLANGUAGE_NOTSET. CN: 转写输入语言，缺失时为 FITCLOUDLANGUAGE_NOTSET。
+ */
+- (void)fitAIEventSourceDidRequestStartAudioRecordingWithScene:(FitCloudAIAudioRecordingScene)scene
+                                                   audioSource:(FitCloudAIAudioSource)audioSource
+                                                 inputLanguage:(FITCLOUDLANGUAGE)inputLanguage;
+
+/**
  * @brief Called when the device requests to pause audio recording
  * @chinese 设备请求暂停录音时调用
  */

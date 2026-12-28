@@ -12,6 +12,7 @@
 #import "TSAIAudioRecordDraftStore.h"
 #import "TSAIAudioRecordPlaybackWaveformView.h"
 #import "TSAIAudioSessionIdleWaiter.h"
+#import "TSAIInterpreterFormatter.h"
 #import "TSAISummaryVC.h"
 #import "TSAITranslateVC.h"
 
@@ -783,8 +784,11 @@
             return @"Deutsch";
         case TSAILanguageSpanish:
             return @"Español";
-        default:
+        case TSAILanguageUnknown:
+        case TSAILanguageAuto:
             return @"声源语言";
+        default:
+            return [TSAIInterpreterFormatter displayNameForLanguage:(TSAILanguage)language];
     }
 }
 

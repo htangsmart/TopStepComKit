@@ -27,6 +27,18 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
+ * @brief Resolve the threshold at session start, retaining valid endpoint overrides.
+ * @chinese 启动时解析人声检测阈值，保留显式设置的 0 和 1。
+ * @param overrideValue EN: Optional session override. CN: 可选会话覆盖值。
+ * @param contextValue EN: Current Context default. CN: 当前 Context 默认值。
+ * @return EN: Valid override or Context default. CN: 有效的会话值或 Context 默认值。
+ */
+NS_INLINE NSNumber *TSAIResolvedSessionVadThreshold(NSNumber * _Nullable overrideValue, float contextValue) {
+    double value = overrideValue.doubleValue;
+    return overrideValue != nil && value >= 0.0 && value <= 1.0 ? overrideValue : @(contextValue);
+}
+
+/**
  * @brief Internal mutable state for Context lifecycle orchestration
  * @chinese Context 生命周期编排使用的内部可变状态
  */

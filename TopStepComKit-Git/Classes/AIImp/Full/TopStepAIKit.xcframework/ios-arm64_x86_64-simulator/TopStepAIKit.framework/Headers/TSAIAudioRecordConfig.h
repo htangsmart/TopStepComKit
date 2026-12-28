@@ -76,10 +76,12 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 语音输入语言
  *
  * @discussion
- * [EN]: Set to `TSAILanguageUnknown` to let the SDK use the current app language.
+ * [EN]: A concrete input language in a device request overrides this value for that
+ *       session only. Otherwise, set `TSAILanguageUnknown` to use the current app language.
  *       Assigning `TSAILanguageAuto` is rejected because the recording service
  *       expects a concrete speech-input language when specified.
- * [CN]: 设为 `TSAILanguageUnknown` 时由 SDK 使用当前 App 语言。
+ * [CN]: 设备请求指定具体输入语言时，仅本次会话优先使用设备语言。
+ *       其他情况下设为 `TSAILanguageUnknown` 时由 SDK 使用当前 App 语言。
  *       写入 `TSAILanguageAuto` 会被拒绝，因为录音服务在指定语言时需要具体的
  *       语音输入语言。
  */

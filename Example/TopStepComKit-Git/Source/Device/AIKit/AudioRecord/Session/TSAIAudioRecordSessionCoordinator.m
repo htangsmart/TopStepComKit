@@ -38,6 +38,14 @@ static const NSTimeInterval kTSAIAudioRecordFinalResultTimeout = 8.0;
 static const double kTSAIAudioRecordWaveformMinimumDecibels = -60.0;
 static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = nil;
 
+// 旧版 AIKit 的录音请求尚未声明输入语言。
+@protocol TSAIAudioRecordLanguageProviding <NSObject>
+
+// 设备为本次录音选择的语音输入语言
+@property (nonatomic, assign, readonly) TSAILanguage inputLanguage;
+
+@end
+
 @interface TSAIAudioRecordSessionCoordinator ()
 
 // 当前可变会话状态
@@ -347,20 +355,33 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     [self.audioRecord registerAIAudioRecordingStateDidChanged:nil];
 }
 
+/** 在偏好副本上应用本次设备请求，旧设备或无效语言沿用 App 设置 */
++ (TSAIAudioRecordConfig *)configForDeviceRequest:(TSAIAudioRecordDeviceRequest *)request
+                                 preferredConfig:(TSAIAudioRecordConfig *)preferredConfig {
+    TSAIAudioRecordConfig *config = [preferredConfig copy];
+    config.recordingScene = request.scene;
+    config.expectedDeviceRequestIdentifier = request.requestIdentifier;
+    if ([request respondsToSelector:@selector(inputLanguage)]) {
+        TSAILanguage language = [(id<TSAIAudioRecordLanguageProviding>)request inputLanguage];
+        if (language != TSAILanguageUnknown && language != TSAILanguageAuto) {
+            config.language = language;
+        }
+    }
+    // SDK 按设备选择的通道采集，App 只记录拾音方式用于展示。
+    config.inputSource = TSAIAudioRecordInputSourceDevice;
+    config.audioRouteConfiguration = nil;
+    return config;
+}
+
 /** 处理已通过 TopStepAIKit 精确门禁的设备录音开始请求，拾音方式取自设备选择的输入通道 */
 - (void)handleDeviceStartRequest:(TSAIAudioRecordDeviceRequest *)request {
     if ([self.sessionState isActive]) {
         TSLog(@"[TSAIAudioRecordSessionCoordinator] duplicate device start ignored: %@", request);
         return;
     }
-    TSAIAudioRecordConfig *config = [self.preferredConfig copy];
-    config.recordingScene = request.scene;
-    config.expectedDeviceRequestIdentifier = request.requestIdentifier;
+    TSAIAudioRecordConfig *config = [TSAIAudioRecordSessionCoordinator configForDeviceRequest:request
+                                                                            preferredConfig:self.preferredConfig];
     TSAIAudioRecordPickupSource pickupSource = [self pickupSourceForInputChannel:request.inputChannel];
-    // 设备发起时音频由 SDK 按设备选择的通道采集，App 只记录拾音方式用于展示
-    config.inputSource = TSAIAudioRecordInputSourceDevice;
-    config.audioRouteConfiguration = nil;
-    // 转写同步沿用页面最近一次的开关（preferredConfig）
     TSLog(@"[TSAIAudioRecordSessionCoordinator] device start request: %@, pickup=%ld, syncTranscript=%d",
           request, (long)pickupSource, config.deliversTranscriptToDevice);
     [self beginRecordingWithConfig:config
@@ -416,7 +437,9 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     self.persistingGeneration = 0;
     self.sessionEndDate = nil;
     self.lastError = nil;
-    self.preferredConfig = [effectiveConfig copy];
+    if (source == TSAIAudioRecordSessionSourceApp) {
+        self.preferredConfig = [effectiveConfig copy];
+    }
     self.currentDraft = [TSAIAudioRecordDraft draftWithScene:effectiveConfig.recordingScene
                                                     language:effectiveConfig.language
                                                       source:source

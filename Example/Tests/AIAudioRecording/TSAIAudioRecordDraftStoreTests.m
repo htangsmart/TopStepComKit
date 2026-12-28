@@ -7,10 +7,31 @@
 #import <AVFoundation/AVFoundation.h>
 
 #import <TopStepAIKit/TopStepAIKit.h>
+#import <TopStepAIKit/TSAIAudioRecordConfig.h>
+#import <TopStepAIKit/TSAIAudioRecordDeviceRequest.h>
 
 #import "../../TopStepComKit-Git/Source/Device/AIKit/AudioRecord/Model/TSAIAudioRecordDraft.h"
+#import "../../TopStepComKit-Git/Source/Device/AIKit/AudioRecord/Session/TSAIAudioRecordSessionCoordinator.h"
 #import "../../TopStepComKit-Git/Source/Device/AIKit/AudioRecord/Store/TSAIAudioRecordDraftStore.h"
 #import "../../TopStepComKit-Git/Source/Device/AIKit/AudioRecord/Store/TSAIAudioRecordPCMFileWriter.h"
+
+@interface TSAIAudioRecordDeviceRequest (TSRecordingLanguageTests)
+
+// 兼容尚未声明语言工厂的旧版二进制头文件
++ (instancetype)requestWithIdentifier:(NSString *)requestIdentifier
+                                scene:(TSAIAudioRecordScene)scene
+                         inputChannel:(TSAIAudioInputChannel)inputChannel
+                        inputLanguage:(TSAILanguage)inputLanguage;
+
+@end
+
+@interface TSAIAudioRecordSessionCoordinator (TSRecordingLanguageTests)
+
+// 单独验证构建录音配置的逻辑，无需启动设备或修改共享协调器
++ (TSAIAudioRecordConfig *)configForDeviceRequest:(TSAIAudioRecordDeviceRequest *)request
+                                 preferredConfig:(TSAIAudioRecordConfig *)preferredConfig;
+
+@end
 
 @interface TSAIAudioRecordDraftStoreTests : XCTestCase
 
@@ -18,6 +39,48 @@
 
 
 @implementation TSAIAudioRecordDraftStoreTests
+
+/** 验证本次设备语言写入草稿且不会覆盖下一次录音偏好 */
+- (void)testDeviceLanguageIsSavedWithoutChangingAppPreferences {
+    XCTSkipUnless([TSAIAudioRecordDeviceRequest respondsToSelector:
+        @selector(requestWithIdentifier:scene:inputChannel:inputLanguage:)], @"当前 AIKit 不支持设备录音语言");
+    TSAIAudioRecordConfig *preferences = [TSAIAudioRecordConfig defaultConfig];
+    preferences.language = TSAILanguageEnglishUS;
+    TSAIAudioRecordDeviceRequest *request = [TSAIAudioRecordDeviceRequest
+        requestWithIdentifier:@"device-call"
+                        scene:TSAIAudioRecordSceneCall
+                 inputChannel:TSAIAudioInputChannelSCO
+                inputLanguage:TSAILanguageItalian];
+    TSAIAudioRecordConfig *config = [TSAIAudioRecordSessionCoordinator configForDeviceRequest:request
+                                                                            preferredConfig:preferences];
+    XCTAssertEqual(config.language, TSAILanguageItalian);
+    XCTAssertEqual(config.recordingScene, request.scene);
+    XCTAssertEqualObjects(config.expectedDeviceRequestIdentifier, request.requestIdentifier);
+    XCTAssertEqual(preferences.language, TSAILanguageEnglishUS);
+    XCTAssertNil(preferences.expectedDeviceRequestIdentifier);
+    TSAIAudioRecordDraft *draft = [TSAIAudioRecordDraft draftWithScene:config.recordingScene
+                                                              language:config.language
+                                                                source:TSAIAudioRecordSessionSourceDevice
+                                                             startDate:[NSDate date]];
+    XCTAssertEqualObjects([draft dictionaryRepresentation][@"language"], @(TSAILanguageItalian));
+}
+
+/** 验证无语言的设备请求保留手选语言或跟随 App 的默认设置 */
+- (void)testLegacyDeviceRecordingKeepsPreferredLanguage {
+    TSAIAudioRecordDeviceRequest *request = [TSAIAudioRecordDeviceRequest
+        requestWithIdentifier:@"device-on-site"
+                        scene:TSAIAudioRecordSceneOnSite
+                 inputChannel:TSAIAudioInputChannelOpus];
+    for (NSNumber *language in @[@(TSAILanguageUnknown), @(TSAILanguageJapanese)]) {
+        TSAIAudioRecordConfig *preferences = [TSAIAudioRecordConfig defaultConfig];
+        preferences.language = language.integerValue;
+        TSAIAudioRecordConfig *config = [TSAIAudioRecordSessionCoordinator configForDeviceRequest:request
+                                                                                preferredConfig:preferences];
+        XCTAssertEqual(config.language, preferences.language);
+        XCTAssertEqualObjects(config.expectedDeviceRequestIdentifier, request.requestIdentifier);
+        XCTAssertNil(preferences.expectedDeviceRequestIdentifier);
+    }
+}
 
 /** 验证同一句流式转写会被幂等更新 */
 - (void)testTranscriptUpdatesSameSentence {

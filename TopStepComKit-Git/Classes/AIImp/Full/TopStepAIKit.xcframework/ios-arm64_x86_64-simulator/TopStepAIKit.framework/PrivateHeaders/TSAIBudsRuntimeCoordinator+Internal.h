@@ -153,6 +153,21 @@ typedef NS_ENUM(NSInteger, TSAIBudsRuntimeAuthenticationMode) {
 @optional
 
 /**
+ * @brief Apply a threshold to the running detector and return the previous value.
+ * @chinese 更新运行中检测器的阈值并返回原值。
+ * @param threshold Speech threshold in [0, 1]. / 人声检测阈值，范围为 0～1。
+ * @return Previous threshold. / 更新前的阈值。
+ */
+- (float)replaceVadThreshold:(float)threshold;
+
+/**
+ * @brief Read the detector's actual threshold for session diagnostics.
+ * @chinese 读取当前检测器的实际配置，用于会话诊断。
+ * @return Current threshold. / 当前阈值。
+ */
+- (float)currentVadThreshold;
+
+/**
  * @brief Store the user's current location in the process-wide SDK context
  * @chinese 在进程级 SDK Context 中保存用户当前位置
  *
@@ -211,6 +226,39 @@ typedef NS_ENUM(NSInteger, TSAIBudsRuntimeAuthenticationMode) {
  * @return EN: Isolated coordinator instance. CN: 独立协调器实例。
  */
 - (instancetype)initWithDriver:(id<TSAIBudsRuntimeDriver>)driver NS_DESIGNATED_INITIALIZER;
+
+/**
+ * @brief Reserve the shared chat service and apply the threshold only on first voice input.
+ * @chinese 独占底层对话，首次使用语音时才写入阈值。保活复用时不允许修改已生效的值。
+ * @param taskId Physical vendor session identifier. / 底层会话标识。
+ * @param threshold Resolved threshold, nil for text. / 已解析的语音阈值，文字输入传 nil。
+ * @return Whether this session can proceed. / 是否允许启动或复用。
+ */
+- (BOOL)beginChatSessionForTaskId:(NSString *)taskId vadThreshold:(nullable NSNumber *)threshold;
+
+/**
+ * @brief Keep the detector reserved until an in-flight vendor call returns.
+ * @chinese 厂商调用返回前保持占用，避免同步终态回调提前释放。
+ * @param taskId Physical vendor session identifier. / 底层会话标识。
+ * @param operation Vendor call outside the runtime queue. / 在运行时队列外执行的厂商调用。
+ * @return Whether the operation ran. / 本次操作是否执行。
+ */
+- (BOOL)performChatOperationForTaskId:(NSString *)taskId operation:(void (NS_NOESCAPE ^)(void))operation;
+
+/**
+ * @brief Release only the matching session once vendor processing ends.
+ * @chinese 底层处理结束后，仅释放对应会话的检测器占用。
+ * @param taskId Physical vendor session identifier. / 底层会话标识。
+ */
+- (void)finishChatSessionForTaskId:(NSString *)taskId;
+
+/**
+ * @brief Release a matching session and then return its associated service.
+ * @chinese 匹配会话真正释放检测器后，同步归还其占用的服务。
+ * @param taskId Physical vendor session identifier. / 底层会话标识。
+ * @param completion Executed once after all calls return. / 所有调用返回后只执行一次。
+ */
+- (void)finishChatSessionForTaskId:(NSString *)taskId completion:(nullable dispatch_block_t)completion;
 
 /**
  * @brief Update the user's current location for location-dependent AI features

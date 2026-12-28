@@ -10,7 +10,7 @@
 | 接入分支 | `develop_fitcloudkit_pod` |
 | CocoaPods 名称 | `TopStepComKit-Git` |
 | Objective-C 导入 | `#import <TopStepComKit/TopStepComKit.h>` |
-| 二进制发布标签 | `1.0.0-35` |
+| 二进制发布标签 | `1.0.0-37` |
 
 ## 1. 接入前确认
 
@@ -42,7 +42,7 @@ use_frameworks!
 target 'YourAppTarget' do
   fitcloud_source = {
     :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-    :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
+    :commit => 'f2ee8909374aac15abb8ca56624aa8b66a556c36'
   }
   pod 'FitCloudKit/OfflineMaps', fitcloud_source  # 同时引入 Core
   pod 'FitCloudDFUKit', fitcloud_source
@@ -50,7 +50,7 @@ target 'YourAppTarget' do
 
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-35',
+      :tag => '1.0.0-37',
       :subspecs => ['ComKit', 'FitCoreImp']
 end
 ```
@@ -60,7 +60,7 @@ end
 ### 2.2 FitCloud 依赖与配套组件
 
 两个 Fit 入口共用 FitCloudKit Core、DFU 和 NWF。三者须使用同一 Git 提交，选装的 OfflineMaps 与 Core 版本一致。
-`1.0.0-35` 固定使用 FitCloudKit `1.3.3-beta.22`。从 `1.0.0-31` 升级时，请将 `1.3.3-beta.20` 对应的 Git 提交同步更新为第 2.1 节中的提交。静态宿主还需按第 4.2 节配置动态依赖。
+`1.0.0-37` 固定使用 FitCloudKit `1.3.3-beta.25`。从 `1.0.0-35` 或更早版本升级时，请将三个 FitCloud 组件同步更新为第 2.1 节中的提交。静态宿主还需按第 4.2 节配置动态依赖。
 
 源码 ToolKit/PAR 与预编译 ToolsCore 都提供 `TSParTool.framework`。
 Fit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 `TSParTool`。
@@ -89,7 +89,7 @@ Fit 通过 Vendor 提供 WF 框架与资源，复用工具模块中的 `TSParToo
 ```ruby
 fitcloud_source = {
   :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-  :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
+  :commit => 'f2ee8909374aac15abb8ca56624aa8b66a556c36'
 }
 sdk_subspecs = %w[ComKit FitAIImp AIImpStarBurst]
 # sdk_subspecs << 'FitOfflineMaps'    # 离线地图
@@ -105,7 +105,7 @@ pod 'FitCloudDFUKit', fitcloud_source
 pod 'FitCloudNWFKit', fitcloud_source
 pod 'TopStepComKit-Git',
     :git => 'https://github.com/htangsmart/TopStepComKit.git',
-    :tag => '1.0.0-35',
+    :tag => '1.0.0-37',
     :subspecs => sdk_subspecs
 ```
 
@@ -343,7 +343,7 @@ id<TSBleConnectInterface> connector = [TopStepComKit sharedInstance].bleConnecto
 
 | 依赖 | 当前分支配套版本 |
 | --- | --- |
-| `FitCloudKit/Core` 与选装的 `FitCloudKit/OfflineMaps` | `1.3.3-beta.22` |
+| `FitCloudKit/Core` 与选装的 `FitCloudKit/OfflineMaps` | `1.3.3-beta.25` |
 | `FitCloudDFUKit` | `1.3.4-beta.3` |
 | `FitCloudNWFKit` | `1.0.2-beta.1` |
 | `iOSDFULibrary` | `4.11.1` |
@@ -353,7 +353,7 @@ id<TSBleConnectInterface> connector = [TopStepComKit sharedInstance].bleConnecto
 
 内置 WF 版本为 `1.2.1-beta.6`。GPS 星历加速插件配套 GPSAccelerate `1.0.1-beta.4`、OTAGenKit `1.0.0-beta.8`、LogMate `1.0.0`
 （LogMate 官方 podspec 标记为 `1.0.1-beta.3`）。这些内置框架不作为独立 Pod 出现在锁文件中。
-当前分支的 FitCloudKit、DFU、NWF 固定到官方提交 `da98ef0d546958fb53f8fea718c76eeac33a34cb`。
+当前分支的 FitCloudKit、DFU、NWF 固定到官方提交 `f2ee8909374aac15abb8ca56624aa8b66a556c36`。
 
 远程接入时，TopStepComKit 使用 `:tag` 固定版本，FitCloud 组件使用各自的 `:commit`。请保留锁文件，分别核对两个仓库的提交号。
 

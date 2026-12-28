@@ -8,6 +8,7 @@
 #import <Foundation/Foundation.h>
 
 #import "TSAIAudioRouteDefines.h"
+#import "TSAIDefines.h"
 #import "TSAudioRecordDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -52,6 +53,16 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign, readonly) TSAIAudioInputChannel inputChannel;
 
 /**
+ * @brief Device-selected language for transcription, or TSAILanguageUnknown if unavailable
+ * @chinese 设备选择的转写输入语言，未提供或无法识别时为 TSAILanguageUnknown
+ *
+ * @discussion
+ * [EN]: A concrete language takes precedence over the App configuration for this request only.
+ * [CN]: 具体语言仅在本次请求中优先于 App 配置，无需回填即可生效。
+ */
+@property (nonatomic, assign, readonly) TSAILanguage inputLanguage;
+
+/**
  * @brief Create a device start request
  * @chinese 创建设备启动请求
  *
@@ -74,6 +85,22 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)requestWithIdentifier:(NSString *)requestIdentifier
                                 scene:(TSAIAudioRecordScene)scene
                          inputChannel:(TSAIAudioInputChannel)inputChannel;
+
+/**
+ * @brief Create a device start request with a speech-input language
+ * @chinese 创建携带语音输入语言的设备启动请求
+ *
+ * @param requestIdentifier EN: Pending request identifier. CN: 待处理请求标识。
+ * @param scene EN: Requested recording scene. CN: 请求的录音场景。
+ * @param inputChannel EN: Selected microphone channel. CN: 选择的麦克风通道。
+ * @param inputLanguage EN: Concrete speech language. Auto and unrecognized values become Unknown.
+ *                      CN: 具体语音语言。Auto 和无法识别的值按 Unknown 处理。
+ * @return EN: Immutable request. CN: 不可变的请求对象。
+ */
++ (instancetype)requestWithIdentifier:(NSString *)requestIdentifier
+                                scene:(TSAIAudioRecordScene)scene
+                         inputChannel:(TSAIAudioInputChannel)inputChannel
+                        inputLanguage:(TSAILanguage)inputLanguage;
 
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;

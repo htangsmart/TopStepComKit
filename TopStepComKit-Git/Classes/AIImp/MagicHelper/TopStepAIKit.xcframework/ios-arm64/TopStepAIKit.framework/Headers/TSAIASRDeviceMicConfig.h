@@ -30,7 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
  *       SDK 内部会激活设备 AI 能力、打开设备麦克风音频流，并把音频帧桥接到
  *       识别管道。调用方无需自行处理设备录音与音频帧分发。
  */
-@interface TSAIASRDeviceMicConfig : NSObject
+@interface TSAIASRDeviceMicConfig : NSObject <NSCopying>
 
 /**
  * @brief Recognition language
@@ -46,6 +46,20 @@ NS_ASSUME_NONNULL_BEGIN
  *       底层 SDK 会以参数错误返回。
  */
 @property (nonatomic, assign) TSAILanguage language;
+
+/**
+ * @brief Speech detection threshold for device microphone recognition over voice chat.
+ * @chinese 通过语音对话通道进行设备麦克风识别时的人声检测阈值。
+ *
+ * @discussion
+ * [EN]: Accepts 0 to 1 inclusive. Higher values make speech detection stricter.
+ *       Nil (default), invalid or nonfinite values inherit `TSAIContext.vadThreshold`
+ *       at startup. Separate streaming transcription ignores this setting.
+ * [CN]: 取值范围为 0～1，值越高，判定为人声的条件越严格。默认为 nil。
+ *       nil、越界或非有限值在启动时继承 `TSAIContext.vadThreshold`。
+ *       独立流式转写不使用该值。
+ */
+@property (nonatomic, copy, nullable) NSNumber *vadThreshold;
 
 /**
  * @brief Desired audio format of the recorded file delivered via

@@ -13,6 +13,23 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/** @brief Default speech detection threshold. @chinese 默认人声检测阈值。 */
+static const float TSAIDefaultVadThreshold = 0.85f;
+
+/**
+ * @brief Provider configuration that supplies an initial speech detection threshold.
+ * @chinese 为 Context 提供初始人声检测阈值的厂商配置。
+ */
+@protocol TSAIVadThresholdProviding <NSObject>
+
+/**
+ * @brief Threshold in [0, 1], read once when creating the Context.
+ * @chinese 创建 Context 时读取一次的阈值，取值范围为 0～1。
+ */
+@property (nonatomic, assign, readonly) float vadThreshold;
+
+@end
+
 /**
  * @brief Who manages AVAudioSession while the SDK captures audio
  * @chinese SDK 采集音频时由谁管理 AVAudioSession

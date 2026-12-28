@@ -9,7 +9,32 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/** @brief Device chat transport reserved by a single speech recognition task.
+ *  @chinese 单个设备麦识别任务占用的设备对话通道。
+ */
+@interface TSAIDeviceMicCapture : NSObject
+
+/** @brief Exact device request identifier. @chinese 本次设备请求标识。 */
+@property (nonatomic, copy, readonly) NSString *requestIdentifier;
+
+/** @brief Deliver decoded audio to the bound recognizer.
+ *  @chinese 只向绑定的识别任务交付已解码的音频。
+ *  @param pcmData EN: PCM bytes. CN: 音频数据。
+ */
+- (void)receivePCM:(nullable NSData *)pcmData;
+
+/** @brief Finish input, or cancel it on interruption.
+ *  @chinese 正常结束时保留识别结果，中断时取消。
+ *  @param error EN: Interruption error, or nil to finish normally. CN: 中断错误，正常结束传 nil。
+ */
+- (void)endInputWithError:(nullable NSError *)error;
+
+@end
+
 @interface TSAIKitSpeechAdapter (Internal)
+
+/** @brief Current device microphone owner, if any. @chinese 当前独占设备麦的识别任务。 */
+@property (atomic, strong, readonly, nullable) TSAIDeviceMicCapture *deviceMicCapture;
 
 /**
  * @brief Check the optional PCM entry point on the bound speech provider.

@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-35'
+    s.version          = '1.0.0-37'
     s.summary          = 'TopStepComKit SDK for iOS development'
 
     s.description      = <<-DESC
@@ -119,7 +119,7 @@ Pod::Spec.new do |s|
     end
 
     # Fit 始终校验 Core、提交和通知符号，选装离线地图时再校验 OfflineMaps。
-    fitcloud_version = '1.3.3-beta.22'
+    fitcloud_version = '1.3.3-beta.25'
     fitcloud_check = {
         :name => 'Verify FitCloudKit',
         :execution_position => :before_compile,
@@ -127,7 +127,7 @@ Pod::Spec.new do |s|
         :script => <<~SCRIPT
             set -eu
             expected='#{fitcloud_version}'
-            commit='da98ef0d546958fb53f8fea718c76eeac33a34cb'
+            commit='f2ee8909374aac15abb8ca56624aa8b66a556c36'
             manifest="$PODS_ROOT/Manifest.lock"
             verify() {
                 if [ "$2" != "$3" ]; then

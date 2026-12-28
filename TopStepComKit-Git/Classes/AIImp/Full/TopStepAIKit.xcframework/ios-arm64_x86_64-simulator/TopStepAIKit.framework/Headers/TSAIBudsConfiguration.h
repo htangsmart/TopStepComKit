@@ -7,10 +7,12 @@
 
 #import <Foundation/Foundation.h>
 
+#import "TSAIContextConfiguration.h"
+
 NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Default voice activity detection threshold. @chinese 默认人声检测阈值。 */
-static const float TSAIBudsDefaultVadThreshold = 0.85f;
+static const float TSAIBudsDefaultVadThreshold = TSAIDefaultVadThreshold;
 
 /**
  * @brief AIBuds AI vendor type
@@ -38,7 +40,7 @@ typedef NS_OPTIONS(NSUInteger, TSAIBudsVendorType) {
  * [CN]: 承载使用 AIBuds AI 服务前所需的厂商无关配置。密钥类数据由宿主 App
  *       提供，本库不得打印。
  */
-@interface TSAIBudsConfiguration : NSObject
+@interface TSAIBudsConfiguration : NSObject <TSAIVadThresholdProviding>
 
 /**
  * @brief Target AI vendor for this Context
@@ -54,16 +56,16 @@ typedef NS_OPTIONS(NSUInteger, TSAIBudsVendorType) {
 @property (nonatomic, assign) TSAIBudsVendorType preferredVendor;
 
 /**
- * @brief Voice activity detection threshold for the process-wide AIBuds SDK.
- * @chinese 进程级 AIBuds SDK 的人声检测阈值。
+ * @brief Initial speech detection threshold for AIBuds and each new Context.
+ * @chinese AIBuds 首次初始化和新建 Context 时使用的人声检测阈值。
  *
  * @discussion
  * [EN]: Accepts 0 to 1 inclusive. Higher values require stronger evidence of speech.
- *       Invalid values revert to 0.85. Set before the first successful SDK
- *       initialization. Later Context activations reuse that threshold.
+ *       Defaults to 0.85. Invalid values reset to the default. Each Context copies
+ *       this value at creation. To change future sessions, set `TSAIContext.vadThreshold`.
  * [CN]: 取值范围为 0～1，值越高，判定为人声的条件越严格。默认值为 0.85，
- *       无效值回退到默认值。请在 SDK 首次成功初始化前设置，后续激活其他
- *       Context 时沿用该阈值。
+ *       无效值回退到默认值。每个 Context 创建时读取一次。创建后如需调整后续会话，
+ *       请设置 `TSAIContext.vadThreshold`。
  */
 @property (nonatomic, assign) float vadThreshold;
 

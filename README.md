@@ -31,7 +31,7 @@ TopStepComKit 是 TopStep 智能穿戴设备的 iOS SDK，为 App 与手表设�
 
 ## 安装
 
-**Fit + StarBurst** 只需选择 `ComKit`、`FitAIImp` 和 `AIImpStarBurst`。以下示例使用 `1.0.0-35` 的 Git 标签。已有安装钩子时请合并对应逻辑。已接入 FitCloudKit 的项目请同时核对 [Fit 接入指南](FITCLOUDKIT_POD_INTEGRATION.md)。
+**Fit + StarBurst** 只需选择 `ComKit`、`FitAIImp` 和 `AIImpStarBurst`。以下示例使用 `1.0.0-37` 的 Git 标签。已有安装钩子时请合并对应逻辑。已接入 FitCloudKit 的项目请同时核对 [Fit 接入指南](FITCLOUDKIT_POD_INTEGRATION.md)。
 
 ```ruby
 source 'https://github.com/CocoaPods/Specs.git'
@@ -63,7 +63,7 @@ target 'YourAppTarget' do
 
   fitcloud_source = {
     :git => 'https://github.com/htangsmart/FitCloudPro-SDK-iOS.git',
-    :commit => 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
+    :commit => 'f2ee8909374aac15abb8ca56624aa8b66a556c36'
   }
   if (sdk_subspecs & %w[FitCoreImp FitOfflineMaps]).any?
     pod 'FitCloudKit/OfflineMaps', fitcloud_source
@@ -75,7 +75,7 @@ target 'YourAppTarget' do
 
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-35',
+      :tag => '1.0.0-37',
       :subspecs => sdk_subspecs
 end
 
@@ -170,7 +170,7 @@ s.dependency 'TopStepComKit-Git/Tools/Starburst'
 
 ### Fit 共享依赖和可选插件
 
-当前分支的 `FitCoreImp` 和 `FitAIImp` 均要求 FitCloudKit `1.3.3-beta.22`。请按上述提交引入 FitCloudKit、DFU 和 NWF。构建时校验版本、FitCloudKit 提交和弹幕入页通知符号。选装离线地图时，`FitCloudKit/OfflineMaps` 必须与主库版本一致。
+当前分支的 `FitCoreImp` 和 `FitAIImp` 均要求 FitCloudKit `1.3.3-beta.25`。请按上述提交引入 FitCloudKit、DFU 和 NWF。构建时校验版本、FitCloudKit 提交和弹幕入页通知符号。选装离线地图时，`FitCloudKit/OfflineMaps` 必须与主库版本一致。
 
 在 `Example` 目录执行 `pod install` 时，[Demo](Example/Podfile) 默认使用本仓的预编译包，选择 Fit + StarBurst 并额外启用视频表盘。若只验证最小组合，请从 `sdk_subspecs` 中移除 `ToolsDialVideo`，再执行 `pod install`。
 
@@ -364,6 +364,12 @@ StarBurst 运行库位于 `Tools/Starburst/StarburstSdk.framework`。MagicHelper
 ---
 
 ## 版本历史
+
+### 1.0.0-37 (2026-12-28)
+
+- 本版基于 `develop_fitcloudkit_pod` 分支，适用于通过 CocoaPods 共用 FitCloudKit 的项目。从 `1.0.0-35` 升级时，请按[接入指南](FITCLOUDKIT_POD_INTEGRATION.md)同步更新 FitCloudKit 至 `1.3.3-beta.25`，并将 DFU 和 NWF 固定到同一提交。
+- 语音对话及使用该通道的设备麦克风识别支持设置人声检测阈值（VAD）。可通过 `TSAIContext.vadThreshold` 设置默认值，也可在单次会话中覆盖。Example 提供调节和恢复默认值的示例。
+- Fit 设备发起录音时，可为本次录音指定转写输入语言。未指定有效语言时沿用 App 配置。
 
 ### 1.0.0-35 (2026-12-25)
 

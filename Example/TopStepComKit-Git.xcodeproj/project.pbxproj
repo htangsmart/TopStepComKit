@@ -21,6 +21,7 @@
 		339875DF934F4878A2CB5283 /* TSHRMonitorConfigVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C88BC62C426439EAA13D5A8 /* TSHRMonitorConfigVC.m */; };
 		438D2E3E75AC11F17DF5EA70 /* TSAILogView.m in Sources */ = {isa = PBXBuildFile; fileRef = 47DC5FDE58C348C25B76EB18 /* TSAILogView.m */; };
 		47E7AE1F48F3EC48F92830D5 /* TSAIMainThreadStallDetector.m in Sources */ = {isa = PBXBuildFile; fileRef = 281145527CF8FABEE6CA19B7 /* TSAIMainThreadStallDetector.m */; };
+		CBF02598C83C4D3F8B2D4791 /* TSAIVadThresholdView.m in Sources */ = {isa = PBXBuildFile; fileRef = E50FC15656164D16B7F98FC1 /* TSAIVadThresholdView.m */; };
 		5157EC23E51F6142CF9F948F /* TSOfflineMapStore.m in Sources */ = {isa = PBXBuildFile; fileRef = D94F0214EFE5C980501E0164 /* TSOfflineMapStore.m */; };
 		5230788D2F67F55400237190 /* TSBODayChartView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5230788B2F67F55400237190 /* TSBODayChartView.m */; };
 		523078902F67FD4800237190 /* TSStressDayChartView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5230788F2F67FD4800237190 /* TSStressDayChartView.m */; };
@@ -293,6 +294,8 @@
 		24FCA49B0114A1DEE73C1887 /* Pods_TopStepComKit_Git_Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TopStepComKit_Git_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		27A5111326B0572D1795FC42 /* TSAIChatVC.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIChatVC.h; sourceTree = "<group>"; };
 		281145527CF8FABEE6CA19B7 /* TSAIMainThreadStallDetector.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIMainThreadStallDetector.m; sourceTree = "<group>"; };
+		CD771856CFB34EB6A04A858D /* TSAIVadThresholdView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSAIVadThresholdView.h; sourceTree = "<group>"; };
+		E50FC15656164D16B7F98FC1 /* TSAIVadThresholdView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSAIVadThresholdView.m; sourceTree = "<group>"; };
 		2CF851338A9298612CC66A7F /* TSMapTransferOverlay.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSMapTransferOverlay.h; sourceTree = "<group>"; };
 		33CEA09B987D5B70CE45644B /* TSOfflineMapItem.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TSOfflineMapItem.h; sourceTree = "<group>"; };
 		385274C952B875499CD77102 /* TSOfflineMapCell.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = TSOfflineMapCell.m; sourceTree = "<group>"; };
@@ -1830,6 +1833,8 @@
 				62734CF227AAB8CD80598A31 /* TSAIAudioSessionIdleWaiter.m */,
 				A65880529E61A63EF3BA46BD /* TSAIMainThreadStallDetector.h */,
 				281145527CF8FABEE6CA19B7 /* TSAIMainThreadStallDetector.m */,
+				CD771856CFB34EB6A04A858D /* TSAIVadThresholdView.h */,
+				E50FC15656164D16B7F98FC1 /* TSAIVadThresholdView.m */,
 			);
 			path = Common;
 			sourceTree = "<group>";
@@ -2472,6 +2477,7 @@
 				EC4105360C1C41C7D00E1357 /* TSAIAudioPlayer.m in Sources */,
 				A229B0DB09A552E8931A84EB /* TSAIAudioSessionIdleWaiter.m in Sources */,
 				47E7AE1F48F3EC48F92830D5 /* TSAIMainThreadStallDetector.m in Sources */,
+				CBF02598C83C4D3F8B2D4791 /* TSAIVadThresholdView.m in Sources */,
 				F0654749004449EC27BF95F3 /* TSAISummaryVC.m in Sources */,
 				9D4A140FBD7C1059A885759F /* TSAIChatVC.m in Sources */,
 				AABBCC0002000000BB000006 /* TSAIChatConfigSheet.m in Sources */,

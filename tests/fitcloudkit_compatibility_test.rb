@@ -9,9 +9,9 @@ require 'tmpdir'
 class FitCloudKitCompatibilityTest < Minitest::Test
   ROOT = File.expand_path('..', __dir__)
   PODS = File.join(ROOT, 'Example/Pods')
-  VERSION = '1.3.3-beta.22'
-  OLD_VERSION = '1.3.3-beta.20'
-  COMMIT = 'da98ef0d546958fb53f8fea718c76eeac33a34cb'
+  VERSION = '1.3.3-beta.25'
+  OLD_VERSION = '1.3.3-beta.22'
+  COMMIT = 'f2ee8909374aac15abb8ca56624aa8b66a556c36'
 
   PLUGINS = {
     'OfflineMaps' => %w[TSFitOfflineMaps],

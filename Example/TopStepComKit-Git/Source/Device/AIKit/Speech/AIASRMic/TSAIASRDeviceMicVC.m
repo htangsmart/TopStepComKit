@@ -12,6 +12,7 @@
 #import <TopStepAIKit/TopStepAIKit.h>
 
 #import "TSAILogView.h"
+#import "TSAIVadThresholdView.h"
 
 #pragma mark - 状态机
 
@@ -85,6 +86,10 @@ typedef NS_ENUM(NSInteger, TSAIASRDMicState) {
 @property (nonatomic, strong) UISwitch *offlineSwitch;
 @property (nonatomic, strong) UILabel *formatTitleLabel;
 @property (nonatomic, strong) UIButton *formatButton;
+// 设备麦识别独立的人声阈值设置。
+@property (nonatomic, strong, nullable) TSAIVadThresholdView *vadThresholdView;
+// 提示会话阈值的范围和调节方向。
+@property (nonatomic, strong, nullable) UILabel *vadThresholdTitleLabel;
 
 #pragma mark - Meta + 按钮
 @property (nonatomic, strong) UILabel *metaLabel;
@@ -163,6 +168,14 @@ typedef NS_ENUM(NSInteger, TSAIASRDMicState) {
     [self.configCard addSubview:self.offlineSwitch];
     [self.configCard addSubview:self.formatTitleLabel];
     [self.configCard addSubview:self.formatButton];
+    self.vadThresholdView = [[TSAIVadThresholdView alloc] initWithConfigClass:TSAIASRDeviceMicConfig.class];
+    if (self.vadThresholdView) {
+        self.vadThresholdTitleLabel = [self rowTitleLabelWithKey:@"ai_asr_dmic.vad_threshold"];
+        self.vadThresholdTitleLabel.font = TSFont_Caption;
+        self.vadThresholdTitleLabel.numberOfLines = 0;
+        [self.configCard addSubview:self.vadThresholdTitleLabel];
+        [self.configCard addSubview:self.vadThresholdView];
+    }
 
     [self.contentScrollView addSubview:self.metaLabel];
     [self.contentScrollView addSubview:self.startButton];
@@ -220,13 +233,18 @@ typedef NS_ENUM(NSInteger, TSAIASRDMicState) {
     self.deviceLabel.frame = CGRectMake(28, 0, contentW - badgeW - 40, barH);
     y = CGRectGetMaxY(self.deviceBar.frame) + gap;
 
-    // 配置卡（标题 + 4 行）
+    // 配置卡，阈值说明根据屏宽和当前语言换行。
     CGFloat rowH = 44.f;
     CGFloat configHeaderH = 24.f;
+    CGFloat pad = 12.f;
+    CGFloat thresholdWidth = contentW - pad * 2;
+    CGFloat thresholdTitleHeight = [self.vadThresholdTitleLabel sizeThatFits:CGSizeMake(thresholdWidth, CGFLOAT_MAX)].height;
     CGFloat configCardH = configHeaderH + rowH * 4 + 8.f;
+    if (self.vadThresholdView) {
+        configCardH += gap + thresholdTitleHeight + rowH;
+    }
     self.configCard.frame = CGRectMake(margin, y, contentW, configCardH);
     CGFloat cardW = contentW;
-    CGFloat pad = 12.f;
     self.configTitleLabel.frame = CGRectMake(pad, 6, cardW - pad * 2, configHeaderH - 6);
 
     CGFloat lblW = 96.f;
@@ -249,6 +267,11 @@ typedef NS_ENUM(NSInteger, TSAIASRDMicState) {
 
     self.formatTitleLabel.frame = CGRectMake(pad, rowY, lblW, rowH);
     self.formatButton.frame = CGRectMake(pad + lblW, rowY + 6, cardW - pad * 2 - lblW, rowH - 12);
+    if (self.vadThresholdView) {
+        rowY += rowH + gap;
+        self.vadThresholdTitleLabel.frame = CGRectMake(pad, rowY, thresholdWidth, thresholdTitleHeight);
+        self.vadThresholdView.frame = CGRectMake(pad, rowY + thresholdTitleHeight, thresholdWidth, rowH);
+    }
 
     y = CGRectGetMaxY(self.configCard.frame) + gap;
 
@@ -432,6 +455,7 @@ typedef NS_ENUM(NSInteger, TSAIASRDMicState) {
     self.langButton.enabled = editable;
     self.sceneButton.enabled = editable;
     self.formatButton.enabled = editable;
+    self.vadThresholdView.userInteractionEnabled = editable;
     self.offlineSwitch.enabled = editable;
     self.configCard.alpha = editable ? 1.f : 0.5f;
 }
@@ -773,6 +797,7 @@ typedef NS_ENUM(NSInteger, TSAIASRDMicState) {
     config.scene = self.selectedScene;
     config.offlineFallbackEnabled = self.offlineFallbackEnabled;
     config.outputAudioFormat = self.selectedAudioFormat;
+    [self.vadThresholdView applyToConfig:config];
 
     [self.logView appendLineWithFormat:@"▶ start lang=%@ scene=%@ offline=%@ fmt=%@ plan=%@",
         [self displayNameForLanguage:self.selectedLanguage],

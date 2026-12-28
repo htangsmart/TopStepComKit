@@ -66,8 +66,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 启动一次同声传译会话
  *
  * @param config
- * EN: Session configuration (mode, languages, speakers, VAD thresholds, ...)
- * CN: 会话配置（模式、语言、发音人、VAD 阈值等）
+ * EN: Session configuration (mode, languages, speakers, ...)
+ * CN: 会话配置（模式、语言、发音人等）
  *
  * @param onContent
  * EN: High-frequency content callback — original text, translated text,

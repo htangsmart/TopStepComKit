@@ -1825,6 +1825,9 @@
 "ai_asr_dmic.label_scene"                 = "दृश्य";
 "ai_asr_dmic.label_offline"               = "ऑफ़लाइन फ़ॉलबैक";
 "ai_asr_dmic.label_format"                = "रिकॉर्डिंग प्रारूप";
+"ai_asr_dmic.vad_threshold"               = "vadThreshold · आवाज़ पहचानने की सीमा (0–1) बदलने के लिए स्लाइड करें। मान बढ़ाने पर पहचान कठिन होती है।";
+"ai.vad.inherited"                        = "डिफ़ॉल्ट";
+"ai.vad.reset"                            = "रीसेट करें";
 
 "ai_asr_dmic.scene.unknown"               = "अनिर्दिष्ट";
 "ai_asr_dmic.scene.onsite"                = "ऑन-साइट";

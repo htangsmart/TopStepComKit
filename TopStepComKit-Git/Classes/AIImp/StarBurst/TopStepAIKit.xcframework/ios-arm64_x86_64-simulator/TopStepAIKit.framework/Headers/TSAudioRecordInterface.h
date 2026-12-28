@@ -254,11 +254,13 @@ NS_ASSUME_NONNULL_BEGIN
  *
  * @param block
  * EN: Callback invoked after a device start request passes eligibility. The request
- *     carries the scene, the input channel the device selected (SCO = earbuds,
+ *     carries the scene, the requested speech language (Unknown if unavailable),
+ *     the input channel the device selected (SCO = earbuds,
  *     Opus = charging case, BuiltInMic = phone) and the request identifier to put
  *     into `TSAIAudioRecordConfig.expectedDeviceRequestIdentifier`. Both this block
  *     and the scene-only block fire when registered.
- * CN: 设备开始请求通过启动资格校验后触发。请求携带场景、设备选择的输入通道
+ * CN: 设备开始请求通过启动资格校验后触发。请求携带场景、转写输入语言
+ *     （未指定时为 Unknown）、设备选择的输入通道
  *     （SCO = 耳机，Opus = 充电仓，BuiltInMic = 手机）以及需要回填到
  *     `TSAIAudioRecordConfig.expectedDeviceRequestIdentifier` 的请求标识。
  *     与仅带场景的回调同时注册时两者都会触发。

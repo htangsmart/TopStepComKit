@@ -161,6 +161,19 @@ NS_ASSUME_NONNULL_BEGIN
                                         audioSource:(FitCloudAIAudioSource)audioSource;
 
 /**
+ * @brief Publish a recording request with its transcription language
+ * @chinese 发布携带转写输入语言的录音请求
+ *
+ * @param scene EN: Raw FitCloud recording scene. CN: FitCloud 原始录音场景。
+ * @param audioSource EN: Device-selected audio source. CN: 设备选择的音频源。
+ * @param inputLanguage EN: Spoken language or FITCLOUDLANGUAGE_NOTSET. CN: 转写输入语言，缺失时为 FITCLOUDLANGUAGE_NOTSET。
+ * @return EN: YES if any listener received the request. CN: 至少一个监听者收到请求时返回 YES。
+ */
+- (BOOL)publishRequestStartAudioRecordingWithScene:(FitCloudAIAudioRecordingScene)scene
+                                       audioSource:(FitCloudAIAudioSource)audioSource
+                                     inputLanguage:(FITCLOUDLANGUAGE)inputLanguage;
+
+/**
  * @brief Publish a request to stop audio recording
  * @chinese 发布停止录音请求
  * @param scene EN: Raw scene that ended. CN: 已结束的原始录音场景。

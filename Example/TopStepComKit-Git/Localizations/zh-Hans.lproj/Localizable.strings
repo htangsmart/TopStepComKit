@@ -1923,6 +1923,9 @@
 "ai_asr_dmic.label_scene"                 = "场景";
 "ai_asr_dmic.label_offline"               = "离线降级";
 "ai_asr_dmic.label_format"                = "录音格式";
+"ai_asr_dmic.vad_threshold"               = "vadThreshold · 拖动设置人声阈值（0～1），越高越难触发";
+"ai.vad.inherited"                        = "跟随全局";
+"ai.vad.reset"                            = "恢复全局";
 
 "ai_asr_dmic.scene.unknown"               = "未指定";
 "ai_asr_dmic.scene.onsite"                = "现场（OnSite）";

@@ -12,6 +12,7 @@
 
 #import "TSRootVC.h"
 #import "TSAIChatAgentSelector.h"
+#import "TSAIVadThresholdView.h"
 
 /// 内置智能体预设
 static NSArray<TSAIChatAgentEntry *> *TSAIChatBuiltInAgents(void) {
@@ -51,6 +52,8 @@ static NSArray<TSAIChatAgentEntry *> *TSAIChatBuiltInAgents(void) {
 @property (nonatomic, strong) UISegmentedControl *echoControlSegment;
 // 起声检测灵敏度。
 @property (nonatomic, strong) UISegmentedControl *speechSensitivitySegment;
+// 仅在 SDK 支持会话阈值时展示。
+@property (nonatomic, strong, nullable) TSAIVadThresholdView *vadThresholdView;
 @property (nonatomic, strong) UISlider           *silenceSlider;
 @property (nonatomic, strong) UILabel            *silenceValueLabel;
 @property (nonatomic, strong) UISlider           *timeoutSlider;
@@ -154,8 +157,14 @@ static NSArray<TSAIChatAgentEntry *> *TSAIChatBuiltInAgents(void) {
     [self.formStack addArrangedSubview:[self rowWithTitle:@"起声灵敏度"
                                                   detail:@"低：减少弱声音触发；高：更容易保留轻声"
                                                  control:self.speechSensitivitySegment]];
+    self.vadThresholdView = [[TSAIVadThresholdView alloc] initWithConfigClass:TSAIChatConfig.class];
+    if (self.vadThresholdView) {
+        [self.formStack addArrangedSubview:[self rowWithTitle:@"vadThreshold"
+                                                      detail:@"拖动设置人声阈值（0～1），越高越难触发。火山方案请用畅聊验证。"
+                                                     control:self.vadThresholdView]];
+    }
     [self.formStack addArrangedSubview:[self sliderRowWithTitle:@"silenceBeforeReplyInterval"
-                                                         detail:@"VAD 静默阈值（秒）"
+                                                         detail:@"停止说话后等待回复的静默时长（秒）"
                                                          slider:self.silenceSlider
                                                      valueLabel:self.silenceValueLabel]];
     [self.formStack addArrangedSubview:[self sliderRowWithTitle:@"autoEndSessionTimeout"
@@ -376,6 +385,7 @@ static NSArray<TSAIChatAgentEntry *> *TSAIChatBuiltInAgents(void) {
     self.echoControlSegment.selectedSegmentIndex =
         processing.echoControlPolicy == TSAIChatEchoControlPolicyRequireAEC ? 1 : 0;
     self.speechSensitivitySegment.selectedSegmentIndex = processing.speechDetectionSensitivity;
+    [self.vadThresholdView loadFromConfig:self.editingConfig];
 
     self.silenceSlider.value = (float)self.editingConfig.silenceBeforeReplyInterval;
     self.timeoutSlider.value = (float)self.editingConfig.autoEndSessionTimeout;
@@ -513,6 +523,7 @@ static NSArray<TSAIChatAgentEntry *> *TSAIChatBuiltInAgents(void) {
         && sensitivityIndex <= TSAIChatSpeechDetectionSensitivityHigh
         ? (TSAIChatSpeechDetectionSensitivity)sensitivityIndex : TSAIChatSpeechDetectionSensitivityNormal;
     cfg.audioProcessingConfiguration = processing;
+    [self.vadThresholdView applyToConfig:cfg];
     cfg.silenceBeforeReplyInterval = self.silenceSlider.value;
     cfg.autoEndSessionTimeout      = self.timeoutSlider.value;
     return cfg;

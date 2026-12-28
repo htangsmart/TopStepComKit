@@ -705,9 +705,12 @@
 
 /** 刷新配置选项标题 */
 - (void)refreshConfigurationTitles {
-    self.languageValueLabel.text = self.config.language == TSAILanguageUnknown
+    TSAIAudioRecordSessionCoordinator *coordinator = [TSAIAudioRecordSessionCoordinator sharedInstance];
+    TSAILanguage language = [coordinator.sessionState isActive] && coordinator.currentDraft
+        ? coordinator.currentDraft.language : self.config.language;
+    self.languageValueLabel.text = language == TSAILanguageUnknown
         ? @"跟随 App"
-        : [TSAIInterpreterFormatter displayNameForLanguage:self.config.language];
+        : [TSAIInterpreterFormatter displayNameForLanguage:language];
     self.pickupValueLabel.text = [self displayPickupTitle] ?: @"点击选择";
     BOOL syncsTranscript = self.config.deliversTranscriptToDevice;
     self.transcriptSyncValueLabel.text = syncsTranscript ? @"开" : @"关";

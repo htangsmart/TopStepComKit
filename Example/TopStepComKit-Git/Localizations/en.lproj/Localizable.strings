@@ -1922,6 +1922,9 @@
 "ai_asr_dmic.label_scene"                 = "Scene";
 "ai_asr_dmic.label_offline"               = "Offline Fallback";
 "ai_asr_dmic.label_format"                = "Recording Format";
+"ai_asr_dmic.vad_threshold"               = "vadThreshold · Drag to adjust (0–1). Higher values require a stronger speech signal.";
+"ai.vad.inherited"                        = "Use default";
+"ai.vad.reset"                            = "Reset";
 
 "ai_asr_dmic.scene.unknown"               = "Unspecified";
 "ai_asr_dmic.scene.onsite"                = "On-site";

@@ -8,6 +8,7 @@
 #import <Foundation/Foundation.h>
 
 #import "TSAICapabilityDefines.h"
+#import "TSAIDefines.h"
 #import "TSAudioRecordDefines.h"
 #import "TSAIQuestionAnswerAgent.h"
 
@@ -31,6 +32,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Audio supplier when kind is AudioRecording @chinese kind 为 AudioRecording 时的音频提供方 */
 @property (nonatomic, assign, readonly) TSAIAudioRecordInputSource recordingInputSource;
+
+/**
+ * @brief Requested speech-input language, or TSAILanguageUnknown when unspecified or inapplicable
+ * @chinese 录音请求指定的语音输入语言，未指定或不适用时为 TSAILanguageUnknown
+ */
+@property (nonatomic, assign, readonly) TSAILanguage recordingInputLanguage;
 
 /** @brief Translation mode when kind is VoiceTranslation @chinese kind 为 VoiceTranslation 时的翻译模式 */
 @property (nonatomic, assign, readonly) TSAIVoiceTranslationMode voiceTranslationMode;
@@ -70,6 +77,20 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (instancetype)audioRecordingParametersWithScene:(TSAIAudioRecordScene)scene
                                       inputSource:(TSAIAudioRecordInputSource)inputSource;
+
+/**
+ * @brief Create recording parameters with a speech-input language
+ * @chinese 创建携带语音输入语言的录音参数
+ *
+ * @param scene EN: Requested scene. CN: 请求的录音场景。
+ * @param inputSource EN: Party supplying PCM. CN: PCM 提供方。
+ * @param inputLanguage EN: Concrete speech language. Auto and unrecognized values become Unknown.
+ *                      CN: 具体语音语言。Auto 和无法识别的值按 Unknown 处理。
+ * @return EN: Immutable recording parameters. CN: 不可变录音参数。
+ */
++ (instancetype)audioRecordingParametersWithScene:(TSAIAudioRecordScene)scene
+                                      inputSource:(TSAIAudioRecordInputSource)inputSource
+                                    inputLanguage:(TSAILanguage)inputLanguage;
 
 /**
  * @brief Create parameters for a voice-translation use case

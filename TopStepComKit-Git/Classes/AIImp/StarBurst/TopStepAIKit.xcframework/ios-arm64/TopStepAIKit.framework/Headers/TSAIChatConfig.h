@@ -166,6 +166,20 @@ typedef NS_ENUM(NSInteger, TSAIChatConversationMode) {
 @property (nonatomic, assign) BOOL allowUserInterrupt;
 
 /**
+ * @brief Speech detection threshold for this voice chat session.
+ * @chinese 本次语音对话的人声检测阈值。
+ *
+ * @discussion
+ * [EN]: Accepts 0 to 1 inclusive. Higher values make speech detection stricter.
+ *       Nil (default), invalid or nonfinite values inherit `TSAIContext.vadThreshold`
+ *       at startup. Text input and separate streaming transcription ignore this setting.
+ * [CN]: 取值范围为 0～1，值越高，判定为人声的条件越严格。默认为 nil。
+ *       nil、越界或非有限值在启动时继承 `TSAIContext.vadThreshold`。
+ *       纯文字输入和独立流式转写不使用该值。
+ */
+@property (nonatomic, copy, nullable) NSNumber *vadThreshold;
+
+/**
  * @brief Silence (in seconds) required after the user stops speaking before
  *        the AI starts to respond
  * @chinese 用户停止说话后，AI 开始回复前需要的静默时长（秒）
