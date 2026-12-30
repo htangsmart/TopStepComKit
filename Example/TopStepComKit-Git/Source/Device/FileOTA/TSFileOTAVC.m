@@ -1,537 +1,729 @@
-//
 //  TSFileOTAVC.m
 //  TopStepComKit_Example
-//
-//  Created by 磐石 on 2025/2/17.
-//  Copyright © 2025 rd@hetangsmart.com. All rights reserved.
-//
 
 #import "TSFileOTAVC.h"
-#import <QuartzCore/QuartzCore.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import "TSDeviceCoordinator.h"
+#import "TSFileOTAArtworkView.h"
+#import "TSFileOTASession.h"
+#import "TSFileOTASheetVC.h"
+#import "TSFileOTATheme.h"
 
-// ── 布局常量 ──────────────────────────────────────────────────────────────────
-static const CGFloat kCardCornerR   = 12.f;
-static const CGFloat kCardPad       = 16.f;
-static const CGFloat kRingSize      = 140.f;   // 圆环外径
-static const CGFloat kRingLineW     = 8.f;     // 圆环线宽
-static const CGFloat kBtnH         = 52.f;
+@interface TSFileOTAVC ()
 
-// 四态枚举
-typedef NS_ENUM(NSInteger, TSOTAState) {
-    TSOTAStateIdle      = 0,  // 空闲，等待选择文件
-    TSOTAStateUpgrading,      // 升级中
-    TSOTAStateSuccess,        // 成功
-    TSOTAStateFailure,        // 失败（含取消）
-};
-
-@interface TSFileOTAVC () <UIDocumentPickerDelegate>
-
-@property (nonatomic, strong) UIScrollView  *scrollView;
-@property (nonatomic, strong) UIView        *cardView;
-
-// 空闲态
-@property (nonatomic, strong) UILabel       *descLabel;
-@property (nonatomic, strong) UIButton      *selectButton;
-
-// 升级态：圆环 + 中间百分比 + 状态文案 + 取消按钮
-@property (nonatomic, strong) UIView        *progressRingContainer;
-@property (nonatomic, strong) CAShapeLayer   *progressRingBg;
-@property (nonatomic, strong) CAShapeLayer   *progressRingFg;
-@property (nonatomic, strong) UILabel       *percentLabel;
-@property (nonatomic, strong) UILabel       *statusLabel;
-@property (nonatomic, strong) UIButton      *cancelButton;
-
-// 成功态
-@property (nonatomic, strong) UILabel       *successIconLabel;
-@property (nonatomic, strong) UILabel       *successTextLabel;
-@property (nonatomic, strong) UIButton      *retryButton;
-
-// 失败态
-@property (nonatomic, strong) UILabel       *failureIconLabel;
-@property (nonatomic, strong) UILabel       *failureTextLabel;
-@property (nonatomic, strong) UIButton      *retryAfterFailButton;
-
-@property (nonatomic, strong) UIActivityIndicatorView *loadingIndicator;
-@property (nonatomic, strong) UIDocumentPickerViewController *documentPicker;
-
-@property (nonatomic, assign) TSOTAState    otaState;
-@property (nonatomic, assign) NSInteger     currentProgress;
-/// 失败/取消时完整错误信息，用于 Toast 展示
-@property (nonatomic, copy)   NSString     *lastErrorMessage;
+// 页面只读取共享会话
+@property (nonatomic, strong) TSFileOTASession *session;
+// 内容滚动区
+@property (nonatomic, strong) UIScrollView *scrollView;
+// 纵向内容容器
+@property (nonatomic, strong) UIStackView *contentStack;
+// 手表、进度环或结果图
+@property (nonatomic, strong) TSFileOTAArtworkView *artwork;
+// 断连或取消时展示最近进度
+@property (nonatomic, strong) UILabel *descriptionLabel;
+// 活动任务的侧滑确认
+@property (nonatomic, strong) UIScreenEdgePanGestureRecognizer *edgeGesture;
+// 页面出现前系统侧滑是否可用
+@property (nonatomic, assign) BOOL previousPopEnabled;
+// 全屏侧滑原状态
+@property (nonatomic, assign) BOOL previousContentPopEnabled;
+// 只在页面可见时修改导航手势
+@property (nonatomic, assign) BOOL controllingNavigation;
+// 离开时是否已看到最终结果
+@property (nonatomic, assign) BOOL acknowledgeOnExit;
+// 打开文件选择器时的连接代次
+@property (nonatomic, assign) NSUInteger pickerConnection;
+// 当前页面呈现的任务代次
+@property (nonatomic, assign) NSUInteger renderedGeneration;
 
 @end
 
 @implementation TSFileOTAVC
 
-#pragma mark - Life Cycle
+#pragma mark - 生命周期
 
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    [self transitionToState:TSOTAStateIdle];
-}
-
-#pragma mark - Override Base Setup
-
+// 接入现有任务，页面重建不重置进度
 - (void)initData {
-    [super initData];
-    self.title   = TSLocalizedString(@"ota.page_title");
-    _otaState    = TSOTAStateIdle;
-    _currentProgress = 0;
+    self.session = TSFileOTASession.sharedInstance;
+    self.title = TSLocalizedString(@"ota.page_title");
+    self.view.backgroundColor = TSOTABackgroundColor();
 }
 
+// 配置滚动区和任务观察者
 - (void)setupViews {
+    [self configureNavigation];
+    self.scrollView = [[UIScrollView alloc] init];
+    self.scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    self.scrollView.showsVerticalScrollIndicator = NO;
     [self.view addSubview:self.scrollView];
-    [self.scrollView addSubview:self.cardView];
-
-    [self.cardView addSubview:self.descLabel];
-    [self.cardView addSubview:self.selectButton];
-
-    [self.cardView addSubview:self.progressRingContainer];
-    [self.progressRingContainer.layer addSublayer:self.progressRingBg];
-    [self.progressRingContainer.layer addSublayer:self.progressRingFg];
-    [self.progressRingContainer addSubview:self.percentLabel];
-    [self.cardView addSubview:self.statusLabel];
-    [self.cardView addSubview:self.cancelButton];
-
-    [self.cardView addSubview:self.successIconLabel];
-    [self.cardView addSubview:self.successTextLabel];
-    [self.cardView addSubview:self.retryButton];
-
-    [self.cardView addSubview:self.failureIconLabel];
-    [self.cardView addSubview:self.failureTextLabel];
-    [self.cardView addSubview:self.retryAfterFailButton];
-
-    [self.view addSubview:self.loadingIndicator];
+    self.contentStack = [self verticalStack:@[] spacing:0];
+    self.contentStack.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.scrollView addSubview:self.contentStack];
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    UILayoutGuide *content = self.scrollView.contentLayoutGuide;
+    UILayoutGuide *frame = self.scrollView.frameLayoutGuide;
+    NSLayoutConstraint *fitsScreen = [self.contentStack.heightAnchor constraintEqualToAnchor:frame.heightAnchor constant:-24];
+    fitsScreen.priority = UILayoutPriorityDefaultHigh - 1;
+    [NSLayoutConstraint activateConstraints:@[
+        fitsScreen,
+        [self.scrollView.topAnchor constraintEqualToAnchor:safe.topAnchor],
+        [self.scrollView.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
+        [self.scrollView.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
+        [self.scrollView.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
+        [self.contentStack.topAnchor constraintEqualToAnchor:content.topAnchor constant:14],
+        [self.contentStack.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-10],
+        [self.contentStack.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:16],
+        [self.contentStack.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-16],
+        [self.contentStack.widthAnchor constraintEqualToAnchor:frame.widthAnchor constant:-32],
+        [self.contentStack.heightAnchor constraintGreaterThanOrEqualToAnchor:frame.heightAnchor constant:-24],
+    ]];
+    self.edgeGesture = [[UIScreenEdgePanGestureRecognizer alloc] initWithTarget:self action:@selector(edgePanned:)];
+    self.edgeGesture.edges = UIRectEdgeLeft;
+    self.edgeGesture.enabled = NO;
+    [self.view addGestureRecognizer:self.edgeGesture];
+    [self.scrollView.panGestureRecognizer requireGestureRecognizerToFail:self.edgeGesture];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(sessionChanged:)
+                                              name:TSFileOTASessionDidChangeNotification object:self.session];
+    [self render];
 }
 
-- (void)layoutViews {
-    CGFloat screenW = CGRectGetWidth(self.view.bounds);
-    CGFloat screenH = CGRectGetHeight(self.view.bounds);
-    if (screenW <= 0) return;
+// 约束已由滚动区维护，跳过基类的表格布局
+- (void)layoutViews {}
 
-    CGFloat topInset = self.ts_navigationBarTotalHeight;
-    if (topInset <= 0) topInset = self.view.safeAreaInsets.top;
-    CGFloat bottomInset = MAX(self.view.safeAreaInsets.bottom, kCardPad);
-
-    self.scrollView.frame = CGRectMake(0, topInset, screenW, screenH - topInset);
-
-    CGFloat cardW = screenW - kCardPad * 2;
-    CGFloat cardH = 320.f;
-    self.cardView.frame = CGRectMake(kCardPad, kCardPad, cardW, cardH);
-    self.cardView.layer.cornerRadius = kCardCornerR;
-
-    // 各态布局
-    [self layoutIdleWithCardW:cardW cardH:cardH];
-    [self layoutUpgradingWithCardW:cardW cardH:cardH];
-    [self layoutResultWithCardW:cardW cardH:cardH];
-
-    self.scrollView.contentSize = CGSizeMake(screenW, cardH + kCardPad * 2 + bottomInset);
-    self.loadingIndicator.center = CGPointMake(screenW / 2.f, (screenH - topInset) / 2.f + topInset);
+// 记录上个页面的导航设置
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    self.acknowledgeOnExit = NO;
+    self.previousPopEnabled = self.navigationController.interactivePopGestureRecognizer.enabled;
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000
+    if (@available(iOS 26.0, *)) {
+        self.previousContentPopEnabled = self.navigationController.interactiveContentPopGestureRecognizer.enabled;
+    }
+#endif
+    self.controllingNavigation = YES;
+    [self.session refreshDevice];
+    [self updateNavigationGestures];
 }
 
-- (void)layoutIdleWithCardW:(CGFloat)cardW cardH:(CGFloat)cardH {
-    self.descLabel.frame = CGRectMake(kCardPad, 24.f, cardW - kCardPad * 2, 48.f);
-    self.selectButton.frame = CGRectMake(kCardPad, cardH - kBtnH - 24.f, cardW - kCardPad * 2, kBtnH);
-    self.selectButton.layer.cornerRadius = kBtnH / 2.f;
+// 返回动画开始时区分主动确认结果和传输途中离页
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+    TSFileOTAPhase phase = self.session.phase;
+    self.acknowledgeOnExit = self.isMovingFromParentViewController &&
+        (phase == TSFileOTAPhaseSuccess || phase == TSFileOTAPhaseFailed || phase == TSFileOTAPhaseCancelled);
+    self.controllingNavigation = NO;
+    [self updateNavigationGestures];
 }
 
-- (void)layoutUpgradingWithCardW:(CGFloat)cardW cardH:(CGFloat)cardH {
-    CGFloat ringX = (cardW - kRingSize) / 2.f;
-    self.progressRingContainer.frame = CGRectMake(ringX, 24.f, kRingSize, kRingSize);
-    self.percentLabel.frame = self.progressRingContainer.bounds;
-
-    CGFloat radius = (kRingSize - kRingLineW) / 2.f;
-    CGPoint center = CGPointMake(kRingSize / 2.f, kRingSize / 2.f);
-    CGRect pathRect = CGRectMake(center.x - radius, center.y - radius, radius * 2, radius * 2);
-    UIBezierPath *path = [UIBezierPath bezierPathWithOvalInRect:pathRect];
-    self.progressRingBg.path = path.CGPath;
-    self.progressRingFg.path = path.CGPath;
-
-    self.progressRingBg.frame = self.progressRingContainer.bounds;
-    self.progressRingFg.frame = self.progressRingContainer.bounds;
-
-    self.statusLabel.frame = CGRectMake(kCardPad, 24.f + kRingSize + 12.f, cardW - kCardPad * 2, 24.f);
-    self.cancelButton.frame = CGRectMake(kCardPad, cardH - kBtnH - 24.f, cardW - kCardPad * 2, kBtnH);
-    self.cancelButton.layer.cornerRadius = kBtnH / 2.f;
-}
-
-- (void)layoutResultWithCardW:(CGFloat)cardW cardH:(CGFloat)cardH {
-    CGFloat iconY = 48.f;
-    self.successIconLabel.frame = CGRectMake(0, iconY, cardW, 56.f);
-    self.failureIconLabel.frame = CGRectMake(0, iconY, cardW, 56.f);
-
-    CGFloat textY = iconY + 56.f + 8.f;
-    self.successTextLabel.frame = CGRectMake(kCardPad, textY, cardW - kCardPad * 2, 28.f);
-    self.failureTextLabel.frame = CGRectMake(kCardPad, textY, cardW - kCardPad * 2, 28.f);
-
-    CGFloat btnY = cardH - kBtnH - 24.f;
-    self.retryButton.frame = CGRectMake(kCardPad, btnY, cardW - kCardPad * 2, kBtnH);
-    self.retryButton.layer.cornerRadius = kBtnH / 2.f;
-    self.retryAfterFailButton.frame = CGRectMake(kCardPad, btnY, cardW - kCardPad * 2, kBtnH);
-    self.retryAfterFailButton.layer.cornerRadius = kBtnH / 2.f;
-}
-
-#pragma mark - State
-
-- (void)transitionToState:(TSOTAState)state {
-    self.otaState = state;
-
-    self.descLabel.hidden           = (state != TSOTAStateIdle);
-    self.selectButton.hidden        = (state != TSOTAStateIdle);
-
-    self.progressRingContainer.hidden = (state != TSOTAStateUpgrading);
-    self.statusLabel.hidden          = (state != TSOTAStateUpgrading);
-    self.cancelButton.hidden         = (state != TSOTAStateUpgrading);
-
-    self.successIconLabel.hidden    = (state != TSOTAStateSuccess);
-    self.successTextLabel.hidden    = (state != TSOTAStateSuccess);
-    self.retryButton.hidden         = (state != TSOTAStateSuccess);
-
-    self.failureIconLabel.hidden    = (state != TSOTAStateFailure);
-    self.failureTextLabel.hidden    = (state != TSOTAStateFailure);
-    self.retryAfterFailButton.hidden = (state != TSOTAStateFailure);
-
-    if (state == TSOTAStateUpgrading) {
-        [self updateProgressRing];
+// 交互式返回真正完成后才清除结果
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    if (self.acknowledgeOnExit && self.renderedGeneration == self.session.generation) {
+        [self.session acknowledge];
     }
 }
 
-- (void)updateProgressRing {
-    CGFloat ratio = self.currentProgress / 100.f;
-    self.progressRingFg.strokeEnd = ratio;
-    self.percentLabel.text = [NSString stringWithFormat:@"%ld%%", (long)self.currentProgress];
+// 销毁详情不取消底层传输
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
-#pragma mark - Actions
+#pragma mark - 私有方法
 
-- (void)selectButtonTapped {
-    NSArray *types = @[@"public.data"];
-    self.documentPicker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:types inMode:UIDocumentPickerModeImport];
-    self.documentPicker.delegate = self;
-    self.documentPicker.allowsMultipleSelection = NO;
-    self.documentPicker.modalPresentationStyle = UIModalPresentationFormSheet;
-    [self presentViewController:self.documentPicker animated:YES completion:nil];
+// 使用页面级外观，避免改变列表导航栏颜色
+- (void)configureNavigation {
+    if (@available(iOS 13.0, *)) {
+        UINavigationBarAppearance *appearance = [[UINavigationBarAppearance alloc] init];
+        [appearance configureWithOpaqueBackground];
+        appearance.backgroundColor = TSOTABackgroundColor();
+        appearance.shadowColor = UIColor.clearColor;
+        appearance.titleTextAttributes = @{NSForegroundColorAttributeName: TSOTAInkColor()};
+        self.navigationItem.standardAppearance = appearance;
+        self.navigationItem.scrollEdgeAppearance = appearance;
+        self.navigationItem.compactAppearance = appearance;
+    }
+    UIButton *back = [UIButton buttonWithType:UIButtonTypeSystem];
+    back.frame = CGRectMake(0, 0, 44, 44);
+    back.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
+    if (@available(iOS 13.0, *)) {
+        [back setImage:[UIImage systemImageNamed:@"chevron.left"] forState:UIControlStateNormal];
+    } else {
+        [back setTitle:@"‹" forState:UIControlStateNormal];
+        back.titleLabel.font = [UIFont systemFontOfSize:34];
+    }
+    back.accessibilityLabel = TSLocalizedString(@"ota.back");
+    back.tintColor = TSOTAAccentColor();
+    [back addTarget:self action:@selector(backTapped) forControlEvents:UIControlEventTouchUpInside];
+    self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithCustomView:back];
+    UIButton *info = [UIButton buttonWithType:UIButtonTypeInfoLight];
+    info.frame = CGRectMake(0, 0, 44, 44);
+    info.contentHorizontalAlignment = UIControlContentHorizontalAlignmentRight;
+    info.accessibilityLabel = TSLocalizedString(@"ota.sheet.guide.title");
+    info.tintColor = TSOTAAccentColor();
+    [info addTarget:self action:@selector(showGuide) forControlEvents:UIControlEventTouchUpInside];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithCustomView:info];
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.leftBarButtonItem.hidesSharedBackground = YES;
+        self.navigationItem.rightBarButtonItem.hidesSharedBackground = YES;
+    }
+#endif
 }
 
-- (void)cancelButtonTapped {
+// 活动任务统一走确认框，离页后立即恢复系统手势
+- (void)updateNavigationGestures {
+    BOOL confirm = self.controllingNavigation && self.session.isActive;
+    self.edgeGesture.enabled = confirm;
+    self.navigationController.interactivePopGestureRecognizer.enabled = !confirm && self.previousPopEnabled;
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000
+    if (@available(iOS 26.0, *)) {
+        self.navigationController.interactiveContentPopGestureRecognizer.enabled = !confirm && self.previousContentPopEnabled;
+    }
+#endif
+}
+
+// 返回键与侧滑共用一个出口
+- (void)edgePanned:(UIScreenEdgePanGestureRecognizer *)gesture {
+    if (gesture.state == UIGestureRecognizerStateEnded && [gesture translationInView:self.view].x > 32) {
+        [self backTapped];
+    }
+}
+
+// 只退出 UI，不中断设备任务
+- (void)backTapped {
+    if (self.presentedViewController) return;
+    if (!self.session.isActive) {
+        [self.navigationController popViewControllerAnimated:YES];
+        return;
+    }
     __weak typeof(self) weakSelf = self;
-    [[[TopStepComKit sharedInstance] firmwareUpgrade] cancelFirmwareUpgrade:^(BOOL success, NSError * _Nullable error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            weakSelf.lastErrorMessage = error.localizedDescription ?: TSLocalizedString(@"ota.canceled");
-            [weakSelf transitionToState:TSOTAStateFailure];
-            [weakSelf showToast:weakSelf.lastErrorMessage success:NO];
-        });
+    [self presentSheet:TSFileOTASheetKindLeave confirmation:^{
+        [weakSelf.navigationController popViewControllerAnimated:YES];
     }];
 }
 
-- (void)retryButtonTapped {
-    [self transitionToState:TSOTAStateIdle];
+// 用户再次确认后才发出取消请求
+- (void)requestCancel {
+    if (!self.session.canCancel) return;
+    __weak typeof(self) weakSelf = self;
+    [self presentSheet:TSFileOTASheetKindCancel confirmation:^{
+        [weakSelf.session cancel];
+    }];
 }
 
-- (void)retryAfterFailButtonTapped {
-    [self transitionToState:TSOTAStateIdle];
+// 显示升级须知
+- (void)showGuide {
+    [self presentSheet:TSFileOTASheetKindGuide confirmation:nil];
+}
+
+// 弹层关闭时重新校验代次，防止确认过期操作
+- (void)presentSheet:(TSFileOTASheetKind)kind confirmation:(void (^)(void))confirmation {
+    if (self.presentedViewController) return;
+    TSFileOTASheetVC *sheet = [[TSFileOTASheetVC alloc] initWithKind:kind session:self.session confirmation:confirmation];
+    [self presentViewController:sheet animated:NO completion:nil];
+}
+
+// 由用户主动开始或重试
+- (void)startTapped {
+    [self.session start];
+}
+
+// 条件恢复后仍需确认开始
+- (void)recheckTapped {
+    [self.session recheck];
+}
+
+// 导入文件，拒绝在任务进行中重新选包
+- (void)pickFile {
+    if (self.session.isActive || self.session.phase == TSFileOTAPhaseBusy || self.presentedViewController) return;
+    if (!self.session.isConnected) {
+        [self showAlertWithMsg:TSLocalizedString(@"ota.connection_changed")];
+        return;
+    }
+    self.pickerConnection = TSDeviceCoordinator.sharedInstance.snapshot.connectionGeneration;
+    UIDocumentPickerViewController *picker;
+    if (@available(iOS 14.0, *)) {
+        picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeData] asCopy:YES];
+    } else {
+        picker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[@"public.data"] inMode:UIDocumentPickerModeImport];
+    }
+    picker.delegate = self;
+    picker.allowsMultipleSelection = NO;
+    picker.modalPresentationStyle = UIModalPresentationFormSheet;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
+// 仅进度变化时保留原有视图、滚动位置和动画
+- (void)sessionChanged:(NSNotification *)notification {
+    if (self.controllingNavigation) [self updateNavigationGestures];
+    if ([self.presentedViewController isKindOfClass:TSFileOTASheetVC.class]) {
+        TSFileOTASheetVC *sheet = (TSFileOTASheetVC *)self.presentedViewController;
+        if ((sheet.kind == TSFileOTASheetKindLeave && !self.session.isActive) ||
+            (sheet.kind == TSFileOTASheetKindCancel && !self.session.canCancel)) {
+            [sheet dismissViewControllerAnimated:NO completion:nil];
+        }
+    }
+    if (self.session.isActive && self.artwork.phase == self.session.phase && self.artwork.progress != self.session.progress &&
+        self.session.progress < 100 &&
+        self.renderedGeneration == self.session.generation) {
+        self.artwork.progress = self.session.progress;
+        self.descriptionLabel.text = [self phaseDescription];
+        return;
+    }
+    [self render];
+}
+
+// 阶段切换后重新组织摘要、设备与操作区
+- (void)render {
+    for (UIView *view in self.contentStack.arrangedSubviews) [view removeFromSuperview];
+    BOOL changed = !self.artwork || self.artwork.phase != self.session.phase;
+    self.renderedGeneration = self.session.generation;
+    UIView *above = [[UIView alloc] init];
+    UIView *below = [[UIView alloc] init];
+    [self.contentStack addArrangedSubview:above];
+    [self.contentStack addArrangedSubview:[self summaryView]];
+    [self.contentStack addArrangedSubview:below];
+    [above.heightAnchor constraintEqualToAnchor:below.heightAnchor].active = YES;
+    [above.heightAnchor constraintGreaterThanOrEqualToConstant:0].active = YES;
+    if (self.session.phase != TSFileOTAPhaseSuccess) {
+        [self.contentStack setCustomSpacing:26 afterView:below];
+        UIView *card = [self detailsCard];
+        [self.contentStack addArrangedSubview:card];
+        [self.contentStack setCustomSpacing:self.session.isActive ? 20 : 24 afterView:card];
+    }
+    [self.contentStack addArrangedSubview:[self actionsView]];
+    if (changed) [self.scrollView setContentOffset:CGPointZero animated:NO];
+}
+
+// 主图、标题、说明和当前步骤
+- (UIView *)summaryView {
+    TSFileOTAPhase phase = self.session.phase;
+    BOOL success = phase == TSFileOTAPhaseSuccess;
+    CGFloat height = success ? 246 : (self.session.isTerminal || phase == TSFileOTAPhaseInvalidFile ? 158 : 214);
+    if (phase == TSFileOTAPhaseTransferring) height = 234;
+    self.artwork = [[TSFileOTAArtworkView alloc] init];
+    self.artwork.phase = phase;
+    self.artwork.progress = self.session.progress;
+    NSLayoutConstraint *preferredHeight = [self.artwork.heightAnchor constraintEqualToConstant:height];
+    preferredHeight.priority = UILayoutPriorityDefaultHigh - 2;
+    preferredHeight.active = YES;
+    [self.artwork.heightAnchor constraintGreaterThanOrEqualToConstant:phase == TSFileOTAPhaseTransferring ? 142 : 108].active = YES;
+    UILabel *title = [self label:self.session.statusTitle size:success ? 26 : 22
+                            color:success ? TSOTASuccessColor() : TSOTAInkColor()];
+    title.font = [UIFont systemFontOfSize:title.font.pointSize weight:UIFontWeightSemibold];
+    title.accessibilityTraits |= UIAccessibilityTraitHeader;
+    self.descriptionLabel = [self label:[self phaseDescription] size:15 color:TSOTASecondaryColor()];
+    UIStackView *stack = [self verticalStack:@[self.artwork, title, self.descriptionLabel] spacing:7];
+    [stack setCustomSpacing:15 afterView:self.artwork];
+    if (success && self.session.confirmedVersion.length) {
+        NSString *before = self.session.currentVersion;
+        NSString *version = self.session.confirmedVersion;
+        UILabel *label = [self label:version size:16 color:TSOTAInkColor()];
+        label.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+        if (before.length) {
+            NSString *prefix = [NSString stringWithFormat:@"%@   〉  ", before];
+            NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:[prefix stringByAppendingString:version]];
+            [text addAttributes:@{NSForegroundColorAttributeName: TSOTASecondaryColor(), NSFontAttributeName: [UIFont systemFontOfSize:16]}
+                          range:NSMakeRange(0, prefix.length)];
+            label.attributedText = text;
+        }
+        [stack setCustomSpacing:16 afterView:self.descriptionLabel];
+        [stack addArrangedSubview:label];
+    }
+    if (self.session.isActive && phase != TSFileOTAPhaseCancelling) {
+        [stack setCustomSpacing:26 afterView:self.descriptionLabel];
+        [stack addArrangedSubview:[self stepsView]];
+    }
+    return stack;
+}
+
+// 成功和失败信息只使用当前设备与本次传输的真实数据
+- (NSString *)phaseDescription {
+    NSString *lastProgress = self.session.progress >= 0 ?
+        [NSString stringWithFormat:TSLocalizedString(@"ota.last_progress"), (long)self.session.progress] : @"";
+    switch (self.session.phase) {
+        case TSFileOTAPhaseIdle: return TSLocalizedString(@"ota.desc.idle");
+        case TSFileOTAPhaseReady: return TSLocalizedString(@"ota.desc.ready");
+        case TSFileOTAPhaseChecking: return TSLocalizedString(@"ota.desc.checking");
+        case TSFileOTAPhaseTransferring: return TSLocalizedString(@"ota.desc.transfer");
+        case TSFileOTAPhaseWaiting: return TSLocalizedString(@"ota.desc.waiting");
+        case TSFileOTAPhaseReconnecting: return [lastProgress stringByAppendingString:TSLocalizedString(@"ota.desc.lost")];
+        case TSFileOTAPhaseCancelling: return [lastProgress stringByAppendingString:TSLocalizedString(@"ota.desc.cancelling")];
+        case TSFileOTAPhaseSuccess:
+            return [NSString stringWithFormat:TSLocalizedString(@"ota.desc.success"), self.session.deviceName ?: TSLocalizedString(@"ota.device")];
+        case TSFileOTAPhaseCancelled: return TSLocalizedString(@"ota.desc.cancelled");
+        case TSFileOTAPhaseBusy: return TSLocalizedString(@"ota.desc.busy");
+        case TSFileOTAPhaseLowBattery: return TSLocalizedString(@"ota.desc.low");
+        case TSFileOTAPhaseInvalidFile:
+        case TSFileOTAPhaseFailed: return [lastProgress stringByAppendingString:self.session.failureReason ?: @""];
+    }
+}
+
+// 三步进度条，节点与等宽文案对齐
+- (UIView *)stepsView {
+    NSArray *steps = @[TSLocalizedString(@"ota.step.check"), TSLocalizedString(@"ota.step.send"), TSLocalizedString(@"ota.step.confirm")];
+    NSInteger index = self.session.phase == TSFileOTAPhaseChecking ? 0 : (self.session.progress == 100 ? 2 : 1);
+    UIStackView *row = [[UIStackView alloc] init];
+    row.distribution = UIStackViewDistributionFillEqually;
+    row.alignment = UIStackViewAlignmentTop;
+    UIView *previous = nil;
+    for (NSInteger i = 0; i < steps.count; i++) {
+        BOOL current = i == index;
+        UIView *dot = [self circleWithDiameter:18 color:i <= index ? TSOTAAccentColor() : TSOTALineColor()];
+        if (i < index) {
+            [self centerView:[self label:@"✓" size:12 color:TSOTAOnAccentColor()] inView:dot];
+        } else {
+            [self centerView:[self circleWithDiameter:14 color:TSOTABackgroundColor()] inView:dot];
+            if (current) [self centerView:[self circleWithDiameter:9 color:TSOTAAccentColor()] inView:dot];
+        }
+        UILabel *caption = [self label:steps[i] size:12 color:current ? TSOTAAccentColor() : TSOTASecondaryColor()];
+        if (current) {
+            caption.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
+            caption.accessibilityTraits |= UIAccessibilityTraitSelected;
+        }
+        UIStackView *item = [self verticalStack:@[dot, caption] spacing:8];
+        item.alignment = UIStackViewAlignmentCenter;
+        [row addArrangedSubview:item];
+        if (previous) {
+            UIView *line = [[UIView alloc] init];
+            line.translatesAutoresizingMaskIntoConstraints = NO;
+            line.backgroundColor = i <= index ? TSOTAAccentColor() : TSOTALineColor();
+            [row addSubview:line];
+            [NSLayoutConstraint activateConstraints:@[
+                [line.leadingAnchor constraintEqualToAnchor:previous.trailingAnchor constant:5],
+                [line.trailingAnchor constraintEqualToAnchor:dot.leadingAnchor constant:-5],
+                [line.centerYAnchor constraintEqualToAnchor:dot.centerYAnchor],
+                [line.heightAnchor constraintEqualToConstant:2],
+            ]];
+        }
+        previous = dot;
+    }
+    return row;
+}
+
+// 设备和文件组成同一张信息卡
+- (UIView *)detailsCard {
+    UIView *card = [[UIView alloc] init];
+    card.backgroundColor = TSOTACardColor();
+    card.layer.cornerRadius = 12;
+    card.layer.shadowColor = UIColor.blackColor.CGColor;
+    card.layer.shadowOffset = CGSizeMake(0, 2);
+    card.layer.shadowOpacity = 0.05;
+    card.layer.shadowRadius = 4;
+    UIStackView *rows = [self verticalStack:@[[self detailRowForFile:NO]] spacing:0];
+    rows.translatesAutoresizingMaskIntoConstraints = NO;
+    [card addSubview:rows];
+    [NSLayoutConstraint activateConstraints:@[
+        [rows.topAnchor constraintEqualToAnchor:card.topAnchor],
+        [rows.bottomAnchor constraintEqualToAnchor:card.bottomAnchor],
+        [rows.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [rows.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
+    ]];
+    if (self.session.fileURL) {
+        UIView *file = [self detailRowForFile:YES];
+        [rows addArrangedSubview:file];
+        UIView *line = [[UIView alloc] init];
+        line.backgroundColor = TSOTALineColor();
+        line.translatesAutoresizingMaskIntoConstraints = NO;
+        [file addSubview:line];
+        [NSLayoutConstraint activateConstraints:@[
+            [line.leadingAnchor constraintEqualToAnchor:file.leadingAnchor constant:48],
+            [line.trailingAnchor constraintEqualToAnchor:file.trailingAnchor],
+            [line.topAnchor constraintEqualToAnchor:file.topAnchor],
+            [line.heightAnchor constraintEqualToConstant:1 / UIScreen.mainScreen.scale],
+        ]];
+    }
+    return card;
+}
+
+// 设备名称、固件文件名优先换行，右侧按钮保持完整
+- (UIView *)detailRowForFile:(BOOL)isFile {
+    NSString *title = isFile ? self.session.fileURL.lastPathComponent : self.session.deviceName;
+    UILabel *name = [self label:title.length ? title : TSLocalizedString(@"ota.device") size:15 color:TSOTAInkColor()];
+    name.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
+    name.textAlignment = NSTextAlignmentNatural;
+    name.lineBreakMode = isFile ? NSLineBreakByCharWrapping : NSLineBreakByWordWrapping;
+    UIView *badge = [self badgeForFile:isFile];
+    UIStackView *labels = [self verticalStack:@[name] spacing:5];
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[badge, labels]];
+    row.spacing = 12;
+    row.alignment = UIStackViewAlignmentCenter;
+    row.layoutMarginsRelativeArrangement = YES;
+    row.layoutMargins = UIEdgeInsetsMake(10, 0, 10, 0);
+    [row.heightAnchor constraintGreaterThanOrEqualToConstant:74].active = YES;
+    UIView *side;
+    if (isFile) {
+        UILabel *size = [self label:self.session.fileSize size:13 color:TSOTASecondaryColor()];
+        size.textAlignment = NSTextAlignmentNatural;
+        [labels addArrangedSubview:size];
+        if (self.session.phase == TSFileOTAPhaseReady) {
+            UIButton *change = [self link:TSLocalizedString(@"ota.change") action:@selector(pickFile) color:TSOTAAccentColor()];
+            [change setContentHuggingPriority:UILayoutPriorityDefaultHigh forAxis:UILayoutConstraintAxisHorizontal];
+            change.enabled = self.session.isConnected;
+            [change.widthAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
+            side = change;
+        }
+    } else {
+        NSString *version = self.session.currentVersion;
+        NSString *details = version.length ? [NSString stringWithFormat:TSLocalizedString(@"ota.version"), version] : @"";
+        BOOL hasBattery = self.session.isConnected && self.session.batteryPercentage;
+        if (details.length || hasBattery) {
+            UIStackView *metadata = [[UIStackView alloc] init];
+            metadata.spacing = 4;
+            metadata.alignment = UIStackViewAlignmentCenter;
+            if (details.length) {
+                NSString *text = hasBattery ? [details stringByAppendingString:@" ·"] : details;
+                UILabel *versionLabel = [self label:text size:13 color:TSOTASecondaryColor()];
+                versionLabel.textAlignment = NSTextAlignmentNatural;
+                [metadata addArrangedSubview:versionLabel];
+            }
+            if (hasBattery) {
+                NSInteger level = (self.session.batteryPercentage.integerValue + 12) / 25 * 25;
+                NSString *symbol = [NSString stringWithFormat:@"battery.%ld", (long)level];
+                UIView *icon = [self icon:symbol size:12 color:TSOTASecondaryColor()];
+                [icon.widthAnchor constraintEqualToConstant:16].active = YES;
+                [metadata addArrangedSubview:icon];
+                NSString *percentage = [NSString stringWithFormat:@"%@%%", self.session.batteryPercentage];
+                UILabel *charge = [self label:percentage size:13 color:TSOTASecondaryColor()];
+                [charge setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+                [metadata addArrangedSubview:charge];
+            }
+            [metadata addArrangedSubview:[[UIView alloc] init]];
+            [labels addArrangedSubview:metadata];
+        }
+        BOOL connected = self.session.isConnected;
+        NSString *state = connected ? TSLocalizedString(@"ota.connected") :
+            (self.session.phase == TSFileOTAPhaseReconnecting ? TSLocalizedString(@"ota.reconnecting") : TSLocalizedString(@"ota.offline"));
+        UILabel *status = [self label:state size:12 color:connected ? TSOTASuccessColor() : TSOTASecondaryColor()];
+        [status setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [status setContentCompressionResistancePriority:UILayoutPriorityDefaultHigh + 1 forAxis:UILayoutConstraintAxisHorizontal];
+        if (connected) {
+            UIStackView *online = [[UIStackView alloc] initWithArrangedSubviews:@[[self circleWithDiameter:6 color:TSOTASuccessColor()], status]];
+            online.spacing = 5;
+            online.alignment = UIStackViewAlignmentCenter;
+            side = online;
+        } else {
+            side = status;
+        }
+    }
+    if (side) {
+        [side setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [row addArrangedSubview:side];
+        [side.widthAnchor constraintLessThanOrEqualToAnchor:row.widthAnchor multiplier:0.4].active = YES;
+    }
+    return row;
+}
+
+// 传输时在设备行保留手表缩略图
+- (UIView *)badgeForFile:(BOOL)isFile {
+    BOOL thumbnail = !isFile && self.session.phase == TSFileOTAPhaseTransferring;
+    UIView *badge;
+    if (thumbnail) {
+        badge = [[TSFileOTAArtworkView alloc] init];
+    } else {
+        badge = [[UIView alloc] init];
+        badge.backgroundColor = TSOTATintColor();
+        badge.layer.cornerRadius = 10;
+        [self centerView:[self icon:isFile ? @"doc.text" : @"applewatch" size:18 color:TSOTAAccentColor()] inView:badge];
+    }
+    [badge.widthAnchor constraintEqualToConstant:36].active = YES;
+    [badge.heightAnchor constraintEqualToConstant:thumbnail ? 48 : 36].active = YES;
+    return badge;
+}
+
+// 当前阶段仅提供有效操作，进行中禁止重复选包
+- (UIView *)actionsView {
+    UIStackView *actions = [self verticalStack:@[] spacing:8];
+    TSFileOTAPhase phase = self.session.phase;
+    if (self.session.isActive) {
+        if (self.session.cancellationDeclined) {
+            NSString *message = TSLocalizedString(@"ota.cancel_refused");
+            if (self.session.failureReason.length) message = [message stringByAppendingFormat:@" %@", self.session.failureReason];
+            [actions addArrangedSubview:[self label:message size:14 color:TSOTAWarningColor()]];
+        }
+        NSString *note = TSLocalizedString(@"ota.note.transfer");
+        if (phase == TSFileOTAPhaseChecking) {
+            note = self.session.rechecking ? TSLocalizedString(@"ota.note.recheck") : TSLocalizedString(@"ota.note.check");
+        } else if (phase == TSFileOTAPhaseWaiting) {
+            note = TSLocalizedString(@"ota.note.waiting");
+        } else if (phase == TSFileOTAPhaseReconnecting) {
+            note = self.session.managesReconnect ? TSLocalizedString(@"ota.note.auto_reconnect") : TSLocalizedString(@"ota.note.lost");
+        } else if (phase == TSFileOTAPhaseCancelling) {
+            note = TSLocalizedString(@"ota.note.cancelling");
+        }
+        [actions addArrangedSubview:[self label:note size:13 color:TSOTASecondaryColor()]];
+        if (self.session.canCancel) {
+            [actions addArrangedSubview:[self link:TSLocalizedString(@"ota.cancel_upgrade") action:@selector(requestCancel) color:TSOTADangerColor()]];
+        } else {
+            UIView *space = [[UIView alloc] init];
+            [space.heightAnchor constraintEqualToConstant:44].active = YES;
+            [actions addArrangedSubview:space];
+        }
+        return actions;
+    }
+    NSString *note;
+    NSString *title;
+    SEL action = @selector(pickFile);
+    switch (phase) {
+        case TSFileOTAPhaseReady: {
+            [actions addArrangedSubview:[self tip:TSLocalizedString(@"ota.tip.version") icon:@"info.circle" warning:YES]];
+            [actions addArrangedSubview:[self tip:TSLocalizedString(@"ota.tip.battery") icon:@"battery.75" warning:NO]];
+            UIView *tip = [self tip:TSLocalizedString(@"ota.tip.near") icon:@"info.circle" warning:NO];
+            [actions addArrangedSubview:tip];
+            [actions setCustomSpacing:24 afterView:tip];
+            title = TSLocalizedString(@"ota.start");
+            action = @selector(startTapped);
+            break;
+        }
+        case TSFileOTAPhaseSuccess:
+            title = TSLocalizedString(@"ota.done");
+            action = @selector(backTapped);
+            break;
+        case TSFileOTAPhaseFailed:
+            note = TSLocalizedString(@"ota.note.failed");
+            title = TSLocalizedString(@"ota.retry");
+            action = @selector(startTapped);
+            break;
+        case TSFileOTAPhaseCancelled:
+            title = TSLocalizedString(@"ota.restart");
+            action = @selector(startTapped);
+            break;
+        case TSFileOTAPhaseBusy:
+        case TSFileOTAPhaseLowBattery:
+            if (phase == TSFileOTAPhaseBusy) note = TSLocalizedString(@"ota.note.busy");
+            title = TSLocalizedString(@"ota.recheck");
+            action = @selector(recheckTapped);
+            break;
+        default:
+            note = TSLocalizedString(@"ota.formats");
+            title = phase == TSFileOTAPhaseInvalidFile ? TSLocalizedString(@"ota.reselect") : TSLocalizedString(@"ota.select");
+            break;
+    }
+    BOOL needsConnection = phase != TSFileOTAPhaseSuccess && !self.session.isConnected;
+    if (needsConnection) note = TSLocalizedString(@"ota.connection_changed");
+    if (note.length) {
+        UILabel *message = [self label:note size:14 color:TSOTASecondaryColor()];
+        [actions addArrangedSubview:message];
+        [actions setCustomSpacing:14 afterView:message];
+    }
+    UIButton *primary = [self link:title action:action color:TSOTAOnAccentColor()];
+    primary.enabled = !needsConnection;
+    primary.alpha = needsConnection ? 0.5 : 1;
+    primary.backgroundColor = TSOTAAccentColor();
+    primary.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+    primary.layer.cornerRadius = 26;
+    primary.layer.shadowOpacity = 0.08;
+    primary.layer.shadowRadius = 5;
+    primary.layer.shadowOffset = CGSizeMake(0, 3);
+    [primary.heightAnchor constraintEqualToConstant:52].active = YES;
+    if (action == @selector(pickFile)) {
+        if (@available(iOS 13.0, *)) {
+            [primary setImage:[UIImage systemImageNamed:@"folder"] forState:UIControlStateNormal];
+            [primary setTitle:[@"  " stringByAppendingString:title] forState:UIControlStateNormal];
+        }
+    }
+    [actions addArrangedSubview:primary];
+    if (phase == TSFileOTAPhaseFailed || phase == TSFileOTAPhaseCancelled || phase == TSFileOTAPhaseLowBattery) {
+        UIButton *again = [self link:TSLocalizedString(@"ota.reselect") action:@selector(pickFile) color:TSOTAAccentColor()];
+        again.enabled = !needsConnection;
+        [again.heightAnchor constraintEqualToConstant:52].active = YES;
+        again.layer.cornerRadius = 26;
+        again.layer.borderWidth = 1;
+        again.layer.borderColor = TSOTALineColor().CGColor;
+        [actions addArrangedSubview:again];
+    }
+    return actions;
+}
+
+// 升级条件和风险提示行
+- (UIView *)tip:(NSString *)message icon:(NSString *)symbol warning:(BOOL)warning {
+    UILabel *label = [self label:message size:13 color:warning ? TSOTAWarningColor() : TSOTASecondaryColor()];
+    label.textAlignment = NSTextAlignmentNatural;
+    UIView *icon = [self icon:symbol size:16 color:warning ? TSOTAWarningColor() : TSOTAAccentColor()];
+    [icon.widthAnchor constraintEqualToConstant:18].active = YES;
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[icon, label]];
+    row.spacing = 8;
+    row.alignment = UIStackViewAlignmentCenter;
+    [row.heightAnchor constraintGreaterThanOrEqualToConstant:21].active = YES;
+    return row;
+}
+
+// 图标使用系统矢量符号，旧系统使用文本替代
+- (UIView *)icon:(NSString *)symbol size:(CGFloat)size color:(UIColor *)color {
+    if (@available(iOS 13.0, *)) {
+        UIImage *image = [UIImage systemImageNamed:symbol withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:size]];
+        if (image) {
+            UIImageView *view = [[UIImageView alloc] initWithImage:image];
+            view.contentMode = UIViewContentModeScaleAspectFit;
+            view.tintColor = color;
+            return view;
+        }
+    }
+    return [self label:[symbol isEqualToString:@"applewatch"] ? @"⌚︎" : @"ⓘ" size:size color:color];
+}
+
+// 统一操作按钮点击范围
+- (UIButton *)link:(NSString *)title action:(SEL)action color:(UIColor *)color {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.tintColor = color;
+    [button setTitle:title forState:UIControlStateNormal];
+    [button setTitleColor:color forState:UIControlStateNormal];
+    button.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
+    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    [button.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
+    return button;
+}
+
+// 允许文案在小屏上自然换行
+- (UILabel *)label:(NSString *)text size:(CGFloat)size color:(UIColor *)color {
+    UILabel *label = [[UILabel alloc] init];
+    label.text = text;
+    label.textColor = color;
+    label.font = [UIFont systemFontOfSize:size];
+    label.numberOfLines = 0;
+    label.textAlignment = NSTextAlignmentCenter;
+    [label setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisVertical];
+    return label;
+}
+
+// 纵向自适应排版
+- (UIStackView *)verticalStack:(NSArray<UIView *> *)views spacing:(CGFloat)spacing {
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:views];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = spacing;
+    return stack;
+}
+
+// 绘制步骤节点和连接标识
+- (UIView *)circleWithDiameter:(CGFloat)diameter color:(UIColor *)color {
+    UIView *circle = [[UIView alloc] init];
+    circle.layer.cornerRadius = diameter / 2;
+    circle.backgroundColor = color;
+    [circle.widthAnchor constraintEqualToConstant:diameter].active = YES;
+    [circle.heightAnchor constraintEqualToConstant:diameter].active = YES;
+    return circle;
+}
+
+// 将状态图标居中
+- (void)centerView:(UIView *)view inView:(UIView *)container {
+    view.translatesAutoresizingMaskIntoConstraints = NO;
+    [container addSubview:view];
+    [view.centerXAnchor constraintEqualToAnchor:container.centerXAnchor].active = YES;
+    [view.centerYAnchor constraintEqualToAnchor:container.centerYAnchor].active = YES;
 }
 
 #pragma mark - UIDocumentPickerDelegate
 
+// 选包期间发生断连或切换设备时不使用旧选择
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    if (urls.count == 0) {
-        [self showToast:TSLocalizedString(@"ota.no_file") success:NO];
-        return;
+    if (!self.session.isConnected || self.pickerConnection != TSDeviceCoordinator.sharedInstance.snapshot.connectionGeneration) {
+        [self showAlertWithMsg:TSLocalizedString(@"ota.connection_changed")];
+    } else if (urls.firstObject) {
+        [self.session selectFileURL:urls.firstObject];
+    } else {
+        [self showAlertWithMsg:TSLocalizedString(@"ota.no_file")];
     }
-    NSURL *fileURL = urls.firstObject;
-    NSString *ext = fileURL.pathExtension.lowercaseString;
-    NSArray<NSString *> *allowedExts = @[@"fot", @"bin", @"zip", @"up3"];
-    if (![allowedExts containsObject:ext]) {
-        [self showToast:TSLocalizedString(@"ota.unsupported_file") success:NO];
-        return;
-    }
-    NSString *filePath = fileURL.path;
-    [self startOTAWithFilePath:filePath];
-}
-
-- (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {}
-
-#pragma mark - OTA
-
-- (void)startOTAWithFilePath:(NSString *)filePath {
-    [self.loadingIndicator startAnimating];
-    self.scrollView.userInteractionEnabled = NO;
-
-    TSFileTransferModel *model = [TSFileTransferModel modelWithLocalFilePath:filePath];
-    __weak typeof(self) weakSelf = self;
-
-    [[[TopStepComKit sharedInstance] firmwareUpgrade] checkFirmwareUpgradeConditions:model completion:^(BOOL canUpgrade, NSError * _Nullable error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [weakSelf.loadingIndicator stopAnimating];
-            weakSelf.scrollView.userInteractionEnabled = YES;
-
-            if (!canUpgrade) {
-                [weakSelf showToast:error.localizedDescription ?: TSLocalizedString(@"ota.upgrade_failed_msg") success:NO];
-                return;
-            }
-
-            [weakSelf transitionToState:TSOTAStateUpgrading];
-            weakSelf.currentProgress = 0;
-            [weakSelf updateProgressRing];
-            weakSelf.statusLabel.text = TSLocalizedString(@"ota.upgrading");
-
-            [[[TopStepComKit sharedInstance] firmwareUpgrade] startFirmwareUpgrade:model
-                progress:^(TSFileTransferStatus state, NSInteger progress) {
-                    dispatch_async(dispatch_get_main_queue(), ^{
-                        weakSelf.currentProgress = (NSInteger)progress;
-                        [weakSelf updateProgressRing];
-                        weakSelf.statusLabel.text = [NSString stringWithFormat:@"%@ %ld%%", TSLocalizedString(@"ota.upgrading"), (long)progress];
-                    });
-                }
-                success:^(TSFileTransferStatus state) {
-                    dispatch_async(dispatch_get_main_queue(), ^{
-                        [weakSelf transitionToState:TSOTAStateSuccess];
-                        [weakSelf showToast:TSLocalizedString(@"ota.success") success:YES];
-                    });
-                }
-                failure:^(TSFileTransferStatus state, NSError * _Nullable error) {
-                    dispatch_async(dispatch_get_main_queue(), ^{
-                        weakSelf.lastErrorMessage = error.localizedDescription ?: (state == eTSFileTransferStatusCanceled ? TSLocalizedString(@"ota.canceled") : TSLocalizedString(@"ota.upgrade_failed"));
-                        [weakSelf transitionToState:TSOTAStateFailure];
-                        [weakSelf showToast:weakSelf.lastErrorMessage success:NO];
-                    });
-                }];
-        });
-    }];
-}
-
-#pragma mark - Toast
-
-- (void)showToast:(NSString *)message success:(BOOL)success {
-    UIView *toast = [[UIView alloc] init];
-    UIColor *bgColor = success
-        ? [TSColor_Success colorWithAlphaComponent:0.92f]
-        : [[UIColor colorWithRed:50/255.f green:50/255.f blue:50/255.f alpha:1.f] colorWithAlphaComponent:0.88f];
-    toast.backgroundColor = bgColor;
-    toast.layer.cornerRadius = 10.f;
-    toast.alpha = 0;
-
-    UILabel *label = [[UILabel alloc] init];
-    label.text = message;
-    label.textColor = [UIColor whiteColor];
-    label.font = [UIFont systemFontOfSize:14.f];
-    label.textAlignment = NSTextAlignmentCenter;
-    label.numberOfLines = 0;
-
-    CGFloat maxW = CGRectGetWidth(self.view.bounds) - 80.f;
-    CGSize size = [label sizeThatFits:CGSizeMake(maxW - 32.f, CGFLOAT_MAX)];
-    CGFloat toastW = MIN(size.width + 32.f, maxW);
-    CGFloat toastH = size.height + 20.f;
-    toast.frame = CGRectMake((CGRectGetWidth(self.view.bounds) - toastW) / 2.f,
-                              CGRectGetHeight(self.view.bounds) * 0.72f, toastW, toastH);
-    label.frame = CGRectMake(16.f, 10.f, toastW - 32.f, size.height);
-    [toast addSubview:label];
-    [self.view addSubview:toast];
-
-    [UIView animateWithDuration:0.25 animations:^{ toast.alpha = 1.0f; } completion:^(BOOL f) {
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [UIView animateWithDuration:0.25 animations:^{ toast.alpha = 0; } completion:^(BOOL done) {
-                [toast removeFromSuperview];
-            }];
-        });
-    }];
-}
-
-#pragma mark - Lazy
-
-- (UIScrollView *)scrollView {
-    if (!_scrollView) {
-        _scrollView = [[UIScrollView alloc] init];
-        _scrollView.backgroundColor = TSColor_Background;
-        _scrollView.alwaysBounceVertical = YES;
-    }
-    return _scrollView;
-}
-
-- (UIView *)cardView {
-    if (!_cardView) {
-        _cardView = [[UIView alloc] init];
-        _cardView.backgroundColor = TSColor_Card;
-        _cardView.layer.shadowColor = [UIColor blackColor].CGColor;
-        _cardView.layer.shadowOpacity = 0.05f;
-        _cardView.layer.shadowOffset = CGSizeMake(0, 2);
-        _cardView.layer.shadowRadius = 6.f;
-    }
-    return _cardView;
-}
-
-- (UILabel *)descLabel {
-    if (!_descLabel) {
-        _descLabel = [[UILabel alloc] init];
-        _descLabel.text = TSLocalizedString(@"ota.select_hint");
-        _descLabel.font = TSFont_Body;
-        _descLabel.textColor = TSColor_TextSecondary;
-        _descLabel.numberOfLines = 0;
-        _descLabel.textAlignment = NSTextAlignmentCenter;
-    }
-    return _descLabel;
-}
-
-- (UIButton *)selectButton {
-    if (!_selectButton) {
-        _selectButton = [UIButton buttonWithType:UIButtonTypeCustom];
-        [_selectButton setTitle:TSLocalizedString(@"ota.select_btn") forState:UIControlStateNormal];
-        [_selectButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-        _selectButton.titleLabel.font = TSFont_H2;
-        _selectButton.backgroundColor = TSColor_Primary;
-        [_selectButton addTarget:self action:@selector(selectButtonTapped) forControlEvents:UIControlEventTouchUpInside];
-    }
-    return _selectButton;
-}
-
-- (UIView *)progressRingContainer {
-    if (!_progressRingContainer) {
-        _progressRingContainer = [[UIView alloc] init];
-        _progressRingContainer.backgroundColor = [UIColor clearColor];
-    }
-    return _progressRingContainer;
-}
-
-- (CAShapeLayer *)progressRingBg {
-    if (!_progressRingBg) {
-        _progressRingBg = [CAShapeLayer layer];
-        _progressRingBg.fillColor = [UIColor clearColor].CGColor;
-        _progressRingBg.strokeColor = TSColor_Separator.CGColor;
-        _progressRingBg.lineWidth = kRingLineW;
-        _progressRingBg.strokeEnd = 1.0f;
-    }
-    return _progressRingBg;
-}
-
-- (CAShapeLayer *)progressRingFg {
-    if (!_progressRingFg) {
-        _progressRingFg = [CAShapeLayer layer];
-        _progressRingFg.fillColor = [UIColor clearColor].CGColor;
-        _progressRingFg.strokeColor = TSColor_Primary.CGColor;
-        _progressRingFg.lineWidth = kRingLineW;
-        _progressRingFg.strokeEnd = 0.f;
-        _progressRingFg.transform = CATransform3DMakeRotation(-M_PI_2, 0, 0, 1);
-    }
-    return _progressRingFg;
-}
-
-- (UILabel *)percentLabel {
-    if (!_percentLabel) {
-        _percentLabel = [[UILabel alloc] init];
-        _percentLabel.font = [UIFont systemFontOfSize:28.f weight:UIFontWeightSemibold];
-        _percentLabel.textColor = TSColor_TextPrimary;
-        _percentLabel.textAlignment = NSTextAlignmentCenter;
-        _percentLabel.text = @"0%";
-    }
-    return _percentLabel;
-}
-
-- (UILabel *)statusLabel {
-    if (!_statusLabel) {
-        _statusLabel = [[UILabel alloc] init];
-        _statusLabel.font = TSFont_Body;
-        _statusLabel.textColor = TSColor_TextSecondary;
-        _statusLabel.textAlignment = NSTextAlignmentCenter;
-        _statusLabel.text = TSLocalizedString(@"ota.upgrading");
-    }
-    return _statusLabel;
-}
-
-- (UIButton *)cancelButton {
-    if (!_cancelButton) {
-        _cancelButton = [UIButton buttonWithType:UIButtonTypeCustom];
-        [_cancelButton setTitle:TSLocalizedString(@"ota.cancel_upgrade") forState:UIControlStateNormal];
-        [_cancelButton setTitleColor:TSColor_Primary forState:UIControlStateNormal];
-        _cancelButton.titleLabel.font = TSFont_Body;
-        _cancelButton.backgroundColor = [UIColor clearColor];
-        _cancelButton.layer.borderColor = TSColor_Primary.CGColor;
-        _cancelButton.layer.borderWidth = 1.5f;
-        [_cancelButton addTarget:self action:@selector(cancelButtonTapped) forControlEvents:UIControlEventTouchUpInside];
-    }
-    return _cancelButton;
-}
-
-- (UILabel *)successIconLabel {
-    if (!_successIconLabel) {
-        _successIconLabel = [[UILabel alloc] init];
-        _successIconLabel.text = @"✓";
-        _successIconLabel.font = [UIFont systemFontOfSize:48.f weight:UIFontWeightLight];
-        _successIconLabel.textColor = TSColor_Success;
-        _successIconLabel.textAlignment = NSTextAlignmentCenter;
-    }
-    return _successIconLabel;
-}
-
-- (UILabel *)successTextLabel {
-    if (!_successTextLabel) {
-        _successTextLabel = [[UILabel alloc] init];
-        _successTextLabel.text = TSLocalizedString(@"ota.success");
-        _successTextLabel.font = TSFont_H2;
-        _successTextLabel.textColor = TSColor_TextPrimary;
-        _successTextLabel.textAlignment = NSTextAlignmentCenter;
-    }
-    return _successTextLabel;
-}
-
-- (UIButton *)retryButton {
-    if (!_retryButton) {
-        _retryButton = [UIButton buttonWithType:UIButtonTypeCustom];
-        [_retryButton setTitle:TSLocalizedString(@"ota.upgrade_again") forState:UIControlStateNormal];
-        [_retryButton setTitleColor:TSColor_Primary forState:UIControlStateNormal];
-        _retryButton.titleLabel.font = TSFont_Body;
-        _retryButton.backgroundColor = [UIColor clearColor];
-        _retryButton.layer.borderColor = TSColor_Primary.CGColor;
-        _retryButton.layer.borderWidth = 1.5f;
-        [_retryButton addTarget:self action:@selector(retryButtonTapped) forControlEvents:UIControlEventTouchUpInside];
-    }
-    return _retryButton;
-}
-
-- (UILabel *)failureIconLabel {
-    if (!_failureIconLabel) {
-        _failureIconLabel = [[UILabel alloc] init];
-        _failureIconLabel.text = @"✗";
-        _failureIconLabel.font = [UIFont systemFontOfSize:48.f weight:UIFontWeightLight];
-        _failureIconLabel.textColor = TSColor_Danger;
-        _failureIconLabel.textAlignment = NSTextAlignmentCenter;
-    }
-    return _failureIconLabel;
-}
-
-- (UILabel *)failureTextLabel {
-    if (!_failureTextLabel) {
-        _failureTextLabel = [[UILabel alloc] init];
-        _failureTextLabel.text = TSLocalizedString(@"ota.failed");
-        _failureTextLabel.font = TSFont_H2;
-        _failureTextLabel.textColor = TSColor_TextPrimary;
-        _failureTextLabel.textAlignment = NSTextAlignmentCenter;
-    }
-    return _failureTextLabel;
-}
-
-- (UIButton *)retryAfterFailButton {
-    if (!_retryAfterFailButton) {
-        _retryAfterFailButton = [UIButton buttonWithType:UIButtonTypeCustom];
-        [_retryAfterFailButton setTitle:TSLocalizedString(@"general.retry") forState:UIControlStateNormal];
-        [_retryAfterFailButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-        _retryAfterFailButton.titleLabel.font = TSFont_H2;
-        _retryAfterFailButton.backgroundColor = TSColor_Primary;
-        [_retryAfterFailButton addTarget:self action:@selector(retryAfterFailButtonTapped) forControlEvents:UIControlEventTouchUpInside];
-    }
-    return _retryAfterFailButton;
-}
-
-- (UIActivityIndicatorView *)loadingIndicator {
-    if (!_loadingIndicator) {
-        if (@available(iOS 13.0, *)) {
-            _loadingIndicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
-        } else {
-            _loadingIndicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
-        }
-        _loadingIndicator.hidesWhenStopped = YES;
-    }
-    return _loadingIndicator;
 }
 
 @end
