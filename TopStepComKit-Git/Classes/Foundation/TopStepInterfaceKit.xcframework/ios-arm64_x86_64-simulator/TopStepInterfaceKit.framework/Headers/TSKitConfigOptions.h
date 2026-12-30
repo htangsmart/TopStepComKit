@@ -63,6 +63,25 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *license;
 
 /**
+ * @brief Telegram application ID, from 1 to 2147483647. Defaults to 0.
+ * @chinese Telegram 应用 ID，范围为 1 至 2147483647，默认值为 0。
+ * @discussion
+ * [EN]: Set both credentials before the first SDK initialization on each launch.
+ *       To enable Telegram, also include the Telegram component. Changes take effect on the next launch.
+ * [CN]: 启用 Telegram 需选装对应组件，并在每次启动首次初始化 SDK 前设置两项凭据。修改后下次启动生效。
+ */
+@property (nonatomic, assign) NSInteger telegramAPIID;
+
+/**
+ * @brief Telegram API hash, exactly 32 hexadecimal characters. Defaults to nil.
+ * @chinese Telegram API Hash，须为 32 个十六进制字符，默认值为 nil。
+ * @discussion
+ * [EN]: Missing or malformed credentials leave Telegram disabled without blocking SDK initialization.
+ * [CN]: 凭据缺失或格式无效时，Telegram 保持关闭，不影响 SDK 初始化。
+ */
+@property (nonatomic, copy, nullable) NSString *telegramAPIHash;
+
+/**
  * @brief Default connection wait in whole seconds, captured during SDK initialization.
  * @chinese 初始化时采用的默认连接等待时间，单位为整秒。
  * @discussion
