@@ -76,19 +76,19 @@ Pod::Spec.new do |s|
         tools.dependency 'TopStepComKit-Git/FFmpeg'
         tools.dependency 'TopStepComKit-Git/PAR'
     end
-
+    
     s.subspec 'FFmpeg' do |ffmpeg|
         ffmpeg.vendored_frameworks = [
-            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavcodec.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavdevice.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavfilter.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavformat.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavutil.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswresample.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswscale.xcframework'
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavcodec.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavdevice.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavfilter.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavformat.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSavutil.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswresample.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/FFmpeg/TSswscale.xcframework'
         ]
     end
-
+    
     s.subspec 'PAR' do |par|
         par.vendored_frameworks = 'TopStepComKit-Git/Classes/Foundation/PAR/TSParTool.xcframework'
     end
@@ -100,14 +100,13 @@ Pod::Spec.new do |s|
         tools.dependency 'TopStepComKit-Git/PAR'
         tools.dependency 'TopStepComKit-Git/MagicHelper'
     end
-
+    
     s.subspec 'MagicHelper' do |magic|
         magic.vendored_frameworks = [
-            'TopStepComKit-Git/Classes/Foundation/MagicHelper/MagicHelper.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework'
+        'TopStepComKit-Git/Classes/Foundation/MagicHelper/MagicHelper.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework'
         ]
-        magic.preserve_paths = 'TopStepComKit-Git/Classes/Foundation/MagicHelper/onnxruntime_objc.framework'
-        magic.dependency 'SocketRocket', '~> 0.7.1'
+        magic.dependency 'SocketRocket', '0.7.1'
     end
     
     # ComKit subspec - contains the main interface
@@ -122,41 +121,41 @@ Pod::Spec.new do |s|
     # FitCloud 系列与 RTK 系列全部以 xcframework 交付，不再通过 CocoaPods 引入同名 Pod。
     # FitCloudWFKit 通过 ToolsCore 复用提供同一 ParTool 类的 TSParTool。
     fit_base_frameworks = [
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudDFUKit.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudGPSAccelerate.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudKit.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNWFKit.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudOTAGenKit.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudWFKit.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/LogMate.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/RTKLEFoundation.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/RTKLocalPlaybackSDK.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/RTKOTASDK.xcframework'
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudDFUKit.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudGPSAccelerate.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudKit.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNWFKit.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudOTAGenKit.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudWFKit.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/LogMate.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/RTKLEFoundation.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/RTKLocalPlaybackSDK.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/RTKOTASDK.xcframework'
     ]
     fit_base_resources = [
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudDFUKit.bundle',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudKit.bundle',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNWFKit.bundle',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudWFKit.bundle'
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudDFUKit.bundle',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudKit.bundle',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNWFKit.bundle',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudWFKit.bundle'
     ]
     # 两个 TopStepFitKit 变体均已静态链接 NetSockets 和 OfflineMaps。
     fit_base_paths = fit_base_frameworks + fit_base_resources + [
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNetSockets.xcframework',
-        'TopStepComKit-Git/Classes/FitImp/Base/FitCloudOfflineMaps.xcframework'
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudNetSockets.xcframework',
+    'TopStepComKit-Git/Classes/FitImp/Base/FitCloudOfflineMaps.xcframework'
     ]
-
+    
     # FitCoreImp subspec - Core 变体 + FitImp/Base 共用二进制。
     s.subspec 'FitCoreImp' do |fitcore|
         fitcore.pod_target_xcconfig = device_only_architectures
         fitcore.vendored_frameworks = fit_base_frameworks + [
-            'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
+        'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
         ]
         fitcore.preserve_paths = fit_base_paths + [
-            'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
+        'TopStepComKit-Git/Classes/FitImp/Core/TopStepFitKit.xcframework'
         ]
         fitcore.resources = fit_base_resources
         fitcore.frameworks = ['UIKit', 'Foundation', 'CoreBluetooth', 'CoreGraphics','Accelerate']
-
+        
         fitcore.dependency 'TopStepComKit-Git/Interface'
         fitcore.dependency 'TopStepComKit-Git/ToolsCore'
         # 原先由 FitCloudDFUKit / FitCloudNWFKit 这两个 Pod 间接带入，
@@ -166,21 +165,21 @@ Pod::Spec.new do |s|
         fitcore.dependency 'ReactiveObjC'
         fitcore.dependency 'MJExtension'
     end
-
+    
     # FitAIImp subspec - AI 变体 + FitImp/Base 共用二进制。
     # 不可与 FitCoreImp 同时安装：两者都提供 TopStepFitKit.framework。
     s.subspec 'FitAIImp' do |fitai|
         fitai.pod_target_xcconfig = device_only_architectures
         fitai.ios.deployment_target = '15.0'
         fitai.vendored_frameworks = fit_base_frameworks + [
-            'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
+        'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
         ]
         fitai.preserve_paths = fit_base_paths + [
-            'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
+        'TopStepComKit-Git/Classes/FitImp/AI/TopStepFitKit.xcframework'
         ]
         fitai.resources = fit_base_resources
         fitai.frameworks = ['UIKit', 'Foundation', 'CoreBluetooth', 'CoreGraphics','Accelerate']
-
+        
         fitai.dependency 'TopStepComKit-Git/Interface'
         fitai.dependency 'TopStepComKit-Git/ToolsCore'
         fitai.dependency 'TopStepComKit-Git/AIImp'
@@ -189,18 +188,18 @@ Pod::Spec.new do |s|
         fitai.dependency 'ReactiveObjC'
         fitai.dependency 'MJExtension'
     end
-
+    
     # 两个可选平台共享同一个静态插件，宿主仍可任选 FitCoreImp 或 FitAIImp。
     s.subspec 'FitChatCore' do |chat|
         chat.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework'
         chat.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) -ObjC' }
     end
-
+    
     s.subspec 'FitWhatsApp' do |whatsapp|
         whatsapp.dependency 'TopStepComKit-Git/FitChatCore'
         whatsapp.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework'
     end
-
+    
     s.subspec 'FitTelegram' do |telegram|
         telegram.dependency 'TopStepComKit-Git/FitChatCore'
         telegram.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/TdJson.xcframework'
@@ -209,19 +208,19 @@ Pod::Spec.new do |s|
     # 耳机设备和 AI 服务共用一份 AIBuds 动态运行库。
     s.subspec 'AIBudsCore' do |core|
         core.vendored_frameworks = [
-            'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBuds.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBudsFoundation.xcframework',
-            'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBudsLog.xcframework'
+        'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBuds.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBudsFoundation.xcframework',
+        'TopStepComKit-Git/Classes/Foundation/AIBudsCore/AIBudsLog.xcframework'
         ]
         core.dependency 'zipzap'
     end
-
+    
     # 两个变体均提供 TopStepBudsKit.framework，按需选择其中一个。
     { 'BudsImp' => 'Core', 'BudsAIImp' => 'AI' }.each do |name, variant|
         s.subspec name do |buds|
             buds.vendored_frameworks = [
-                "TopStepComKit-Git/Classes/BudsImp/#{variant}/TopStepBudsKit.xcframework",
-                'TopStepComKit-Git/Classes/BudsImp/Base/*.xcframework'
+            "TopStepComKit-Git/Classes/BudsImp/#{variant}/TopStepBudsKit.xcframework",
+            'TopStepComKit-Git/Classes/BudsImp/Base/*.xcframework'
             ]
             buds.frameworks = ['Foundation', 'CoreBluetooth', 'CoreGraphics', 'UIKit', 'AVFoundation']
             buds.dependency 'TopStepComKit-Git/Interface'
@@ -232,7 +231,7 @@ Pod::Spec.new do |s|
             buds.dependency 'libopus', '1.1'
         end
     end
-
+    
     # AIImp subspec - contains TopStepAIKit, AIBuds provider binaries and resources.
     s.subspec 'AIImp' do |ai|
         ai.pod_target_xcconfig = device_only_architectures
@@ -250,7 +249,7 @@ Pod::Spec.new do |s|
         'AVFoundation', 'UIKit', 'QuartzCore', 'Metal', 'CoreVideo', 'CoreMotion',
         'Accelerate', 'VideoToolbox'
         ]
-
+        
         ai.resources = [
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/AI/AIBudsAudio.bundle',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/Extensions/AIBudsAIDashboard.bundle',
@@ -294,58 +293,58 @@ Pod::Spec.new do |s|
         
         fwimp.dependency 'TopStepComKit-Git/Interface'
         fwimp.dependency 'TopStepComKit-Git/ToolsCore'
-
+        
     end
     
     
     # NpkImp/Base 共用本地二进制：BleMeta 协议底座 + 表盘视频编码/压缩库（与 FitImp/Base 同构）。
     # TopStepNewPlatformKit.xcframework 按 Core / AI 两个变体分别位于 NpkImp/Core 与 NpkImp/AI。
     npk_base_frameworks = [
-        'TopStepComKit-Git/Classes/NpkImp/Base/TopStepBleMetaKit.xcframework',
-        'TopStepComKit-Git/Classes/NpkImp/Base/h264encoder.framework'
+    'TopStepComKit-Git/Classes/NpkImp/Base/TopStepBleMetaKit.xcframework',
+    'TopStepComKit-Git/Classes/NpkImp/Base/h264encoder.framework'
     ]
     npk_base_libraries = [
-        'TopStepComKit-Git/Classes/NpkImp/Base/libTscCompressor.a'
+    'TopStepComKit-Git/Classes/NpkImp/Base/libTscCompressor.a'
     ]
-
+    
     # NpkCoreImp subspec - Core 变体 + NpkImp/Base 共用二进制。
     # 不可与 NpkAIImp 同时安装：两者都提供 TopStepNewPlatformKit.framework。
     s.subspec 'NpkCoreImp' do |npkcore|
         npkcore.pod_target_xcconfig = device_only_architectures
         npkcore.vendored_frameworks = npk_base_frameworks + [
-            'TopStepComKit-Git/Classes/NpkImp/Core/TopStepNewPlatformKit.xcframework'
+        'TopStepComKit-Git/Classes/NpkImp/Core/TopStepNewPlatformKit.xcframework'
         ]
         npkcore.vendored_libraries = npk_base_libraries
         npkcore.preserve_paths = npk_base_frameworks + npk_base_libraries + [
-            'TopStepComKit-Git/Classes/NpkImp/Core/TopStepNewPlatformKit.xcframework'
+        'TopStepComKit-Git/Classes/NpkImp/Core/TopStepNewPlatformKit.xcframework'
         ]
         npkcore.frameworks = ['Foundation', 'UIKit']
-
+        
         npkcore.dependency 'TopStepComKit-Git/Interface'
         npkcore.dependency 'TopStepComKit-Git/ToolsCore'
         npkcore.dependency 'Protobuf'
     end
-
+    
     # NpkAIImp subspec - AI 变体（Core + NPK AI DeviceBridge）+ NpkImp/Base 共用二进制，依赖 AIImp。
     # 不可与 NpkCoreImp 同时安装：两者都提供 TopStepNewPlatformKit.framework。
     s.subspec 'NpkAIImp' do |npkai|
         npkai.pod_target_xcconfig = device_only_architectures
         npkai.ios.deployment_target = '15.0'
         npkai.vendored_frameworks = npk_base_frameworks + [
-            'TopStepComKit-Git/Classes/NpkImp/AI/TopStepNewPlatformKit.xcframework'
+        'TopStepComKit-Git/Classes/NpkImp/AI/TopStepNewPlatformKit.xcframework'
         ]
         npkai.vendored_libraries = npk_base_libraries
         npkai.preserve_paths = npk_base_frameworks + npk_base_libraries + [
-            'TopStepComKit-Git/Classes/NpkImp/AI/TopStepNewPlatformKit.xcframework'
+        'TopStepComKit-Git/Classes/NpkImp/AI/TopStepNewPlatformKit.xcframework'
         ]
         npkai.frameworks = ['Foundation', 'UIKit']
-
+        
         npkai.dependency 'TopStepComKit-Git/Interface'
         npkai.dependency 'TopStepComKit-Git/ToolsCore'
         npkai.dependency 'TopStepComKit-Git/AIImp'
         npkai.dependency 'Protobuf'
     end
-
+    
     # NpkImp subspec - 向后兼容别名（已弃用）。
     # 历史上 NpkImp 只发布 Core 实现，这里映射到 NpkCoreImp；需要 AI 请显式改用 NpkAIImp。
     s.subspec 'NpkImp' do |npkimp|

@@ -68,7 +68,12 @@ end
 
 仅集成耳机时，上例的 `:subspecs` 填 `%w[ComKit BudsImp]`。使用 SDK 提供的耳机 AI 运行库时，填 `%w[ComKit BudsAIImp MagicHelper]`。
 
-`AIImp` 及依赖它的设备变体需要兼容的 MagicHelper 和微软语音动态库。选择 `MagicHelper` 子模块即可安装 SDK 配套的运行库、ONNX 声明和内置 VAD 模型。该 MagicHelper 支持 arm64 真机。`ToolsAll` 和默认安装已包含此子模块。宿主自行提供兼容运行库时，按需选择设备 AI 变体或 `AIImp`，工具入口使用 `ToolsCore`。
+使用 `AIImp` 或 AI 设备变体时，请开启 `use_frameworks!`。MagicHelper 2.15.2 仅支持 iOS arm64 真机，已内置 ONNX、Dscrow、QPlay 和 VAD 模型。两种接入方式任选一种。
+
+- **内置**。选择 `%w[ComKit NpkAIImp MagicHelper]`，由 SDK 提供 MagicHelper 和 Microsoft Speech 1.51.2。默认安装和 `ToolsAll` 已包含 `MagicHelper`。
+- **宿主提供**。选择 `%w[ComKit NpkAIImp]`，在 Podfile 加入 `pod 'MagicHelper', :path => './LocalPods/MagicHelper'`。将原厂 SDK 目录下的 `MagicHelper.podspec` 和 `MagicHelper.framework` 一起放到该路径。原厂 Pod 会安装 Microsoft Speech 1.51.2 和 SocketRocket 0.7.1。
+
+共享时请检查所有 Pod 的间接依赖，避免同时引入 `TopStepComKit-Git/MagicHelper` 和独立的 `MagicHelper`。其他业务 SDK 需动态链接同一份原厂库，已静态编入旧版本的 SDK 需重新链接。App 负责嵌入一份运行库，使用 CocoaPods 时无需手动重复添加。
 
 本仓库的 Example 通过 `:path => '..'` 加载同一份二进制 SDK。Fit 模块已随 SDK 提供 FitCloud、RTK 框架和配套资源，`iOSDFULibrary`、`zipzap` 等依赖由 CocoaPods 自动安装。从旧版升级时，请移除之前为 SDK 单独添加的四个 FitCloud Pod 声明，以免重复链接。
 
