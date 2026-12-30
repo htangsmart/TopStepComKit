@@ -40,7 +40,7 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-36',
+      :tag => '1.0.0-38',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```

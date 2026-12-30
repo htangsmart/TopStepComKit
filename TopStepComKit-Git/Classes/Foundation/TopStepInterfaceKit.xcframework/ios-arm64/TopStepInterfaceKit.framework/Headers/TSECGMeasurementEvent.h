@@ -20,6 +20,8 @@ typedef NS_ENUM(NSInteger, TSECGMeasurementEventType) {
 @property (nonatomic, assign) UInt16 expectedDurationInSeconds;
 @property (nonatomic, assign) UInt32 sampleIndex;
 @property (nonatomic, copy, nullable) NSArray<NSNumber *> *samples;
+/// 仅适用于波形事件。NO 表示预热占位数据，未提供标志时默认为 YES。
+@property (nonatomic, assign) BOOL reliable;
 @property (nonatomic, assign) BOOL leadContacted;
 @property (nonatomic, strong, nullable) NSNumber *heartRate;
 @property (nonatomic, strong, nullable) NSNumber *qtc;

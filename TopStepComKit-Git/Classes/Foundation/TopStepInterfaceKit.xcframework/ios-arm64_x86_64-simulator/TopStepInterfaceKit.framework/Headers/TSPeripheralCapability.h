@@ -155,6 +155,18 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) NSNumber *supportsXimalayaApp;
 
+/**
+ * @brief Whether the connected device supports live streaming (e.g. RTSP or BLE live mode). Nil if unknown.
+ * @chinese 当前连接的设备是否支持实况/直播模式。未上报时为 nil。
+ */
+@property (nonatomic, copy, nullable) NSNumber *supportsLiveStreaming;
+
+/**
+ * @brief Whether the connected device supports displaying its serial number in the App. Nil if unknown.
+ * @chinese 当前连接的设备是否支持在 App 显示序列号（SN）。未上报时为 nil。
+ */
+@property (nonatomic, copy, nullable) NSNumber *supportsSerialNumber;
+
 #pragma mark - Initialization
 
 /**

@@ -31,6 +31,18 @@ typedef void (^TSVideoRecordingSampleBlock)(TSVideoRecordingSample *sample);
 typedef void (^TSVideoRecordingFinishBlock)(NSError * _Nullable error);
 
 /**
+ * @brief Delivers the RTSP stream URL after the device Wi-Fi hotspot is connected, or an error on startup failure.
+ * @chinese 设备 Wi-Fi 热点连接就绪后交付 RTSP 拉流地址，启动失败时返回错误。
+ */
+typedef void (^TSRTSPPreviewAddressBlock)(NSString * _Nullable rtspUrl, NSError * _Nullable error);
+
+/**
+ * @brief Signals that an active RTSP live preview session has ended.
+ * @chinese 通知调用方活动的 RTSP 实况预览会话已结束。
+ */
+typedef void (^TSRTSPPreviewFinishBlock)(NSError * _Nullable error);
+
+/**
  * @brief Reports the configured time limit for a single recording.
  * @chinese 返回设备设置的单次录像时长上限。
  *
@@ -275,6 +287,35 @@ typedef void(^TSCameraAIPhotoResultHandler)(NSData * _Nullable photoData,
  */
 - (void)stopJPEGPreviewWithCompletion:(TSCompletionBlock)completion
     NS_SWIFT_NAME(stopJPEGPreview(completion:));
+
+/**
+ * @brief Reports whether the connected device supports RTSP live streaming over Wi-Fi hotspot.
+ * @chinese 返回当前已连接设备是否支持通过 Wi-Fi 热点进行 RTSP 实况直播。
+ */
+- (BOOL)isSupportRTSPPreview;
+
+/**
+ * @brief Starts an RTSP live streaming session (configures and connects device Wi-Fi hotspot) and delivers the RTSP URL.
+ * @chinese 启动 RTSP 实况会话（自动配置并连接设备 Wi-Fi 热点），并在就绪后于主队列交付 RTSP 拉流地址。
+ *
+ * @param addressHandler
+ * EN: Called once on the main queue with a non-empty RTSP URL on success, or nil and an error on startup failure.
+ * CN: 在主队列回调一次。成功时交付非空 RTSP 地址与 nil 错误；失败、取消或超时时返回 nil 与对应错误。
+ *
+ * @param finishHandler
+ * EN: Called once on the main queue when an active RTSP session ends. Receives nil on requested stop, or an error on interruption.
+ * CN: 已建立的 RTSP 会话结束时在主队列回调一次。主动停止时返回 nil，热点断开或设备异常退出时返回错误。
+ */
+- (void)startRTSPPreviewWithAddressHandler:(TSRTSPPreviewAddressBlock)addressHandler
+                             finishHandler:(nullable TSRTSPPreviewFinishBlock)finishHandler
+    NS_SWIFT_NAME(startRTSPPreview(addressHandler:finishHandler:));
+
+/**
+ * @brief Stops the active RTSP live streaming session and releases the device hotspot connection.
+ * @chinese 停止当前活动的 RTSP 实况会话并释放设备热点连接。
+ */
+- (void)stopRTSPPreviewWithCompletion:(nullable TSCompletionBlock)completion
+    NS_SWIFT_NAME(stopRTSPPreview(completion:));
 
 /**
  * @brief Observes a recording stream started by the device on the current connection.

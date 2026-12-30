@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-36'
+    s.version          = '1.0.0-38'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -322,7 +322,7 @@ Pod::Spec.new do |s|
         
         npkcore.dependency 'TopStepComKit-Git/Interface'
         npkcore.dependency 'TopStepComKit-Git/ToolsCore'
-        npkcore.dependency 'Protobuf'
+        npkcore.dependency 'Protobuf', '>= 3.25.0'
     end
     
     # NpkAIImp subspec - AI 变体（Core + NPK AI DeviceBridge）+ NpkImp/Base 共用二进制，依赖 AIImp。
@@ -342,7 +342,7 @@ Pod::Spec.new do |s|
         npkai.dependency 'TopStepComKit-Git/Interface'
         npkai.dependency 'TopStepComKit-Git/ToolsCore'
         npkai.dependency 'TopStepComKit-Git/AIImp'
-        npkai.dependency 'Protobuf'
+        npkai.dependency 'Protobuf', '>= 3.25.0'
     end
     
     # NpkImp subspec - 向后兼容别名（已弃用）。

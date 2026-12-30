@@ -17,6 +17,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, readonly, nullable) NSNumber *supportsXimalayaApp;
 
 /**
+ * @brief Whether the device supports live streaming.
+ * @chinese 设备是否支持实况/直播模式。
+ */
+@property (nonatomic, strong, readonly, nullable) NSNumber *supportsLiveStreaming;
+
+/**
  * @brief Whether the device supports audio recording.
  * @chinese 设备是否支持录音。
  */
