@@ -22,6 +22,7 @@
 #import "TSAITranslateVC.h"
 #import "TSAIAudioRecordVC.h"
 #import "TSAIQuestionAnswerVC.h"
+#import "TSAIWatchFaceVC.h"
 
 #import "TSAIKitRootCapability.h"
 #import "TSAIKitRootCapabilityCell.h"
@@ -45,6 +46,7 @@ static NSString * const kSectionHeaderID  = @"TSAIKitRootSectionHeaderView";
 
 @property (nonatomic, strong) UICollectionView *aiCollectionView;
 @property (nonatomic, strong) TSAIKitRootHeroView *heroView;
+/// 按分区保存 AI 表盘等功能的入口卡片。
 @property (nonatomic, copy)   NSArray<NSArray<TSAIKitRootCapability *> *> *sectionItems;
 
 @end
@@ -111,6 +113,12 @@ static NSString * const kSectionHeaderID  = @"TSAIKitRootSectionHeaderView";
                                           iconType:TSAIKitRootCapabilityIconVoiceChat
                                         widthStyle:TSAIKitRootCapabilityWidthHalf
                                            vcClass:[TSAIChatVC class]],
+        [TSAIKitRootCapability capabilityWithTitle:@"AI 表盘"
+                                          subtitle:@"手表同步预览 · 手机语音、文字与相册选图"
+                                         tintColor:assistantTint
+                                          iconType:TSAIKitRootCapabilityIconSummary
+                                        widthStyle:TSAIKitRootCapabilityWidthFull
+                                           vcClass:[TSAIWatchFaceVC class]],
     ];
 
     NSArray<TSAIKitRootCapability *> *questionAnswerItems = @[

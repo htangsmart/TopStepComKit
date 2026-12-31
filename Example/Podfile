@@ -3,36 +3,31 @@ source 'https://github.com/CocoaPods/Specs.git'  # 官方源
 
 platform :ios, '15.0'
 
-use_frameworks!
+use_frameworks! :linkage => :static
+
+# AIBuds 和 MagicHelper 运行时需要动态加载这些依赖。
+pre_install do |installer|
+  installer.pod_targets.each do |pod_target|
+    # 动态链接 WCDB 和 SQLCipher，避免覆盖主程序使用的系统 SQLite 符号。
+    next unless %w[AFNetworking SocketRocket zipzap WCDB.swift WCDBOptimizedSQLCipher].include?(pod_target.name)
+
+    def pod_target.build_type
+      Pod::BuildType.dynamic_framework
+    end
+  end
+end
 
 target 'TopStepComKit-Git_Example' do
+  sdk_root = '../../TopStepComKit_backup'
+  pod 'TopStepComKit', :path => "#{sdk_root}/TopStepComKit"
+  pod 'TopStepInterfaceKit', :path => "#{sdk_root}/TopStepInterfaceKit"
+  pod 'TopStepToolKit/All', :path => "#{sdk_root}/TopStepToolKit"
+  pod 'TopStepAIKit', :path => "#{sdk_root}/TopStepAIKit", :subspecs => %w[AIBuds AIWoQi]
+  pod 'TopStepFitKit', :path => "#{sdk_root}/TopStepFitKit", :subspecs => %w[AI WhatsApp Telegram]
+  pod 'TopStepBudsKit/AI', :path => "#{sdk_root}/TopStepBudsKit"
+  pod 'TopStepNewPlatformKit/AI', :path => "#{sdk_root}/TopStepNewPlatformKit"
+  pod 'TopStepBleMetaKit', :path => "#{sdk_root}/TopStepBleMetaKit"
 
-  # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译 framework。
-#  pod 'TopStepComKit-Git', :path => '..',
-#      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp FitWhatsApp FitTelegram NpkAIImp BudsAIImp]
-
-#pod 'TopStepComKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepComKit'
-#pod 'TopStepAIKit',        :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepAIKit', :subspecs => ['AIBuds', 'AIWoQi']
-#pod 'TopStepInterfaceKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepInterfaceKit'
-#pod 'TopStepToolKit/All', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepToolKit'
-#
-#pod 'TopStepFitKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepFitKit'
-#pod 'TopStepFitKit/WhatsApp', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepFitKit'
-## Telegram 仅供 Demo 联调，可移除下一行后重新执行 pod install。
-#pod 'TopStepFitKit/Telegram', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepFitKit'
-#pod 'TopStepBudsKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBudsKit'
-## Persimwear(Fw) 暂不接入：persimwearSDK.framework 与 TopStepAIKit(AIBuds) 内置的 openssl.framework
-## 存在 1200+ 个重复 C 符号（静态链接下 ld 报 duplicate symbols），且 Demo 源码未引用该平台。
-##pod 'TopStepPersimwearKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepPersimwearKit'
-## NPK develop 暂不启用 AI 桥接与会话模块，仅接入 Core。
-#pod 'TopStepNewPlatformKit/AI', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepNewPlatformKit'
-#pod 'TopStepBleMetaKit', :path => '/Users/panshi/Desktop/Project/NewSDK/TopStepComKit/TopStepBleMetaKit'
-
-  pod 'TopStepComKit-Git',
-      :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-34',
-      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp FitWhatsApp FitTelegram NpkAIImp BudsAIImp]
-#
   target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths
   end

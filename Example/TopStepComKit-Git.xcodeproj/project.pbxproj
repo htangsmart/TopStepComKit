@@ -80,6 +80,11 @@
 		52D62EA72E080B0B001934A4 /* TSSportVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52D62E7D2E080B0B001934A4 /* TSSportVC.m */; };
 		52D62EA82E080B0B001934A4 /* TSPeripheralFindVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52D62E712E080B0B001934A4 /* TSPeripheralFindVC.m */; };
 		52D62EA92E080B0B001934A4 /* TSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 52D62E312E080B0B001934A4 /* TSAppDelegate.m */; };
+		AB510D03000141120ABF0001 /* TSAIWatchFaceVC.m in Sources */ = {isa = PBXBuildFile; fileRef = AB510D03000141120ABF0011 /* TSAIWatchFaceVC.m */; };
+		AB510D03000141120ABF0002 /* TSAIWatchFaceDemoCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = AB510D03000141120ABF0012 /* TSAIWatchFaceDemoCoordinator.m */; };
+		AB510D03000141120ABF0003 /* TSAIWatchFaceProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = AB510D03000141120ABF0013 /* TSAIWatchFaceProbe.m */; };
+		AB510D03000141120ABF0004 /* TSAIWatchFaceEditorView.m in Sources */ = {isa = PBXBuildFile; fileRef = AB510D03000141120ABF0014 /* TSAIWatchFaceEditorView.m */; };
+		AB510D03000141120ABF0005 /* TSAIWatchFaceTimeLayout.m in Sources */ = {isa = PBXBuildFile; fileRef = AB510D03000141120ABF0015 /* TSAIWatchFaceTimeLayout.m */; };
 		52D62EAA2E080B0B001934A4 /* TSSleepVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52D62E7A2E080B0B001934A4 /* TSSleepVC.m */; };
 		52D62EAC2E080B0B001934A4 /* TSDailyActivityVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52D62E532E080B0B001934A4 /* TSDailyActivityVC.m */; };
 		52D62EAD2E080B0B001934A4 /* TSTakePhotoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52D62E4D2E080B0B001934A4 /* TSTakePhotoVC.m */; };
@@ -397,6 +402,16 @@
 		52CAE54D2F63FC3C00D8603A /* TSHRDayChartView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSHRDayChartView.m; sourceTree = "<group>"; };
 		52D62E302E080B0B001934A4 /* TSAppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSAppDelegate.h; sourceTree = "<group>"; };
 		52D62E312E080B0B001934A4 /* TSAppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSAppDelegate.m; sourceTree = "<group>"; };
+		AB510D03000141120ABF0021 /* TSAIWatchFaceVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSAIWatchFaceVC.h; sourceTree = "<group>"; };
+		AB510D03000141120ABF0011 /* TSAIWatchFaceVC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSAIWatchFaceVC.m; sourceTree = "<group>"; };
+		AB510D03000141120ABF0022 /* TSAIWatchFaceDemoCoordinator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSAIWatchFaceDemoCoordinator.h; sourceTree = "<group>"; };
+		AB510D03000141120ABF0012 /* TSAIWatchFaceDemoCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSAIWatchFaceDemoCoordinator.m; sourceTree = "<group>"; };
+		AB510D03000141120ABF0023 /* TSAIWatchFaceProbe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSAIWatchFaceProbe.h; sourceTree = "<group>"; };
+		AB510D03000141120ABF0013 /* TSAIWatchFaceProbe.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSAIWatchFaceProbe.m; sourceTree = "<group>"; };
+		AB510D03000141120ABF0024 /* TSAIWatchFaceEditorView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSAIWatchFaceEditorView.h; sourceTree = "<group>"; };
+		AB510D03000141120ABF0014 /* TSAIWatchFaceEditorView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSAIWatchFaceEditorView.m; sourceTree = "<group>"; };
+		AB510D03000141120ABF0025 /* TSAIWatchFaceTimeLayout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSAIWatchFaceTimeLayout.h; sourceTree = "<group>"; };
+		AB510D03000141120ABF0015 /* TSAIWatchFaceTimeLayout.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSAIWatchFaceTimeLayout.m; sourceTree = "<group>"; };
 		52D62E332E080B0B001934A4 /* TSValueModel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSValueModel.h; sourceTree = "<group>"; };
 		52D62E342E080B0B001934A4 /* TSValueModel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TSValueModel.m; sourceTree = "<group>"; };
 		52D62E362E080B0B001934A4 /* TSBaseVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TSBaseVC.h; sourceTree = "<group>"; };
@@ -1281,6 +1296,23 @@
 			path = Message;
 			sourceTree = "<group>";
 		};
+		AB510D03000141120ABF0000 /* AIWatchFace */ = {
+			isa = PBXGroup;
+			children = (
+				AB510D03000141120ABF0021 /* TSAIWatchFaceVC.h */,
+				AB510D03000141120ABF0011 /* TSAIWatchFaceVC.m */,
+				AB510D03000141120ABF0022 /* TSAIWatchFaceDemoCoordinator.h */,
+				AB510D03000141120ABF0012 /* TSAIWatchFaceDemoCoordinator.m */,
+				AB510D03000141120ABF0023 /* TSAIWatchFaceProbe.h */,
+				AB510D03000141120ABF0013 /* TSAIWatchFaceProbe.m */,
+				AB510D03000141120ABF0024 /* TSAIWatchFaceEditorView.h */,
+				AB510D03000141120ABF0014 /* TSAIWatchFaceEditorView.m */,
+				AB510D03000141120ABF0025 /* TSAIWatchFaceTimeLayout.h */,
+				AB510D03000141120ABF0015 /* TSAIWatchFaceTimeLayout.m */,
+			);
+			path = AIWatchFace;
+			sourceTree = "<group>";
+		};
 		52D62E6F2E080B0B001934A4 /* PeripheralDial */ = {
 			isa = PBXGroup;
 			children = (
@@ -1526,6 +1558,7 @@
 				52D62E662E080B0B001934A4 /* HearRate */,
 				52D62E692E080B0B001934A4 /* Languages */,
 				52D62E6C2E080B0B001934A4 /* Message */,
+				AB510D03000141120ABF0000 /* AIWatchFace */,
 				52D62E6F2E080B0B001934A4 /* PeripheralDial */,
 				52D62E722E080B0B001934A4 /* PeripheralFind */,
 				52D62E752E080B0B001934A4 /* PeripheralInfo */,
@@ -2416,6 +2449,11 @@
 				52D62EA72E080B0B001934A4 /* TSSportVC.m in Sources */,
 				52D62EA82E080B0B001934A4 /* TSPeripheralFindVC.m in Sources */,
 				52D62EA92E080B0B001934A4 /* TSAppDelegate.m in Sources */,
+				AB510D03000141120ABF0001 /* TSAIWatchFaceVC.m in Sources */,
+				AB510D03000141120ABF0002 /* TSAIWatchFaceDemoCoordinator.m in Sources */,
+				AB510D03000141120ABF0003 /* TSAIWatchFaceProbe.m in Sources */,
+				AB510D03000141120ABF0004 /* TSAIWatchFaceEditorView.m in Sources */,
+				AB510D03000141120ABF0005 /* TSAIWatchFaceTimeLayout.m in Sources */,
 				C0DEAA012F21000100000001 /* TSHRAlertCoordinator.m in Sources */,
 				A6C8D20130A2000000000001 /* TSSceneDelegate.m in Sources */,
 				526F988B2F5695B900709344 /* TSAlarmEditorVC.m in Sources */,

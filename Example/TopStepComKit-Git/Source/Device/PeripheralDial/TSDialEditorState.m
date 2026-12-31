@@ -8,8 +8,15 @@
 
 // 模板导入错误；与现有草稿保存、编辑器错误码区分。
 typedef NS_ENUM(NSInteger, TSDialEditorTemplateErrorCode) {
-    TSDialEditorTemplateErrorInvalidFile = 1003
+    TSDialEditorTemplateErrorInvalidFile = 1003,
+    TSDialEditorErrorTransientDraft = 1004
 };
+
+// 区分可保存的普通草稿和仅在内存中编辑的 AI 表盘草稿。
+@interface TSDialEditorState ()
+// AI 单图状态仅在内存中使用，复制时仍保持此限制。
+@property (nonatomic, assign) BOOL transientDraft;
+@end
 
 @implementation TSDialEditorState
 
@@ -17,12 +24,18 @@ typedef NS_ENUM(NSInteger, TSDialEditorTemplateErrorCode) {
 
 // 默认会话值与原型一致。
 - (instancetype)init {
+    return [self initWithTransientDraft:NO];
+}
+
+// 共享基础配置，AI 草稿不加载普通编辑器的占位素材。
+- (instancetype)initWithTransientDraft:(BOOL)transient {
     self = [super init];
     if (self) {
-        _images = @[[self.class backgrounds].firstObject];
-        _textItems = @[[self.class defaultText]];
+        _transientDraft = transient;
+        _images = transient ? @[] : @[[self.class backgrounds].firstObject];
+        _textItems = transient ? @[] : @[[self.class defaultText]];
         _timeColor = @"FFFFFF";
-        _timeStyle = eTSDialTimeStyleNone;
+        _timeStyle = transient ? eTSDialTimeStyle1 : eTSDialTimeStyleNone;
         _timePosition = eTSDialTimePositionTop;
         _showsTime = YES;
         _interval = 5;
@@ -33,6 +46,13 @@ typedef NS_ENUM(NSInteger, TSDialEditorTemplateErrorCode) {
 }
 
 #pragma mark - 公开方法
+
+// 手机创作从空的单图状态开始，不经过普通编辑器的磁盘恢复逻辑。
++ (instancetype)aiWatchFaceState {
+    TSDialEditorState *state = [[self alloc] initWithTransientDraft:YES];
+    state->_draftType = TSDialDraftTypeSingleImage;
+    return state;
+}
 
 // 只列出真实落盘记录，默认背景不算草稿。
 + (NSArray<NSNumber *> *)savedDraftTypes {
@@ -169,8 +189,15 @@ typedef NS_ENUM(NSInteger, TSDialEditorTemplateErrorCode) {
     return backgrounds;
 }
 
-// 先序列化完整快照，再原子替换旧文件。
+// 拒绝保存临时 AI 草稿，普通草稿序列化后原子替换旧文件。
 - (BOOL)saveWithError:(NSError **)error {
+    if (self.transientDraft) {
+        if (error) {
+            *error = [NSError errorWithDomain:@"TSDialEditorErrorDomain" code:TSDialEditorErrorTransientDraft
+                                     userInfo:@{NSLocalizedDescriptionKey:@"AI 表盘仅在本次创作中保留"}];
+        }
+        return NO;
+    }
     NSMutableArray *images = [NSMutableArray array];
     for (NSDictionary *record in self.images) {
         NSData *image = UIImagePNGRepresentation(record[@"image"]);
@@ -251,7 +278,7 @@ typedef NS_ENUM(NSInteger, TSDialEditorTemplateErrorCode) {
 
 // 保存和安装冻结数值快照，源图片与自有文件均不可变共享。
 - (id)copyWithZone:(NSZone *)zone {
-    TSDialEditorState *snapshot = [[[self class] allocWithZone:zone] init];
+    TSDialEditorState *snapshot = [[[self class] allocWithZone:zone] initWithTransientDraft:self.transientDraft];
     snapshot->_draftType = self.draftType;
     snapshot.images = [[NSArray alloc] initWithArray:self.images copyItems:YES];
     snapshot.textItems = [[NSArray alloc] initWithArray:self.textItems copyItems:YES];

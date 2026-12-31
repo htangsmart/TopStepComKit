@@ -9,24 +9,35 @@
 #import "TSDialEditorState.h"
 #import "TSDialEditorAppearance.h"
 
+// 管理表盘预览的屏幕布局、内容图层和播放资源。
 @interface TSDialPreviewView ()
-// 渲染输入。
+// 生成预览时使用的表盘编辑状态。
 @property (nonatomic, strong) TSDialEditorState *state;
+// 确定屏幕比例、形状和圆角的设备参数。
 @property (nonatomic, strong) TSPeripheralScreen *screen;
+// 约束时间位置和颜色的样式配置。
 @property (nonatomic, strong) TSCustomDialStyleConstraint *constraint;
-// 表带、表壳与屏幕。
+// 普通预览的表带视图，AI 模式单独绘制表带。
 @property (nonatomic, strong) UIView *strapView;
+// 承载表盘屏幕的表壳视图。
 @property (nonatomic, strong) UIView *watchView;
+// 按实际屏幕形状裁切内容的容器。
 @property (nonatomic, strong) UIView *screenView;
+// 普通表壳的金属渐变图层。
 @property (nonatomic, strong) CAGradientLayer *metalLayer;
+// 普通预览的表冠视图。
 @property (nonatomic, strong) UIView *crownView;
-// 背景与时间叠层。
+// 按屏幕比例填充的表盘背景图。
 @property (nonatomic, strong) UIImageView *backgroundView;
+// 独立叠加在背景上的时间图。
 @property (nonatomic, strong) UIImageView *timeView;
-// 提示与操作。
+// 预览左上角的实时展示标记。
 @property (nonatomic, strong) UILabel *liveLabel;
+// 当前素材名称标签。
 @property (nonatomic, strong) UILabel *nameLabel;
+// 当前表盘类型和播放进度说明。
 @property (nonatomic, strong) UILabel *detailLabel;
+// 请求放大表盘预览的按钮。
 @property (nonatomic, strong) UIButton *expandButton;
 @property (nonatomic, strong) UIButton *playButton;
 @property (nonatomic, strong) UILabel *playLabel;
@@ -88,6 +99,10 @@
 // 使用与 HTML 一致的浅色径向预览背景。
 - (void)drawRect:(CGRect)rect {
     CGContextRef context = UIGraphicsGetCurrentContext();
+    if (self.aiWatchFaceMode) {
+        [self drawAIWatchInContext:context];
+        return;
+    }
     NSArray *colors = @[(id)[TSDialEditorAppearance color:0xFCFCF8].CGColor,
                         (id)[TSDialEditorAppearance color:0xEDEFE5].CGColor];
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
@@ -101,6 +116,10 @@
 // 屏幕保持真实比例，表壳随圆形和方形切换。
 - (void)layoutSubviews {
     [super layoutSubviews];
+    if (self.aiWatchFaceMode) {
+        [self layoutAIWatch];
+        return;
+    }
     CGFloat width = CGRectGetWidth(self.bounds), height = CGRectGetHeight(self.bounds);
     BOOL round = self.screen.shape == eTSPeriphShapeCircle;
     BOOL video = self.state.draftType == TSDialDraftTypeVideo && !self.displaysInstalledImage;
@@ -180,6 +199,42 @@
 }
 
 #pragma mark - 公开方法
+
+// AI 模式只替换表壳外观，不改变编辑器背景图、时间图的合成方式。
+- (void)setAiWatchFaceMode:(BOOL)aiWatchFaceMode {
+    if (_aiWatchFaceMode == aiWatchFaceMode) {
+        return;
+    }
+    _aiWatchFaceMode = aiWatchFaceMode;
+    self.contentMode = aiWatchFaceMode ? UIViewContentModeRedraw : UIViewContentModeScaleToFill;
+    self.strapView.hidden = self.crownView.hidden = self.metalLayer.hidden = aiWatchFaceMode;
+    self.watchView.layer.shadowOpacity = aiWatchFaceMode ? 0 : 0.25;
+    self.screenView.layer.borderWidth = aiWatchFaceMode ? 0 : 1;
+    self.screenView.isAccessibilityElement = aiWatchFaceMode;
+    self.screenView.accessibilityIdentifier = aiWatchFaceMode ? @"AIWatchFace.localPreview" : nil;
+    self.screenView.accessibilityLabel = aiWatchFaceMode ? @"手机表盘预览" : nil;
+    self.screenView.accessibilityTraits = UIAccessibilityTraitImage;
+    UIButton *expand = self.expandButton;
+    [expand setTitle:aiWatchFaceMode ? nil : @"⌗ 放大" forState:UIControlStateNormal];
+    UIImage *icon = aiWatchFaceMode ? [TSDialEditorAppearance icon:@"expand"] : nil;
+    if (aiWatchFaceMode && !icon) {
+        [expand setTitle:@"放大" forState:UIControlStateNormal];
+    }
+    if (icon) {
+        // 仅缩小图标，保持 44 点的点击区域。
+        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(18, 18)];
+        UIImage *glyph = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+            [icon drawInRect:CGRectMake(0, 0, 18, 18)];
+        }];
+        icon = [glyph imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    }
+    [expand setImage:icon forState:UIControlStateNormal];
+    expand.accessibilityIdentifier = aiWatchFaceMode ? @"AIWatchFace.expand" : nil;
+    expand.tintColor = [TSDialEditorAppearance color:aiWatchFaceMode ? 0x4D5848 : 0x939888];
+    self.nameLabel.hidden = aiWatchFaceMode || self.displaysInstalledImage;
+    [self setNeedsDisplay];
+    [self setNeedsLayout];
+}
 
 // 复用相同表壳和纹理，仅渲染设备成品预览。
 - (void)configureWithInstalledImage:(UIImage *)image screen:(TSPeripheralScreen *)screen {
@@ -278,6 +333,168 @@
 }
 
 #pragma mark - 私有方法
+
+// 屏幕尺寸按实屏像素换算。放大时仅展示表盘，圆角同样跟随有效画布。
+- (void)layoutAIWatch {
+    CGFloat width = CGRectGetWidth(self.bounds);
+    CGFloat height = CGRectGetHeight(self.bounds);
+    CGSize canvas = self.screen.screenSize;
+    BOOL round = self.screen.shape == eTSPeriphShapeCircle;
+    CGFloat ratio = !round && canvas.width > 0 && canvas.height > 0 ? canvas.width / canvas.height : 1;
+    CGFloat edge = self.enlarged ? 0 : MIN(14, MIN(width, height) * 0.065);
+    CGFloat maxWidth = self.enlarged ? width : MIN(206, MAX(0, width - 95));
+    CGFloat maxHeight = self.enlarged ? height : MAX(0, height * (ratio > 1 ? 0.74 : 0.8) - edge * 2);
+    CGFloat screenWidth = MIN(maxWidth, maxHeight * ratio);
+    CGFloat screenHeight = screenWidth / ratio;
+    CGFloat scale = canvas.width > 0 ? screenWidth / canvas.width : 0;
+    CGFloat radius = round ? screenWidth / 2 : MAX(0, self.screen.screenBorderRadius * scale);
+    radius = MIN(radius, MIN(screenWidth, screenHeight) / 2);
+    CGRect display = CGRectMake((width - screenWidth) / 2, (height - screenHeight) / 2, screenWidth, screenHeight);
+    CGRect shell = CGRectInset(display, -edge, -edge);
+    if (!CGRectEqualToRect(shell, self.watchView.frame) || self.screenView.layer.cornerRadius != radius) {
+        [self setNeedsDisplay];
+    }
+    self.watchView.frame = shell;
+    self.screenView.frame = CGRectInset(self.watchView.bounds, edge, edge);
+    self.screenView.layer.cornerRadius = radius;
+    self.screenView.layer.mask = nil;
+    self.backgroundView.frame = self.screenView.bounds;
+    self.unavailableLabel.frame = CGRectInset(self.screenView.bounds, 12, 12);
+    [self layoutTime];
+    self.liveLabel.hidden = self.nameLabel.hidden = self.detailLabel.hidden = YES;
+    self.playButton.hidden = self.playLabel.hidden = YES;
+    BOOL hideExpansion = self.enlarged || !self.onExpandRequested || !self.backgroundView.image;
+    if (self.expandButton.hidden != hideExpansion) {
+        [self setNeedsDisplay];
+    }
+    self.expandButton.hidden = hideExpansion;
+    self.expandButton.frame = CGRectMake(width - 59, 9, 44, 44);
+}
+
+// 渐变始终限制在指定形状内，表带和金属外壳都不会写入用户的图片。
+- (void)shadeShape:(UIBezierPath *)shape colors:(NSArray<NSNumber *> *)colors vertical:(BOOL)vertical {
+    CGContextRef context = UIGraphicsGetCurrentContext();
+    CGContextSaveGState(context);
+    [shape addClip];
+    NSMutableArray *stops = [NSMutableArray arrayWithCapacity:colors.count];
+    for (NSNumber *value in colors) {
+        [stops addObject:(id)[TSDialEditorAppearance color:value.unsignedIntegerValue].CGColor];
+    }
+    CGGradientRef gradient = CGGradientCreateWithColors(NULL, (__bridge CFArrayRef)stops, NULL);
+    CGRect bounds = shape.bounds;
+    CGPoint end = vertical ? CGPointMake(CGRectGetMinX(bounds), CGRectGetMaxY(bounds)) :
+        CGPointMake(CGRectGetMaxX(bounds), CGRectGetMinY(bounds));
+    CGContextDrawLinearGradient(context, gradient, bounds.origin, end, 0);
+    CGGradientRelease(gradient);
+    CGContextRestoreGState(context);
+}
+
+// 表带两向交织纹理仅在表壳尺寸改变时重绘，切换时间位置只移动上层时间图。
+- (void)drawAIWatchBand:(CGRect)bounds context:(CGContextRef)context {
+    UIBezierPath *band = [UIBezierPath bezierPathWithRoundedRect:bounds cornerRadius:CGRectGetWidth(bounds) * 0.13];
+    CGContextSaveGState(context);
+    CGContextSetShadowWithColor(context, CGSizeMake(0, 6), 10, [UIColor colorWithWhite:0 alpha:0.23].CGColor);
+    [[TSDialEditorAppearance color:0x80836E] setFill];
+    [band fill];
+    CGContextRestoreGState(context);
+    [self shadeShape:band colors:@[@0x595F4C, @0xA5AA96, @0x989D89, @0xA1A691, @0x636955] vertical:NO];
+    CGContextSaveGState(context);
+    [band addClip];
+    CGFloat top = CGRectGetMinY(bounds);
+    CGFloat bottom = CGRectGetMaxY(bounds);
+    CGFloat left = CGRectGetMinX(bounds);
+    CGFloat right = CGRectGetMaxX(bounds);
+    CGFloat diagonal = (right - left) * 0.74;
+    for (NSUInteger index = 0; index < 2; index++) {
+        UIBezierPath *thread = [UIBezierPath bezierPath];
+        for (CGFloat offset = top - diagonal; offset < bottom; offset += 3) {
+            [thread moveToPoint:CGPointMake(index ? right : left, offset)];
+            [thread addLineToPoint:CGPointMake(index ? left : right, offset + diagonal)];
+        }
+        thread.lineWidth = index ? 1.4 : 1;
+        UIColor *tint = [TSDialEditorAppearance color:index ? 0x333927 : 0xFFF8D6];
+        [[tint colorWithAlphaComponent:index ? 0.39 : 0.49] setStroke];
+        [thread stroke];
+    }
+    CGContextSetStrokeColorWithColor(context, [UIColor colorWithWhite:1 alpha:0.28].CGColor);
+    CGContextStrokeRectWithWidth(context, CGRectInset(bounds, 6, -1), 1);
+    CGContextStrokeRectWithWidth(context, CGRectInset(bounds, 8, -1), 1);
+    CGRect overlap = CGRectInset(self.watchView.frame, -5, 1);
+    CGContextSetShadowWithColor(context, CGSizeZero, 15, [UIColor colorWithWhite:0 alpha:0.9].CGColor);
+    CGContextFillRect(context, overlap);
+    CGContextRestoreGState(context);
+}
+
+// 侧键与橙色滚花表冠贴紧表壳右侧。
+- (void)drawAIWatchCrown:(CGRect)shell context:(CGContextRef)context {
+    CGFloat extent = CGRectGetHeight(shell);
+    CGFloat right = CGRectGetMaxX(shell);
+    CGRect crown = CGRectMake(right - 5, CGRectGetMinY(shell) + extent * 0.23, 12, extent * 0.25);
+    CGRect key = CGRectMake(right - 3, CGRectGetMinY(shell) + extent * 0.56, 6, extent * 0.16);
+    NSArray *metal = @[@0x484A48, @0xBFC1B8, @0x555753, @0x252621];
+    [self shadeShape:[UIBezierPath bezierPathWithRoundedRect:key cornerRadius:3] colors:metal vertical:YES];
+    UIBezierPath *knob = [UIBezierPath bezierPathWithRoundedRect:crown cornerRadius:5];
+    [self shadeShape:knob colors:metal vertical:YES];
+    CGContextSaveGState(context);
+    [knob addClip];
+    CGContextSetFillColorWithColor(context, [UIColor colorWithWhite:0 alpha:0.48].CGColor);
+    for (CGFloat row = CGRectGetMinY(crown); row < CGRectGetMaxY(crown); row += 1.9) {
+        CGContextFillRect(context, CGRectMake(right, row, 7, 0.95));
+    }
+    CGContextSetFillColorWithColor(context, [TSDialEditorAppearance color:0xDD6826].CGColor);
+    CGContextFillRect(context, CGRectMake(right + 3, CGRectGetMinY(crown), 1.6, CGRectGetHeight(crown)));
+    CGContextRestoreGState(context);
+}
+
+// 表壳沿实屏圆角扩展，保留窄金属边与深色玻璃压圈。
+- (void)drawAIWatchInContext:(CGContextRef)context {
+    CGRect shell = self.watchView.frame;
+    [[TSDialEditorAppearance color:self.enlarged ? 0xFFFFFF : 0xF6F5F2] setFill];
+    UIRectFill(self.bounds);
+    if (self.enlarged || CGRectIsEmpty(shell)) {
+        return;
+    }
+    CGPoint center = self.watchView.center;
+    NSArray *colors = @[(id)[TSDialEditorAppearance color:0xFFFDF6].CGColor,
+                        (id)[TSDialEditorAppearance color:0xE8EBE0].CGColor,
+                        (id)[TSDialEditorAppearance color:0xF6F5F2].CGColor];
+    CGGradientRef halo = CGGradientCreateWithColors(NULL, (__bridge CFArrayRef)colors, NULL);
+    CGFloat haloRadius = MIN(CGRectGetWidth(self.bounds) / 2, CGRectGetHeight(self.bounds) * 0.62);
+    CGContextDrawRadialGradient(context, halo, center, 0, center, haloRadius, 0);
+    CGGradientRelease(halo);
+    for (NSUInteger index = 0; index < 2; index++) {
+        CGFloat radius = MIN(140, CGRectGetHeight(self.bounds) * 0.46) + index * 16;
+        [[[TSDialEditorAppearance color:0xC4CBBB] colorWithAlphaComponent:index ? 0.14 : 0.27] setStroke];
+        CGContextStrokeEllipseInRect(context, CGRectMake(center.x - radius, center.y - radius, radius * 2, radius * 2));
+    }
+    CGFloat bandWidth = CGRectGetWidth(shell) * 0.56;
+    CGFloat bandHeight = MIN(271, CGRectGetHeight(self.bounds) * 0.90);
+    [self drawAIWatchBand:CGRectMake(center.x - bandWidth / 2, center.y - bandHeight / 2, bandWidth, bandHeight)
+                  context:context];
+    [self drawAIWatchCrown:shell context:context];
+    CGFloat radius = self.screenView.layer.cornerRadius + CGRectGetMinX(self.screenView.frame);
+    UIBezierPath *body = [UIBezierPath bezierPathWithRoundedRect:shell cornerRadius:radius];
+    CGContextSaveGState(context);
+    CGContextSetShadowWithColor(context, CGSizeMake(0, 7), 10, [UIColor colorWithWhite:0 alpha:0.55].CGColor);
+    [[TSDialEditorAppearance color:0x151716] setFill];
+    [body fill];
+    CGContextRestoreGState(context);
+    [self shadeShape:body colors:@[@0x797B74, @0xD2D1C9, @0x888A84, @0xD8D8CF, @0x696A63] vertical:NO];
+    [[TSDialEditorAppearance color:0x3D3F38] setStroke];
+    [body stroke];
+    UIBezierPath *glass = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(shell, 3.5, 3.5)
+                                                    cornerRadius:MAX(0, radius - 3.5)];
+    [self shadeShape:glass colors:@[@0x303331, @0x111210, @0x050606, @0x171817] vertical:YES];
+    [[TSDialEditorAppearance color:0x090A0A] setStroke];
+    [glass stroke];
+    if (!self.expandButton.hidden) {
+        CGRect button = CGRectInset(self.expandButton.frame, 4.5, 4.5);
+        [[UIColor colorWithWhite:1 alpha:0.79] setFill];
+        CGContextFillEllipseInRect(context, button);
+        [[TSDialEditorAppearance color:0xE7E8E0] setStroke];
+        CGContextStrokeEllipseInRect(context, button);
+    }
+}
 
 // 时间区域按设备像素等比换算。
 - (void)layoutTime {

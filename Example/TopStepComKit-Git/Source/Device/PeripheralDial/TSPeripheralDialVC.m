@@ -8,6 +8,7 @@
 
 #import "TSPeripheralDialVC.h"
 #import "TSDeviceCoordinator.h"
+#import "TSAIWatchFaceVC.h"
 #import "TSDialCell.h"
 #import "TSDialEditorAppearance.h"
 #import "TSDialEditorSheet.h"
@@ -68,6 +69,8 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
 @property (nonatomic, strong) UIButton *connectionButton;
 @property (nonatomic, strong) UIButton *currentButton;
 @property (nonatomic, strong) UIButton *createButton;
+// 打开 AI 表盘预览和创作页面的按钮。
+@property (nonatomic, strong) UIButton *aiWatchFaceButton;
 @property (nonatomic, strong) UIButton *importButton;
 @property (nonatomic, strong) UIButton *bannerButton;
 // 页签、筛选和三列网格。
@@ -193,7 +196,7 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
                            self.connectionButton, self.currentButton]) {
         [self.currentPreview addSubview:view];
     }
-    for (UIView *view in @[self.createButton, self.importButton, self.bannerButton, self.deviceTab,
+    for (UIView *view in @[self.createButton, self.aiWatchFaceButton, self.importButton, self.bannerButton, self.deviceTab,
                            self.draftTab, self.manageButton, self.tabSeparator, self.tabUnderline,
                            self.collectionView, self.emptyLabel, self.emptyAction, self.footnoteLabel]) {
         [self.scrollView addSubview:view];
@@ -241,8 +244,10 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
     self.currentNameLabel.frame = CGRectMake(20, 199, contentWidth - 102, 19);
     self.currentDetailLabel.frame = CGRectMake(20, 224, contentWidth - 102, 12);
     self.currentButton.frame = CGRectMake(width - 101, 204, 81, 33);
-    self.createButton.frame = CGRectMake(20, 267, contentWidth - 103, 49);
-    self.importButton.frame = CGRectMake(width - 113, 267, 93, 49);
+    CGFloat actionWidth = floor((contentWidth - 16) / 3);
+    self.createButton.frame = CGRectMake(20, 267, contentWidth - 2 * actionWidth - 16, 49);
+    self.aiWatchFaceButton.frame = CGRectMake(width - 28 - 2 * actionWidth, 267, actionWidth, 49);
+    self.importButton.frame = CGRectMake(width - 20 - actionWidth, 267, actionWidth, 49);
     CGFloat sectionTop = 334;
     if (!self.bannerButton.hidden) {
         self.bannerButton.frame = CGRectMake(20, sectionTop, contentWidth, 48);
@@ -658,6 +663,7 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
         [NSString stringWithFormat:@"已安装 %lu  ›", (unsigned long)[self installedCount]];
     self.storageTrack.hidden = !self.storage || self.storage.total == 0 || self.storage.available > self.storage.total;
     self.createButton.enabled = !self.operationInProgress;
+    self.aiWatchFaceButton.enabled = !self.operationInProgress;
     self.importButton.enabled = !self.operationInProgress && (!self.capability || self.capability.maxInstallCount != 0);
     self.backButton.enabled = !self.operationInProgress;
     self.infoButton.enabled = !self.operationInProgress;
@@ -1015,6 +1021,12 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
     [self sheetText:[self isDeviceReady] ? @"已有草稿会自动恢复；不可用类型由当前设备能力决定。" :
                    @"连接手表后可创建表盘；已保存的草稿仍可查看。"
              frame:CGRectMake(0, 314, width, 32) size:11 color:0x929A88];
+}
+
+// AI 表盘不走普通草稿编辑器。
+- (void)showAIWatchFace {
+    if (self.operationInProgress) return;
+    [self.navigationController pushViewController:TSAIWatchFaceVC.new animated:YES];
 }
 
 // 卡片路由只传入草稿类型。
@@ -1878,6 +1890,17 @@ static const NSTimeInterval kDialManagerQueryTimeout = 20;
         [_createButton addTarget:self action:@selector(showCreateSheet) forControlEvents:UIControlEventTouchUpInside];
     }
     return _createButton;
+}
+
+// 进入手表预览和手机独立创作。
+- (UIButton *)aiWatchFaceButton {
+    if (!_aiWatchFaceButton) {
+        _aiWatchFaceButton = [TSDialEditorAppearance button:@"AI 表盘" primary:NO];
+        _aiWatchFaceButton.layer.cornerRadius = 13;
+        _aiWatchFaceButton.titleLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+        [_aiWatchFaceButton addTarget:self action:@selector(showAIWatchFace) forControlEvents:UIControlEventTouchUpInside];
+    }
+    return _aiWatchFaceButton;
 }
 
 // 次级导入入口。

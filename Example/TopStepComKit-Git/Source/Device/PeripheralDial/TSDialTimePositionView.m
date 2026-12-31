@@ -7,6 +7,7 @@
 #import "TSDialEditorAppearance.h"
 #import "TSDialEditorState.h"
 
+// 管理时间位置选项、屏幕形状和选择区控件。
 @interface TSDialTimePositionView ()
 // 按显示顺序排列的实际接口选项。
 @property (nonatomic, copy) NSArray<TSCustomDialPositionOption *> *options;
@@ -20,6 +21,8 @@
 @property (nonatomic, strong) UIView *heading;
 // 提示。
 @property (nonatomic, strong) UILabel *hint;
+// AI 编辑区内两段内容的分隔线。
+@property (nonatomic, strong) UIView *separator;
 @end
 
 @implementation TSDialTimePositionView
@@ -30,17 +33,37 @@
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat width = CGRectGetWidth(self.bounds);
+    self.separator.frame = CGRectMake(0, 0, width, 1);
     self.heading.frame = CGRectMake(0, 17, width, 20);
     self.hint.frame = CGRectMake(width - 80, 17, 80, 20);
-    CGFloat cardWidth = (width - 24) / 4;
+    CGFloat spacing = self.aiWatchFaceMode ? 9 : 8;
+    CGFloat cardWidth = MAX(0, (width - spacing * 3) / 4);
     for (NSUInteger index = 0; index < self.buttons.count; index++) {
         UIButton *button = self.buttons[index];
-        button.frame = CGRectMake(index % 4 * (cardWidth + 8), 50 + index / 4 * 76, cardWidth, 68);
+        CGFloat rowOrigin = self.aiWatchFaceMode ? 52 : 50;
+        button.frame = CGRectMake(index % 4 * (cardWidth + spacing), rowOrigin + index / 4 * 76,
+                                  cardWidth, self.aiWatchFaceMode ? 69 : 68);
         UIView *face = [button viewWithTag:100];
         CGSize faceSize = [self faceSize];
         face.frame = CGRectMake((cardWidth - faceSize.width) / 2, 9, faceSize.width, faceSize.height);
         face.layer.cornerRadius = self.roundScreen ? faceSize.width / 2 : MIN(6, MIN(faceSize.width, faceSize.height) * 0.2);
         UIView *marker = [face viewWithTag:101];
+        UILabel *caption = (UILabel *)[button viewWithTag:102];
+        if (self.aiWatchFaceMode) {
+            face.frame = CGRectMake((cardWidth - faceSize.width) / 2, 11, faceSize.width, faceSize.height);
+            face.layer.cornerRadius = self.roundScreen ? faceSize.width / 2 : 6;
+            CGPoint center = CGPointMake(0.5, 0.5);
+            switch (self.options[index].position) {
+                case eTSDialTimePositionLeft: center.x = 0.31; break;
+                case eTSDialTimePositionRight: center.x = 0.69; break;
+                case eTSDialTimePositionBottom: center.y = 0.72; break;
+                default: center.y = 0.28; break;
+            }
+            marker.bounds = CGRectMake(0, 0, 13, 6);
+            marker.center = CGPointMake(center.x * faceSize.width, center.y * faceSize.height);
+            caption.frame = CGRectMake(0, CGRectGetMaxY(face.frame) + 5, cardWidth, 17);
+            continue;
+        }
         CGPoint origin = CGPointMake((faceSize.width - 11) / 2, 5);
         switch (self.options[index].position) {
             case eTSDialTimePositionLeft: origin = CGPointMake(3, 12); break;
@@ -54,14 +77,13 @@
             default: break;
         }
         marker.frame = (CGRect){origin, CGSizeMake(11, 5)};
-        UILabel *caption = (UILabel *)[button viewWithTag:102];
         caption.frame = CGRectMake(0, 43, cardWidth, 17);
     }
 }
 
 #pragma mark - 公开方法
 
-// 只展示接口允许的位置，按钮顺序遵循 HTML。
+// 按预设顺序展示支持的位置，AI 模式仅保留上下左右四个方向。
 - (void)configureWithState:(TSDialEditorState *)state constraint:(TSCustomDialStyleConstraint *)constraint {
     for (UIView *view in self.subviews) {
         [view removeFromSuperview];
@@ -70,18 +92,33 @@
     CGSize screenSize = constraint.screenSize;
     self.screenRatio = screenSize.width > 0 && screenSize.height > 0 ?
         screenSize.width / screenSize.height : 1;
-    self.heading = [TSDialEditorAppearance heading:state.draftType == TSDialDraftTypeDanMu ? 4 : 3
-                                           title:@"时间位置"];
+    NSInteger section = state.draftType == TSDialDraftTypeDanMu ? 4 : 3;
+    self.heading = [TSDialEditorAppearance heading:self.aiWatchFaceMode ? 2 : section title:@"时间位置"];
+    if (self.aiWatchFaceMode && self.watchPreviewMode) {
+        UILabel *title = [TSDialEditorAppearance label:@"时间位置" size:16 color:0x252823];
+        title.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+        self.heading = title;
+    }
     [self addSubview:self.heading];
     self.hint = [TSDialEditorAppearance label:@"轻点切换" size:10 color:0x93958E];
     self.hint.textAlignment = NSTextAlignmentRight;
+    self.hint.hidden = self.aiWatchFaceMode;
     [self addSubview:self.hint];
+    if (self.aiWatchFaceMode && !self.watchPreviewMode) {
+        self.separator = [UIView new];
+        self.separator.backgroundColor = [TSDialEditorAppearance color:0xF0F1EC];
+        [self addSubview:self.separator];
+    }
     NSArray *order = @[@(eTSDialTimePositionTop), @(eTSDialTimePositionLeft),
                        @(eTSDialTimePositionRight), @(eTSDialTimePositionBottom),
                        @(eTSDialTimePositionTopLeft), @(eTSDialTimePositionTopRight),
                        @(eTSDialTimePositionBottomLeft), @(eTSDialTimePositionBottomRight), @(eTSDialTimePositionCenter)];
     NSMutableArray *options = [NSMutableArray array];
     for (NSNumber *position in order) {
+        // AI 模板接口仅接受四个正方向，其他自定义表盘按原接口能力展示。
+        if (self.aiWatchFaceMode && position.integerValue > eTSDialTimePositionRight) {
+            continue;
+        }
         for (TSCustomDialPositionOption *option in constraint.positions) {
             if (option.position == position.integerValue) {
                 [options addObject:option];
@@ -114,6 +151,20 @@
         caption.tag = 102;
         caption.textAlignment = NSTextAlignmentCenter;
         button.accessibilityLabel = title;
+        if (self.aiWatchFaceMode) {
+            NSArray *keys = @[@"top", @"left", @"right", @"bottom"];
+            NSString *key = keys[[order indexOfObject:@(option.position)]];
+            NSString *prefix = self.watchPreviewMode ? @"AIWatchFace.watchPosition." : @"AIWatchFace.position.";
+            button.accessibilityIdentifier = [prefix stringByAppendingString:key];
+            button.layer.cornerRadius = 13;
+            button.layer.borderColor = [TSDialEditorAppearance color:selected ? 0xF16D43 : 0xE1E5DC].CGColor;
+            face.layer.borderWidth = 1.5;
+            face.layer.borderColor = [TSDialEditorAppearance color:selected ? 0xE99A77 : 0xA8B39E].CGColor;
+            marker.backgroundColor = [TSDialEditorAppearance color:selected ? 0xF16D43 : 0x87957A];
+            caption.font = [UIFont systemFontOfSize:self.watchPreviewMode ? 13 : 12
+                                             weight:selected ? UIFontWeightSemibold : UIFontWeightMedium];
+            caption.textColor = [TSDialEditorAppearance color:selected ? 0xCE5129 : 0x6B7465];
+        }
         button.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
         [button addSubview:face];
         [button addSubview:caption];
@@ -126,6 +177,13 @@
 
 // 按真实屏幕比例缩放位置选项中的小表盘。
 - (CGSize)faceSize {
+    if (self.aiWatchFaceMode) {
+        if (self.roundScreen) {
+            return CGSizeMake(25, 25);
+        }
+        return self.screenRatio >= 1 ? CGSizeMake(33, MIN(25, MAX(22, 33 / self.screenRatio))) :
+            CGSizeMake(MAX(19, 25 * self.screenRatio), 25);
+    }
     if (self.roundScreen || self.screenRatio <= 0) {
         return CGSizeMake(28, 28);
     }
@@ -135,8 +193,11 @@
     return CGSizeMake(MIN(29, MAX(20, 28 * self.screenRatio)), 28);
 }
 
-// 正常四个位置仍保持原型高度，更多位置沿用同一网格。
+// AI 模式固定为单行高度，普通模式按四列网格计算高度。
 - (CGFloat)preferredHeight {
+    if (self.aiWatchFaceMode) {
+        return 121;
+    }
     return 61 + MAX(1, (self.options.count + 3) / 4) * 76;
 }
 
@@ -144,6 +205,8 @@
 
 // 回传真实位置枚举，不回传 UI 排序索引。
 - (void)selectPosition:(UIButton *)sender {
+    // 换图时旧按钮可能还在追踪触摸，不把它的抬手事件交给新图片。
+    if (self.watchPreviewMode && ![self.buttons containsObject:sender]) return;
     if (self.onPositionSelected) {
         self.onPositionSelected(sender.tag);
     }

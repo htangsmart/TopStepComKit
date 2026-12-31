@@ -16,6 +16,7 @@
 #import "TSMainTabBarController.h"
 #import "TSDeviceScanVC.h"
 #import "TSDeviceCoordinator.h"
+#import "TSAIWatchFaceDemoCoordinator.h"
 #import "TSHRAlertCoordinator.h"
 #import "TSAppLanguageManager.h"
 #import "TSAIChatDeviceSessionCoordinator.h"
@@ -38,6 +39,7 @@ static const NSTimeInterval kTSAIAuthenticationRetryBaseDelay = 2.0;
 // AI 曾暂缓/重试、之后终于就绪时的全局提示文案
 static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪，现在可以使用 AI 功能了";
 
+// 管理应用启动、连接与 AI 鉴权状态。
 @interface TSAppDelegate ()
 #if __has_include(<TopStepToolKit/TSLogDelegate.h>)
     <TSLogDelegate>
@@ -100,12 +102,14 @@ static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪�
 
 @implementation TSAppDelegate
 
+// 启动表盘订阅协调器并注册设备状态监听。
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
 #if __has_include(<TopStepToolKit/TSLogDelegate.h>)
     // 在启动设备协调器之前注册，以便观察 SDK 初始化日志。
     [TopStepComKit sharedInstance].logDelegate = self;
 #endif
     [TSAppLanguageManager applyStoredLanguageIfNeeded];
+    _watchFaceCoordinator = [TSAIWatchFaceDemoCoordinator new];
     [[TSHRAlertCoordinator sharedInstance] start];
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(handleDeviceSnapshotChanged:)
@@ -844,12 +848,20 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
                                                              userID:TSDemoDefaultUserIdentifier];
 }
 
+// 当前连接与鉴权必须属于同一手表，不能借用上次设备的 AI 上下文。
+- (BOOL)isCurrentWatchAIAuthenticated {
+    TSDeviceConnectionSnapshot *connection = TSDeviceCoordinator.sharedInstance.snapshot;
+    NSString *mac = [self ts_normalizedMacAddress:connection.peripheral.systemInfo.mac];
+    return connection.isReady && mac.length && [mac isEqualToString:self.authenticatedAIMacAddress];
+}
+
 /** 处理统一设备连接快照 */
 - (void)handleDeviceSnapshotChanged:(NSNotification *)notification {
     TSDeviceConnectionSnapshot *snapshot = notification.userInfo[TSDeviceConnectionSnapshotUserInfoKey];
     if (!snapshot) {
         return;
     }
+    [self.watchFaceCoordinator updateConnection:snapshot];
     BOOL connected = snapshot.connectionState == eTSBleStateConnected && snapshot.peripheral != nil;
     if (connected && !self.hasConnectedAIDevice) {
         self.hasConnectedAIDevice = YES;
@@ -888,6 +900,7 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
 
 /** 处理绑定记录清除 */
 - (void)handleDeviceBindingCleared:(NSNotification *)notification {
+    [self.watchFaceCoordinator endBinding];
     self.handledConnectionGeneration = 0;
     [self showDeviceScanInterface];
 }
