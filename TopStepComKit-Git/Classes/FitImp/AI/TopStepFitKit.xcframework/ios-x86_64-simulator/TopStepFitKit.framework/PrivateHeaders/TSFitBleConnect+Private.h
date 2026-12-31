@@ -33,7 +33,10 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
     TSFitBleDisconnectPhaseCleaningUp,
 };
 
-/** @brief Shared internal connection state. @chinese 主实现及通知适配共享的私有声明。 */
+/**
+ * @brief Shared internal connection state.
+ * @chinese 主实现及通知适配共享的私有声明。
+ */
 @interface TSFitBleConnect ()
 
 /** @brief Target peripheral. @chinese 当前目标外设。 */
@@ -42,6 +45,24 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 @property (nonatomic, copy, nullable) NSUUID *historyPeripheralIdentifier;
 /** @brief Connection parameters. @chinese 当前连接参数。 */
 @property (nonatomic, strong, nullable) TSPeripheralConnectParam *connectParam;
+
+/**
+ * @brief Binding user captured when starting the connection.
+ * @chinese 连接请求建立时复制的绑定用户。
+ */
+@property (nonatomic, copy, nullable) NSString *watchFaceBindingUserID;
+
+/**
+ * @brief Observation connection owned by this connector.
+ * @chinese 本连接器建立的观察代次。
+ */
+@property (nonatomic, copy, nullable) NSString *watchFaceConnectionID;
+
+/**
+ * @brief Last verified watch face binding.
+ * @chinese 原绑定范围，断连期间用于核对重绑事件。
+ */
+@property (nonatomic, copy, nullable) NSString *watchFaceScopeID;
 /** @brief Request completion and identity. @chinese 本次请求回调，兼作独立请求身份。 */
 @property (nonatomic, copy, nullable) TSCompletionBlock connectCompletionBlock;
 /** @brief Persistent state listener. @chinese 持续连接状态监听。 */
@@ -115,6 +136,12 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 - (void)continueCurrentConnectionRequest;
 /** @brief Begin confirmed fallback. @chinese 启动已确认身份失效的重绑恢复。 */
 - (void)beginRebinding;
+
+/**
+ * @brief Revoke a confirmed lost binding.
+ * @chinese 仅撤销已证实失效的原绑定。
+ */
+- (void)invalidateLostWatchFaceBinding;
 /** @brief Resume confirmed fallback. @chinese 推进当前重绑恢复阶段。 */
 - (void)continueRebinding;
 /** @brief Schedule initial protection. @chinese 按原截止时间安排首次保护等待。 */
@@ -155,7 +182,15 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 - (void)updateCurrentPeripheralFromSDK;
 /** @brief Clear the physical snapshot. @chinese 清理物理连接及设备信息就绪快照。 */
 - (void)clearSDKConnectedPeripheralSnapshot;
-/** @brief Publish AI state. @chinese 发布对应连接状态的 AI 事件。 @param state State / 连接状态。 */
+
+/**
+ * @brief Notify AI event listeners of a connection state change.
+ * @chinese 向 AI 事件监听者发布连接状态变化。
+ *
+ * @param state
+ * EN: The connection state reported to the app.
+ * CN: 向应用上报的连接状态。
+ */
 - (void)publishAIEventForConnectionState:(TSBleConnectionState)state;
 /** @brief Log connection facts. @chinese 记录连接诊断快照。 @param event Event / 事件。 @param error Error / 错误。 */
 - (void)logConnectionEvent:(NSString *)event error:(nullable NSError *)error;

@@ -3,8 +3,9 @@
 @class TSDialDraft, TSNpkDialDeviceProfile, TSPeripheral;
 NS_ASSUME_NONNULL_BEGIN
 
-/** @brief Inputs and isolated paths for one build; public task state belongs to the entry.
- * @chinese 单次构建输入与隔离路径，公开任务状态仍由入口持有。
+/**
+ * @brief Holds the input and isolated paths for a single dial build. The entry point owns the public task state.
+ * @chinese 保存单次表盘构建的输入和独立路径，对外任务状态由构建入口维护。
  */
 @interface TSNpkDialBuildContext : NSObject
 /**
@@ -16,8 +17,9 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 由能力解析器校验并复制，供本任务使用；此处不复制草稿引用的磁盘源文件。
  */
 @property (nonatomic, strong, readonly) TSDialDraft *draft;
-/** @brief Device that initiated this AI build, nil for ordinary builds.
- * @chinese 发起本次 AI 造包的设备，普通表盘为 nil。
+/**
+ * @brief Target watch used to select an AI watch face template, or nil for a standard build.
+ * @chinese 选择 AI 表盘模板时使用的目标手表，普通表盘为 nil。
  */
 @property (nonatomic, strong, nullable) TSPeripheral *aiWatchFacePeripheral;
 /**
@@ -29,7 +31,8 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 各阶段共用传入且已校验的快照；外围设备后续变化不会刷新此对象。
  */
 @property (nonatomic, strong, readonly) TSNpkDialDeviceProfile *deviceProfile;
-/** @brief Whether this GUI build uses the original BIN when available.
+/**
+ * @brief Whether this GUI build uses the original BIN when a template is available.
  * @chinese 当前 GUI 任务在有模板时是否基于原始 BIN 造包。
  */
 @property (nonatomic, assign, readonly) BOOL usesGuiTemplate;
@@ -70,20 +73,43 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) BOOL (^cancellationCheck)(void);
 
-/** @brief Apply a validated local file and time position to the AI image draft.
+/**
+ * @brief Update only the template file and time position of this AI image draft.
  * @chinese 仅替换本次 AI 单图草稿的模板文件与时间位置。
- * @param path EN: Validated local file path. CN: 已校验的本地文件路径。
- * @param position EN: Selected time position. CN: 选中的时间位置。
+ *
+ * @param path
+ * EN: Path to the validated local template file.
+ * CN: 已校验的本地模板文件路径。
+ *
+ * @param position
+ * EN: Selected position of the time display.
+ * CN: 选定的时间显示位置。
  */
 - (void)applyAIWatchFaceTemplateAtPath:(NSString *)path position:(TSDialTimePosition)position;
 
-/** @brief Capture normalized inputs and create isolated directories.
- * @chinese 捕获归一输入并创建隔离目录。
- * @param draft EN: Source draft. CN: 原始草稿。
- * @param profile EN: Validated device facts. CN: 设备事实。
- * @param taskToken EN: Build identity. CN: 构建标识。
- * @param error EN: Validation or directory error. CN: 校验或目录错误。
- * @return EN: Context or nil. CN: 上下文或 nil。
+/**
+ * @brief Capture normalized inputs and create a working directory for the build.
+ * @chinese 保存归一化的输入，为本次表盘构建创建独立工作目录。
+ *
+ * @param draft
+ * EN: Source dial draft.
+ * CN: 原始表盘草稿。
+ *
+ * @param profile
+ * EN: Validated device profile.
+ * CN: 已校验的设备信息。
+ *
+ * @param taskToken
+ * EN: Unique identifier of this build.
+ * CN: 本次构建的唯一标识。
+ *
+ * @param error
+ * EN: Receives a validation or directory creation error, if requested.
+ * CN: 如需获取失败原因，通过此参数接收校验或目录创建错误。
+ *
+ * @return
+ * EN: The build context, or nil on failure.
+ * CN: 构建上下文，失败时返回 nil。
  */
 + (nullable instancetype)contextWithDraft:(TSDialDraft *)draft profile:(TSNpkDialDeviceProfile *)profile
                                taskToken:(NSUUID *)taskToken error:(NSError *_Nullable *_Nullable)error;

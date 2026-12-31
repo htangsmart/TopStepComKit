@@ -7,6 +7,7 @@
 
 #import "TSNpkPeripheralDial.h"
 #import "TSNpkDialStyleCloudService.h"
+#import "TSNpkComDataStorage+AIWatchFace.h"
 
 @class TSDownloader;
 @class TSManagedDownloadedFile;
@@ -22,41 +23,100 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface TSNpkPeripheralDial ()
+/**
+ * @brief Manages dial builds, installations and the lifetime of AI watch face subscriptions.
+ * @chinese 管理表盘构建、安装任务和 AI 表盘订阅的生命周期。
+ */
+@interface TSNpkPeripheralDial () <TSAIWatchFaceScopeLifecycle>
 
 /**
- * @brief Build a dial with an optional device for AI template selection.
- * @chinese 按本次草稿造包，设备端 AI 表盘可在下载模板文件前选择本地文件。
- * @param draft EN: Original draft. CN: 原始草稿。
- * @param peripheral EN: Device for an AI request, nil for ordinary builds. CN: AI 请求对应设备，普通表盘传 nil。
- * @param completion EN: Build result. CN: 造包结果。
+ * @brief Build a dial from a draft. AI requests from the watch or phone may select a local template before download.
+ * @chinese 根据草稿构建表盘，手表或手机发起的 AI 表盘请求可在下载前选择本地模板。
+ *
+ * @param draft
+ * EN: Source dial draft.
+ * CN: 原始表盘草稿。
+ *
+ * @param peripheral
+ * EN: Target watch for AI template selection, or nil for a standard build.
+ * CN: 选择 AI 表盘模板时使用的目标手表，普通表盘传 nil。
+ *
+ * @param completion
+ * EN: Receives the built dial package or an error.
+ * CN: 接收生成的表盘安装包或构建错误。
  */
 - (void)tsnpk_buildDialWithDraft:(TSDialDraft *)draft
            aiWatchFacePeripheral:(nullable TSPeripheral *)peripheral
                       completion:(void (^)(TSDialArtifact *_Nullable artifact, NSError *_Nullable error))completion;
 
 /**
- * @brief Cancel the active dial build or installation
- * @chinese 取消当前表盘造包或安装任务
- * @param completion EN: Cancellation result. CN: 取消结果。
+ * @brief Cancel the dial build or installation owned by this instance.
+ * @chinese 取消本实例正在执行的表盘构建或安装任务。
+ *
+ * @param completion
+ * EN: Reports whether cancellation succeeded and any error.
+ * CN: 返回取消是否成功及可能发生的错误。
  */
 - (void)cancelDialInstall:(TSCompletionBlock)completion;
 
 /**
- * @brief Install a dial while consuming a pre-admitted file operation
- * @chinese 使用已预留文件事务执行表盘安装
- * @param artifact EN: Prepared dial artifact. CN: 已准备的表盘产物。
- * @param options EN: Installation options. CN: 安装选项。
- * @param fileOperation EN: Realtime-handoff file reservation. CN: 实时交接返回的文件事务。
- * @param progressBlock EN: Progress callback. CN: 进度回调。
- * @param completion EN: Installation result. CN: 安装结果。
+ * @brief Install a dial using the current battery policy and any existing file transfer reservation.
+ * @chinese 按当前电量策略安装表盘，并复用已预留的文件传输通道。
+ *
+ * @param artifact
+ * EN: Prepared dial package.
+ * CN: 已生成的表盘安装包。
+ *
+ * @param options
+ * EN: Installation options, or nil to use the defaults.
+ * CN: 安装选项，传 nil 使用默认设置。
+ *
+ * @param fileOperation
+ * EN: File transfer reservation from the voice session, or nil if none was acquired.
+ * CN: 语音会话交接时预留的文件传输标识，未预留时传 nil。
+ *
+ * @param progressBlock
+ * EN: Optional callback for installation progress.
+ * CN: 可选的安装进度回调。
+ *
+ * @param completion
+ * EN: Receives the installation result and any error.
+ * CN: 接收安装结果和可能发生的错误。
  */
 - (void)installDial:(TSDialArtifact *)artifact
             options:(nullable TSDialInstallOptions *)options
 preacquiredFileOperation:(nullable NSUUID *)fileOperation
       progressBlock:(nullable TSDialInstallProgressBlock)progressBlock
           completion:(TSDialInstallCompletionBlock)completion;
-/** @brief Installs with session rules. @chinese AI 确认后沿用预览会话受理时的快照。 */
+
+/**
+ * @brief Install a dial with the supplied battery policy. AI confirmation reuses the preview session policy.
+ * @chinese 按指定电量策略安装表盘，确认 AI 表盘后沿用预览会话受理时的策略。
+ *
+ * @param artifact
+ * EN: Prepared dial package.
+ * CN: 已生成的表盘安装包。
+ *
+ * @param options
+ * EN: Installation options, or nil to use the defaults.
+ * CN: 安装选项，传 nil 使用默认设置。
+ *
+ * @param fileOperation
+ * EN: File transfer reservation from the voice session, or nil if none was acquired.
+ * CN: 语音会话交接时预留的文件传输标识，未预留时传 nil。
+ *
+ * @param config
+ * EN: Battery policy captured for this transfer.
+ * CN: 本次文件传输使用的电量策略快照。
+ *
+ * @param progressBlock
+ * EN: Optional callback for installation progress.
+ * CN: 可选的安装进度回调。
+ *
+ * @param completion
+ * EN: Receives the installation result and any error.
+ * CN: 接收安装结果和可能发生的错误。
+ */
 - (void)installDial:(TSDialArtifact *)artifact
             options:(nullable TSDialInstallOptions *)options
 preacquiredFileOperation:(nullable NSUUID *)fileOperation
@@ -295,52 +355,87 @@ preacquiredFileOperation:(nullable NSUUID *)fileOperation
 
 @end
 
+/**
+ * @brief Resolves dial style constraints and templates for each build.
+ * @chinese 为表盘构建任务查询样式约束并解析模板。
+ */
 @interface TSNpkPeripheralDial (StyleConstraint)
 
 /**
- * @brief Check the internal style-constraint capability
- * @chinese 检查内部样式约束能力
- * @return EN: Whether the capability is available. CN: 当前能力是否可用。
+ * @brief Check whether the device supports custom dial style constraints.
+ * @chinese 检查设备是否支持自定义表盘样式约束。
+ *
+ * @return
+ * EN: YES if style constraints are supported, otherwise NO.
+ * CN: 支持样式约束时返回 YES，否则返回 NO。
  */
 - (BOOL)tsnpk_isSupportCustomDialStyleConstraint;
 
 /**
- * @brief Fetch style constraints through the internal provider implementation
- * @chinese 通过 Provider 内部实现获取样式约束
- * @param completion EN: Constraint result callback. CN: 样式约束结果回调。
+ * @brief Query dial style constraints through the internal provider.
+ * @chinese 通过内部服务查询表盘样式约束。
+ *
+ * @param completion
+ * EN: Receives the style constraints or a query error.
+ * CN: 接收样式约束或查询错误。
  */
 - (void)tsnpk_fetchCustomDialStyleConstraint:(TSCustomDialStyleConstraintBlock)completion;
 
 /**
- * @brief Fetch style constraints with an optional custom URL
- * @chinese 使用可选自定义 URL 获取样式约束
+ * @brief Query dial style constraints using an optional custom endpoint.
+ * @chinese 使用可选的自定义服务地址查询表盘样式约束。
+ *
  * @param urlString
  * EN: Custom HTTPS endpoint, or nil for the default endpoint.
- * CN: 自定义 HTTPS 服务地址，nil 表示使用默认地址。
- * @param completion EN: Constraint result callback. CN: 样式约束结果回调。
+ * CN: 自定义 HTTPS 服务地址，传 nil 使用默认地址。
+ *
+ * @param completion
+ * EN: Receives the style constraints or a query error.
+ * CN: 接收样式约束或查询错误。
  */
 - (void)tsnpk_fetchCustomDialStyleConstraintWithURLString:(nullable NSString *)urlString
                                                 completion:(TSCustomDialStyleConstraintBlock)completion;
 
 /**
- * @brief Prepare style and template dependencies
- * @chinese 准备样式与模板依赖
+ * @brief Prepare the services used to query styles and download templates.
+ * @chinese 准备查询表盘样式和下载模板所需的服务。
+ *
+ * @param endpointURL
+ * EN: Service URL used to query style metadata.
+ * CN: 用于查询样式元数据的服务地址。
  */
 - (void)tsnpk_prepareDialStyleDependenciesWithEndpointURL:(NSURL *)endpointURL;
 
-/** @brief Resolve templates using immutable build facts. @chinese 使用不可变造包事实解析模板。
- * @param context EN: Build snapshot. CN: 造包快照。
- * @param completion EN: Exactly one result, including cancellation. CN: 包括取消在内的单次结果。
+/**
+ * @brief Resolve the dial template using the inputs captured for this build.
+ * @chinese 按本次构建时保存的输入选择表盘模板。
+ *
+ * @param context
+ * EN: Build context containing the working draft and target watch.
+ * CN: 包含工作草稿和目标手表的构建上下文。
+ *
+ * @param completion
+ * EN: Called once with the template resource or an error, including cancellation.
+ * CN: 仅回调一次，返回模板资源或错误，取消时也会回调。
  */
 - (void)tsnpk_resolveTemplateForBuildContext:(TSNpkDialBuildContext *)context
     completion:(void (^)(TSNpkDialStyleResource *_Nullable resource, NSError *_Nullable error))completion;
 
 /**
- * @brief Resolve a provider-compatible template into an isolated working draft
- * @chinese 解析 Provider 兼容模板并返回隔离的工作草稿
- * @param draft EN: Caller-owned source draft. CN: 调用方持有的源草稿。
- * @param buildToken EN: Owner token of this build. CN: 当前造包任务的所有权令牌。
- * @param completion EN: Resolved working draft or error. CN: 返回已解析的工作草稿或错误。
+ * @brief Resolve a compatible template into an isolated working draft.
+ * @chinese 解析兼容的模板并创建独立的工作草稿。
+ *
+ * @param draft
+ * EN: Source draft supplied by the caller.
+ * CN: 调用方提供的原始草稿。
+ *
+ * @param buildToken
+ * EN: Unique identifier of this dial build.
+ * CN: 本次表盘构建的唯一标识。
+ *
+ * @param completion
+ * EN: Receives the working draft or a template resolution error.
+ * CN: 接收工作草稿或模板解析错误。
  */
 - (void)tsnpk_resolveTemplateForDialDraft:(TSDialDraft *)draft
                                 buildToken:(NSUUID *)buildToken
@@ -348,17 +443,26 @@ preacquiredFileOperation:(nullable NSUUID *)fileOperation
                                                     NSError *_Nullable error))completion;
 
 /**
- * @brief Check whether a build token still owns the active pre-cancel task
- * @chinese 检查造包令牌是否仍持有当前未取消任务
- * @param buildToken EN: Build owner token. CN: 造包任务所有权令牌。
- * @return EN: Whether the token is active. CN: 令牌是否仍处于活动状态。
+ * @brief Check whether the identifier belongs to the active, uncancelled build.
+ * @chinese 检查标识是否属于当前尚未取消的构建任务。
+ *
+ * @param buildToken
+ * EN: Unique identifier of this dial build.
+ * CN: 本次表盘构建的唯一标识。
+ *
+ * @return
+ * EN: YES if the build is still active and has not been cancelled, otherwise NO.
+ * CN: 任务仍在执行且未取消时返回 YES，否则返回 NO。
  */
 - (BOOL)tsnpk_isActiveCustomDialBuildToken:(NSUUID *)buildToken;
 
 /**
- * @brief Clean the SDK-managed template owned by a build token
- * @chinese 清理由指定造包令牌持有的 SDK 模板下载文件
- * @param buildToken EN: Build owner token. CN: 造包任务所有权令牌。
+ * @brief Remove the downloaded template managed by the SDK for this build.
+ * @chinese 清理由 SDK 管理且属于本次构建的模板下载文件。
+ *
+ * @param buildToken
+ * EN: Unique identifier of this dial build.
+ * CN: 本次表盘构建的唯一标识。
  */
 - (void)tsnpk_cleanupManagedDialTemplateForBuildToken:(NSUUID *)buildToken;
 

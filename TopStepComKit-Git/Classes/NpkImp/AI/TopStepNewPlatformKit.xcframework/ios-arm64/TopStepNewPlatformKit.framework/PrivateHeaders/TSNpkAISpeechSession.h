@@ -6,6 +6,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <TopStepInterfaceKit/TSAIWatchFaceDefines.h>
 #import "TSNpkAISpeechDefines.h"
 #import "TSNpkOpusDecoder.h"
 
@@ -81,10 +82,9 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  * @chinese Opus 音频分帧模式
  *
  * @discussion
- * [EN]: Defaults to Unknown. On an authenticated ProtoTb connection, the session resolves it
- *       to CompletePacket after OpusHead arrives. An explicit mode takes precedence.
- * [CN]: 默认为 Unknown。已认证的 ProtoTb 连接收到 OpusHead 后使用 CompletePacket。
- *       显式指定的模式优先。
+ * [EN]: Defaults to Unknown. The session uses the current Opus header and payloads to resolve
+ *       framing on authenticated connections. An explicit mode takes precedence.
+ * [CN]: 默认为 Unknown。已认证连接根据当前音频头和载荷自动判断分帧，显式指定的模式优先。
  */
 @property (nonatomic, assign) TSNpkOpusFramingMode framingMode;
 
@@ -279,7 +279,24 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  */
 @property (nonatomic, strong, readonly) TSNpkBleConnectionInformation *connectionInformation;
 
+/**
+ * @brief Default initialization is unavailable. The speech session creates the request.
+ * @chinese 禁用默认初始化，语音请求由会话创建。
+ *
+ * @return
+ * EN: No request can be created with this initializer.
+ * CN: 此初始化方法不可用，无法创建请求。
+ */
 - (instancetype)init NS_UNAVAILABLE;
+
+/**
+ * @brief Default construction is unavailable. Obtain the request from its speech session.
+ * @chinese 禁用默认构造方法，请从语音会话获取请求。
+ *
+ * @return
+ * EN: No request can be created with this method.
+ * CN: 此构造方法不可用，无法创建请求。
+ */
 + (instancetype)new NS_UNAVAILABLE;
 
 @end
@@ -295,20 +312,31 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 @protocol TSNpkAISpeechConsumer <NSObject>
 @optional
 /**
- * @brief Check whether a device scene can replace a pending preview synchronously.
+ * @brief Synchronously check whether a device scene can replace the pending preview without waiting for the consumer queue.
  * @chinese 同步检查设备场景是否能接替待安装的预览，不得等待消费者队列。
- * @param session EN: Original session. CN: 原会话。
- * @param scene EN: Requested device scene. CN: 设备请求的场景。
- * @return YES if the consumer supports this scene. 消费者能承接时返回 YES。
+ *
+ * @param session
+ * EN: Speech session that received the device request.
+ * CN: 接收设备请求的语音会话。
+ *
+ * @param scene
+ * EN: Speech scene requested by the device.
+ * CN: 设备请求的语音场景。
+ *
+ * @return
+ * EN: YES if the consumer can handle the new scene, otherwise NO.
+ * CN: 消费者能承接新场景时返回 YES，否则返回 NO。
  */
 - (BOOL)speechSession:(TSNpkAISpeechSession *)session canReplacePreviewWithScene:(TSNpkAISpeechScene)scene;
 
 /**
  * @brief Receive a device request awaiting explicit readiness
  * @chinese 接收等待显式就绪的设备请求
+ *
  * @param session
  * EN: Original speech session.
  * CN: 原语音会话。
+ *
  * @param request
  * EN: Immutable request to accept or reject once.
  * CN: 只能接受或拒绝一次的不可变请求。
@@ -318,9 +346,11 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Receive successful opening acknowledgement
  * @chinese 接收开启应答成功事件
+ *
  * @param session
  * EN: Original session.
  * CN: 原会话。
+ *
  * @param request
  * EN: Original successfully opened request.
  * CN: 原成功开启请求。
@@ -330,12 +360,15 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Receive ordered mono 16 kHz Int16LE PCM
  * @chinese 接收有序的单声道 16 kHz Int16LE PCM
+ *
  * @param session
  * EN: Original session.
  * CN: 原会话。
+ *
  * @param data
  * EN: Immutable PCM bytes; consume without retaining an unbounded backlog.
  * CN: 不可变 PCM 字节；消费时不可保留无界积压。
+ *
  * @param request
  * EN: Original capture identity.
  * CN: 原采集身份。
@@ -347,9 +380,11 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Receive normal input completion after the final PCM
  * @chinese 在最后 PCM 后接收正常输入结束事件
+ *
  * @param session
  * EN: Original session.
  * CN: 原会话。
+ *
  * @param request
  * EN: Original request; its business reservation remains active.
  * CN: 原请求，其业务占位仍保持有效。
@@ -378,10 +413,20 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 - (void)speechSession:(TSNpkAISpeechSession *)session didConfirmQuestionForRequest:(TSNpkAISpeechRequest *)request;
 
 /**
- * @brief Receive an AI action from the original device request
- * @chinese 接收原设备请求下发的 AI 动作
- * @param message EN: Decoded 0x02/0x6E action. CN: 已解析的 0x02/0x6E 动作。
- * @param request EN: Original speech request. CN: 原语音请求。
+ * @brief Receive an AI action from the original device request.
+ * @chinese 接收原设备请求下发的 AI 动作。
+ *
+ * @param session
+ * EN: Speech session that received the device request.
+ * CN: 接收设备请求的语音会话。
+ *
+ * @param message
+ * EN: Decoded 0x02/0x6E action from the device.
+ * CN: 设备发出的 0x02/0x6E 动作解析结果。
+ *
+ * @param request
+ * EN: Original speech request associated with the action.
+ * CN: 该动作对应的原语音请求。
  */
 - (void)speechSession:(TSNpkAISpeechSession *)session
   didReceiveAIMessage:(TSMetaAIMessage *)message
@@ -390,12 +435,15 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Receive a terminal event after local receive, codec and write barriers
  * @chinese 在本地接收、解码和写屏障后接收终止事件
+ *
  * @param session
  * EN: Original session.
  * CN: 原会话。
+ *
  * @param request
  * EN: Original ended request.
  * CN: 原已结束请求。
+ *
  * @param error
  * EN: Failure or cancellation reason; nil for explicit normal business completion.
  * CN: 失败或取消原因；显式正常业务结束时为 nil。
@@ -448,6 +496,7 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Obtain the long-lived speech owner
  * @chinese 获取长期语音所有者
+ *
  * @return
  * EN: Process-local shared owner.
  * CN: 进程内共享所有者。
@@ -467,15 +516,19 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Attach a weak consumer and freeze its configuration
  * @chinese 登记弱引用消费者并冻结其配置
+ *
  * @param consumer
  * EN: Event consumer; PCM handling is required before opening audio.
  * CN: 事件消费者；开启音频前必须实现 PCM 消费。
+ *
  * @param queue
  * EN: Caller-owned serial event queue; never the session control or BLE delegate queue.
  * CN: 调用方持有的串行事件队列；不可为会话控制或 BLE 代理队列。
+ *
  * @param configuration
  * EN: Configuration copied before asynchronous admission.
  * CN: 异步准入前复制的配置。
+ *
  * @param completion
  * EN: Called once on queue with the lease or an error; an existing consumer is never silently replaced.
  * CN: 在 queue 回调一次，返回租约或错误；不会静默替换已有消费者。
@@ -488,9 +541,11 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Detach only the original consumer and await its local barriers
  * @chinese 仅解绑原消费者并等待其本地屏障
+ *
  * @param lease
  * EN: Original consumer lease; a stale lease cannot detach a newer consumer.
  * CN: 原消费者租约；旧租约不能解绑新消费者。
+ *
  * @param completion
  * EN: Called once on the original consumer queue after its barriers; a stale unregistered lease uses main.
  * CN: 原屏障完成后在原消费者队列回调一次；已注销的旧租约使用主队列。
@@ -500,12 +555,15 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Start one App-origin Opus capture after consumer readiness
  * @chinese 消费者就绪后启动一次 App 发起的 Opus 采集
+ *
  * @param scene
  * EN: Explicit NPK scene declared by the App-origin capability mask.
  * CN: App 方向能力位图声明的显式 NPK 场景。
+ *
  * @param lease
  * EN: Current consumer lease.
  * CN: 当前消费者租约。
+ *
  * @param completion
  * EN: Called once on the consumer queue after the matching response, or with an error.
  * CN: 收到匹配应答后或失败时，在消费者队列回调一次。
@@ -522,15 +580,19 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Start with a caller identity available before opening acknowledgement
  * @chinese 使用开启应答前已确定的调用方标识启动
+ *
  * @param scene
  * EN: Declared NPK scene.
  * CN: 已声明的 NPK 场景。
+ *
  * @param lease
  * EN: Original consumer lease.
  * CN: 原消费者租约。
+ *
  * @param identifier
  * EN: Unique nonempty caller identity, never reused across starts.
  * CN: 非空唯一调用标识，各次启动不得复用。
+ *
  * @param completion
  * EN: Original start result on the consumer queue; physical target is frozen at call entry.
  * CN: 消费者队列上的原启动结果；在调用入口冻结物理目标。
@@ -543,12 +605,15 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief End a caller-owned start even while acknowledgement is pending
  * @chinese 在等待应答期间也能结束调用方所属启动
+ *
  * @param identifier
  * EN: Identity passed to the corresponding start call.
  * CN: 对应启动调用传入的标识。
+ *
  * @param lease
  * EN: Original consumer lease; both values must match.
  * CN: 原消费者租约，两项必须匹配。
+ *
  * @param completion
  * EN: Consumer-queue completion after local barriers, or a stale-request error.
  * CN: 本地屏障后的消费者队列完成回调，或原请求失效错误。
@@ -559,9 +624,11 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Validate an exact request for business result delivery
  * @chinese 核验业务结果交付的精确请求
+ *
  * @param request
  * EN: Original capture request; normal input completion retains business ownership.
  * CN: 原采集请求，正常输入结束仍保留业务归属。
+ *
  * @return
  * EN: YES while its authenticated business gate remains current and unblocked.
  * CN: 已认证业务门禁仍有效且未封闭时返回 YES。
@@ -571,15 +638,19 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Send one complete AI-result protocol fragment under the existing owner
  * @chinese 在现有所有者下发送一个完整 AI 结果协议片段
+ *
  * @param fragment
  * EN: Immutable payload and common multipart metadata.
  * CN: 不可变载荷与通用分包元数据。
+ *
  * @param request
  * EN: Original capture request.
  * CN: 原采集请求。
+ *
  * @param groupIdentifier
  * EN: Unique snapshot-group identity; do not reuse it after cancellation or completion.
  * CN: 唯一快照组标识，取消或完成后不得复用。
+ *
  * @param completion
  * EN: Called once on the consumer queue for local transmission only; no device display ACK is implied.
  * CN: 仅本地发送终态在消费者队列回调一次，不表示设备显示应答。
@@ -590,15 +661,19 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Cancel and drain only the captured result group
  * @chinese 仅取消并排空捕获的原结果组
+ *
  * @param groupIdentifier
  * EN: Original group identity; other groups and control requests are untouched.
  * CN: 原组标识，不影响其他组或控制请求。
+ *
  * @param request
  * EN: Original capture identity.
  * CN: 原采集标识。
+ *
  * @param completion
  * EN: Called once on the consumer queue after original owned write barriers.
  * CN: 原具归属写屏障后在消费者队列回调一次。
+ *
  * @discussion
  * [EN]: Cancelling a possibly submitted partial group blocks further results for this capture.
  * [CN]: 取消可能已提交的半组会封闭本次采集的后续结果通道。
@@ -609,12 +684,15 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Accept the exact pending device request once
  * @chinese 仅接受一次精确的待处理设备请求
+ *
  * @param request
  * EN: The immutable pending request originally delivered to this consumer.
  * CN: 原先交付给该消费者的不可变待处理请求。
+ *
  * @param lease
  * EN: Original consumer lease.
  * CN: 原消费者租约。
+ *
  * @param completion
  * EN: Called once on the consumer queue after matching acknowledgement or failure.
  * CN: 匹配应答或失败后，在消费者队列回调一次。
@@ -626,15 +704,19 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief Reject the exact pending device request with an App close
  * @chinese 用 App 关闭指令拒绝精确的待处理设备请求
+ *
  * @param request
  * EN: Original pending request; already consumed requests are rejected locally.
  * CN: 原待处理请求；已消费的请求会在本地拒绝。
+ *
  * @param lease
  * EN: Original consumer lease.
  * CN: 原消费者租约。
+ *
  * @param completion
  * EN: Called once after local drain with admission/write failure, or nil for a locally sent rejection.
  * CN: 本地排空后回调一次，返回准入/写入错误；本地拒绝发送完成时为 nil。
+ *
  * @discussion
  * [EN]: The consumer still receives Cancelled as the business end reason. No device cleanup ACK is implied.
  * [CN]: 消费者仍收到 Cancelled 业务结束原因；此结果不代表设备清场应答。
@@ -646,12 +728,24 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
            completion:(nullable void (^)(NSError * _Nullable error))completion;
 
 /**
- * @brief Reject a pending opening with the applicable App-side close reason.
+ * @brief Reject a pending device request with the corresponding app-side close reason.
  * @chinese 使用对应的 App 关闭原因拒绝待处理的设备开启请求。
- * @param request Original pending request / 原待处理请求。
- * @param lease Original consumer lease / 原消费者租约。
- * @param authenticationFailed Whether authorization failed / 是否已确认授权失败。
- * @param completion Local delivery result, called once / 本地发送结果，仅回调一次。
+ *
+ * @param request
+ * EN: Original pending device request.
+ * CN: 原待处理设备请求。
+ *
+ * @param lease
+ * EN: Consumer lease associated with the original request.
+ * CN: 原请求对应的消费者租约。
+ *
+ * @param authenticationFailed
+ * EN: YES when an authorization failure has been confirmed.
+ * CN: 确认授权失败时传 YES。
+ *
+ * @param completion
+ * EN: Optional callback invoked once with the local transmission result.
+ * CN: 可选回调，仅回调一次，返回本地发送结果。
  */
 - (void)rejectRequest:(TSNpkAISpeechRequest *)request
         consumerLease:(NSUUID *)lease
@@ -671,15 +765,14 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
  * CN: 原消费者租约，不重新绑定后来的消费者。
  *
  * @param completion
- * EN: Called once on the original consumer queue after local close and ordered input-completed delivery,
- *     or after termination barriers with its original error. Repeated calls share the same local drain.
- * CN: 本地关闭及有序输入完成交付后，在原消费者队列回调一次；若终止则在终止屏障后返回原错误。
- *     重复调用等待同一次本地排空。
+ * EN: Called once on the consumer queue after ordered input completion or after termination with the original error.
+ * CN: 输入完成事件按序交付后，在原消费者队列回调一次，若请求终止则清理后返回原错误。
  *
  * @discussion
- * [EN]: Only the recording scene supports this entry. Provider finalization must follow the ordered
- *       input-completed event; this completion is not a firmware cleanup acknowledgement.
- * [CN]: 本入口仅支持录音场景。Provider收尾应跟随有序的输入完成事件；本回调不是固件清场应答。
+ * [EN]: Recording only. Repeated calls wait for the same local close and drain. Finalize the provider after the
+ *       ordered input completion event. This callback does not confirm firmware cleanup.
+ * [CN]: 仅支持录音场景。重复调用等待同一次本地关闭和排空。收到有序的输入完成事件后再结束 Provider，
+ *       此回调不表示固件已完成清理。
  */
 - (void)closeInputForRequest:(TSNpkAISpeechRequest *)request
               consumerLease:(NSUUID *)lease
@@ -688,12 +781,15 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
 /**
  * @brief End the original logical request and await local cleanup
  * @chinese 结束原逻辑请求并等待本地清理
+ *
  * @param request
  * EN: Original pending, opening, streaming or input-completed request.
  * CN: 原等待、开启、输入中或输入已完成的请求。
+ *
  * @param lease
  * EN: Original consumer lease.
  * CN: 原消费者租约。
+ *
  * @param completion
  * EN: Called once on the consumer queue after local barriers; incomplete or failed cleanup remains isolated.
  * CN: 本地屏障后在消费者队列回调一次；未完成或失败的清理继续隔离。
@@ -703,12 +799,24 @@ typedef NS_ENUM(NSUInteger, TSNpkAISpeechSessionState) {
         completion:(nullable void (^)(NSError * _Nullable error))completion;
 
 /**
- * @brief End an original request and report its watch face business outcome separately from transport cleanup.
- * @chinese 结束原请求，独立上报表盘业务错误与通道清理结果。
- * @param request EN: Original request. CN: 原请求。
- * @param lease EN: Original consumer lease. CN: 原消费者租约。
- * @param businessError EN: Original watch face failure, if any. CN: 表盘业务首错，成功时为空。
- * @param completion EN: Returns the cleanup result. CN: 清理结束后返回清理结果。
+ * @brief End the original watch face request and report business and transport cleanup errors separately.
+ * @chinese 结束原表盘请求，分别报告业务错误与通道清理结果。
+ *
+ * @param request
+ * EN: Original speech request for the current watch face.
+ * CN: 发起本轮表盘业务的原语音请求。
+ *
+ * @param lease
+ * EN: Consumer lease associated with the original request.
+ * CN: 原请求对应的消费者租约。
+ *
+ * @param businessError
+ * EN: First watch face error, or nil if the operation succeeded.
+ * CN: 表盘业务首次发生的错误，成功时传 nil。
+ *
+ * @param completion
+ * EN: Optional callback reporting the outcome of transport cleanup.
+ * CN: 清理结束后返回通道清理结果的可选回调。
  */
 - (void)endRequest:(TSNpkAISpeechRequest *)request
      consumerLease:(NSUUID *)lease
@@ -716,36 +824,158 @@ watchFaceBusinessError:(nullable NSError *)businessError
         completion:(nullable void (^)(NSError * _Nullable error))completion;
 
 /**
- * @brief Start the image generation deadline for the active watch face request.
- * @chinese 为本轮表盘生成图片单独计时。
- * @param request EN: Original request after input completion. CN: 已结束拾音的原请求。
+ * @brief Start the image generation timer for the active watch face request.
+ * @chinese 为当前表盘请求的图片生成阶段单独计时。
+ *
+ * @param request
+ * EN: Original watch face request after audio input has ended.
+ * CN: 已结束拾音的原表盘请求。
  */
 - (void)watchFaceGenerationStartedForRequest:(TSNpkAISpeechRequest *)request;
 
 /**
- * @brief Wait for a device decision after the preview and its result have been sent.
- * @chinese 预览及结果发送成功后，等待设备确认安装或重新拾音。
- * @param request EN: Original watch face request. CN: 原表盘请求。
+ * @brief Wait for installation confirmation or new voice input after sending the preview and its result.
+ * @chinese 预览图及结果发送成功后，等待手表确认安装或重新拾音。
+ *
+ * @param request
+ * EN: Original speech request for the current watch face.
+ * CN: 发起本轮表盘业务的原语音请求。
  */
 - (void)watchFacePreviewReadyForRequest:(TSNpkAISpeechRequest *)request;
 
 /**
- * @brief Claim a pending preview for an explicit App scene switch without waiting for BLE.
- * @chinese 仅在等待安装时认领原预览并开始清理，不同步等待蓝牙响应。
- * @param request EN: Original device request. CN: 原设备请求。
- * @param completion EN: Called after cleanup if claimed. CN: 认领成功后在清理结束时回调。
- * @return EN: Whether the preview was claimed. CN: 是否成功认领预览。
+ * @brief Register one-time callbacks for the current preview on the speech control queue.
+ * @chinese 为当前预览图注册在语音控制队列执行的一次性回调。
+ *
+ * @param request
+ * EN: Original watch face request from the device.
+ * CN: 手表发起的原始表盘请求。
+ *
+ * @param imageID
+ * EN: Unique identifier of the current preview image.
+ * CN: 当前预览图的唯一标识。
+ *
+ * @param ready
+ * EN: Indicates whether to display the preview. Early watch confirmation returns NO with no error.
+ * CN: 指示是否展示预览图。手表提前确认时返回 NO，错误为 nil。
+ *
+ * @param claimed
+ * EN: Identifies whether the watch or the app confirmed installation first.
+ * CN: 指明最先确认安装的是手表还是手机。
+ *
+ * @param drained
+ * EN: Receives nil once pending BLE writes finish, or an error if waiting fails.
+ * CN: 已接收的普通蓝牙指令全部写完后返回 nil，等待失败时返回错误。
+ *
+ * @note
+ * [EN]: These callbacks must never wait synchronously for the business queue.
+ * [CN]: 回调中禁止同步等待业务队列。
+ */
+- (void)watchFacePreviewReadyForRequest:(TSNpkAISpeechRequest *)request
+                               imageID:(NSString *)imageID
+                                 ready:(void (^)(BOOL visible, NSError * _Nullable error))ready
+                               claimed:(void (^)(TSAIWatchFaceSource source))claimed
+                               drained:(void (^)(NSError * _Nullable error))drained;
+
+/**
+ * @brief Submit a validated app confirmation for the original request on the speech control queue.
+ * @chinese 在语音控制队列提交已通过校验的手机确认请求，与手表确认按接收顺序处理。
+ *
+ * @param request
+ * EN: Original watch face request from the device.
+ * CN: 手表发起的原始表盘请求。
+ *
+ * @param imageID
+ * EN: Identifier of the preview shown in the app.
+ * CN: 手机页面实际展示的预览图标识。
+ *
+ * @param completion
+ * EN: Reports only whether the request was accepted, before the BLE drain callback.
+ * CN: 在普通蓝牙指令排空回调前答复是否受理，受理成功不代表表盘已安装。
+ */
+- (void)confirmWatchFaceForRequest:(TSNpkAISpeechRequest *)request
+                          imageID:(NSString *)imageID
+                       completion:(void (^)(BOOL accepted, NSError * _Nullable error))completion;
+
+/**
+ * @brief Retire the current preview and drain pending BLE writes for a verified regeneration request from the watch.
+ * @chinese 收到手表发起且通过校验的同轮换图请求后，撤回当前预览图并等待普通蓝牙指令写完。
+ *
+ * @param request
+ * EN: Original watch face request from the device.
+ * CN: 手表发起的原始表盘请求。
+ *
+ * @param imageID
+ * EN: Identifier of the preview to retire.
+ * CN: 待撤回的预览图标识。
+ *
+ * @param completion
+ * EN: Receives nil when pending writes finish, or an error if validation or draining fails.
+ * CN: 普通指令写完后返回 nil，校验或等待失败时返回错误。
+ */
+- (void)regenerateWatchFaceForRequest:(TSNpkAISpeechRequest *)request
+                             imageID:(NSString *)imageID
+                          completion:(void (^)(NSError * _Nullable error))completion;
+
+/**
+ * @brief Register handlers for regeneration on a watch verified to support replacing the current preview.
+ * @chinese 为实测支持同轮换图的手表注册当前预览图的重生成回调。
+ *
+ * @param request
+ * EN: Original watch face request from the device.
+ * CN: 手表发起的原始表盘请求。
+ *
+ * @param imageID
+ * EN: Unique identifier of the current preview image.
+ * CN: 当前预览图的唯一标识。
+ *
+ * @param claimed
+ * EN: Receives the original watch message when the regeneration request is accepted.
+ * CN: 换图请求被受理时，接收手表发送的原始消息。
+ *
+ * @param drained
+ * EN: Receives nil once pending BLE writes finish, or an error if waiting fails.
+ * CN: 已接收的普通蓝牙指令全部写完后返回 nil，等待失败时返回错误。
+ */
+- (void)enableWatchFaceRegenerationForRequest:(TSNpkAISpeechRequest *)request
+                                     imageID:(NSString *)imageID
+                                     claimed:(void (^)(TSMetaAIMessage *message))claimed
+                                     drained:(void (^)(NSError * _Nullable error))drained;
+
+/**
+ * @brief Retire a pending preview for an explicit app scene change without waiting for a BLE response.
+ * @chinese 手机主动切换场景时退出等待确认的预览，不同步等待蓝牙应答。
+ *
+ * @param request
+ * EN: Original speech request for the current watch face.
+ * CN: 发起本轮表盘业务的原语音请求。
+ *
+ * @param completion
+ * EN: Receives the cleanup result only if the request to retire this preview was accepted.
+ * CN: 仅在受理退出预览请求后回调，返回清理结果。
+ *
+ * @return
+ * EN: YES if the pending preview was accepted for cleanup, otherwise NO.
+ * CN: 已受理当前预览的清理请求时返回 YES，否则返回 NO。
  */
 - (BOOL)retireWatchFacePreview:(TSNpkAISpeechRequest *)request
                     completion:(void (^)(NSError * _Nullable error))completion;
 
 /**
- * @brief Convert the original realtime owner to an exclusive file operation
- * @chinese 将原实时所有者转换为独占文件事务
- * @param request EN: Input-completed request. CN: 已完成输入的原请求。
- * @param upload EN: YES for TP, NO for PB. CN: YES 表示 TP，NO 表示 PB。
- * @param completion EN: Returns the reserved file operation after owned writes drain.
- * CN: 原所有者写入排空后返回文件登记。
+ * @brief Transfer exclusive channel access from the active speech request to a file operation.
+ * @chinese 将原语音请求使用的实时通道交给独占文件传输任务。
+ *
+ * @param request
+ * EN: Original request after voice input has ended.
+ * CN: 已结束语音输入的原请求。
+ *
+ * @param upload
+ * EN: YES for a TP upload, NO for a PB transfer.
+ * CN: TP 上传传 YES，PB 传输传 NO。
+ *
+ * @param completion
+ * EN: Receives the reserved file operation identifier after pending writes finish, or an error.
+ * CN: 原请求的写入完成后，返回预留的文件事务标识或错误。
  */
 - (void)handoffRealtimeToFileForRequest:(TSNpkAISpeechRequest *)request
                                 toUpload:(BOOL)upload
@@ -753,25 +983,35 @@ watchFaceBusinessError:(nullable NSError *)businessError
                                                     NSError * _Nullable error))completion;
 
 /**
- * @brief Re-admit the original realtime owner after a file operation finishes
- * @chinese 文件事务结束后重新准入原实时所有者
- * @param request EN: Original request. CN: 原请求。
- * @param completion EN: Called after the owner is admitted or rejected.
- * CN: 所有者重新准入或失败后回调。
+ * @brief Restore realtime access for the original request after the file operation ends.
+ * @chinese 文件事务结束后，为原请求恢复实时通道。
+ *
+ * @param request
+ * EN: Original speech request for the current watch face.
+ * CN: 发起本轮表盘业务的原语音请求。
+ *
+ * @param completion
+ * EN: Receives nil when realtime access resumes, or an error if the request is rejected.
+ * CN: 恢复实时通道成功时返回 nil，申请被拒绝时返回错误。
  */
 - (void)resumeRealtimeForRequest:(TSNpkAISpeechRequest *)request
                        completion:(void (^)(NSError * _Nullable error))completion;
 
 /**
- * @brief Reclaim the realtime owner from a completed file operation
- * @chinese 从已完成的文件事务原子回收原实时所有者
+ * @brief Atomically reclaim realtime access from a completed file operation.
+ * @chinese 从已完成的文件事务中原子地收回原请求的实时通道。
+ *
  * @param request
- * EN: Original request. CN: 原始请求。
+ * EN: Original speech request for the current watch face.
+ * CN: 发起本轮表盘业务的原语音请求。
+ *
  * @param fileOperation
- * EN: Reserved file operation, or nil for direct admission. CN: 已预留的文件事务，直接准入时可为空。
+ * EN: File operation ID. Pass nil to use the request's saved ID or apply directly if no ID is available.
+ * CN: 文件事务标识。传 nil 时先使用原请求保存的标识，若无标识则直接申请实时通道。
+ *
  * @param completion
- * EN: Called after the owner is reclaimed or rejected.
- * CN: 实时所有者回收成功或失败后回调。
+ * EN: Receives nil when realtime access resumes, or an error if the request is rejected.
+ * CN: 恢复实时通道成功时返回 nil，申请被拒绝时返回错误。
  */
 - (void)resumeRealtimeForRequest:(TSNpkAISpeechRequest *)request
                    fileOperation:(nullable NSUUID *)fileOperation

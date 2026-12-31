@@ -38,7 +38,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) NSUInteger packetSize;
 
 /**
- * @brief 是否启用日志输出
+ * @brief Whether to enable detailed logging.
  * @chinese 是否启用详细的日志输出
  *
  * @discussion
@@ -46,8 +46,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 是否启用详细的日志输出。
  *
  * @note
- * EN: Default value is YES in Debug mode, NO in Release mode.
- * CN: 默认在Debug模式下为YES，Release模式下为NO。
+ * EN: Logging is disabled by default.
+ * CN: 默认关闭日志。
  */
 @property (nonatomic, assign) BOOL enableLogging;
 

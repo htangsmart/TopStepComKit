@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-38'
+    s.version          = '1.0.0-40'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -189,15 +189,27 @@ Pod::Spec.new do |s|
         fitai.dependency 'MJExtension'
     end
     
-    # 两个可选平台共享同一个静态插件，宿主仍可任选 FitCoreImp 或 FitAIImp。
+    # 三个可选平台共享社交消息插件和本地化资源，宿主仍可任选 FitCoreImp 或 FitAIImp。
     s.subspec 'FitChatCore' do |chat|
-        chat.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework'
+        chat.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudSocialMessaging.xcframework'
+        chat.resources = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudSocialMessaging.bundle'
         chat.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) -ObjC' }
     end
-    
+
+    # WhatsApp 和 MAX 共用同一静态运行库，同时选装时只链接一次。
+    s.subspec 'FitWhatsappcore' do |runtime|
+        runtime.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework'
+        runtime.libraries = 'resolv', 'c++'
+    end
+
     s.subspec 'FitWhatsApp' do |whatsapp|
         whatsapp.dependency 'TopStepComKit-Git/FitChatCore'
-        whatsapp.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework'
+        whatsapp.dependency 'TopStepComKit-Git/FitWhatsappcore'
+    end
+
+    s.subspec 'FitMAX' do |max|
+        max.dependency 'TopStepComKit-Git/FitChatCore'
+        max.dependency 'TopStepComKit-Git/FitWhatsappcore'
     end
     
     s.subspec 'FitTelegram' do |telegram|
@@ -232,12 +244,13 @@ Pod::Spec.new do |s|
         end
     end
     
-    # AIImp subspec - contains TopStepAIKit, AIBuds provider binaries and resources.
+    # AIImp 同时提供 AIBuds 和 AIWoQi，共用一份动态 TSLAME。
     s.subspec 'AIImp' do |ai|
         ai.pod_target_xcconfig = device_only_architectures
         ai.ios.deployment_target = '15.0'
         ai.vendored_frameworks = [
         'TopStepComKit-Git/Classes/AIImp/TopStepAIKit.xcframework',
+        'TopStepComKit-Git/Classes/AIImp/WQAITranslateSDK.xcframework',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/ten_vad.framework',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/Audio/TSLAME.xcframework',
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Dependencies/AI/StarburstSdk.framework'
@@ -247,8 +260,9 @@ Pod::Spec.new do |s|
         ai.frameworks = [
         'Foundation', 'CoreBluetooth', 'CoreGraphics', 'CoreAudio', 'CoreMedia',
         'AVFoundation', 'UIKit', 'QuartzCore', 'Metal', 'CoreVideo', 'CoreMotion',
-        'Accelerate', 'VideoToolbox'
+        'Accelerate', 'VideoToolbox', 'AudioToolbox'
         ]
+        ai.libraries = 'z'
         
         ai.resources = [
         'TopStepComKit-Git/Classes/AIImp/Providers/AIBuds/Frameworks/AI/AIBudsAudio.bundle',

@@ -10,12 +10,15 @@ require 'tmpdir'
 require 'fiddle/import'
 
 ROOT = File.expand_path('..', __dir__)
-SOURCES = File.expand_path('../TopStepComKit', ROOT)
+SOURCES = File.expand_path(ENV.fetch('TOPSTEP_SOURCE_ROOT') {
+  File.basename(ROOT) == 'TopStepComKit-github-backup' ? '../TopStepComKit_backup' : '../TopStepComKit'
+}, ROOT)
 CLASSES = File.join(ROOT, 'TopStepComKit-Git/Classes')
-PRODUCTS = %w[TopStepFitKit/AI TopStepFitKit/WhatsApp TopStepFitKit/Telegram TopStepNewPlatformKit/AI
-              TopStepBudsKit/AI TopStepToolKit/All TopStepAIKit/Providers/AIBudsLegacyMicrosoftSpeech].freeze
+PRODUCTS = %w[TopStepFitKit/AI TopStepFitKit/WhatsApp TopStepFitKit/MAX TopStepFitKit/Telegram TopStepNewPlatformKit/AI
+              TopStepBudsKit/AI TopStepToolKit/All TopStepAIKit/Providers/AIBudsLegacyMicrosoftSpeech
+              TopStepAIKit/Providers/AIWoQi].freeze
 GROUPS = %w[FitImp NpkImp Foundation AIImp BudsImp].freeze
-SUBSPECS = %w[FitCoreImp FitAIImp FitChatCore FitWhatsApp FitTelegram NpkCoreImp NpkAIImp NpkImp AIImp
+SUBSPECS = %w[FitCoreImp FitAIImp FitChatCore FitWhatsappcore FitWhatsApp FitMAX FitTelegram NpkCoreImp NpkAIImp NpkImp AIImp
               BudsImp BudsAIImp AIBudsCore ToolsCore ToolsAll FFmpeg PAR MagicHelper].freeze
 SDK_OUTPUTS = %w[Foundation/TopStepToolKit Foundation/TopStepInterfaceKit AIImp/TopStepAIKit
                  NpkImp/Base/TopStepBleMetaKit FitImp/Core/TopStepFitKit FitImp/AI/TopStepFitKit
@@ -29,6 +32,7 @@ ROUTES = {
   'TopStepFitKit/Vendor/' => 'FitImp/Base/',
   'TopStepNewPlatformKit/SDK/Frameworks/' => 'NpkImp/Base/',
   'TopStepBudsKit/Vendor/' => 'BudsImp/Base/',
+  'TopStepAIKit/SDK/Providers/AIWoQi/Frameworks/' => 'AIImp/',
   "#{TOOLS}JieLi/" => 'BudsImp/Base/', "#{TOOLS}LogMate/" => 'FitImp/Base/',
   "#{TOOLS}FFmpeg/" => 'Foundation/FFmpeg/', "#{TOOLS}PAR/" => 'Foundation/PAR/',
   "#{TOOLS}AIBuds/Runtime/" => 'Foundation/AIBudsCore/',

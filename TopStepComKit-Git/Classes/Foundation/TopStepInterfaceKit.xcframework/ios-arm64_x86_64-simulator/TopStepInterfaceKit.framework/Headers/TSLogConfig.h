@@ -69,12 +69,38 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *fileDirectory;
 
 /**
+ * @brief Allow diagnostic capture of supported device Opus audio
+ * @chinese 允许保存受支持的设备 Opus 诊断音频
+ *
+ * @discussion
+ * [EN]: Takes effect only when both `enabled` and this switch are YES and the configuration
+ *       has been applied through SDK initialization. Only Opus audio uploaded by a supported
+ *       device is captured. User recordings such as on-site and call recordings are excluded.
+ *       Files are stored under `Documents/TopStepComKit/AudioDiagnostics/`. Each file is at
+ *       most 10 MB, the total is at most 100 MB and files are kept for 3 days. Turning either
+ *       switch off stops capturing and an interrupted capture is not resumed when the
+ *       switches are turned on again. Expired or over-quota diagnostic files are still
+ *       cleaned up while logging is disabled. Log level, log delegate and `fileDirectory`
+ *       do not affect this switch.
+ * [CN]: 仅当 `enabled` 与本开关同时为 YES，并且配置已通过 SDK 初始化应用后才生效。只保存受
+ *       支持设备上行的 Opus 音频，现场录音、通话录音等用户录音不参与诊断。文件位于
+ *       `Documents/TopStepComKit/AudioDiagnostics/`，单个文件最多 10 MB，合计最多 100 MB，
+ *       保留 3 天。关闭任一开关即停止保存，重新开启后不会续写已中断的采集。日志关闭时仍会
+ *       清理过期或超额的诊断文件。日志级别、日志代理和 `fileDirectory` 不影响本开关。
+ *
+ * @note
+ * [EN]: Default is NO. All preset configurations keep it NO.
+ * [CN]: 默认值为 NO。所有预设配置均保持 NO。
+ */
+@property (nonatomic, assign) BOOL audioDiagnosticsEnabled;
+
+/**
  * @brief Default config with SDK logging disabled
  * @chinese 默认配置关闭 SDK 日志输出
  *
  * @return
- * [EN]: enabled = NO, level = Debug. All SDK log outputs are disabled.
- * [CN]: enabled = NO，level = Debug。所有 SDK 日志输出均关闭。
+ * EN: enabled = NO, level = Debug, audioDiagnosticsEnabled = NO. All SDK log outputs are disabled.
+ * CN: enabled = NO，level = Debug，audioDiagnosticsEnabled = NO。所有 SDK 日志输出均关闭。
  */
 + (instancetype)defaultConfig;
 
@@ -83,8 +109,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 调试配置：详细日志
  *
  * @return
- * [EN]: enabled = YES, level = Debug. All four severities are eligible.
- * [CN]: enabled = YES，level = Debug。允许全部四个日志级别。
+ * EN: enabled = YES, level = Debug, audioDiagnosticsEnabled = NO. All four severities are eligible.
+ * CN: enabled = YES，level = Debug，audioDiagnosticsEnabled = NO。允许全部四个日志级别。
  */
 + (instancetype)debugConfig;
 
@@ -93,8 +119,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 生产配置：仅警告与错误
  *
  * @return
- * [EN]: enabled = YES, level = Warning. Suitable for release builds.
- * [CN]: enabled = YES，level = Warning。适合发布版本。
+ * EN: enabled = YES, level = Warning, audioDiagnosticsEnabled = NO. Suitable for release builds.
+ * CN: enabled = YES，level = Warning，audioDiagnosticsEnabled = NO。适合发布版本。
  */
 + (instancetype)productionConfig;
 

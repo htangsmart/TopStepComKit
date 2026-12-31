@@ -21,10 +21,23 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Parse and validate a cloud response
  * @chinese 解析并校验云端响应
- * @param responseObject EN: JSON response object. CN: JSON 响应对象。
- * @param context EN: Device request context. CN: 设备请求上下文。
- * @param error EN: Parse or validation error. CN: 解析或校验错误。
- * @return EN: Valid GUI resource, or nil. CN: 有效 GUI 资源，失败时为 nil。
+ *
+ * @param responseObject
+ * EN: JSON response object.
+ * CN: JSON 响应对象。
+ *
+ * @param context
+ * EN: Device request context.
+ * CN: 设备请求上下文。
+ *
+ * @param error
+ * EN: Parse or validation error.
+ * CN: 解析或校验错误。
+ *
+ * @return
+ * EN: Valid GUI resource, or nil.
+ * CN: 有效 GUI 资源，失败时为 nil。
+ *
  * @discussion
  * [EN]: A recognized non-GUI response returns
  * TSFitDialTemplateErrorCodeNonGUIStyleResourceUnavailable until its local style assets are verified.
@@ -38,10 +51,22 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Parse the complete compatible template catalog
  * @chinese 解析完整兼容模板目录
- * @param responseObject EN: JSON response object. CN: JSON 响应对象。
- * @param context EN: Device request context. CN: 设备请求上下文。
- * @param error EN: Parse or validation error. CN: 解析或校验错误。
- * @return EN: Valid resources in service order, or nil. CN: 按服务端顺序返回资源，失败时为 nil。
+ *
+ * @param responseObject
+ * EN: JSON response object.
+ * CN: JSON 响应对象。
+ *
+ * @param context
+ * EN: Device request context.
+ * CN: 设备请求上下文。
+ *
+ * @param error
+ * EN: Parse or validation error.
+ * CN: 解析或校验错误。
+ *
+ * @return
+ * EN: Valid resources in service order, or nil.
+ * CN: 按服务端顺序返回资源，失败时为 nil。
  */
 - (nullable NSArray<TSFitDialTemplateResource *> *)parseResourcesFromResponseObject:(id)responseObject
                                                                              context:(TSFitDialTemplateRequestContext *)context

@@ -30,6 +30,8 @@
 #import "TSError.h"
 #import "TSErrorEnum.h"
 #import "TSErrorMsgDefines.h"
+#import "TSAudioDiagnosticManager.h"
+#import "TSAudioDiagnosticWriter.h"
 #import "TSFileStreamWriter.h"
 #import "TSDatabase.h"
 #import "TSDatabaseAdditions.h"

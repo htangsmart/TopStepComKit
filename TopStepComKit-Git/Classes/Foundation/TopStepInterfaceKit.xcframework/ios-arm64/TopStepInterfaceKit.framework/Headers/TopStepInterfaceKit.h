@@ -151,6 +151,10 @@
 #import <TopStepInterfaceKit/TSMessageInterface.h>
 #import <TopStepInterfaceKit/TSMessageModel.h>
 
+// 社交消息控制
+#import <TopStepInterfaceKit/TSSocialMessagingDefines.h>
+#import <TopStepInterfaceKit/TSSocialMessagingInterface.h>
+
 // 固件升级
 #import <TopStepInterfaceKit/TSFirmwareUpgradeInterface.h>
 #import <TopStepInterfaceKit/TSFirmwareUpgradeEventModel.h>
@@ -178,6 +182,9 @@
 #import <TopStepInterfaceKit/TSWeatherCity.h>
 
 // 表盘
+#import <TopStepInterfaceKit/TSAIWatchFaceDefines.h>
+#import <TopStepInterfaceKit/TSAIWatchFaceObservation.h>
+#import <TopStepInterfaceKit/TSAIWatchFaceSnapshot.h>
 #import <TopStepInterfaceKit/TSPeripheralDialInterface.h>
 #import <TopStepInterfaceKit/TSDialModel.h>
 #import <TopStepInterfaceKit/TSDialCapability.h>

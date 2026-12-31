@@ -16,18 +16,42 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSFitDialTemplateResource : NSObject
 
-/** @brief Whether the resource uses the new GUI format @chinese 是否使用新 GUI 格式 */
+/**
+ * @brief Whether the resource uses the new GUI format
+ * @chinese 是否使用新 GUI 格式
+ */
 @property (nonatomic, assign, readonly) BOOL isNextGUI;
-/** @brief HTTPS URL of the template binary @chinese 模板二进制的 HTTPS 地址 */
+
+/**
+ * @brief HTTPS URL of the template binary
+ * @chinese 模板二进制的 HTTPS 地址
+ */
 @property (nonatomic, strong, readonly) NSURL *templateURL;
-/** @brief Expected template size, zero when unspecified @chinese 模板预期大小，未指定时为零 */
+
+/**
+ * @brief Expected template size, zero when unspecified
+ * @chinese 模板预期大小，未指定时为零
+ */
 @property (nonatomic, assign, readonly) NSUInteger templateSize;
-/** @brief Ordered HTTPS time-style image URLs @chinese 有序的 HTTPS 时间样式图片地址 */
+
+/**
+ * @brief Ordered HTTPS time-style image URLs
+ * @chinese 有序的 HTTPS 时间样式图片地址
+ */
 @property (nonatomic, copy, readonly) NSArray<NSURL *> *styleImageURLs;
-/** @brief Legacy style name, or nil for GUI resources @chinese 旧格式样式名，GUI 资源为 nil */
+
+/**
+ * @brief Legacy style name, or nil for GUI resources
+ * @chinese 旧格式样式名，GUI 资源为 nil
+ */
 @property (nonatomic, copy, readonly, nullable) NSString *styleName;
-/** @brief Time-style image size @chinese 时间样式图片尺寸 */
+
+/**
+ * @brief Time-style image size
+ * @chinese 时间样式图片尺寸
+ */
 @property (nonatomic, assign, readonly) CGSize styleSize;
+
 /**
  * @brief Raw vertical position from the legacy service
  * @chinese 旧接口返回的原始纵向位置
@@ -73,14 +97,38 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Initialize a parsed template resource
  * @chinese 初始化解析后的模板资源
- * @param isNextGUI EN: Whether this is a GUI resource. CN: 是否为 GUI 资源。
- * @param templateURL EN: Template binary URL. CN: 模板二进制地址。
- * @param templateSize EN: Expected template size. CN: 模板预期大小。
- * @param styleImageURLs EN: Ordered style image URLs. CN: 有序样式图片地址。
- * @param styleName EN: Optional legacy style name. CN: 可选的旧格式样式名。
- * @param styleSize EN: Style image size. CN: 样式图片尺寸。
- * @param stylePositionY EN: Raw vertical position. CN: 原始纵向位置。
- * @return EN: Initialized resource. CN: 初始化后的资源。
+ *
+ * @param isNextGUI
+ * EN: Whether this is a GUI resource.
+ * CN: 是否为 GUI 资源。
+ *
+ * @param templateURL
+ * EN: Template binary URL.
+ * CN: 模板二进制地址。
+ *
+ * @param templateSize
+ * EN: Expected template size.
+ * CN: 模板预期大小。
+ *
+ * @param styleImageURLs
+ * EN: Ordered style image URLs.
+ * CN: 有序样式图片地址。
+ *
+ * @param styleName
+ * EN: Optional legacy style name.
+ * CN: 可选的旧格式样式名。
+ *
+ * @param styleSize
+ * EN: Style image size.
+ * CN: 样式图片尺寸。
+ *
+ * @param stylePositionY
+ * EN: Raw vertical position.
+ * CN: 原始纵向位置。
+ *
+ * @return
+ * EN: Initialized resource.
+ * CN: 初始化后的资源。
  */
 - (nullable instancetype)initWithNextGUI:(BOOL)isNextGUI
                     templateURL:(NSURL *)templateURL
@@ -119,12 +167,23 @@ NS_ASSUME_NONNULL_BEGIN
                              styleImageURLs:(NSArray<NSURL *> *)styleImageURLs
                                 styleLayout:(CGRect)styleLayout;
 
+/**
+ * @brief Default initialization is unavailable. Supply the template URL and style information.
+ * @chinese 默认初始化不可用。请提供模板地址和样式信息。
+ *
+ * @return
+ * EN: No instance can be created through this method.
+ * CN: 无法通过该方法创建实例。
+ */
 - (instancetype)init NS_UNAVAILABLE;
 
 /**
  * @brief Return the selected first style image URL
  * @chinese 返回选中的首个样式图片地址
- * @return EN: First style image URL, or nil. CN: 首个样式图片地址，无资源时为 nil。
+ *
+ * @return
+ * EN: First style image URL, or nil.
+ * CN: 首个样式图片地址，无资源时为 nil。
  */
 - (nullable NSURL *)firstStyleImageURL;
 

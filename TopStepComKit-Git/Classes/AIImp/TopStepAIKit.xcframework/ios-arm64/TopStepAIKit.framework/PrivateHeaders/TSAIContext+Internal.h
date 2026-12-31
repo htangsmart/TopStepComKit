@@ -376,8 +376,13 @@ NS_ASSUME_NONNULL_BEGIN
  *       from the session handler route registry.
  * [CN]: 通用设备会话用例（语音翻译、问答、表盘、打车）忽略此调用，其可用性由处理器路由注册表派生。
  *
- * @param available EN: Whether the handler is available. CN: 处理器是否可用。
- * @param useCase EN: Device-origin use case. CN: 设备发起的业务用例。
+ * @param available
+ * EN: Whether the handler is available.
+ * CN: 处理器是否可用。
+ *
+ * @param useCase
+ * EN: Device-origin use case.
+ * CN: 设备发起的业务用例。
  */
 - (void)tsai_setDeviceStartHandlerAvailable:(BOOL)available
                                   forUseCase:(TSAIUseCase)useCase;
@@ -396,15 +401,41 @@ NS_ASSUME_NONNULL_BEGIN
  *       owner 必须与 `TSAIDeviceSessionRouteOwnerForUseCase(useCase)` 一致，不一致即拒绝且
  *       不改动任何状态。同一用例再次注册会替换该所有者的现有路由。
  *
- * @param useCase EN: Generic device session use case. CN: 通用设备会话用例。
- * @param owner EN: Caller's claimed owner. CN: 调用方声明的所有者。
- * @param prepareHandler EN: Local preparation handler; required. CN: 本地准备处理器；必填。
- * @param activationHandler EN: Activation handler; required. CN: 激活处理器；必填。
- * @param inputCompletionHandler EN: Natural input completion handler; required. CN: 输入自然完成处理器；必填。
- * @param terminationHandler EN: Idempotent termination handler; required. CN: 幂等终止处理器；必填。
- * @param voiceDataHandler EN: Voice-data consumer; optional. CN: 语音数据消费者；可选。
- * @param requiresBusinessCompletion EN: Whether the business reservation is retained after input completes. CN: 输入完成后是否保留业务占位。
- * @return EN: YES when registered. CN: 已注册返回 YES。
+ * @param useCase
+ * EN: Generic device session use case.
+ * CN: 通用设备会话用例。
+ *
+ * @param owner
+ * EN: Caller's claimed owner.
+ * CN: 调用方声明的所有者。
+ *
+ * @param prepareHandler
+ * EN: Local preparation handler; required.
+ * CN: 本地准备处理器；必填。
+ *
+ * @param activationHandler
+ * EN: Activation handler; required.
+ * CN: 激活处理器；必填。
+ *
+ * @param inputCompletionHandler
+ * EN: Natural input completion handler; required.
+ * CN: 输入自然完成处理器；必填。
+ *
+ * @param terminationHandler
+ * EN: Idempotent termination handler; required.
+ * CN: 幂等终止处理器；必填。
+ *
+ * @param voiceDataHandler
+ * EN: Voice-data consumer; optional.
+ * CN: 语音数据消费者；可选。
+ *
+ * @param requiresBusinessCompletion
+ * EN: Whether the business reservation is retained after input completes.
+ * CN: 输入完成后是否保留业务占位。
+ *
+ * @return
+ * EN: YES when registered.
+ * CN: 已注册返回 YES。
  */
 - (BOOL)tsai_registerDeviceSessionHandlerForUseCase:(TSAIUseCase)useCase
                                                owner:(TSAIDeviceSessionRouteOwner)owner
@@ -424,8 +455,13 @@ NS_ASSUME_NONNULL_BEGIN
  *       route owned by someone else, or an active SDK override, is untouched.
  * [CN]: 仅当现有路由属于 `owner` 时移除；他人所有的路由与活动中的 SDK 覆盖层不受影响。
  *
- * @param useCase EN: Generic device session use case. CN: 通用设备会话用例。
- * @param owner EN: Caller's claimed owner. CN: 调用方声明的所有者。
+ * @param useCase
+ * EN: Generic device session use case.
+ * CN: 通用设备会话用例。
+ *
+ * @param owner
+ * EN: Caller's claimed owner.
+ * CN: 调用方声明的所有者。
  */
 - (void)tsai_unregisterDeviceSessionHandlerForUseCase:(TSAIUseCase)useCase
                                                 owner:(TSAIDeviceSessionRouteOwner)owner;

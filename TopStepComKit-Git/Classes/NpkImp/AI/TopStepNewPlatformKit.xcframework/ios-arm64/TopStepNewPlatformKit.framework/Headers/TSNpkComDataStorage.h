@@ -19,10 +19,22 @@ typedef struct {
     NSInteger pairingConfirmationTimeout;
 } TSNpkConnectionTimeouts;
 
+/**
+ * @brief Stores connection settings and shared state for NPK services.
+ * @chinese 保存 NPK 平台的连接设置和业务共享状态。
+ */
 @interface TSNpkComDataStorage : NSObject<TSComDataStorageInterface>
-/** @brief Whether this provider still owns connection attempts. @chinese 平台切换后关闭旧平台的连接及重连入口。 */
+
+/**
+ * @brief Whether this provider has been retired and must stop connecting and reconnecting.
+ * @chinese 平台切换后，旧平台是否已停止发起连接和重连。
+ */
 @property (atomic, assign) BOOL linkProviderRetired;
-/** @brief Revision of the installed options. @chinese 每次安装配置时递增，用来排除迟到的初始化结果。 */
+
+/**
+ * @brief Configuration revision incremented on each update to identify stale initialization results.
+ * @chinese 每次更新配置时递增的版本号，用于排除过期的初始化结果。
+ */
 @property (atomic, assign, readonly) NSUInteger configurationGeneration;
 
 /**
@@ -32,8 +44,12 @@ typedef struct {
 @property (atomic, assign) TSNpkConnectionTimeouts defaultConnectionTimeouts;
 
 /**
- * @brief Local template callback shared by the dial API and device-initiated AI watch faces.
- * @chinese 表盘注册入口与设备发起的 AI 表盘共用的本地模板回调。
+ * @brief Local template callback shared by AI watch face requests from the watch and phone.
+ * @chinese 手表与手机发起的 AI 表盘请求共用的本地模板回调。
+ *
+ * @discussion
+ * [EN]: Receives the target watch and returns a template resource. Return nil to use the cloud template.
+ * [CN]: 回调接收目标手表并返回模板资源，返回 nil 时使用云端模板。
  */
 @property (atomic, copy) TSDialTemplateResource * _Nullable (^ _Nullable aiWatchFaceTemplateProvider)(TSPeripheral *peripheral);
 

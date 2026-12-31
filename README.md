@@ -40,7 +40,7 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-38',
+      :tag => '1.0.0-40',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```
@@ -52,9 +52,10 @@ end
 | 使用场景 | `:subspecs` 示例 | 额外引入的框架 |
 | --- | --- | --- |
 | 无聊天功能 | `%w[ComKit FitCoreImp]` | 无 |
-| WhatsApp | `%w[ComKit FitCoreImp FitWhatsApp]` | FitCloudWhatsApp、Whatsappcore |
-| Telegram | `%w[ComKit FitCoreImp FitTelegram]` | FitCloudWhatsApp、TdJson |
-| 同时使用 | `%w[ComKit FitCoreImp FitWhatsApp FitTelegram]` | FitCloudWhatsApp、Whatsappcore、TdJson |
+| WhatsApp | `%w[ComKit FitCoreImp FitWhatsApp]` | FitCloudSocialMessaging、Whatsappcore |
+| MAX | `%w[ComKit FitCoreImp FitMAX]` | FitCloudSocialMessaging、Whatsappcore |
+| Telegram | `%w[ComKit FitCoreImp FitTelegram]` | FitCloudSocialMessaging、TdJson |
+| 同时使用三个平台 | `%w[ComKit FitCoreImp FitWhatsApp FitMAX FitTelegram]` | FitCloudSocialMessaging、Whatsappcore、TdJson |
 
 以上组合也可将 `FitCoreImp` 替换为 `FitAIImp`。CocoaPods 会自动引入一份 `FitChatCore` 共享插件，并由宿主嵌入、签名 `TdJson.framework`（仅选装 Telegram 时需要）。
 
@@ -191,7 +192,7 @@ if ([hrInterface isFuncSupported]) {
 | FitAIImp | AI 版 TopStepFitKit.xcframework | 完整 Fit AI 实现，依赖 AIImp |
 | BudsImp | Core 版 TopStepBudsKit.xcframework | 耳机设备能力，与 BudsAIImp 二选一 |
 | BudsAIImp | AI 版 TopStepBudsKit.xcframework | 耳机设备能力与 TopStepAIKit 设备桥，依赖 AIImp |
-| AIImp | TopStepAIKit.xcframework<br>AIBuds SDK | AI 运行时、Provider 与资源，包含 TSLAME 音频库 |
+| AIImp | TopStepAIKit.xcframework<br>AIBuds SDK<br>WQAITranslateSDK.xcframework | 同时提供 AIBuds 和 AIWoQi 两个 Provider，共用 TSLAME 音频库 |
 | NpkCoreImp | Core 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | 纯 NPK 实现 |
 | NpkAIImp | AI 版 TopStepNewPlatformKit.xcframework<br>NpkImp/Base 共用二进制 | NPK + AI DeviceBridge，依赖 AIImp |
 | NpkImp | （别名） | 已弃用，等价于 NpkCoreImp |
@@ -218,6 +219,12 @@ if ([hrInterface isFuncSupported]) {
 ---
 
 ## 版本历史
+
+### 1.0.0-40 (2026-12-31)
+
+- `AIImp` 同时包含 AIBuds 和 AIWoQi 适配层。使用 `FitAIImp`、`NpkAIImp` 或 `BudsAIImp` 时会自动引入，无需单独安装 `AIWoQiImp`。
+- Fit 手表新增可选模块 `FitMAX`。WhatsApp、MAX 和 Telegram 共用 `FitCloudSocialMessaging` 及其本地化资源，原有 `FitWhatsApp` 和 `FitTelegram` 声明可继续使用。
+- 更新 FitCloudKit 至 `1.3.3-beta.28`，ABMate 至 `1.0.1`。Demo 新增 AI 表盘创作、预览和安装示例。
 
 ### 1.0.0-34 (2026-12-22)
 

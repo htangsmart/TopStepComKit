@@ -185,6 +185,9 @@
 #import "TSAIBudsTranslateProvider.h"
 #import "TSAIBudsProvider.h"
 #import "TSAIBudsSessionStore.h"
+#import "TSAIWoQi.h"
+#import "TSAIWoQiConfiguration.h"
+#import "TSAIWoQiProvider.h"
 
 FOUNDATION_EXPORT double TopStepAIKitVersionNumber;
 FOUNDATION_EXPORT const unsigned char TopStepAIKitVersionString[];

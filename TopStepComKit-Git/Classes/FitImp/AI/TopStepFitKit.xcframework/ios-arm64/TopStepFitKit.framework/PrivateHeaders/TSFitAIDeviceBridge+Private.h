@@ -14,6 +14,18 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/**
+ * @brief Deliver a device event to the active AI session.
+ * @chinese 向当前激活的 AI 会话交付设备事件。
+ *
+ * @param eventSink
+ * EN: The event receiver for the current activation.
+ * CN: 当前激活会话的事件接收者。
+ *
+ * @param activationToken
+ * EN: The token identifying the activation that owns this event.
+ * CN: 标识本次事件所属激活会话的令牌。
+ */
 typedef void (^TSFitAIDeviceBridgeEventDelivery)(
     id<TSAIDeviceBridgeEventSink> eventSink,
     NSString *activationToken);
@@ -52,16 +64,22 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
 @interface TSFitAIDeviceBridge (Capability)
 
 /**
- * @brief Return the connected peripheral AI ability
- * @chinese 返回当前已连接外设的 AI 能力
- * @return EN: Current ability, or nil when disconnected. CN: 当前能力；设备未连接时返回 nil。
+ * @brief Return the connected peripheral AI ability.
+ * @chinese 返回当前已连接外设的 AI 能力。
+ *
+ * @return
+ * EN: Current ability, or nil when disconnected.
+ * CN: 当前能力；设备未连接时返回 nil。
  */
 - (nullable TSPeripheralAIAbility *)currentPeripheralAIAbility;
 
 /**
- * @brief Return the connected peripheral limitations
- * @chinese 返回当前已连接外设的限制快照
- * @return EN: Current limitations, or nil when unavailable. CN: 当前限制；不可用时返回 nil。
+ * @brief Return the connected peripheral limitations.
+ * @chinese 返回当前已连接外设的限制快照。
+ *
+ * @return
+ * EN: Current limitations, or nil when unavailable.
+ * CN: 当前限制；不可用时返回 nil。
  */
 - (nullable TSPeripheralLimitations *)currentPeripheralLimitations;
 
@@ -73,9 +91,24 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
  */
 @interface TSFitAIDeviceBridge (SessionState)
 
-/// 只读会话槽快照，供录音诊断关联占用方；不改变租约。
+/**
+ * @brief Inspect AI session ownership for recording diagnostics without changing it.
+ * @chinese 读取 AI 会话占用状态以供录音诊断，保持会话归属不变。
+ *
+ * @return
+ * EN: Current request identifiers, session generation, recording state and compensation count.
+ * CN: 当前请求标识、会话代次、录音状态与补偿请求数。
+ */
 - (NSDictionary *)recordingDiagnosticSnapshot;
-/// 仅读取公开 SDK 状态与现有 GATT 特征，不发现服务、不启用通知。
+
+/**
+ * @brief Inspect existing transport state without discovering services or enabling notifications.
+ * @chinese 读取已有传输状态，不触发服务发现或启用通知。
+ *
+ * @return
+ * EN: Connection and readiness flags, event sink availability and GATT notification state.
+ * CN: 连接和就绪标记、事件接收方可用性与 GATT 通知状态。
+ */
 - (NSDictionary *)recordingTransportDiagnosticSnapshot;
 
 /**
@@ -239,15 +272,24 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
 /**
  * @brief Return the exact recording use case held by the only Fit session slot
  * @chinese 返回 Fit 唯一会话槽当前持有的精确录音用例
- * @return EN: AIRecording, CallRecording, or Invalid. CN: AI 录音、通话录音或非法用例。
+ *
+ * @return
+ * EN: AIRecording, CallRecording, or Invalid.
+ * CN: AI 录音、通话录音或非法用例。
  */
 - (TSAIUseCase)currentAudioRecordingDeviceAISessionUseCase;
 
 /**
  * @brief Return the active request for one exact use case
  * @chinese 返回指定用例的活动请求
- * @param useCase EN: Business use case to match. CN: 需要匹配的业务用例。
- * @return EN: Active request snapshot, or nil when unmatched. CN: 活动请求快照；不匹配时返回 nil。
+ *
+ * @param useCase
+ * EN: Business use case to match.
+ * CN: 需要匹配的业务用例。
+ *
+ * @return
+ * EN: Active request snapshot, or nil when unmatched.
+ * CN: 活动请求快照；不匹配时返回 nil。
  */
 - (nullable TSAIStartRequest *)activeDeviceAISessionRequestForUseCase:
     (TSAIUseCase)useCase;
@@ -260,30 +302,71 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
  */
 @interface TSFitAIDeviceBridge (EventHandling)
 
-/** @brief Return whether the source proxy belongs to the current activation. @chinese 返回来源代理是否属于当前激活。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
- * @return EN: YES for the current activation proxy. CN: 属于当前激活代理时返回 YES。
+/**
+ * @brief Return whether the source proxy belongs to the current activation.
+ * @chinese 返回来源代理是否属于当前激活。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
+ *
+ * @return
+ * EN: YES for the current activation proxy.
+ * CN: 属于当前激活代理时返回 YES。
  */
 - (BOOL)isCurrentEventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Deliver an event from the active proxy. @chinese 交付当前激活代理的事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
- * @param delivery EN: Delivery block. CN: 事件交付 Block。
- * @return EN: YES when an active sink received the event. CN: 活动 Sink 收到事件时返回 YES。
+
+/**
+ * @brief Deliver an event from the active proxy.
+ * @chinese 交付当前激活代理的事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
+ *
+ * @param delivery
+ * EN: Delivery block.
+ * CN: 事件交付 Block。
+ *
+ * @return
+ * EN: YES when an active sink received the event.
+ * CN: 活动 Sink 收到事件时返回 YES。
  */
 - (BOOL)deliverEventFromProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy
                      delivery:(TSFitAIDeviceBridgeEventDelivery)delivery;
-/** @brief Deliver a late successful end as a no-echo terminal event. @chinese 将迟到的结束成功作为无回声终止事件交付。
- * @param request EN: Reconciled request. CN: 已对账请求。
+
+/**
+ * @brief Deliver a late successful end as a no-echo terminal event.
+ * @chinese 将迟到的结束成功作为无回声终止事件交付。
+ *
+ * @param request
+ * EN: Reconciled request.
+ * CN: 已对账请求。
  */
 - (void)deliverReconciledDeviceAISessionEndForRequest:(TSAIStartRequest *)request;
-/** @brief Handle a device connection event. @chinese 处理设备连接事件。
- * @param deviceIdentifier EN: Device identifier. CN: 设备标识。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle a device connection event.
+ * @chinese 处理设备连接事件。
+ *
+ * @param deviceIdentifier
+ * EN: Device identifier.
+ * CN: 设备标识。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleDeviceConnectedWithIdentifier:(NSString *)deviceIdentifier
                                  eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle a device disconnection event. @chinese 处理设备断开事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle a device disconnection event.
+ * @chinese 处理设备断开事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleDeviceDisconnectedFromEventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
 /** @brief Handle device authentication data. @chinese 处理设备鉴权数据。
@@ -292,129 +375,306 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
  */
 - (void)handleAuthenticationData:(NSData *)data
                       eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle an AI chat session event. @chinese 处理 AI 对话会话事件。
- * @param event EN: Normalized Fit AI event. CN: 归一化后的 Fit AI 事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
- * @param bindRequest EN: Binder for a device start request. CN: 设备发起请求的绑定回调。
- * @param endedRequestIdentifier EN: Captured terminal request identifier. CN: 终态捕获的原请求标识。
+
+/**
+ * @brief Handle an AI chat session event.
+ * @chinese 处理 AI 对话会话事件。
+ *
+ * @param event
+ * EN: Normalized Fit AI event.
+ * CN: 归一化后的 Fit AI 事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
+ *
+ * @param bindRequest
+ * EN: Binder for a device start request.
+ * CN: 设备发起请求的绑定回调。
+ *
+ * @param endedRequestIdentifier
+ * EN: Captured terminal request identifier.
+ * CN: 终态捕获的原请求标识。
  */
 - (void)handleChatSessionEvent:(TSFitAIChatSessionEvent)event
                     eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy
                    bindRequest:(nullable TSFitAIChatRequestBinder)bindRequest
         endedRequestIdentifier:(nullable NSString *)endedRequestIdentifier;
-/** @brief Handle incremental AI chat audio. @chinese 处理 AI 对话增量音频。
- * @param opusData EN: Opus audio. CN: Opus 音频。
- * @param pcmData EN: PCM audio. CN: PCM 音频。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle incremental AI chat audio.
+ * @chinese 处理 AI 对话增量音频。
+ *
+ * @param opusData
+ * EN: Opus audio.
+ * CN: Opus 音频。
+ *
+ * @param pcmData
+ * EN: PCM audio.
+ * CN: PCM 音频。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleChatOpusData:(nullable NSData *)opusData
                    pcmData:(nullable NSData *)pcmData
                 eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle an audio-recording start request. @chinese 处理录音开始请求。
- * @param scene EN: Recording scene. CN: 录音场景。
- * @param audioSource EN: Device-selected audio source. CN: 设备选择的音频源。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle an audio-recording start request.
+ * @chinese 处理录音开始请求。
+ *
+ * @param scene
+ * EN: Recording scene.
+ * CN: 录音场景。
+ *
+ * @param audioSource
+ * EN: Device-selected audio source.
+ * CN: 设备选择的音频源。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleAudioRecordingStartWithScene:(FitCloudAIAudioRecordingScene)scene
                                audioSource:(FitCloudAIAudioSource)audioSource
                                 eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle an audio-recording stop request. @chinese 处理录音停止请求。
- * @param scene EN: Recording scene that ended. CN: 已结束的录音场景。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle an audio-recording stop request.
+ * @chinese 处理录音停止请求。
+ *
+ * @param scene
+ * EN: Recording scene that ended.
+ * CN: 已结束的录音场景。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleAudioRecordingStopWithScene:(FitCloudAIAudioRecordingScene)scene
                                eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle an audio-recording interruption. @chinese 处理录音中断事件。
- * @param reason EN: Interruption reason. CN: 中断原因。
- * @param scene EN: Recording scene that was interrupted. CN: 被中断的录音场景。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle an audio-recording interruption.
+ * @chinese 处理录音中断事件。
+ *
+ * @param reason
+ * EN: Interruption reason.
+ * CN: 中断原因。
+ *
+ * @param scene
+ * EN: Recording scene that was interrupted.
+ * CN: 被中断的录音场景。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleAudioRecordingInterruption:
     (FitCloudAIDeviceInterruptionReason)reason
                                          scene:
     (FitCloudAIAudioRecordingScene)scene
                                    eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle incremental recording audio. @chinese 处理录音增量音频。
- * @param opusData EN: Opus audio. CN: Opus 音频。
- * @param pcmData EN: PCM audio. CN: PCM 音频。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle incremental recording audio.
+ * @chinese 处理录音增量音频。
+ *
+ * @param opusData
+ * EN: Opus audio.
+ * CN: Opus 音频。
+ *
+ * @param pcmData
+ * EN: PCM audio.
+ * CN: PCM 音频。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleAudioRecordingOpusData:(nullable NSData *)opusData
                              pcmData:(nullable NSData *)pcmData
                           eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle a device request to pause recording. @chinese 处理设备请求暂停录音。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle a device request to pause recording.
+ * @chinese 处理设备请求暂停录音。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleAudioRecordingPauseRequestFromEventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle a device request to resume recording. @chinese 处理设备请求继续录音。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle a device request to resume recording.
+ * @chinese 处理设备请求继续录音。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleAudioRecordingResumeRequestFromEventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle voice-translation input start. @chinese 处理语音翻译输入开始事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle voice-translation input start.
+ * @chinese 处理语音翻译输入开始事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleTranslationVoiceBeginFromEventProxy:
     (TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle incremental voice-translation audio. @chinese 处理语音翻译增量音频。
- * @param opusData EN: Opus audio. CN: Opus 音频。
- * @param pcmData EN: PCM audio. CN: PCM 音频。
- * @param sourceLanguage EN: Source language. CN: 源语言。
- * @param targetLanguage EN: Target language. CN: 目标语言。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle incremental voice-translation audio.
+ * @chinese 处理语音翻译增量音频。
+ *
+ * @param opusData
+ * EN: Opus audio.
+ * CN: Opus 音频。
+ *
+ * @param pcmData
+ * EN: PCM audio.
+ * CN: PCM 音频。
+ *
+ * @param sourceLanguage
+ * EN: Source language.
+ * CN: 源语言。
+ *
+ * @param targetLanguage
+ * EN: Target language.
+ * CN: 目标语言。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleTranslationDeltaOpusData:(nullable NSData *)opusData
                                pcmData:(nullable NSData *)pcmData
                         sourceLanguage:(FITCLOUDLANGUAGE)sourceLanguage
                         targetLanguage:(FITCLOUDLANGUAGE)targetLanguage
                            eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle voice-translation input stop. @chinese 处理语音翻译输入停止事件。
- * @param opusData EN: Complete Opus audio. CN: 完整 Opus 音频。
- * @param pcmData EN: Complete PCM audio. CN: 完整 PCM 音频。
- * @param sourceLanguage EN: Source language. CN: 源语言。
- * @param targetLanguage EN: Target language. CN: 目标语言。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle voice-translation input stop.
+ * @chinese 处理语音翻译输入停止事件。
+ *
+ * @param opusData
+ * EN: Complete Opus audio.
+ * CN: 完整 Opus 音频。
+ *
+ * @param pcmData
+ * EN: Complete PCM audio.
+ * CN: 完整 PCM 音频。
+ *
+ * @param sourceLanguage
+ * EN: Source language.
+ * CN: 源语言。
+ *
+ * @param targetLanguage
+ * EN: Target language.
+ * CN: 目标语言。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleTranslationVoiceStopWithOpusData:(nullable NSData *)opusData
                                        pcmData:(nullable NSData *)pcmData
                                 sourceLanguage:(FITCLOUDLANGUAGE)sourceLanguage
                                 targetLanguage:(FITCLOUDLANGUAGE)targetLanguage
                                    eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle translated-voice playback state. @chinese 处理译文语音播放状态。
- * @param state EN: Playback state. CN: 播放状态。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle translated-voice playback state.
+ * @chinese 处理译文语音播放状态。
+ *
+ * @param state
+ * EN: Playback state.
+ * CN: 播放状态。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleTranslatedVoicePlaybackState:(TranslatedTextVoicePlayingState)state
                                   eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle entering the question-answer scene. @chinese 处理进入 AI 问答场景事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle entering the question-answer scene.
+ * @chinese 处理进入 AI 问答场景事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleQuestionAnswerEnteredFromEventProxy:
     (TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle exiting the question-answer scene. @chinese 处理退出 AI 问答场景事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle exiting the question-answer scene.
+ * @chinese 处理退出 AI 问答场景事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleQuestionAnswerExitedFromEventProxy:
     (TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle question voice input start. @chinese 处理问题语音输入开始事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle question voice input start.
+ * @chinese 处理问题语音输入开始事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleQuestionAnswerVoiceBeginFromEventProxy:
     (TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle incremental question audio. @chinese 处理问题增量音频。
- * @param opusData EN: Opus audio. CN: Opus 音频。
- * @param pcmData EN: PCM audio. CN: PCM 音频。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle incremental question audio.
+ * @chinese 处理问题增量音频。
+ *
+ * @param opusData
+ * EN: Opus audio.
+ * CN: Opus 音频。
+ *
+ * @param pcmData
+ * EN: PCM audio.
+ * CN: PCM 音频。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleQuestionAnswerOpusData:(nullable NSData *)opusData
                              pcmData:(nullable NSData *)pcmData
                           eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle question voice input stop. @chinese 处理问题语音输入停止事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle question voice input stop.
+ * @chinese 处理问题语音输入停止事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleQuestionAnswerVoiceStopFromEventProxy:
     (TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle device question confirmation. @chinese 处理设备确认问题事件。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Handle device question confirmation.
+ * @chinese 处理设备确认问题事件。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleQuestionAnswerConfirmedFromEventProxy:
     (TSFitAIDeviceBridgeEventProxy *)eventProxy;
@@ -429,69 +689,163 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
  */
 - (void)unbindDeviceTranslationFromContext:(TSAIContext *)context;
 
-/** @brief Handle a device translation start request. @chinese 处理设备语音翻译启动请求。
- * @param mode EN: Requested Fit translation mode. CN: 请求的 Fit 翻译模式。
- * @param audioSource EN: Requested audio source. CN: 请求的音频源。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+/**
+ * @brief Handle a device translation start request.
+ * @chinese 处理设备语音翻译启动请求。
+ *
+ * @param mode
+ * EN: Requested Fit translation mode.
+ * CN: 请求的 Fit 翻译模式。
+ *
+ * @param audioSource
+ * EN: Requested audio source.
+ * CN: 请求的音频源。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleTranslationStartWithMode:(FitCloudAITranslationVoiceMode)mode
                            audioSource:(FitCloudAIAudioSource)audioSource
                             eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
 
-/** @brief Handle a device question-answer start request. @chinese 处理设备 AI 问答启动请求。
- * @param audioSource EN: Requested audio source. CN: 请求的音频源。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+/**
+ * @brief Handle a device question-answer start request.
+ * @chinese 处理设备 AI 问答启动请求。
+ *
+ * @param audioSource
+ * EN: Requested audio source.
+ * CN: 请求的音频源。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleQuestionAnswerStartWithAudioSource:(FitCloudAIAudioSource)audioSource
                                       eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
 
-/** @brief Handle a device AI watch-face start request. @chinese 处理设备 AI 表盘启动请求。
- * @param audioSource EN: Requested audio source. CN: 请求的音频源。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+/**
+ * @brief Handle a device AI watch-face start request.
+ * @chinese 处理设备 AI 表盘启动请求。
+ *
+ * @param audioSource
+ * EN: Requested audio source.
+ * CN: 请求的音频源。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleAIWatchFaceStartWithAudioSource:(FitCloudAIAudioSource)audioSource
                                    eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
 
-/** @brief Handle a device voice ride-hailing start request. @chinese 处理设备语音打车启动请求。
- * @param audioSource EN: Requested audio source. CN: 请求的音频源。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+/**
+ * @brief Handle a device voice ride-hailing start request.
+ * @chinese 处理设备语音打车启动请求。
+ *
+ * @param audioSource
+ * EN: Requested audio source.
+ * CN: 请求的音频源。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleVoiceRideHailingStartWithAudioSource:
         (FitCloudAIAudioSource)audioSource
                                         eventProxy:
         (TSFitAIDeviceBridgeEventProxy *)eventProxy;
 
-/** @brief Handle voice ride-hailing audio. @chinese 处理语音打车音频。
- * @param opusData EN: Opus data when available. CN: 可用时的 Opus 数据。
- * @param pcmData EN: Decoded PCM data when available. CN: 可用时的解码 PCM 数据。
- * @param isFinal EN: Whether this is the final voice chunk. CN: 是否为最终语音分片。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+/**
+ * @brief Handle voice ride-hailing audio.
+ * @chinese 处理语音打车音频。
+ *
+ * @param opusData
+ * EN: Opus data when available.
+ * CN: 可用时的 Opus 数据。
+ *
+ * @param pcmData
+ * EN: Decoded PCM data when available.
+ * CN: 可用时的解码 PCM 数据。
+ *
+ * @param isFinal
+ * EN: Whether this is the final voice chunk.
+ * CN: 是否为最终语音分片。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleVoiceRideHailingOpusData:(nullable NSData *)opusData
                                 pcmData:(nullable NSData *)pcmData
                                 isFinal:(BOOL)isFinal
                              eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
 
-/** @brief Handle an exact single-round terminal event. @chinese 处理精确的单轮终止事件。
- * @param useCase EN: Ended AI use case. CN: 已终止的 AI 用例。
- * @param interrupted EN: Whether the device interrupted the session. CN: 设备是否中断会话。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+/**
+ * @brief Handle an exact single-round terminal event.
+ * @chinese 处理精确的单轮终止事件。
+ *
+ * @param useCase
+ * EN: Ended AI use case.
+ * CN: 已终止的 AI 用例。
+ *
+ * @param interrupted
+ * EN: Whether the device interrupted the session.
+ * CN: 设备是否中断会话。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleSingleRoundSessionEndedForUseCase:(TSAIUseCase)useCase
                                      interrupted:(BOOL)interrupted
                                       eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
-/** @brief Handle natural completion of one device input round. @chinese 处理一次设备输入自然完成。
- * @param useCase EN: Completed business use case. CN: 输入已完成的业务用例。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
+
+/**
+ * @brief Arbitrate a voice-only end against a claimed watch face.
+ * @chinese 由原表盘队列区分语音结束与已认领的制表任务。
+ *
+ * @param reason
+ * EN: Raw interruption reason or nil for exit.
+ * CN: 原始中断原因，退出时为空。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 来源代理。
+ */
+- (void)handleWatchFaceVoiceEndWithReason:(nullable NSNumber *)reason
+                               eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
+
+/**
+ * @brief Handle natural completion of one device input round.
+ * @chinese 处理一次设备输入自然完成。
+ *
+ * @param useCase
+ * EN: Completed business use case.
+ * CN: 输入已完成的业务用例。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
  */
 - (void)handleSingleRoundInputCompletedForUseCase:(TSAIUseCase)useCase
                                         eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
 
-/** @brief Forward a device exit or interruption of conversation translation. @chinese 转发设备退出或中断对话翻译。
- * @param reason EN: FitCloud interruption reason; Normal means the user left the page. CN: FitCloud 中断原因，Normal 表示用户主动离开页面。
- * @param eventProxy EN: Source proxy. CN: 事件源代理。
- * @discussion EN: Delivered independently of the single-round terminal event so AIKit can end the
- *                 product mode even when no round is active. CN: 独立于单轮终止事件投递，无活动轮次时 AIKit 也能结束产品模式。
+/**
+ * @brief Forward a device exit or interruption of conversation translation.
+ * @chinese 转发设备退出或中断对话翻译。
+ *
+ * @param reason
+ * EN: FitCloud interruption reason; Normal means the user left the page.
+ * CN: FitCloud 中断原因，Normal 表示用户主动离开页面。
+ *
+ * @param eventProxy
+ * EN: Source proxy.
+ * CN: 事件源代理。
+ *
+ * @discussion
+ * [EN]: Delivered separately so AIKit can end conversation mode even when no input round is active.
+ * [CN]: 独立于单轮终止事件投递，无活动轮次时 AIKit 也能结束产品模式。
  */
 - (void)handleConversationTranslationInterruptedWithReason:(FitCloudAIDeviceInterruptionReason)reason
                                                  eventProxy:(TSFitAIDeviceBridgeEventProxy *)eventProxy;
@@ -510,17 +864,33 @@ typedef void (^TSFitAIDeviceBridgeEventDelivery)(
  */
 @interface TSFitAIDeviceBridgeEventProxy : NSObject <TSFitAIEventListener>
 
-/** @brief Bridge receiving normalized events. @chinese 接收标准化事件的 Bridge。 */
+/**
+ * @brief Bridge receiving normalized events.
+ * @chinese 接收标准化事件的 Bridge。
+ */
 @property (nonatomic, weak) TSFitAIDeviceBridge *deviceBridge;
-/** @brief Activation token owned by this listener. @chinese 此监听器所属的激活令牌。 */
+
+/**
+ * @brief Activation token owned by this listener.
+ * @chinese 此监听器所属的激活令牌。
+ */
 @property (nonatomic, copy) NSString *activationToken;
 
 /**
  * @brief Create an event proxy for one activation
  * @chinese 为单次激活创建事件代理
- * @param deviceBridge EN: Target bridge. CN: 目标 Bridge。
- * @param activationToken EN: Activation token. CN: 激活令牌。
- * @return EN: Initialized proxy. CN: 初始化后的事件代理。
+ *
+ * @param deviceBridge
+ * EN: Target bridge.
+ * CN: 目标 Bridge。
+ *
+ * @param activationToken
+ * EN: Activation token.
+ * CN: 激活令牌。
+ *
+ * @return
+ * EN: Initialized proxy.
+ * CN: 初始化后的事件代理。
  */
 - (instancetype)initWithDeviceBridge:(TSFitAIDeviceBridge *)deviceBridge
                      activationToken:(NSString *)activationToken;

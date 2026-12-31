@@ -32,7 +32,10 @@ typedef NS_ENUM(NSInteger, TSFitDialTemplateErrorCode) {
     TSFitDialTemplateErrorCodeFileOperationFailed,
     TSFitDialTemplateErrorCodeUnsupportedStyle,
     TSFitDialTemplateErrorCodeCancelled,
-    /** @brief Template-catalog request timed out @chinese 模板目录请求超时 */
+    /**
+     * @brief Template-catalog request timed out
+     * @chinese 模板目录请求超时
+     */
     TSFitDialTemplateErrorCodeRequestTimeout,
     /**
      * @brief The new template API does not support this tool version
@@ -50,10 +53,22 @@ FOUNDATION_EXPORT NSString *const TSFitDialTemplateErrorDomain;
 /**
  * @brief Create a normalized dial-template error
  * @chinese 创建归一化的表盘模板错误
- * @param code EN: Stable error code. CN: 稳定错误码。
- * @param description EN: Human-readable description. CN: 可读错误描述。
- * @param underlyingError EN: Optional underlying error. CN: 可选的底层错误。
- * @return EN: Normalized error. CN: 归一化后的错误。
+ *
+ * @param code
+ * EN: Stable error code.
+ * CN: 稳定错误码。
+ *
+ * @param description
+ * EN: Human-readable description.
+ * CN: 可读错误描述。
+ *
+ * @param underlyingError
+ * EN: Optional underlying error.
+ * CN: 可选的底层错误。
+ *
+ * @return
+ * EN: Normalized error.
+ * CN: 归一化后的错误。
  */
 FOUNDATION_EXPORT NSError *TSFitDialTemplateMakeError(
     TSFitDialTemplateErrorCode code,

@@ -11,7 +11,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/** @brief Verified native decoded PCM format @chinese 已核实的原生解码 PCM 格式 */
+/**
+ * @brief Verified PCM format produced by the native decoder.
+ * @chinese 已核实的原生解码 PCM 格式。
+ */
 typedef NS_ENUM(NSInteger, TSBudsAIChatPCMFormat) {
     /** @brief No verified format; Opus input is unavailable @chinese 格式未核实，不开放 Opus 输入 */
     TSBudsAIChatPCMFormatUnknown = 0,
@@ -49,14 +52,21 @@ typedef NS_ENUM(NSInteger, TSBudsAIChatPCMFormat) {
 /**
  * @brief Create a bridge with a verified native PCM contract
  * @chinese 使用已验证的原生 PCM 契约创建桥
- * @param format EN: Confirmed by SDK documentation or device verification; init defaults to
- * Signed16LittleEndianMono16kHz.
- * CN: 须有 SDK 文档或设备验证依据；普通 init 默认 16 kHz 单声道 s16le。
- * @return EN: Bridge with an immutable input format choice. CN: 固定输入格式配置的桥。
- * @discussion EN: This selects a format contract; it neither converts nor detects incoming PCM.
- * CN: 本设置选择格式契约，不转换或检测输入 PCM；未知格式不能凭经验选择。
- * EN: The caller must also verify termination and tail-packet isolation for the target firmware.
- * CN: 调用方还须验证目标固件的终止与尾包隔离；本地序号不能识别未携带固件请求标识的旧包。
+ *
+ * @discussion
+ * [EN]: The bridge uses the selected format without detecting or converting PCM. Verify termination and
+ *       tail-packet isolation on the target firmware. Local sequence numbers cannot distinguish stale
+ *       packets that lack a firmware request identifier.
+ * [CN]: 本设置只指定输入格式，不检测或转换 PCM。调用方须核实目标固件的终止行为与尾包隔离，
+ *       本地序号无法识别未携带固件请求标识的旧包。
+ *
+ * @param format
+ * EN: Format confirmed by SDK documentation or device testing. The default init uses Signed16LittleEndianMono16kHz.
+ * CN: 经 SDK 文档或设备实测确认的格式，普通 init 默认使用 16 kHz 单声道 s16le。
+ *
+ * @return
+ * EN: A bridge with the selected input format fixed for its lifetime.
+ * CN: 初始化后输入格式保持不变的设备桥。
  */
 - (instancetype)initWithChatPCMFormat:(TSBudsAIChatPCMFormat)format;
 @end

@@ -3,4 +3,7 @@ framework module TopStepAIKit {
 
   export *
   module * { export * }
+  use TopStepToolKit
+  use AIBuds
+  use WQAITranslateSDK
 }

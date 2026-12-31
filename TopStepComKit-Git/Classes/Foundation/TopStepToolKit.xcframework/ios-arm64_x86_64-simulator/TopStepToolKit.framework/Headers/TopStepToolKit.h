@@ -24,6 +24,8 @@ FOUNDATION_EXPORT const unsigned char TopStepToolKitVersionString[];
 #import <TopStepToolKit/TSLogStorage.h>
 #import <TopStepToolKit/TSLogCrashHandler.h>
 #import <TopStepToolKit/TSFileStreamWriter.h>
+#import <TopStepToolKit/TSAudioDiagnosticManager.h>
+#import <TopStepToolKit/TSAudioDiagnosticWriter.h>
 
 // 工具类
 #import <TopStepToolKit/TSClassCreator.h>

@@ -128,6 +128,7 @@
 #import "TSFitSetting.h"
 #import "TSVibrationIntensityModel+Fit.h"
 #import "TSWristWakeUpModel+Fit.h"
+#import "TSFitSocialMessaging.h"
 #import "TSFitTime.h"
 #import "TSFitUgreen.h"
 #import "TSUgreenConfigModel+Fit.h"

@@ -25,6 +25,7 @@
 #import "TSComEnumDefines.h"
 #import "TSLogConfig.h"
 #import "TSFileTransferBatteryConfig.h"
+#import "TSSocialMessagingDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -63,23 +64,45 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *license;
 
 /**
- * @brief Telegram application ID, from 1 to 2147483647. Defaults to 0.
- * @chinese Telegram 应用 ID，范围为 1 至 2147483647，默认值为 0。
+ * @brief Telegram application ID applied during initial SDK startup, from 1 to 2147483647. Defaults to 0.
+ * @chinese 首次初始化 SDK 时应用的 Telegram 应用 ID，范围为 1 至 2147483647，默认值为 0。
  * @discussion
- * [EN]: Set both credentials before the first SDK initialization on each launch.
- *       To enable Telegram, also include the Telegram component. Changes take effect on the next launch.
- * [CN]: 启用 Telegram 需选装对应组件，并在每次启动首次初始化 SDK 前设置两项凭据。修改后下次启动生效。
+ * [EN]: Set both credentials before the first SDK initialization on launch, or update/clear them
+ *       later at runtime through the socialMessaging interface. Enabling Telegram also requires
+ *       including the Telegram component and embedding its runtime framework.
+ * [CN]: 可在启动首次初始化 SDK 前同时设置两项凭据，也可在运行时通过 socialMessaging 接口动态更新或清除。
+ *       启用 Telegram 需选装对应组件并在宿主工程嵌入其运行库。
  */
 @property (nonatomic, assign) NSInteger telegramAPIID;
 
 /**
- * @brief Telegram API hash, exactly 32 hexadecimal characters. Defaults to nil.
- * @chinese Telegram API Hash，须为 32 个十六进制字符，默认值为 nil。
+ * @brief Telegram API hash applied during initial SDK startup, 32 hexadecimal characters. Defaults to nil.
+ * @chinese 首次初始化 SDK 时应用的 Telegram API Hash，须为 32 个十六进制字符，默认值为 nil。
  * @discussion
  * [EN]: Missing or malformed credentials leave Telegram disabled without blocking SDK initialization.
  * [CN]: 凭据缺失或格式无效时，Telegram 保持关闭，不影响 SDK 初始化。
  */
 @property (nonatomic, copy, nullable) NSString *telegramAPIHash;
+
+/**
+ * @brief Allowed social messaging platforms applied during initial SDK startup. Defaults to TSSocialMessagingPlatformAll.
+ * @chinese 首次初始化 SDK 时允许启用的社交消息平台集合，默认值为 TSSocialMessagingPlatformAll。
+ * @discussion
+ * [EN]: Set to TSSocialMessagingPlatformNone before initialization when social messaging must wait for
+ *       app-side authorization, then enable permitted platforms at runtime via socialMessaging.enabledPlatforms.
+ * [CN]: 如需等待宿主 App 鉴权后再启动聊天服务，请在初始化前设为 TSSocialMessagingPlatformNone，
+ *       鉴权通过后再通过 socialMessaging.enabledPlatforms 启用允许的平台。
+ */
+@property (nonatomic, assign) TSSocialMessagingPlatforms socialMessagingPlatforms;
+
+/**
+ * @brief Initial locale for the social messaging component applied during SDK startup. Defaults to nil.
+ * @chinese 首次初始化 SDK 时应用的社交消息组件语言与地区，默认值为 nil（跟随宿主 App 本地化语言）。
+ * @discussion
+ * [EN]: Leave nil to follow the host app's active localization, or update at runtime via socialMessaging.locale.
+ * [CN]: 保持为 nil 时默认跟随宿主 App 本地化语言；运行时可通过 socialMessaging.locale 动态切换或恢复默认。
+ */
+@property (nonatomic, copy, nullable) NSLocale *socialMessagingLocale;
 
 /**
  * @brief Default connection wait in whole seconds, captured during SDK initialization.

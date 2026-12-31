@@ -185,6 +185,21 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, readonly) id<TSMessageInterface> _Nullable message;
 
 /**
+ * @brief Optional social messaging runtime control interface.
+ * @chinese 可选社交消息集成的运行时控制接口。
+ *
+ * @discussion
+ * [EN]: Controls enabled platforms (WhatsApp, Telegram, MAX), active companion locale,
+ *       and runtime Telegram application credentials.
+ * [CN]: 在运行时控制允许启用的社交消息平台（WhatsApp、Telegram、MAX）、插件语言环境及 Telegram 应用凭据。
+ *
+ * @note
+ * [EN]: The entry may be nil on unsupported providers; check isSupport to confirm the social messaging component is linked.
+ * [CN]: 不支持的平台下入口可能为 nil；调用前请通过 isSupport 确认可选社交消息组件已集成。
+ */
+@property (nonatomic, strong, readonly, nullable) id<TSSocialMessagingInterface> socialMessaging;
+
+/**
  * @brief Firmware upgrade interface
  * @chinese 固件升级接口
  *

@@ -9,6 +9,8 @@
 
 #import "TSFitAIEventListener.h"
 
+@class TSAudioDiagnosticWriter;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /**
@@ -21,6 +23,20 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 维护当前会话边界，并在终止后的短暂宽限期内允许尾包音频继续投递。
  */
 @interface TSFitAIChatSessionGate : NSObject
+
+/**
+ * @brief Diagnostic writer of the current session generation
+ * @chinese 当前会话代次的诊断写入器
+ *
+ * @discussion
+ * [EN]: Accepted only while a session is opening or open; otherwise the writer is
+ *       finished as interrupted at once. The gate finishes it as complete when the
+ *       trailing-audio window really closes, and as interrupted on any other close
+ *       or generation change.
+ * [CN]: 仅在会话正在打开或已打开时接受，否则立即按中断结束。尾包窗口实际关门时由门禁
+ *       按完整收尾，其余关闭或换代均按中断收尾。
+ */
+@property (nonatomic, strong, nullable) TSAudioDiagnosticWriter *diagnosticWriter;
 
 /**
  * @brief Process an AI-chat session event
@@ -86,6 +102,29 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)shouldPublishAudioWithOpusByteCount:(NSUInteger)opusByteCount
                                pcmByteCount:(NSUInteger)pcmByteCount;
+
+/**
+ * @brief Decide whether AI-chat audio can be published and capture the accepted Opus data
+ * @chinese 判断 AIChat 音频能否发布，并采集被接受的 Opus 数据
+ *
+ * @param opusData
+ * EN: Opus data of the callback
+ * CN: 当前回调中的 Opus 数据
+ *
+ * @param pcmByteCount
+ * EN: Number of decoded PCM bytes in the callback
+ * CN: 当前回调中的解码 PCM 字节数
+ *
+ * @return
+ * EN: YES when the current session still accepts audio
+ * CN: 当前会话仍接受音频时返回 YES
+ *
+ * @discussion
+ * [EN]: Takes the writer of the current generation in the same decision, so accepted
+ *       audio is only ever captured into the session it belongs to.
+ * [CN]: 在同一次判定中取得当前代次的写入器，被接受的音频只会采集到所属会话。
+ */
+- (BOOL)shouldPublishOpusData:(nullable NSData *)opusData pcmByteCount:(NSUInteger)pcmByteCount;
 
 /**
  * @brief Close the current AI-chat session boundary

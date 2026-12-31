@@ -3,30 +3,39 @@ source 'https://github.com/CocoaPods/Specs.git'  # 官方源
 
 platform :ios, '15.0'
 
-use_frameworks! :linkage => :static
+# 本地预编译框架需要动态加载依赖。
+use_frameworks!
 
+# 源码模式下用以下配置替换上面的 use_frameworks!。
+# use_frameworks! :linkage => :static
+#
 # AIBuds 和 MagicHelper 运行时需要动态加载这些依赖。
-pre_install do |installer|
-  installer.pod_targets.each do |pod_target|
-    # 动态链接 WCDB 和 SQLCipher，避免覆盖主程序使用的系统 SQLite 符号。
-    next unless %w[AFNetworking SocketRocket zipzap WCDB.swift WCDBOptimizedSQLCipher].include?(pod_target.name)
-
-    def pod_target.build_type
-      Pod::BuildType.dynamic_framework
-    end
-  end
-end
+# pre_install do |installer|
+#   installer.pod_targets.each do |pod_target|
+#     # 动态链接 WCDB 和 SQLCipher，避免覆盖主程序使用的系统 SQLite 符号。
+#     next unless %w[AFNetworking SocketRocket zipzap WCDB.swift WCDBOptimizedSQLCipher].include?(pod_target.name)
+#
+#     def pod_target.build_type
+#       Pod::BuildType.dynamic_framework
+#     end
+#   end
+# end
 
 target 'TopStepComKit-Git_Example' do
-  sdk_root = '../../TopStepComKit_backup'
-  pod 'TopStepComKit', :path => "#{sdk_root}/TopStepComKit"
-  pod 'TopStepInterfaceKit', :path => "#{sdk_root}/TopStepInterfaceKit"
-  pod 'TopStepToolKit/All', :path => "#{sdk_root}/TopStepToolKit"
-  pod 'TopStepAIKit', :path => "#{sdk_root}/TopStepAIKit", :subspecs => %w[AIBuds AIWoQi]
-  pod 'TopStepFitKit', :path => "#{sdk_root}/TopStepFitKit", :subspecs => %w[AI WhatsApp Telegram]
-  pod 'TopStepBudsKit/AI', :path => "#{sdk_root}/TopStepBudsKit"
-  pod 'TopStepNewPlatformKit/AI', :path => "#{sdk_root}/TopStepNewPlatformKit"
-  pod 'TopStepBleMetaKit', :path => "#{sdk_root}/TopStepBleMetaKit"
+  # 使用当前仓库 TopStepComKit-Git/Classes 下的预编译框架。
+  pod 'TopStepComKit-Git', :path => '..',
+      :subspecs => %w[Interface ToolsAll ComKit AIImp FitAIImp FitWhatsApp FitTelegram NpkAIImp BudsAIImp]
+
+  # 源码模式
+  # sdk_root = '../../TopStepComKit_backup'
+  # pod 'TopStepComKit', :path => "#{sdk_root}/TopStepComKit"
+  # pod 'TopStepInterfaceKit', :path => "#{sdk_root}/TopStepInterfaceKit"
+  # pod 'TopStepToolKit/All', :path => "#{sdk_root}/TopStepToolKit"
+  # pod 'TopStepAIKit', :path => "#{sdk_root}/TopStepAIKit", :subspecs => %w[AIBuds AIWoQi]
+  # pod 'TopStepFitKit', :path => "#{sdk_root}/TopStepFitKit", :subspecs => %w[AI WhatsApp Telegram]
+  # pod 'TopStepBudsKit/AI', :path => "#{sdk_root}/TopStepBudsKit"
+  # pod 'TopStepNewPlatformKit/AI', :path => "#{sdk_root}/TopStepNewPlatformKit"
+  # pod 'TopStepBleMetaKit', :path => "#{sdk_root}/TopStepBleMetaKit"
 
   target 'TopStepComKit-Git_Tests' do
     inherit! :search_paths

@@ -28,46 +28,58 @@ typedef NS_ENUM(NSInteger, TSBudsAIEventKind) {
 };
 
 /**
- * @brief Receive one event on the main queue
- * @chinese 在主队列接收一次事件
+ * @brief Receive an AI event on the main queue.
+ * @chinese 在主队列接收一次 AI 事件。
+ *
+ * @discussion
+ * [EN]: Channel events carry audioChannel. Audio events carry opusAudioData, decodedPCMAudioData and purpose.
+ *       Recording requests carry recordingScene. Device-initiated Opus chat start events may also include
+ *       diagnosticCaptureToken, captured at ingress for internal routing only.
+ * [CN]: 通道事件携带 audioChannel，音频事件携带 opusAudioData、decodedPCMAudioData 和 purpose，录音请求携带
+ *       recordingScene。设备发起的 Opus 对话启动事件可携带入队前获取的 diagnosticCaptureToken，仅用于内部路由。
  *
  * @param kind
- * EN: Typed event kind.
- * CN: 事件类型。
+ * EN: Type of the incoming event.
+ * CN: 收到的事件类型。
  *
  * @param payload
- * EN: Immutable payload with ingressSequence; channel events use audioChannel.
- * CN: 不可变载荷带 ingressSequence；通道事件使用 audioChannel。
- * EN: Audio uses opusAudioData, decodedPCMAudioData and purpose.
- * CN: 音频字段为 opusAudioData、decodedPCMAudioData 和 purpose。
- * EN: Recording requests carry the native recording scene in recordingScene.
- * CN: 录音请求通过 recordingScene 携带原生录音场景。
+ * EN: Immutable payload containing ingressSequence and fields for this event type.
+ * CN: 包含 ingressSequence 和对应事件字段的不可变载荷。
  */
 typedef void (^TSBudsAIEventHandler)(TSBudsAIEventKind kind, NSDictionary<NSString *, id> *payload);
 
 /**
  * @brief Observe chat audio at Core ingress for local diagnostics
  * @chinese 在 Core 入口旁路观察对话音频，用于本地诊断
+ *
  * @param opusData
  * EN: Unmodified vendor Opus payload; packet boundaries are preserved by each callback.
  * CN: 未修改的厂商 Opus 载荷，每次回调保留原始包边界。
+ *
  * @param pcmData
  * EN: Unmodified vendor-decoded PCM; its format must be verified by the host.
  * CN: 未修改的厂商解码 PCM，格式须由宿主核实。
+ *
  * @param connectionIdentifier
  * EN: Local connection generation, not a firmware session identifier.
  * CN: 本地连接代次，不是固件会话标识。
  */
 typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcmData, NSString *connectionIdentifier);
 
+/**
+ * @brief Initialize the Buds SDK and route device events to subscribers.
+ * @chinese 初始化 Buds SDK 并向订阅方分发设备事件。
+ */
 @interface TSBudsKitInit : TSBudsKitBase<TSKitInitInterface>
 
 /**
  * @brief Set the optional process-wide chat audio diagnostic observer
  * @chinese 设置可选的进程级对话音频诊断观察者
+ *
  * @param handler
  * EN: Nil disables observation (the default). Copy and enqueue data without blocking the callback.
  * CN: nil 关闭观察（默认关闭）。回调内仅复制并入队，不得阻塞。
+ *
  * @discussion
  * [EN]: Called on the ingress thread before AI subscription/admission/overflow filtering.
  *       Does not start recording, change the device delegate, or consume audio for AI.
@@ -153,7 +165,9 @@ typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcm
 /**
  * @brief Read the latest software ingress sequence
  * @chinese 读取最新的软件事件入口序号
- * @return EN: Monotonic Core sequence, not a firmware request ID.
+ *
+ * @return
+ * EN: Monotonic Core sequence, not a firmware request ID.
  * CN: Core 单调序号，不是固件请求 ID。
  */
 - (NSUInteger)currentAIEventSequence;
@@ -161,8 +175,13 @@ typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcm
 /**
  * @brief Read the unclaimed on-site recording button event on the main queue.
  * @chinese 在主队列读取尚未受理的现场录音按键事件。
- * @param device EN: Exact ready device. CN: 当前就绪设备对象。
- * @return EN: Original ingress sequence, or zero when unavailable.
+ *
+ * @param device
+ * EN: Exact ready device.
+ * CN: 当前就绪设备对象。
+ *
+ * @return
+ * EN: Original ingress sequence, or zero when unavailable.
  * CN: 原始入口序号，不可用时返回零。
  */
 - (NSUInteger)pendingRecordingStartSequenceForDevice:(id<AIBudsDeviceConvertible>)device;
@@ -170,9 +189,17 @@ typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcm
 /**
  * @brief Consume one matching recording button event before accepting or rejecting it.
  * @chinese 在接纳或拒绝前消费指定的录音按键事件。
- * @param device EN: Exact ready device. CN: 当前就绪设备对象。
- * @param sequence EN: Original ingress sequence. CN: 原始入口序号。
- * @return EN: YES only for the first consumer while the event is valid.
+ *
+ * @param device
+ * EN: Exact ready device.
+ * CN: 当前就绪设备对象。
+ *
+ * @param sequence
+ * EN: Original ingress sequence.
+ * CN: 原始入口序号。
+ *
+ * @return
+ * EN: YES only for the first consumer while the event is valid.
  * CN: 仅在有效期内首次消费时返回 YES。
  */
 - (BOOL)consumeRecordingStartForDevice:(id<AIBudsDeviceConvertible>)device sequence:(NSUInteger)sequence;
@@ -180,8 +207,13 @@ typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcm
 /**
  * @brief Read the current connection's reported chat channel
  * @chinese 读取当前连接已报告的聊天通道
- * @param device EN: Exact ready device. CN: 精确的就绪设备。
- * @return EN: Native channel number, or nil until reported for this epoch.
+ *
+ * @param device
+ * EN: Exact ready device.
+ * CN: 精确的就绪设备。
+ *
+ * @return
+ * EN: Native channel number, or nil until reported for this epoch.
  * CN: 原生通道数值；本代次尚未报告时为 nil。
  */
 - (nullable NSNumber *)currentAIChatAudioChannelForDevice:(id<AIBudsDeviceConvertible>)device;
@@ -189,9 +221,17 @@ typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcm
 /**
  * @brief Acquire exclusive chat transport ownership on the main queue
  * @chinese 在主队列获取聊天传输独占权
- * @param device EN: Exact ready device. CN: 精确就绪设备。
- * @param owner EN: Unique request lease identifier. CN: 唯一请求占用标识。
- * @return EN: YES only for the current owner or a free connection epoch.
+ *
+ * @param device
+ * EN: Exact ready device.
+ * CN: 精确就绪设备。
+ *
+ * @param owner
+ * EN: Unique request lease identifier.
+ * CN: 唯一请求占用标识。
+ *
+ * @return
+ * EN: YES only for the current owner or a free connection epoch.
  * CN: 仅当前持有者或空闲连接代次返回 YES。
  */
 - (BOOL)acquireAIChatForDevice:(id<AIBudsDeviceConvertible>)device owner:(NSUUID *)owner;
@@ -199,31 +239,51 @@ typedef void (^TSBudsAIChatAudioDiagnosticHandler)(NSData *opusData, NSData *pcm
 /**
  * @brief Track a dispatched on-site microphone command until stop is confirmed.
  * @chinese 在主队列登记实际下发的现场开麦，供同设备自动重连后核对。
- * @param owner EN: Current microphone lease. CN: 当前麦克风占用标识。
- * @param recording EN: AI recording, excluding translation. CN: 是否为 AI 录音，排除翻译。
+ *
+ * @param owner
+ * EN: Current microphone lease.
+ * CN: 当前麦克风占用标识。
+ *
+ * @param recording
+ * EN: AI recording, excluding translation.
+ * CN: 是否为 AI 录音，排除翻译。
  */
 - (void)willStartOnSiteMicrophoneForOwner:(NSUUID *)owner recording:(BOOL)recording;
 
 /**
  * @brief Clear recovery information after a matching native stop acknowledgement.
  * @chinese 收到对应原生关麦成功回执后，在主队列清理恢复信息。
- * @param owner EN: Original microphone lease. CN: 原麦克风占用标识。
+ *
+ * @param owner
+ * EN: Original microphone lease.
+ * CN: 原麦克风占用标识。
  */
 - (void)didStopOnSiteMicrophoneForOwner:(NSUUID *)owner;
 
 /**
  * @brief Reclaim an idle transport for a late recording start acknowledgement
  * @chinese 仅当同一连接未被后续请求占用过时，允许原录音重新占用通道补关麦
- * @param device EN: Original ready device. CN: 原就绪设备。
- * @param owner EN: Original recording owner. CN: 原录音占用标识。
- * @return EN: YES if reclaimed on the main queue. CN: 在主队列重新取得占用时返回 YES。
+ *
+ * @param device
+ * EN: Original ready device.
+ * CN: 原就绪设备。
+ *
+ * @param owner
+ * EN: Original recording owner.
+ * CN: 原录音占用标识。
+ *
+ * @return
+ * EN: YES if reclaimed on the main queue.
+ * CN: 在主队列重新取得占用时返回 YES。
  */
 - (BOOL)reacquireRecordingForDevice:(id<AIBudsDeviceConvertible>)device owner:(NSUUID *)owner;
 
 /**
  * @brief Release a lease only after confirmed transport termination
  * @chinese 仅在确认传输终止后释放占用
- * @param owner EN: Original owner; mismatches are ignored. Main queue only.
+ *
+ * @param owner
+ * EN: Original owner; mismatches are ignored. Main queue only.
  * CN: 原始持有者；不匹配则忽略。仅主队列调用。
  */
 - (void)releaseAIChatForOwner:(NSUUID *)owner;

@@ -7,6 +7,7 @@
 
 #import <Foundation/Foundation.h>
 
+@class TSAudioDiagnosticWriter;
 @class TSMetaOpusHead;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -18,8 +19,8 @@ NS_ASSUME_NONNULL_BEGIN
 FOUNDATION_EXPORT NSErrorDomain const TSNpkOpusErrorDomain;
 
 /**
- * @brief Explicitly verified firmware packet-boundary contract
- * @chinese 经显式核验的固件分帧契约
+ * @brief Opus packet boundary policy
+ * @chinese Opus 包边界处理策略
  */
 typedef NS_ENUM(NSUInteger, TSNpkOpusFramingMode) {
     /**
@@ -36,7 +37,12 @@ typedef NS_ENUM(NSUInteger, TSNpkOpusFramingMode) {
      * @brief Confirmed fixed-size CBR packet stream
      * @chinese 已确认固定包长的 CBR 字节流
      */
-    TSNpkOpusFramingModeFixedCBRStream
+    TSNpkOpusFramingModeFixedCBRStream,
+    /**
+     * @brief Check consecutive payloads before splitting fixed-size packets
+     * @chinese 通过连续载荷确认定长合包后再拆分
+     */
+    TSNpkOpusFramingModeAutomatic
 };
 
 /**
@@ -122,30 +128,44 @@ typedef NS_ERROR_ENUM(TSNpkOpusErrorDomain, TSNpkOpusErrorCode) {
 @property (nonatomic, assign, readonly) NSUInteger decodedSampleCount;
 
 /**
- * @brief Encoded bytes waiting for a complete fixed-size packet
- * @chinese 等待组成完整定长包的编码字节数
+ * @brief Encoded bytes awaiting a framing decision or a complete packet
+ * @chinese 等待确认分帧或补全残包的编码字节数
  *
  * @discussion
- * [EN]: Only the confirmed fixed-CBR mode retains an incomplete packet across payloads.
- * [CN]: 仅已确认的固定 CBR 模式会跨载荷保留不完整包。
+ * [EN]: Automatic framing may retain one candidate payload. Fixed framing retains only a partial packet.
+ * [CN]: 自动分帧最多暂存一条候选载荷，定长分帧仅暂存不足一包的字节。
  *
  * @note
- * [EN]: Initially zero; always smaller than the configured packet size, at most 1274 bytes.
- * [CN]: 初始为零，始终小于配置包长，最多 1274 字节。
+ * [EN]: Initially zero. At most 1275 bytes.
+ * [CN]: 初始为零，最多 1275 字节。
  */
 @property (nonatomic, assign, readonly) NSUInteger pendingEncodedBytes;
 
 /**
- * @brief Configure a fresh decoder using a verified framing mode
- * @chinese 按已核验分帧模式配置全新的解码器
+ * @brief Diagnostic writer that receives every validated complete packet of this stream
+ * @chinese 接收本轮每个已校验完整包的诊断写入器
+ *
+ * @discussion
+ * [EN]: Set it on the codec serial context after a successful configuration. A packet is
+ *       submitted after validation and before decoding. Natural finish closes the writer as
+ *       complete; failure, reset, reconfiguration and deallocation close it as interrupted.
+ *       The decoder clears the property after closing.
+ * [CN]: 配置成功后在编解码串行上下文设置。包在校验通过后、解码之前提交。
+ *       正常结束按完整输入收尾；失败、重置、重新配置和释放按中断收尾。收尾后解码器清空该属性。
+ */
+@property (nonatomic, strong, nullable) TSAudioDiagnosticWriter *diagnosticWriter;
+
+/**
+ * @brief Configure a fresh decoder for this capture
+ * @chinese 为当前采集配置全新的解码器
  *
  * @param header
  * EN: Header with sampling=16000, channel=0 and frameMs of 10, 20, 40 or 60.
  * CN: sampling=16000、channel=0，frameMs 为 10、20、40 或 60 的音频头。
  *
  * @param framingMode
- * EN: Explicit firmware contract; bitrate never selects this mode automatically.
- * CN: 显式固件契约；不会根据 bitrate 自动选择模式。
+ * EN: Explicit framing or automatic detection. Bitrate alone never confirms packet boundaries.
+ * CN: 显式指定分帧方式或自动探测。码率本身不能确定包边界。
  *
  * @param error
  * EN: Receives a format, framing or codec initialization failure.
@@ -156,27 +176,15 @@ typedef NS_ERROR_ENUM(TSNpkOpusErrorDomain, TSNpkOpusErrorCode) {
  * CN: 配置成功返回 YES；NO 时封闭输入，无论成功与否均丢弃原状态。
  *
  * @discussion
- * [EN]: Bitrate is 500-512000 bits/s, or zero when absent in complete-packet mode. Fixed CBR additionally
- *       requires an integral bitrate * frameMs / 8000 packet size of 1-1275 bytes. This is a local
- *       supported packet limit, not the general maximum size of all possible Opus packets.
- * [CN]: 码率须为 500-512000 比特/秒，完整包模式允许零表示缺失。固定 CBR 还要求
- *       bitrate * frameMs / 8000 为 1-1275 字节的整数包长；这是本地支持限制，不代表所有 Opus 包的理论上限。
+ * [EN]: Bitrate is 500-512000 bits/s, or zero if absent. Fixed CBR requires an integral packet size
+ *       of 1-1275 bytes from bitrate * frameMs / 8000. Automatic mode preserves the original payload
+ *       boundaries when a packet size cannot be calculated or confirmed.
+ * [CN]: 码率须为 500-512000 比特/秒，零表示缺失。定长模式要求 bitrate * frameMs / 8000
+ *       为 1-1275 字节的整数包长。自动模式无法计算或确认包长时保留原载荷边界。
  */
 - (BOOL)configureWithHeader:(TSMetaOpusHead *)header
               framingMode:(TSNpkOpusFramingMode)framingMode
                     error:(NSError * _Nullable * _Nullable)error;
-
-#if DEBUG
-/**
- * @brief Save this configured stream as Opus and WAV in the app sandbox
- * @chinese 将当前已配置的音频流以 Opus 和 WAV 格式保存到 App 沙盒
- *
- * @param captureIdentifier
- * EN: Unique capture identifier from the speech request.
- * CN: 语音请求对应的唯一采集标识。
- */
-- (void)enableAudioCaptureWithIdentifier:(NSString *)captureIdentifier;
-#endif
 
 /**
  * @brief Decode a bounded payload without concealing missing packets
@@ -191,20 +199,38 @@ typedef NS_ERROR_ENUM(TSNpkOpusErrorDomain, TSNpkOpusErrorCode) {
  * CN: 返回终止性的解码错误，调用方须结束当前采集。
  *
  * @return
- * EN: Independent Int16LE PCM, empty data while waiting for a partial fixed packet, or nil on error.
- *       One call produces at most 64000 PCM bytes; the caller bounds downstream pending output.
- * CN: 返回独立的 Int16LE PCM；等待定长残帧时返回空数据，失败返回 nil。
- *     单次最多输出 64000 字节 PCM，下游等待交付的数据预算由调用方管理。
+ * EN: Int16LE PCM, empty data while probing or waiting for a complete packet, or nil on failure.
+ * CN: 返回独立的 Int16LE PCM，探测中或等待定长包补齐时返回空数据，失败时返回 nil。
+ *
+ * @note
+ * [EN]: Each call returns at most 64000 PCM bytes. The caller limits pending downstream output.
+ * [CN]: 单次最多输出 64000 字节 PCM，由调用方限制下游待交付的数据量。
  */
 - (nullable NSData *)decodePayload:(NSData *)payload error:(NSError * _Nullable * _Nullable)error;
+
+/**
+ * @brief Deliver a lone candidate as one packet before normal finish
+ * @chinese 正常结束前将未得到后续载荷印证的候选数据按原包交付
+ * @param error
+ * EN: Receives a terminal packet decoding failure.
+ * CN: 返回解码失败错误。
+ * @return
+ * EN: The remaining PCM, empty data when no decision is pending, or nil on failure.
+ * CN: 返回待交付的 PCM，无待决载荷时返回空数据，解码失败时返回 nil。
+ */
+- (nullable NSData *)drainPendingPayloadWithError:(NSError * _Nullable * _Nullable)error;
 
 /**
  * @brief Finish natural input after its final complete PCM has been delivered
  * @chinese 在最后完整 PCM 已交付后正常结束输入
  *
+ * @discussion
+ * [EN]: In automatic mode, first deliver any PCM returned by drainPendingPayloadWithError:.
+ * [CN]: 自动模式下须先交付 drainPendingPayloadWithError: 返回的待决音频。
+ *
  * @param error
- * EN: Receives an incomplete trailing packet error; no padding or PLC is performed.
- * CN: 返回尾部残包错误，不补零也不进行丢包隐藏。
+ * EN: Receives an error for an unconfigured stream or an incomplete trailing packet. No padding or PLC is applied.
+ * CN: 接收未配置解码器或尾部残包错误，不补零也不进行丢包隐藏。
  *
  * @return
  * EN: YES for a configured stream with no trailing bytes; NO otherwise. Input closes in both cases.
