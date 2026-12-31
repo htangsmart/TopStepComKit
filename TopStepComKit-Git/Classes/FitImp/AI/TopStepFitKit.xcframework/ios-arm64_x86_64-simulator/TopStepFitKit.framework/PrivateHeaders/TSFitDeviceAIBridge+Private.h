@@ -1,6 +1,6 @@
 #import "TSFitDeviceAIBridge.h"
 #import "TSFitAISceneTransport.h"
-@class TSFitAIWatchFaceProcessedImages, TSFitPeripheralDial;
+@class TSFitAIWatchFaceProcessedImages, TSFitPeripheralDial, TSPeripheral;
 
 /** @brief Tests for a native translation scene. @chinese 判断是否为固件翻译场景。
  * @param scene Device scene / 设备场景。 @return Whether the scene handles translation / 是否处理翻译。
@@ -12,6 +12,10 @@ static inline BOOL TSFitIsTranslation(TSAIDeviceAIScene scene) {
 /** @brief Native state scoped to one Fit interaction. @chinese 单次交互的原生命令与音频状态。 */
 @interface TSFitBridgeInteraction : NSObject
 @property (nonatomic, copy) NSString *sessionID;
+/** @brief Claim fixed by the original action. @chinese 首次原生动作绑定的原认领。 */
+@property (nonatomic, copy) NSUUID *claimID;
+/** @brief Await physical release. @chinese 命令已提交，仍等待本轮原生终态。 */
+@property (nonatomic, assign) BOOL awaitingRelease;
 @property (nonatomic, strong) TSAIDeviceCoordination *coordination;
 @property (nonatomic, assign) BOOL startInFlight;
 @property (nonatomic, assign) BOOL started;
@@ -68,6 +72,14 @@ static inline BOOL TSFitIsTranslation(TSAIDeviceAIScene scene) {
 @property (nonatomic, assign) CGSize previewSize;
 @property (nonatomic, strong) TSFitAIWatchFaceProcessedImages *images;
 @property (nonatomic, strong) TSFitPeripheralDial *dial;
+/** @brief Original device at confirmation. @chinese 确认预览时的原设备。 */
+@property (nonatomic, strong) TSPeripheral *dialPeripheral;
+/** @brief Original transfer generation. @chinese 确认预览时的传输连接代次。 */
+@property (nonatomic, assign) NSUInteger dialGeneration;
+/** @brief Cancel only the outstanding template or style download.
+ * @chinese 只撤销本轮仍在准备的模板或样式，造包开始后由完成回调清理。
+ */
+@property (nonatomic, copy) dispatch_block_t cancelWatchFacePreparation;
 @property (nonatomic, assign) BOOL installing;
 @property (nonatomic, assign) BOOL previewAcknowledged;
 @property (nonatomic, strong) NSNumber *earlyConfirmation;
@@ -91,9 +103,6 @@ static inline BOOL TSFitIsTranslation(TSAIDeviceAIScene scene) {
 /** @brief Failed or exited watch-face round awaiting local release. @chinese 已回写识别失败或设备已退出、正在等本地释放的表盘轮次。 */
 @property (nonatomic, strong) TSFitBridgeInteraction *endingWatchFace;
 @property (nonatomic, assign) BOOL physicallyFenced;
-@property (nonatomic, copy) void (^authenticationHandler)(NSData *data);
-/** 本次认领的配套耳机状态接收器，仅在桥队列读写。 */
-@property (nonatomic, copy) void (^earbudsStatusHandler)(TSAIDeviceStatusInfoModel *status);
 /** @brief Provider owns playback for this claim. @chinese 本次认领由服务方管理播报。 */
 @property (atomic, assign) BOOL providerManagedPlayback;
 @property (nonatomic, assign) NSUInteger pendingNativeAudioBytes;
@@ -118,6 +127,11 @@ static inline BOOL TSFitIsTranslation(TSAIDeviceAIScene scene) {
 - (void)settleQuestionForInteraction:(TSFitBridgeInteraction *)interaction;
 @end
 @interface TSFitDeviceAIBridge (WatchFace)
+/** @brief Create the dial for one confirmed preview.
+ * @chinese 为一次已确认的预览创建独立表盘实例。
+ * @return Dial used to build and install the watch face. / 用于造包及安装的表盘实例。
+ */
+- (TSFitPeripheralDial *)watchFaceDial;
 - (void)submitImageData:(NSData *)data revision:(NSUInteger)revision interaction:(TSFitBridgeInteraction *)interaction
              completion:(TSDeviceAICompletionBlock)completion;
 - (void)confirmWatchFace:(BOOL)confirmed interaction:(TSFitBridgeInteraction *)interaction;

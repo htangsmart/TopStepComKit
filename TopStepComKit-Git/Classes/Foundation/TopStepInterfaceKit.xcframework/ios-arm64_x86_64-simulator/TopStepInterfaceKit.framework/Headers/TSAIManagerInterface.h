@@ -141,42 +141,19 @@ typedef void(^TSAIDeviceFindStatusInfoBlock)(BOOL success, TSAIDeviceFindStatusI
 typedef void(^TSAIDeviceFindEventBlock)(TSAIDeviceFindEvent findEvent);
 
 /**
- * @brief AI chat management interface protocol
- * @chinese AI聊天管理接口协议
+ * @brief General device controls and notifications.
+ * @chinese 普通设备设置、状态、查找与相关通知。
  *
  * @discussion
- * [EN]: This protocol defines the interface for managing AI chat functionality on the device, including:
- * - Checking if device supports AI chat
- * - Sending audio messages to AI
- * - Receiving AI responses (text and audio)
- * - Managing chat sessions and conversations
- *
- * [CN]: 此协议定义了设备上AI聊天功能管理的接口，包括：
- * - 检查设备是否支持AI聊天
- * - 向AI发送音频消息
- * - 接收AI响应（文本和音频）
- * - 管理聊天会话和对话
+ * [EN]: Query device AI session and service support on the connection's AI bridge.
+ * [CN]: AI 会话与独立服务能力通过原连接的设备桥查询。
  */
 @protocol TSAIManagerInterface <TSKitBaseInterface>
 
 /**
- * @brief Check if device supports AI chat
- * @chinese 检查设备是否支持AI聊天
- *
- * @return 
- * EN: YES if device supports AI chat, NO otherwise
- * CN: 如果设备支持AI聊天则返回YES，否则返回NO
- *
- * @discussion
- * [EN]: Checks whether the current device supports AI chat functionality:
- * - Different device models may have different capabilities
- * - Use this method before attempting to use AI chat features
- * - Returns NO if device does not support AI chat
- *
- * [CN]: 检查当前设备是否支持AI聊天功能：
- * - 不同的设备型号可能有不同的能力
- * - 在使用AI聊天功能前使用此方法检查
- * - 如果设备不支持AI聊天，则返回NO
+ * @brief Check whether this device supports management operations.
+ * @chinese 检查当前设备是否支持设备管理。
+ * @return Device management availability only / 仅表示设备管理可用性。
  */
 - (BOOL)isAIDeviceAPISupported;
 
@@ -541,173 +518,6 @@ typedef void(^TSAIDeviceFindEventBlock)(TSAIDeviceFindEvent findEvent);
  * - 事件包括：查找左设备、查找右设备、停止查找左设备、停止查找右设备
  */
 - (void)registerAIDeviceFindStatusDidChanged:(_Nullable TSAIDeviceFindEventBlock)findEventBlock;
-
-#pragma mark - AI-Chat Session Event & Delta Voice (Device Callbacks)
-
-/**
- * @brief Register for AI-chat session event notifications
- * @chinese 注册 AI 聊天会话事件通知
- *
- * @param block
- * EN: Callback when the watch requests an AI-chat event (terminate / initiate with SCO / Opus)
- * CN: 手表请求 AI 聊天事件时触发的回调
- */
-- (void)registerOnAIChatSessionEvent:(void(^_Nullable)(TSAIDeviceChatSessionEvent event))block;
-
-/**
- * @brief Register for incremental AI-chat voice data during conversation
- * @chinese 注册 AI 聊天对话期间的增量语音数据
- *
- * @param block
- * EN: Callback with delta Opus data and decoded PCM data (16000Hz, mono, 16-bit)
- * CN: 回调增量 Opus 数据与解码后的 PCM 数据（16kHz 单声道 16bit）
- */
-- (void)registerOnAIChatDeltaOpusVoiceData:(void(^_Nullable)(NSData * _Nullable deltaOpusVoiceData, NSData * _Nullable deltaVoiceData))block;
-
-#pragma mark - AI Bridge
-
-/**
- * @brief Send AI bridge data to the device
- * @chinese 向设备发送 AI 桥接数据
- *
- * @param data
- * EN: The AI bridge data to send
- * CN: 要发送的 AI 桥接数据
- *
- * @discussion
- * [EN]: Sends the supplied AI bridge data to the device.
- * [CN]: 向设备发送传入的 AI 桥接数据。
- */
-- (void)sendAIBridgeData:(NSData *)data;
-
-/**
- * @brief Register for AI bridge data received from device
- * @chinese 注册接收设备上报的 AI 桥接数据
- *
- * @param block
- * EN: Callback block when AI bridge data is received from device
- * CN: 从设备收到 AI 桥接数据时触发的回调块
- *
- * @discussion
- * [EN]: The registered block receives AI bridge data sent by the device.
- * [CN]: 设备发送 AI 桥接数据时，通过已注册的回调交付。
- */
-- (void)registerOnAIBridgeDataReceived:(void(^ _Nullable)(NSData *data))block;
-
-#pragma mark - WP Auth Bridge
-
-/**
- * @brief Send WP auth bridge data to the device (passthrough)
- * @chinese 向设备透传 WP 认证桥接数据
- *
- * @param data
- * EN: The WP auth bridge data to send (e.g. WeChat Pay auth, offline voice auth passthrough)
- * CN: 要透传的认证桥接数据（如微信支付认证、离线语音鉴权透传等）
- *
- * @discussion
- * [EN]: Passthrough data to the device. Historically used for WeChat Pay authentication; the same channel is also used for offline voice authentication passthrough.
- * [CN]: 透传数据到设备端。原用于微信支付认证；该通道也用于离线语音鉴权透传等。
- */
-- (void)sendWPAuthBridgeData:(NSData *)data;
-
-/**
- * @brief Register for WP auth bridge data received from device
- * @chinese 注册接收设备上报的 WP 认证桥接数据
- *
- * @param block
- * EN: Callback when auth bridge data is received from device (e.g. offline voice auth passthrough)
- * CN: 从设备收到认证桥接数据时触发的回调（如离线语音鉴权透传数据）
- *
- * @discussion
- * [EN]: SDK callback: when device sends auth bridge data, the registered block will be invoked. Some devices perform local auth on-device and will not trigger this callback.
- * [CN]: SDK 回调：当设备上报认证桥接数据时，将调用已注册的回调。部分设备在端侧本地鉴权，不会触发此回调。
- */
-- (void)registerOnWPAuthBridgeDataReceived:(void(^ _Nullable)(NSData *data))block;
-
-#pragma mark - AI-Chat (Device Request Callbacks)
-
-/**
- * @brief Register for device request to initiate AI-Chat session
- * @chinese 注册设备请求发起 AI 聊天会话的回调
- *
- * @param block
- * EN: Callback block when device requests to initiate AI-Chat
- * CN: 设备请求发起 AI 聊天时触发的回调块
- *
- * @discussion
- * [EN]: SDK callback: when device requests to initiate AI-Chat session, the registered block will be invoked.
- * [CN]: SDK 回调：当设备请求发起 AI 聊天会话时，将调用已注册的回调块。
- */
-- (void)registerOnRequestInitiateAIChat:(void(^ _Nullable)(void))block;
-
-/**
- * @brief Register for device request to terminate AI-Chat session
- * @chinese 注册设备请求结束 AI 聊天会话的回调
- *
- * @param block
- * EN: Callback block when device requests to terminate AI-Chat
- * CN: 设备请求结束 AI 聊天时触发的回调块
- *
- * @discussion
- * [EN]: SDK callback: when device requests to terminate current AI-Chat session, the registered block will be invoked.
- * [CN]: SDK 回调：当设备请求结束当前 AI 聊天会话时，将调用已注册的回调块。
- */
-- (void)registerOnRequestTerminateAIChat:(void(^ _Nullable)(void))block;
-
-// to notify the device the Al chat session initiate failed or already terminated.
-- (void)reportAIChatSessionInitiateFailedOrTerminated:(_Nullable TSCompletionBlock)completion;
-
-// to notify the device the Al chat session initiated success, if the API callback parameter deviceEncounteredException is true, the app must terminate the Al chat.
-- (void)reportAIChatSessionInitiateSuccess:(void (^_Nullable) (BOOL success, BOOL deviceEncounteredException, NSError *_Nullable error))completion;
-
-#pragma mark - AI-Chat Audio Channel
-
-/**
- * @brief Get the AI chat audio channel type
- * @chinese 获取AI聊天音频通道类型
- *
- * @return
- * EN: The AI chat audio channel type
- * CN: AI聊天音频通道类型
- *
- * @discussion
- * [EN]: Returns the audio channel type used for AI chat communication:
- * - SCO: Synchronous Connection-Oriented channel
- * - OpusInA2dpOut: Opus encoded input with A2DP output
- * - OpusInOpusOut: Opus encoded input with Opus encoded output
- * - Unknown: Audio channel type is unknown or not available
- *
- * [CN]: 返回AI聊天通信所使用的音频通道类型：
- * - SCO: 同步面向连接通道
- * - OpusInA2dpOut: Opus编码输入，A2DP输出
- * - OpusInOpusOut: Opus编码输入，Opus编码输出
- * - Unknown: 音频通道类型未知或不可用
- */
-- (TSAIChatAudioChannel)aiChatAudioChannel;
-
-#pragma mark - AI-Chat (语音唤醒)
-
-/// 是否支持设备端语音唤醒
-- (BOOL)allowVoiceWakeUpOnDevice;
-
-/// Enable or disable on-device voice wake-up.
-/// - Parameters:
-///   - enabled: Pass `YES` to enable wake-up, `NO` to disable it.
-///   - completion: The closure invoked when the operation finishes.
-///     - success: `YES` if the command was accepted, `NO` otherwise.
-///     - error: An error object on failure, `nil` on success.
-- (void)setOnDeviceVoiceWakeUpEnabled:(BOOL)enabled
-                           completion:(TSCompletionBlock _Nullable)completion;
-
-/// Query the current enable state of on-device voice wake-up.
-/// - Parameters:
-///   - completion: The closure invoked with the query result.
-///     - success: `YES` if the query succeeded, `NO` otherwise.
-///     - enableState: The current enable state.
-///     - error: An error object on failure, `nil` on success.
-- (void)queryOnDeviceVoiceWakeUpEnableStateWithCompletion:(void (^_Nullable)(BOOL success,
-                                                                             TSAIEnableState enableState,
-                                                                             NSError *_Nullable error))completion;
 
 @end
 

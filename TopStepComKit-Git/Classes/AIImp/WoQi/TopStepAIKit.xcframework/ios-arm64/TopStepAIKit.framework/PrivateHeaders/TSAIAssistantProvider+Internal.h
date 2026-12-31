@@ -61,6 +61,16 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 
 /**
+ * @brief Downgrade optional chat settings the Provider cannot honour, before validation
+ * @chinese 在校验前降级 Provider 无法兑现的可选对话设置
+ * @param config
+ * EN: A private copy owned by the caller; it is modified in place so that AIKit
+ *     and the Provider use the same effective configuration.
+ * CN: 调用方持有的私有副本；就地修改，使 AIKit 与 Provider 使用同一份生效配置。
+ */
+- (void)normalizeNativePlaybackChatConfig:(TSAIChatConfig *)config;
+
+/**
  * @brief Whether native chat supports text input without opening a microphone
  * @chinese 原生对话是否支持不打开麦克风的文字输入
  * @return EN: YES only for an implemented text-input route. CN: 仅已实现文字输入路线时返回YES。

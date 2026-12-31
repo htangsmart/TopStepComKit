@@ -64,6 +64,10 @@ typedef NS_OPTIONS(NSUInteger, TSAIServiceCapabilityOptions) {
     TSAIServiceCapabilityMeetingCreation = (1UL << 14),
     /// @brief Text and image message understanding @chinese 文本与图片消息理解
     TSAIServiceCapabilityMultimodalUnderstanding = (1UL << 15),
+    /// @brief Structured summary of a transcript @chinese 转写原文的结构化摘要
+    TSAIServiceCapabilityStructuredSummary = (1UL << 16),
+    /// @brief Mind map of a transcript @chinese 转写原文的思维导图
+    TSAIServiceCapabilityMindMap = (1UL << 17),
 };
 
 /**
@@ -115,6 +119,10 @@ typedef NS_ENUM(NSUInteger, TSAIUseCase) {
     TSAIUseCaseMeetingCreation = 20,
     /// @brief Multimodal message understanding @chinese 多模态消息理解
     TSAIUseCaseMultimodalUnderstanding = 21,
+    /// @brief Generate a structured summary @chinese 生成录音结构化摘要
+    TSAIUseCaseStructuredSummary = 22,
+    /// @brief Generate a mind map @chinese 生成录音思维导图
+    TSAIUseCaseMindMap = 23,
 };
 
 /**

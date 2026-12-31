@@ -10,11 +10,16 @@
 #endif
 #endif
 
+#import "TSAudioResourceArbiter.h"
 #import "TopStepInterfaceKit.h"
 #import "TSAIBridgeDelegate.h"
 #import "TSAIBridgeInterface.h"
+#import "TSDeviceAICommand.h"
+#import "TSDeviceAIConnection.h"
 #import "TSDeviceAIDefines.h"
 #import "TSDeviceAIError.h"
+#import "TSDeviceAIIndependent.h"
+#import "TSDeviceAIScopedSession.h"
 #import "TSDeviceAIAudioRoute.h"
 #import "TSDeviceAIBridgeModels.h"
 #import "TSDeviceAICoordination.h"
@@ -110,6 +115,7 @@
 #import "TSDialInstallOptions.h"
 #import "TSDialModel.h"
 #import "TSDialSlotModel.h"
+#import "TSDialTemplateResource.h"
 #import "TSDialTime.h"
 #import "TSDialVideoRequirements.h"
 #import "TSEpoDefines.h"

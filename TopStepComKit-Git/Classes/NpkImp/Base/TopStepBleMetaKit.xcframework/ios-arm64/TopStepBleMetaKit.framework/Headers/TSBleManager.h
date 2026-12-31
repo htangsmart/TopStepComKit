@@ -332,6 +332,15 @@ FOUNDATION_EXPORT NSString * const TSBleConnectionGenerationUserInfoKey;
 - (void)disconnectPeripheralCompletion:(TSMetaCompletionBlock)completion;
 
 /**
+ * @brief Check whether the same automatic retry is still awaiting physical submission.
+ * @chinese 判断指定代次发起的同一次自动重试是否仍在等待物理提交，仅用于主动停止。
+ * @param peripheral Original peripheral object / 原系统外设对象
+ * @param generation Generation that scheduled the retry / 调度重试时的物理代次
+ * @return YES for that unsubmitted retry only / 仅原重试未提交时返回 YES
+ */
+- (BOOL)isPreparingReconnectForPeripheral:(CBPeripheral *)peripheral fromGeneration:(NSUInteger)generation;
+
+/**
  * @brief Disconnect the selected transport only while the captured selection and owner remain valid
  * @chinese 仅已捕获连接选择及所有者仍有效时断开传输
  *

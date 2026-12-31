@@ -27,10 +27,10 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- * @brief Internal capability snapshots used by AIBuds adapters
- * @chinese AIBuds 适配器使用的内部能力快照
+ * @brief Network and authorization information for AIBuds
+ * @chinese AIBuds 本次网络与鉴权信息
  */
-@interface TSAIBudsManager (Internal)
+@interface TSAIBudsManager (NetworkAuthentication)
 
 /**
  * @brief Supply the Context network source
@@ -46,19 +46,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)shouldReportAuthenticationFailure;
 
-/**
- * @brief Allow readiness reports after the Context starts accepting events.
- * @chinese Context 开始接单后允许报告设备就绪。
- * @param ready Whether event delivery is active. / 当前能否交付设备事件。
- */
-- (void)setDeviceEventRoutingReady:(BOOL)ready;
+@end
 
-/**
- * @brief Whether this service owns hardware readiness.
- * @chinese 当前厂商是否负责设备就绪报告。
- * @return YES for managed readiness. / 当前服务负责报告时返回 YES。
- */
-- (BOOL)managesDeviceServiceReadiness;
+/** @brief Authorization and runtime state @chinese 查询鉴权与运行时状态 */
+@interface TSAIBudsManager (Internal)
 
 /**
  * @brief Whether the process-wide AIBuds route matches this manager

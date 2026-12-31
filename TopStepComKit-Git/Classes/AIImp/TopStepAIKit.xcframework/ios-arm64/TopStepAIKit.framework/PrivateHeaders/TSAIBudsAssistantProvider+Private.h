@@ -6,6 +6,7 @@
 //
 
 #import "TSAIBudsAssistantProvider.h"
+#import "TSAIAudioRouteConfiguration.h"
 #import "TSAIBudsChatAudioIngress+Internal.h"
 #import "TSAIBudsSessionStore.h"
 #import "TSAIBudsChatErrorRecovery+Internal.h"
@@ -37,13 +38,15 @@ NS_ASSUME_NONNULL_BEGIN
 @property (atomic, copy, nullable) NSString *finalContentDeliveryTaskId;
 /** @brief Receipts for verified hardware intents in the latest question. @chinese 最近原轮各设备意图的收据。 */
 @property (nonatomic, strong, nullable) NSMutableDictionary<NSNumber *, TSAIDeviceCommandRequest *> *recognizedDeviceCommands;
+/** @brief Active ordinary shutter command in this round. @chinese 当前轮暂停常规计时的普通拍照命令号。 */
+@property (nonatomic, copy, nullable) NSString *currentPhotoCaptureCommandIdentifier;
 /** @brief Register a verified StarBurst recognition. @chinese 登记已核实的火山意图。
  * @param content Original content / 原轮内容。 */
 - (void)tsai_registerDeviceCommandForContent:(TSAIChatContent *)content;
 /** @brief Current device chat session event @chinese 当前设备对话会话事件 */
 @property (nonatomic, assign) NSInteger currentSessionEvent;
 /** @brief Current device-reported chat route @chinese 当前设备上报的对话路由 */
-@property (nonatomic, assign) TSAIDeviceBridgeChatAudioChannel currentDeviceAudioChannel;
+@property (nonatomic, copy, nullable) TSAIAudioRouteConfiguration *currentDeviceAudioChannel;
 /** @brief Current chat content callback @chinese 当前对话内容回调 */
 @property (nonatomic, copy, nullable) TSAIChatContentBlock currentChatContentBlock;
 /** @brief Current chat event callback @chinese 当前对话事件回调 */
@@ -846,7 +849,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @param audioChannel EN: Device audio channel. CN: 设备音频通道。
  */
 - (void)tsai_handleDeviceChatSessionEvent:(TSAIChatDeviceEvent)event
-                             audioChannel:(TSAIDeviceBridgeChatAudioChannel)audioChannel;
+                             audioChannel:(TSAIAudioRouteConfiguration *)audioChannel;
 
 /**
  * @brief Route incremental device chat audio

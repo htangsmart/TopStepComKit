@@ -83,8 +83,8 @@ typedef void(^TSRequestSessionInvalidationBlock)(NSError * _Nonnull error);
  *
  * @discussion
  * [EN]: Admission conservatively rejects unrelated current or queued requests. While active, only
- *       requests configured with the same owner and physical target are accepted.
- * [CN]: 准入保守拒绝无关的当前及排队请求；激活期间仅接纳同所有者及同物理目标的请求。
+ *       requests from the same owner and target are accepted unless the owner explicitly enters waiting.
+ * [CN]: 准入保守拒绝无关的当前及排队请求。除主动进入等待期外，仅接纳同所有者及同物理目标的请求。
  */
 - (void)beginRealtimeForOwner:(NSString *_Nonnull)ownerIdentifier
                      context:(TSBleWriteContext *_Nonnull)context
@@ -101,6 +101,40 @@ typedef void(^TSRequestSessionInvalidationBlock)(NSError * _Nonnull error);
 - (void)beginRealtimeForOwner:(NSString *_Nonnull)ownerIdentifier context:(TSBleWriteContext *_Nonnull)context
              allowDialOverlap:(BOOL)allowDialOverlap
                    completion:(void (^_Nonnull)(NSUUID *_Nullable lease, NSError *_Nullable error))completion;
+
+/**
+ * @brief Reserve the realtime channel while previously admitted ordinary commands finish.
+ * @chinese 表盘预留实时通道，等待同一连接已接纳的普通请求完成。
+ * @param ownerIdentifier Original session owner / 原会话所有者。
+ * @param context Frozen connection and validity check / 原连接及有效性校验。
+ * @param wait YES for watch faces, NO for immediate admission / 表盘传 YES，NO 表示立即准入。
+ * @param completion Called once with the lease or an error / 在管理队列回调一次租约或错误。
+ */
+- (void)beginRealtimeForOwner:(NSString *_Nonnull)ownerIdentifier context:(TSBleWriteContext *_Nonnull)context
+      waitForOrdinaryRequests:(BOOL)wait
+                   completion:(void (^_Nonnull)(NSUUID *_Nullable lease, NSError *_Nullable error))completion;
+
+/**
+ * @brief Drain ordinary commands before admitting another scene after a watch face.
+ * @chinese 表盘交接给其他场景时等待已受理的普通请求，准入后恢复实时独占。
+ * @param ownerIdentifier New session owner / 新会话所有者。
+ * @param context Frozen connection and validity check / 原连接及有效性校验。
+ * @param completion Called once with a lease or error / 在管理队列回调一次租约或错误。
+ */
+- (void)beginRealtimeAfterWatchFaceForOwner:(NSString *_Nonnull)ownerIdentifier
+                                   context:(TSBleWriteContext *_Nonnull)context
+                                completion:(void (^_Nonnull)(NSUUID *_Nullable lease, NSError *_Nullable error))completion;
+
+/**
+ * @brief Allow ordinary commands while the current realtime owner waits for a device action.
+ * @chinese 原实时所有者等待设备操作时允许普通命令，文件和其他实时业务仍互斥。
+ * @param waiting YES opens admission on an idle queue. NO closes admission and drains accepted requests.
+ *                YES 在队列空闲时开放准入，NO 关闭准入并等待已接纳请求结束。
+ * @param ownerIdentifier Original realtime owner / 原实时所有者。
+ * @param completion Called on the manager queue after transition or invalidation / 切换结束或失效后在管理队列回调。
+ */
+- (void)setRealtimeWaiting:(BOOL)waiting forOwner:(NSString *_Nonnull)ownerIdentifier
+                completion:(void (^_Nonnull)(NSError *_Nullable error))completion;
 
 /**
  * @brief Atomically hand the current realtime owner to a PB or TP file operation
@@ -159,6 +193,18 @@ typedef void(^TSRequestSessionInvalidationBlock)(NSError * _Nonnull error);
 - (void)cancelRequestsForOwner:(NSString *_Nonnull)ownerIdentifier
         deviceStateKnownClean:(BOOL)clean
                    completion:(nullable dispatch_block_t)completion;
+
+/**
+ * @brief Cancel the original owner and report whether the transfer permits another session.
+ * @chinese 取消原所有者并返回文件通道是否允许后续会话，按原文件 UUID 裁决。
+ * @param ownerIdentifier Original session owner / 原会话所有者。
+ * @param clean Whether realtime cleanup has been verified / 实时会话是否已核验清场。
+ * @param completion Called once with reuse eligibility, independent of cancel acknowledgement.
+ * 在管理队列回调一次复用资格，原文件发送与取消回执单独报告。
+ */
+- (void)cancelRequestsForOwner:(NSString *_Nonnull)ownerIdentifier
+        deviceStateKnownClean:(BOOL)clean
+            cleanupCompletion:(nullable void (^)(BOOL canResume))completion;
 
 /**
  * @brief 取消指定请求

@@ -15,6 +15,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign, readonly) NSUInteger startSample;
 /** @brief Whether any PCM has been accepted @chinese 是否已接收 PCM */
 @property (nonatomic, assign, readonly) BOOL hasPCM;
+/** @brief Check expiration on the vendor queue before starting or sending PCM.
+ * @chinese 在厂商调用队列检查授权是否到期，避免迟到启动或补送音频。
+ */
+@property (nonatomic, copy, nullable) BOOL (^authorizationExpired)(void);
 /** @brief Session available callback @chinese 厂商会话可输入回调，不代表识别就绪 */
 @property (nonatomic, copy, nullable) void (^startedHandler)(void);
 /** @brief Transcript callback on main queue @chinese 主队列文字回调 */

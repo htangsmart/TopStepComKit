@@ -6,7 +6,7 @@
 //
 
 #import "TSAIBudsManager.h"
-#import "TSAIDeviceAuthenticationBridge.h"
+#import "TSAITransactionStore.h"
 
 #import "TSAIBudsRuntimeCoordinator+Internal.h"
 #import "TSAINetworkStatusProvider.h"
@@ -22,32 +22,20 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSAIBudsManager ()
 
 /**
- * @brief Return the managed authorization bridge for the current vendor
- * @chinese 获取当前厂商的设备托管鉴权桥
- *
- * @return
- * EN: Opted-in bridge, or nil for the existing virtual transport.
- * CN: 启用托管的桥；原有虚拟传输返回 nil。
+ * @brief Check managed authorization for the selected service.
+ * @chinese 核对当前服务是否已选择托管鉴权。
+ * @return Whether authorization is managed / 是否托管
  */
-- (nullable id<TSAIDeviceAuthenticationBridge>)managedAuthenticationBridge;
-
-/** @brief Selected native service identifier @chinese 所选原生服务标识 */
-- (nullable NSString *)managedAuthenticationServiceIdentifier;
-
-/**
- * @brief Validate native metadata inside this provider
- * @chinese 在 Provider 内校验原生元数据
- * @param configuration EN: Frozen host configuration. CN: 冻结的宿主配置。
- * @param bridge EN: Neutral device bridge. CN: 中立设备桥。
- * @return EN: Credential-free configuration error, or nil. CN: 不含凭证的配置错误或 nil。
- */
-- (nullable NSError *)validateDeviceAuthenticationConfiguration:(TSAIBudsConfiguration *)configuration
-                                                         bridge:(id<TSAIDeviceBridge>)bridge;
+- (BOOL)usesManagedAuthentication;
 
 /** @brief Current manager configuration @chinese 当前管理器配置 */
 @property (atomic, strong, readwrite, nullable) TSAIBudsConfiguration *configuration;
-/** @brief Weak Context device bridge @chinese Context 设备桥接器弱引用 */
-@property (nonatomic, weak, readwrite, nullable) id<TSAIDeviceBridge> deviceBridge;
+/** @brief One activation's authorization values @chinese 单次激活的授权值 */
+@property (atomic, strong, nullable) TSAIProviderValues *providerValues;
+/** @brief Restricted authorization I/O @chinese 受限鉴权通道 */
+@property (nonatomic, strong, nullable) id<TSAIProviderAuthenticationIO> businessIO;
+/** @brief Vendor output scoped to the original generation @chinese 限定原代次的厂商鉴权输出 */
+@property (nonatomic, copy, nullable) void (^authenticationSender)(NSData *data);
 /** @brief Whether the manager is configured @chinese 管理器是否已配置 */
 @property (nonatomic, assign, readwrite) BOOL isConfigured;
 /** @brief Whether the manager is attached to Runtime @chinese 是否已接入全局 Runtime */
@@ -120,12 +108,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) NSUInteger mltAuthenticationAttemptCount;
 /** @brief Whether a bounded retry round is active @chinese 是否处于有限重试轮次 */
 @property (nonatomic, assign) BOOL mltAuthenticationRoundActive;
-/** @brief Whether vendor received this connection @chinese 是否已通知厂商当前连接 */
-@property (nonatomic, assign) BOOL mltConnectionNotified;
-/** @brief Pending or confirmed readiness report for this connection @chinese 当前连接已发起或已确认的就绪回告 */
-@property (nonatomic, strong, nullable) NSUUID *mltReadinessRequest;
-/** 发布前或停用期间暂停设备就绪上报。 */
-@property (atomic, assign) BOOL deviceReadinessSuspended;
 /** @brief Current preparation encountered an occupied Runtime @chinese 当前准备确实遇到底层请求占用 */
 @property (nonatomic, assign) BOOL mltAuthenticationBlockedByRuntime;
 /** @brief Whether the authentication callback reports DeviceNotRegistered @chinese 本次鉴权回调是否明确返回设备未注册 */
@@ -135,10 +117,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Bind a device identity and data receiver
  * @chinese 绑定设备身份与数据接收回调
  * @param identifier EN: Device identifier. CN: 设备标识。
- * @param dataReceiver EN: Bridge data receiver. CN: 桥接数据接收回调。
  */
-- (void)bindDeviceIdentifier:(NSString *)identifier
-                dataReceiver:(nullable TSAIBudsDataReceiver)dataReceiver;
+- (void)bindDeviceIdentifier:(NSString *)identifier;
 /**
  * @brief Return or create the current vendor device
  * @chinese 返回或创建当前厂商设备对象

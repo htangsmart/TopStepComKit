@@ -9,9 +9,9 @@
 #import "TSAIDefines.h"
 #import "TSAudioRecordDefines.h"
 #import "TSAIAudioRecordTranscriptionState.h"
+#import "TSAITransaction.h"
 
 @class TSAIAudioRouteConfiguration;
-@class TSAIStartRequest;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -46,14 +46,14 @@ NS_ASSUME_NONNULL_BEGIN
  * [EN]: Defaults to Device. When set to App, the SDK does not open any
  *       microphone and does not resolve `audioRouteConfiguration`; the host App
  *       owns AVAudioSession, microphone permission and capture, and must push
- *       16 kHz mono Int16LE PCM with `appendAIAudioRecordingPCMData:error:`.
+ *       16 kHz mono Int16LE PCM with `appendRecordingPCMData:forOperation:error:`.
  *       If the connected device supports App-initiated AI recording, the device
  *       is still asked to enter its recording state; otherwise the recording runs
  *       on the App side only. When a start consumes a pending device request,
  *       the device request decides the audio source and this value is ignored.
  * [CN]: 默认 Device。设为 App 时，SDK 不打开任何麦克风，也不解析
  *       `audioRouteConfiguration`；AVAudioSession、麦克风权限与采集均由宿主
- *       App 负责，App 需通过 `appendAIAudioRecordingPCMData:error:` 推送
+ *       App 负责，App 需通过 `appendRecordingPCMData:forOperation:error:` 推送
  *       16 kHz 单声道 Int16LE PCM。若已连接设备支持 App 发起 AI 录音，
  *       仍会通知设备进入录音状态；否则仅在 App 侧录音。消费设备发起的
  *       待处理请求时，音频提供方由设备请求决定，本属性被忽略。
@@ -61,8 +61,20 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) TSAIAudioRecordInputSource inputSource;
 
 /**
- * @brief Exact device request expected by this start, or nil for the legacy App entry
- * @chinese 本次启动必须接受的设备请求标识；nil 保留原有 App 入口。标识过期或不匹配时失败，不改为 App 主动启动。
+ * @brief Explicit start origin. The unset value is invalid.
+ * @chinese 显式指定发起方。仅 App 发起时两个设备预期字段均须留空。
+ */
+@property (nonatomic, assign) TSAIStartOriginPolicy startOriginPolicy;
+
+/**
+ * @brief Original operation issued for this recording before submission.
+ * @chinese 设备录音使用首次详情绑定的操作，App 录音提交前取得新操作。复制时保留原对象和截止时间。
+ */
+@property (nonatomic, strong, nullable) id<TSAITransaction> startOperation;
+
+/**
+ * @brief Original identifier only for transports that support unambiguous ID matching.
+ * @chinese 只在允许按标识匹配且能证明原事务时填写。与 expectedDeviceRequest 互斥。
  */
 @property (nonatomic, copy, nullable) NSString *expectedDeviceRequestIdentifier;
 

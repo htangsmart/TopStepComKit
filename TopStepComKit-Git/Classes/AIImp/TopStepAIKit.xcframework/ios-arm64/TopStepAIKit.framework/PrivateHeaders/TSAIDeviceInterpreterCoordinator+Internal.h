@@ -7,15 +7,14 @@
 
 #import <Foundation/Foundation.h>
 
-#import "TSAIDeviceBridge.h"
-#import "TSAIDeviceVoiceTranslationOutputSink.h"
+#import "TSAIMediaDrain.h"
+#import "TSAIDeviceVoicePlaybackState.h"
 #import "TSAIInterpreterProvider+Internal.h"
 
 @class TSAIDeviceVoiceTranslationConfig;
 @class TSAIAudioRouteCoordinator;
 @class TSAIAudioRouteConfiguration;
 @class TSAIStartRequest;
-@protocol TSAISystemAudioDriver;
 @protocol TSAISystemAudioDriver;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -25,9 +24,6 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 单轮设备发起语音翻译的内部编排器
  */
 @interface TSAIDeviceInterpreterCoordinator : NSObject
-
-/** App 侧 PCM 输出对象，仅弱引用 */
-@property (nonatomic, weak, nullable) id<TSAIDeviceVoiceTranslationOutputSink> outputSink;
 
 /** @brief Provider system-audio driver @chinese Provider 系统音频驱动 */
 @property (nonatomic, strong, nullable) id<TSAISystemAudioDriver> systemAudioDriver;
@@ -51,13 +47,23 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Create a coordinator bound to one Provider and one device bridge
  * @chinese 创建绑定单个 Provider 与设备 Bridge 的编排器
  * @param interpreterProvider EN: One-shot device PCM Provider. CN: 设备整段 PCM Provider。
+ * @param claimID Original claim / 原凭证
+ * @param transactionStore Original store / 事务表
  * @param deviceBridge EN: Device text output bridge. CN: 设备文本下行 Bridge。
  * @return EN: A coordinator instance. CN: 编排器实例。
  */
 - (instancetype)initWithInterpreterProvider:
         (id<TSAIDeviceInterpreterProvider>)interpreterProvider
                                 deviceBridge:
-        (id<TSAIDeviceVoiceTranslationBridge>)deviceBridge NS_DESIGNATED_INITIALIZER;
+        (id<TSDeviceAIScopedSession, TSDeviceAICapabilityProviding>)deviceBridge
+                                     claimID:(NSUUID *)claimID
+                            transactionStore:(TSAITransactionStore *)transactionStore NS_DESIGNATED_INITIALIZER;
+
+/** @brief Bind the original physical session before accepting any media.
+ * @chinese 接收媒体前绑定原硬件会话。
+ * @param request Exact request / 原请求
+ * @param sessionID Device identifier for this session / 原会话号 */
+- (void)bindRequest:(TSAIStartRequest *)request sessionID:(NSString *)sessionID;
 
 /**
  * @brief Freeze the configuration used by following device events

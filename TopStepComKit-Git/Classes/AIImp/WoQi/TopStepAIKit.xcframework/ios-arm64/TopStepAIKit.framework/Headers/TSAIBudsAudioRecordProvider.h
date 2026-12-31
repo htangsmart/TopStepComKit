@@ -10,6 +10,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class TSAIAudioRecordInputReadiness;
+
 /**
  * @brief AIBuds implementation of AI audio recording
  * @chinese AIBuds AI 录音能力实现
@@ -25,71 +27,20 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)notifyTranscriptionAuthorizationChanged;
 
 /**
- * @brief Notify device request to start AI audio recording
- * @chinese 通知设备请求开始 AI 录音
- *
- * @param scene
- * EN: Recording scene requested by device
- * CN: 设备请求的录音场景
- */
-- (void)notifyRequestStartAIAudioRecordingWithScene:(TSAIAudioRecordScene)scene;
-
-/**
- * @brief Notify device request to start AI audio recording with request details
- * @chinese 通知携带请求详情的设备请求开始 AI 录音
- *
- * @param request
- * EN: Scene, input channel and identifier of the device request
- * CN: 设备请求的场景、输入通道与标识
- */
-- (void)notifyRequestStartAIAudioRecordingWithRequest:(TSAIAudioRecordDeviceRequest *)request;
-
-/**
- * @brief Decide how to handle a device pause/resume request
- * @chinese 决定设备暂停/继续请求的处置方式
- *
- * [EN]: Ignore while finishing (stop pending or cloud session finished) or when no
- *       recording is active; AcknowledgeOnly when already in the requested pause
- *       state (crossed operations, duplicate delivery, or a lost ACK); Forward otherwise.
- * [CN]: 收尾中（已请求停止或云端会话已结束）或无进行中录音时忽略；已处于请求的暂停态
- *       （两端操作交叉、重复上报、ACK 丢失）时仅应答；其余转发 App。
- *
- * @param paused EN: YES for a pause request, NO for resume. CN: 暂停请求为 YES，继续为 NO。
- */
-- (TSAIAudioRecordDeviceRequestDisposition)dispositionForDeviceRequestToChangePauseState:(BOOL)paused;
-
-/**
- * @brief Notify device request to pause AI audio recording
- * @chinese 通知设备请求暂停 AI 录音
- */
-- (void)notifyRequestPauseAIAudioRecording;
-
-/**
- * @brief Notify device request to resume AI audio recording
- * @chinese 通知设备请求继续 AI 录音
- */
-- (void)notifyRequestResumeAIAudioRecording;
-
-/**
- * @brief Notify device request to stop AI audio recording
- * @chinese 通知设备请求停止 AI 录音
- */
-- (void)notifyRequestStopAIAudioRecording;
-
-/**
- * @brief Notify AI audio recording interrupt
- * @chinese 通知 AI 录音中断
+ * @brief Apply an external recording interruption to the original input.
+ * @chinese 处理原输入的外部录音中断。
  *
  * @param reason
  * EN: Interrupt reason
  * CN: 中断原因
+ * @param error EN: Original device error, if present. CN: 原设备错误，可为空。
  */
-- (void)notifyAIAudioRecordingDidInterruptWithReason:(TSAIAudioRecordInterruptReason)reason;
-- (void)notifyAIAudioRecordingDidInterruptWithReason:(TSAIAudioRecordInterruptReason)reason error:(nullable NSError *)error;
+- (void)handleDeviceAudioRecordingInterruptionWithReason:(TSAIAudioRecordInterruptReason)reason
+                                                  error:(nullable NSError *)error;
 
 /**
- * @brief Notify AI audio recording voice data
- * @chinese 通知 AI 录音语音数据
+ * @brief Deliver PCM to the matching recording input.
+ * @chinese 仅向匹配本次录音凭据的输入交付 PCM。
  *
  * @param opusData
  * EN: Opus data
@@ -98,34 +49,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @param pcmData
  * EN: PCM data
  * CN: PCM 数据
+ * @param inputReadiness EN: Original managed input credential. CN: 受管录音的原输入凭据。
  */
-- (void)notifyAIAudioRecordingVoiceDataWithOpusData:(NSData * _Nullable)opusData
-                                            pcmData:(NSData * _Nullable)pcmData;
-
-/**
- * @brief Notify AI audio recording state change
- * @chinese 通知 AI 录音状态变化
- *
- * @param state
- * EN: Latest AI audio recording state
- * CN: 最新 AI 录音状态
- */
-- (void)notifyAIAudioRecordingStateDidChange:(TSAIAudioRecordState)state;
-
-/**
- * @brief Notify AI audio recording finish
- * @chinese 通知 AI 录音结束
- *
- * @param stopReason
- * EN: Stop reason
- * CN: 结束原因
- *
- * @param error
- * EN: Error info; nil on normal finish
- * CN: 错误信息，正常结束时为 nil
- */
-- (void)notifyAIAudioRecordingDidFinishWithStopReason:(TSAudioRecordStopReason)stopReason
-                                                error:(NSError * _Nullable)error;
+- (void)handleDeviceAudioRecordingDataWithOpusData:(nullable NSData *)opusData
+                                            pcmData:(nullable NSData *)pcmData
+                                     inputReadiness:(nullable TSAIAudioRecordInputReadiness *)inputReadiness;
 
 @end
 

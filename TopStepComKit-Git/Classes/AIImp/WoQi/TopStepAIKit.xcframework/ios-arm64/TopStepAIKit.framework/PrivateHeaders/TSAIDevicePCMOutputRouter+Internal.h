@@ -7,7 +7,8 @@
 
 #import <Foundation/Foundation.h>
 
-#import "TSAIDeviceBridge.h"
+#import <TopStepInterfaceKit/TSDeviceAIScopedSession.h>
+#import "TSAIContractDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -21,21 +22,25 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Create a PCM router
  * @chinese 创建 PCM 输出路由器
  * @param bridge EN: Device PCM output bridge. CN: 设备 PCM 输出 Bridge。
+ * @param claimID Original claim / 原认领凭证
  * @param sessionIdentifier EN: AI session identifier. CN: AI 会话标识。
  * @return EN: A PCM output router. CN: PCM 输出路由器。
  */
-- (instancetype)initWithBridge:(id<TSAIDevicePCMOutputBridge>)bridge
+- (instancetype)initWithBridge:(id<TSDeviceAIScopedSession>)bridge
+                       claimID:(NSUUID *)claimID
              sessionIdentifier:(NSString *)sessionIdentifier;
 
 /**
  * @brief Create a PCM router with a finish timeout
  * @chinese 使用指定结束超时时间创建 PCM 输出路由器
  * @param bridge EN: Device PCM output bridge. CN: 设备 PCM 输出 Bridge。
+ * @param claimID Original claim / 原认领凭证
  * @param sessionIdentifier EN: AI session identifier. CN: AI 会话标识。
  * @param finishTimeout EN: Maximum finish duration in seconds. CN: 最大结束等待秒数。
  * @return EN: A PCM output router. CN: PCM 输出路由器。
  */
-- (instancetype)initWithBridge:(id<TSAIDevicePCMOutputBridge>)bridge
+- (instancetype)initWithBridge:(id<TSDeviceAIScopedSession>)bridge
+                       claimID:(NSUUID *)claimID
              sessionIdentifier:(NSString *)sessionIdentifier
                   finishTimeout:(NSTimeInterval)finishTimeout;
 
@@ -43,11 +48,13 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Create a PCM router that may defer device playback until resumed
  * @chinese 创建可延迟到恢复后才启动设备播放的 PCM 输出路由器
  * @param bridge EN: Device PCM output bridge. CN: 设备 PCM 输出 Bridge。
+ * @param claimID Original claim / 原认领凭证
  * @param sessionIdentifier EN: AI session identifier. CN: AI 会话标识。
  * @param startSuspended EN: Whether PCM should be buffered before resume. CN: 是否在恢复前缓存 PCM。
  * @return EN: A PCM output router. CN: PCM 输出路由器。
  */
-- (instancetype)initWithBridge:(id<TSAIDevicePCMOutputBridge>)bridge
+- (instancetype)initWithBridge:(id<TSDeviceAIScopedSession>)bridge
+                       claimID:(NSUUID *)claimID
              sessionIdentifier:(NSString *)sessionIdentifier
                 startSuspended:(BOOL)startSuspended;
 
@@ -55,15 +62,29 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Create a PCM router that may defer device playback until resumed
  * @chinese 创建可延迟到恢复后才启动设备播放的 PCM 输出路由器
  * @param bridge EN: Device PCM output bridge. CN: 设备 PCM 输出 Bridge。
+ * @param claimID Original claim / 原认领凭证
  * @param sessionIdentifier EN: AI session identifier. CN: AI 会话标识。
  * @param finishTimeout EN: Maximum finish duration in seconds. CN: 最大结束等待秒数。
  * @param startSuspended EN: Whether PCM should be buffered before resume. CN: 是否在恢复前缓存 PCM。
  * @return EN: A PCM output router. CN: PCM 输出路由器。
  */
-- (instancetype)initWithBridge:(id<TSAIDevicePCMOutputBridge>)bridge
+- (instancetype)initWithBridge:(id<TSDeviceAIScopedSession>)bridge
+                       claimID:(NSUUID *)claimID
              sessionIdentifier:(NSString *)sessionIdentifier
                   finishTimeout:(NSTimeInterval)finishTimeout
-                 startSuspended:(BOOL)startSuspended
+                 startSuspended:(BOOL)startSuspended;
+
+/** @brief Buffer before App-start admission and use only the originally issued session.
+ * @chinese App 预备期间只缓存，按原操作查回唯一的物理号。
+ * @param bridge Original bridge / 原桥
+ * @param claimID Original claim / 原凭证
+ * @param resolveSession Read only the original operation / 仅查询原操作
+ * @param finishTimeout Output deadline / 收尾时限
+ * @param startSuspended Defer output / 是否延后
+ * @return Router / 输出路由器 */
+- (instancetype)initWithBridge:(id<TSDeviceAIScopedSession>)bridge claimID:(NSUUID *)claimID
+                resolveSession:(NSString *_Nullable (^)(void))resolveSession
+                 finishTimeout:(NSTimeInterval)finishTimeout startSuspended:(BOOL)startSuspended
     NS_DESIGNATED_INITIALIZER;
 
 /**
@@ -89,6 +110,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Cancel queued PCM output @chinese 取消已排队的 PCM 输出 */
 - (void)cancel;
+/** @brief Observe cancellation of the original segment. @chinese 等待原段取消，不覆盖已发送的正常结束。
+ * @param completion Single main queue reply / 主队列回调一次 */
+- (void)cancelWithCompletion:(nullable TSAICompletionBlock)completion;
 
 /**
  * @brief Drop the audio of the current output segment and stop device playback, keeping the router usable
@@ -113,9 +137,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @param onlyIfPlaying EN: YES evaluates `isLikelyPlaying` on the router queue and does nothing when it is NO.
  *                       CN: YES 时在路由器队列上判断 `isLikelyPlaying`，为 NO 则不做任何事。
  * @discussion
- * [EN]: While finishing (finish already requested, no further segment can follow) an interrupt that is
- *       not skipped behaves like `cancel` (terminal, completion reports Cancelled).
- * [CN]: 收尾中（已请求 finish，之后不会再有新段）未被跳过的打断等同 `cancel`（终态，结束回调为 Cancelled）。
+ * [EN]: A finish already issued owns the terminal receipt. A late interruption is ignored.
+ * [CN]: 正常结束已发出后，原结束仍独占回执，迟到的打断无效。
  */
 - (void)interruptOutputWithReason:(NSString *)reason onlyIfPlaying:(BOOL)onlyIfPlaying;
 

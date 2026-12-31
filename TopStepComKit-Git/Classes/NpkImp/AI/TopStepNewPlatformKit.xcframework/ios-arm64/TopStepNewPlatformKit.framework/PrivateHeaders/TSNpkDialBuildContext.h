@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
-@class TSDialDraft, TSNpkDialDeviceProfile;
+#import <TopStepInterfaceKit/TSDialDefines.h>
+@class TSDialDraft, TSNpkDialDeviceProfile, TSPeripheral;
 NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Inputs and isolated paths for one build; public task state belongs to the entry.
@@ -15,6 +16,10 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 由能力解析器校验并复制，供本任务使用；此处不复制草稿引用的磁盘源文件。
  */
 @property (nonatomic, strong, readonly) TSDialDraft *draft;
+/** @brief Device that initiated this AI build, nil for ordinary builds.
+ * @chinese 发起本次 AI 造包的设备，普通表盘为 nil。
+ */
+@property (nonatomic, strong, nullable) TSPeripheral *aiWatchFacePeripheral;
 /**
  * @brief Captured device profile
  * @chinese 已捕获的设备信息快照
@@ -64,6 +69,13 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: 入口提供的可选检查，可能由后台阶段调用；YES 表示请求取消，nil 表示不检查，不代表立即完成清理。
  */
 @property (nonatomic, copy, nullable) BOOL (^cancellationCheck)(void);
+
+/** @brief Apply a validated local file and time position to the AI image draft.
+ * @chinese 仅替换本次 AI 单图草稿的模板文件与时间位置。
+ * @param path EN: Validated local file path. CN: 已校验的本地文件路径。
+ * @param position EN: Selected time position. CN: 选中的时间位置。
+ */
+- (void)applyAIWatchFaceTemplateAtPath:(NSString *)path position:(TSDialTimePosition)position;
 
 /** @brief Capture normalized inputs and create isolated directories.
  * @chinese 捕获归一输入并创建隔离目录。

@@ -109,11 +109,11 @@ NS_ASSUME_NONNULL_BEGIN
                          onPartialResult:(nullable TSAIASRPartialBlock)onPartialResult
                               completion:(nullable TSAIASRCompletionBlock)completion;
 
-#pragma mark - Streaming ASR (File)
+#pragma mark - File ASR
 
 /**
- * @brief Recognize speech from a local audio file in a streaming manner
- * @chinese 以流式方式对本地音频文件进行语音识别
+ * @brief Recognize speech from a local audio file
+ * @chinese 识别本地音频文件
  *
  * @param audioFileURL
  * EN: Local file URL of the audio to recognize; must not be nil
@@ -121,7 +121,7 @@ NS_ASSUME_NONNULL_BEGIN
  *
  * @param config
  * EN: ASR configuration (language, audio format, etc.)
- * CN: 流式识别配置（语言、音频格式等）
+ * CN: 文件识别配置（语言、音频格式等）
  *
  * @param onPartialResult
  * EN: Partial-result callback, invoked zero or more times with cumulative text
@@ -143,6 +143,9 @@ NS_ASSUME_NONNULL_BEGIN
  *     取消任务。同一 taskId 会回填在每次 partial 与最终 result 中，便于关联。
  *
  * @discussion
+ * [EN]: Whole-file providers may deliver only the final result. YanJie uses its
+ *       Meeting service, which creates a cloud meeting and generates a summary.
+ * [CN]: 整文件上传时可能只返回终稿。岩界经 Meeting 服务上传文件，会创建云端会议并生成摘要。
  * [EN]: The taskId returned synchronously is generated on the client side
  *       (typically a UUID), independent of any underlying AI SDK / server
  *       task ID. The caller obtains a stable identifier the moment the

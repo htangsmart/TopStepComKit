@@ -62,12 +62,14 @@ NS_ASSUME_NONNULL_BEGIN
  *       ChargingCase → Opus downlink to the case when the device can play it,
  *       otherwise the phone speaker. Any explicit channel is validated against
  *       the current route capabilities and falls back the same way for those pickups.
- *       For Device pickup with voice output, select A2DP to receive audio chunks via onContent.
- *       The App plays these chunks using the current system output.
+ *       For Device pickup with voice output, Automatic resolves to the only supported
+ *       channel (normally A2DP, where audio chunks arrive via onContent and the App plays
+ *       them using the current system output); any other explicit channel is rejected.
  * [CN]: Automatic 跟随拾音设备：手机 → 手机扬声器，耳机 → SCO，充电仓 → 设备可播放时
  *       Opus 下行到仓，否则手机扬声器。显式指定的出口会按当前路由能力校验，
- *       不可用时同样回退。Device 拾音启用译音时须显式选择 A2DP，
- *       App 通过当前系统输出播放 onContent 返回的音频分片。
+ *       不可用时同样回退。Device 拾音启用译音时，Automatic 解析为唯一支持的出口
+ *       （通常为 A2DP，App 通过当前系统输出播放 onContent 返回的音频分片）；
+ *       显式指定其他出口会被拒绝。
  */
 @property (nonatomic, assign) TSAIAudioOutputChannel voiceOutputChannel;
 

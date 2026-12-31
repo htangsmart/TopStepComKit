@@ -10,38 +10,10 @@
 #define TS_FIT_RECORD_LOG_LINE(line) TSLog(@"%@", (line))
 #endif
 
-/// 不从 UTF-16 代理对中间截断，避免新增诊断无法编码为 JSON。
-static inline NSString *TSFitRecordDiagnosticPrefix(NSString *value, NSUInteger limit) {
-    NSUInteger length = MIN(value.length, limit);
-    if (length < value.length) {
-        length = [value rangeOfComposedCharacterSequenceAtIndex:length].location;
-    }
-    return [value substringToIndex:length];
-}
-
-/// 仅保留诊断标量与错误码，不写音频、识别正文、路径或鉴权数据。
+/// 保留可编码的业务字段，固定事件信息和实际错误链优先。
 static inline NSDictionary *TSFitRecordDiagnosticPayload(NSString *event,
                                                          NSDictionary *fields,
                                                          NSError *error) {
-    static NSSet<NSString *> *allowed;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        allowed = [NSSet setWithArray:@[
-            @"requestId", @"diagnosticId", @"generation", @"useCase", @"initiator",
-            @"input", @"output", @"scene", @"audioSource", @"reason", @"mappedReason",
-            @"success", @"accepted", @"hasResult", @"deviceException", @"retained",
-            @"pendingId", @"respondingId", @"inFlightId", @"activeId", @"endingId",
-            @"compensationCount", @"recordState", @"retryLevel", @"firstResult",
-            @"elapsedMs", @"listenerCount", @"opusBytes", @"pcmBytes", @"firstOpus",
-            @"firstPCM", @"fileExists", @"bytes", @"expectedBytes", @"fileExtension",
-            @"vendorProgress", @"percentage", @"connected", @"ready", @"syncIdle",
-            @"connectionId", @"attempt", @"sinceReadyMs", @"sinceBindMs", @"source",
-            @"vendorCallbacks", @"vendorOpusBytes", @"vendorPCMBytes",
-            @"publishCallbacks", @"publishOpusBytes", @"publishPCMBytes",
-            @"bridgeCallbacks", @"bridgeOpusBytes", @"bridgePCMBytes",
-            @"prepared", @"idle", @"notifyState", @"state", @"sinkPresent", @"checkpointMs"
-        ]];
-    });
     NSMutableDictionary *payload = [@{
         @"schema": @"a08f-record-v1", @"layer": @"fit-sdk", @"event": event,
         @"pid": @(NSProcessInfo.processInfo.processIdentifier),
@@ -49,75 +21,30 @@ static inline NSDictionary *TSFitRecordDiagnosticPayload(NSString *event,
         @"uptimeMs": @((long long)(NSProcessInfo.processInfo.systemUptime * 1000))
     } mutableCopy];
     [fields enumerateKeysAndObjectsUsingBlock:^(id key, id value, BOOL *stop) {
-        if (![allowed containsObject:key]) { return; }
-        if ([value isKindOfClass:NSString.class]) {
-            payload[key] = TSFitRecordDiagnosticPrefix(value, 256);
-        } else if ([value isKindOfClass:NSNumber.class] && isfinite([value doubleValue])) {
+        if ([key isKindOfClass:NSString.class] && !payload[key] && [NSJSONSerialization isValidJSONObject:@[value]]) {
             payload[key] = value;
         }
     }];
     NSMutableArray *errors = [NSMutableArray array];
     NSHashTable *visited = [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
-    while (error != nil && errors.count < 4 && ![visited containsObject:error]) {
+    while (error && ![visited containsObject:error]) {
         [visited addObject:error];
-        NSString *domain = error.domain ?: @"";
-        [errors addObject:@{@"domain": TSFitRecordDiagnosticPrefix(domain, 128),
-                            @"code": @(error.code)}];
+        [errors addObject:@{@"domain": error.domain ?: @"", @"code": @(error.code),
+                            @"description": error.localizedDescription ?: @""}];
         id underlying = error.userInfo[NSUnderlyingErrorKey];
         error = [underlying isKindOfClass:NSError.class] ? underlying : nil;
     }
-    if (errors.count > 0) { payload[@"errors"] = errors; }
+    if (errors.count) { payload[@"errors"] = errors; }
     return payload;
 }
 
-/// 旁路输出，不发协议命令，不修改业务状态或重试策略。
+/// 每个事件输出一条完整的 JSON，保持文件和代理中的内容一致。
 static inline void TSFitRecordDiagnostic(NSString *event, NSDictionary *fields, NSError *error) {
-    NSMutableDictionary *payload = [TSFitRecordDiagnosticPayload(event, fields, error) mutableCopy];
-    // 仅约束 A08F 新诊断；预留 128 字节给现有 TSLog 时间/级别外层格式。
-    for (NSString *key in payload.allKeys) {
-        id value = payload[key];
-        if ([value isKindOfClass:NSString.class]) {
-            NSString *text = value;
-            NSUInteger stringBudget = [key isEqualToString:@"notifyState"] ? 256 : 64;
-            while ([text lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > stringBudget) {
-                text = [text substringToIndex:[text rangeOfComposedCharacterSequenceAtIndex:text.length - 1].location];
-            }
-            payload[key] = text;
-        }
-    }
-    NSMutableArray *chain = [NSMutableArray array];
-    for (NSDictionary *item in payload[@"errors"]) {
-        NSString *domain = item[@"domain"];
-        while ([domain lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > 32) {
-            domain = [domain substringToIndex:[domain rangeOfComposedCharacterSequenceAtIndex:domain.length - 1].location];
-        }
-        [chain addObject:@{@"domain": domain, @"code": item[@"code"]}];
-    }
-    if (chain.count) { payload[@"errors"] = chain; }
-    NSSet *essential = [NSSet setWithArray:@[@"schema", @"layer", @"event", @"pid", @"wallMs",
-        @"uptimeMs", @"requestId", @"diagnosticId", @"connectionId", @"errors", @"success", @"reason"]];
-    NSMutableArray *removable = [NSMutableArray array];
-    for (NSString *key in [payload.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
-        if (![essential containsObject:key]) { [removable addObject:key]; }
-    }
-    // 通道快照中的 AA02 可能在长列表末尾；先缩减其他可选字段。
-    if ([removable containsObject:@"notifyState"]) {
-        [removable removeObject:@"notifyState"];
-        [removable insertObject:@"notifyState" atIndex:0];
-    }
-    while (YES) {
-        NSData *data = [NSJSONSerialization dataWithJSONObject:payload options:NSJSONWritingSortedKeys error:nil];
-        if (data == nil) { return; }
-        NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-        NSString *line = [@"[A08FRecord][FitSDK] " stringByAppendingString:json];
-        if ([line lengthOfBytesUsingEncoding:NSUTF8StringEncoding] + 1 <= 896) {
-            TS_FIT_RECORD_LOG_LINE(line);
-            return;
-        }
-        if (!removable.count) { return; }
-        [payload removeObjectForKey:removable.lastObject];
-        [removable removeLastObject];
-    }
+    NSDictionary *payload = TSFitRecordDiagnosticPayload(event, fields, error);
+    NSData *data = [NSJSONSerialization dataWithJSONObject:payload options:NSJSONWritingSortedKeys error:NULL];
+    if (!data) { return; }
+    NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    TS_FIT_RECORD_LOG_LINE([@"[A08FRecord][FitSDK] " stringByAppendingString:json]);
 }
 
 /// 首包标记只表示观察到数据，不依赖文件写入是否成功。调用方沿用原音频锁。

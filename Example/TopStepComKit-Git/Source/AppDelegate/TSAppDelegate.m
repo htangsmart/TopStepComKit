@@ -12,6 +12,13 @@
 @import TopStepComKit;
 @import TopStepAIKit;
 
+#define TS_AI_HAS_ACTIVATION_INPUT __has_include(<TopStepAIKit/TSAIActivationConfiguration.h>)
+#if TS_AI_HAS_ACTIVATION_INPUT
+#import <TopStepAIKit/TSAIActivationConfiguration.h>
+#import <TopStepInterfaceKit/TSDeviceAIBridgeBase.h>
+#import <TopStepInterfaceKit/TSAudioResourceArbiter.h>
+#endif
+
 #import "TSMainTabBarController.h"
 #import "TSDeviceScanVC.h"
 #import "TSDeviceCoordinator.h"
@@ -66,6 +73,10 @@ static NSString * const kTSAIReadyAfterRetryToastMessage = @"AI 服务已就绪�
 @property (nonatomic, assign) BOOL shouldNotifyWhenAIReady;
 // 激活与停用串行，切换期间只记录最新设备的准备请求
 @property (nonatomic, assign) BOOL isChangingAIContext;
+#if TS_AI_HAS_ACTIVATION_INPUT
+// Demo 使用固定用户，同一次运行内切换服务时沿用账号代次。
+@property (nonatomic, copy) NSUUID *aiAccountEpoch;
+#endif
 // AI 流程执行期间收到新的连接事件时，待当前步骤结束后重新处理
 @property (nonatomic, assign) BOOL shouldPrepareAIWhenReady;
 // 同一 Context 只发起一次并行鉴权，旧 Context 不阻塞新连接
@@ -443,7 +454,13 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
                       (long)peripheral.capability.aiAbility.preferredAIVendor);
             return;
         }
+#if TS_AI_HAS_ACTIVATION_INPUT
+        configuration = [TSAIContextConfiguration configurationWithPlatformIdentifier:aiBridge.platformIdentifier
+                                                                          providerType:selection.providerType
+                                                                 providerConfiguration:selection.providerConfiguration];
+#else
         configuration = [selection contextConfiguration];
+#endif
         selectionRevision = selection.revisionIdentifier;
         vendor = configuration.providerType == TSAIProviderTypeAIBuds
             ? [(TSAIBudsConfiguration *)configuration.providerConfiguration preferredVendor] : TSAIBudsVendorTypeNone;
@@ -514,9 +531,25 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
     return YES;
 }
 
-/**
- * 按当前设备路由激活 AI Context，成功后立即鉴权
- */
+#if TS_AI_HAS_ACTIVATION_INPUT
+// 按实际选中的服务绑定设备鉴权通道，不能用设备推荐值替代用户选择。
+- (NSString *)ts_serviceIdentifierForProvider:(TSAIProviderType)provider vendor:(TSAIBudsVendorType)vendor {
+    switch (provider) {
+        case TSAIProviderTypeAIBuds:
+            if (vendor == TSAIBudsVendorTypeStarBurst) { return @"starburst"; }
+            if (vendor == TSAIBudsVendorTypeMltCloud) { return @"mltcloud"; }
+            return nil;
+        case TSAIProviderTypeAIWoQi:
+            return @"watchfun";
+        case TSAIProviderTypeAIYanJie:
+            return @"xksmart";
+        default:
+            return nil;
+    }
+}
+#endif
+
+// 按当前设备路由激活 AI Context，成功后立即鉴权。
 - (void)ts_activateAIContextForPeripheral:(TSPeripheral *)peripheral
                             configuration:(TSAIContextConfiguration *)contextConfiguration
                                  aiBridge:(id<TSAIBridgeInterface>)aiBridge
@@ -524,12 +557,8 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
     NSUInteger connectionGeneration = [TSDeviceCoordinator sharedInstance].snapshot.connectionGeneration;
     TSAIBudsVendorType vendor = contextConfiguration.providerType == TSAIProviderTypeAIBuds
         ? [(TSAIBudsConfiguration *)contextConfiguration.providerConfiguration preferredVendor] : TSAIBudsVendorTypeNone;
-    self.isChangingAIContext = YES;
-
     __weak typeof(self) weakSelf = self;
-    [[TSAIKit sharedInstance] activateContextWithConfiguration:contextConfiguration
-                                                      aiBridge:aiBridge
-                                                    completion:^(BOOL success, NSError *error) {
+    void (^finishActivation)(TSAIContext *, NSError *) = ^(TSAIContext *activatedContext, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
             if (!strongSelf) return;
@@ -540,14 +569,14 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
                 [strongSelf ts_deactivateDeviceAIContext];
                 return;
             }
-            if (!success) {
-                TSLogError(@"[TSAppDelegate] AI Context 激活失败: %@", error.localizedDescription);
+            if (!activatedContext || error) {
+                TSLogError(@"[TSAppDelegate] AI Context 激活失败: %@", error.localizedDescription ?: @"激活结果已失效");
                 [strongSelf ts_preparePendingDeviceAI];
                 return;
             }
             
             TSAIContext *activeContext = [TSAIKit sharedInstance].activeContext;
-            if (activeContext.state != TSAIContextStateActive) {
+            if (activeContext != activatedContext || activeContext.state != TSAIContextStateActive) {
                 TSLog(@"[TSAppDelegate] AI Context 激活后状态不可用");
                 [strongSelf ts_preparePendingDeviceAI];
                 return;
@@ -568,7 +597,51 @@ configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
                 [strongSelf ts_authenticatePeripheral:peripheral withContext:activeContext];
             }
         });
+    };
+
+#if TS_AI_HAS_ACTIVATION_INPUT
+    NSString *serviceID = [self ts_serviceIdentifierForProvider:contextConfiguration.providerType vendor:vendor];
+    if (!serviceID || ![aiBridge isKindOfClass:TSDeviceAIBridgeBase.class]) {
+        TSLogError(@"[TSAppDelegate] 当前服务或设备桥不支持 AI 激活");
+        return;
+    }
+    TSDeviceAIBridgeBase *bridge = (TSDeviceAIBridgeBase *)aiBridge;
+    if (!self.aiAccountEpoch) { self.aiAccountEpoch = NSUUID.UUID; }
+    TSAIActivationConfiguration *activation = [[TSAIActivationConfiguration alloc]
+        initWithContextConfiguration:contextConfiguration
+                        accountEpoch:self.aiAccountEpoch
+                       providerEpoch:NSUUID.UUID
+                           serviceID:serviceID
+                     authorizationID:nil
+                        audioArbiter:TSAudioResourceArbiter.sharedArbiter];
+    if (!activation) {
+        TSLogError(@"[TSAppDelegate] AI 激活配置无效");
+        return;
+    }
+    self.isChangingAIContext = YES;
+    [bridge snapshotForConnection:bridge.connectionID completion:^(id<TSDeviceAICapabilitySnapshot> snapshot, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!snapshot || error ||
+                ![weakSelf ts_isCurrentAIBridge:bridge connectionGeneration:connectionGeneration] ||
+                ![weakSelf ts_isCurrentAISelectionRevision:selectionRevision]) {
+                finishActivation(nil, error);
+                return;
+            }
+            [bridge bindAccountEpoch:activation.accountEpoch];
+            [TSAIKit.sharedInstance activateContextWithConfiguration:activation aiBridge:bridge snapshot:snapshot
+                completion:^(id<TSAIActivatedService> service, NSError *failure) {
+                    TSAIContext *context = TSAIKit.sharedInstance.activeContext;
+                    finishActivation([context.contextID isEqual:service.contextID] ? context : nil, failure);
+                }];
+        });
     }];
+#else
+    self.isChangingAIContext = YES;
+    [TSAIKit.sharedInstance activateContextWithConfiguration:contextConfiguration aiBridge:aiBridge
+        completion:^(BOOL success, NSError *error) {
+            finishActivation(success ? TSAIKit.sharedInstance.activeContext : nil, error);
+        }];
+#endif
 }
 
 // 消费切换期间累积的请求，重新读取当前设备的桥和服务配置。

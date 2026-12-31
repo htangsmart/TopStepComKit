@@ -11,10 +11,10 @@
 #import "TSAIContextDefines.h"
 #import "TSAIContractDefines.h"
 #import "TSAIFeatureInterface.h"
+#import "TSAIServiceContract.h"
 
 @protocol TSAIAssistantProvider, TSAITextSummaryProvider;
 @protocol TSAIAudioRecordProvider;
-@protocol TSAIDeviceBridge;
 @protocol TSAIInterpreterProvider;
 @protocol TSAIImageGenerationProvider;
 @protocol TSAIQuestionAnswerProvider;
@@ -27,6 +27,7 @@
 @protocol TSAIMeetingMinutesProvider;
 @protocol TSAICloudHistoryProvider;
 @protocol TSAIMeetingCreationProvider;
+@protocol TSAIRecordProcessingProvider;
 @protocol TSAINativeSpeechPlaybackProvider;
 @protocol TSAIMultimodalProvider;
 
@@ -37,8 +38,11 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
 /**
  * @brief Root protocol for an AI provider implementation
  * @chinese AI Provider 实现的根协议
+ * @discussion
+ * EN: Initialize using only the projected provider values, authorized capabilities and scoped business I/O.
+ * CN: 初始化仅接收服务配置值、获准能力与受限业务收发接口。装配配置和设备桥由原 Context 持有。
  */
-@protocol TSAIProvider <TSAIFeatureInterface>
+@protocol TSAIProvider <TSAIFeatureInterface, TSAIProviderInitialization>
 
 /**
  * @brief Stable identifier of this provider product
@@ -57,26 +61,6 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
  * @chinese Provider 鉴权状态变化时调用的回调
  */
 @property (atomic, copy, nullable) TSAIProviderAuthorizationStateDidChangeHandler authorizationStateDidChangeHandler;
-
-/**
- * @brief Initialize the provider for one Context
- * @chinese 为一个 Context 初始化 Provider
- *
- * @param configuration
- * EN: Provider-specific configuration, or nil when not required
- * CN: Provider 专属配置，不需要时为 nil
- *
- * @param deviceBridge
- * EN: Device bridge bound to the same Context
- * CN: 绑定到同一 Context 的设备桥接器
- *
- * @param completion
- * EN: Completion called when initialization finishes
- * CN: 初始化完成时调用的回调
- */
-- (void)initializeWithConfiguration:(nullable id)configuration
-                       deviceBridge:(id<TSAIDeviceBridge>)deviceBridge
-                         completion:(TSAICompletionBlock)completion;
 
 /**
  * @brief Shut down this provider and release Context-owned resources
@@ -192,21 +176,6 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
                                language:(NSString *)language
                              completion:(TSAIVoiceCompletion)completion;
 
-/**
- * @brief Controls when this provider may announce readiness to the device.
- * @chinese 控制 Provider 可以向设备上报就绪的时机。
- * @param ready YES after the owning Context can receive an immediate wake event.
- *              Context 已发布并可处理设备立即发来的唤醒时传 YES，初始化和停用阶段传 NO。
- */
-- (void)setDeviceEventRoutingReady:(BOOL)ready;
-
-/**
- * @brief Whether the active service sends the hardware readiness handshake.
- * @chinese 当前服务是否自行发送硬件就绪握手。
- * @return YES when the Provider owns the readiness report. / 由 Provider 负责时返回 YES。
- */
-- (BOOL)managesDeviceServiceReadiness;
-
 /** @brief Return the standalone summary implementation @chinese 返回独立摘要实现
  * @return Summary provider for this Context. 当前 Context 的摘要实现。
  */
@@ -254,6 +223,13 @@ typedef void (^TSAIProviderAuthorizationStateDidChangeHandler)(TSAIAuthorization
  * CN: 稳定的已安装创建Provider，或nil。
  */
 - (nullable id<TSAIMeetingCreationProvider>)meetingCreationProvider;
+
+/**
+ * @brief Return the recording post-processing capability.
+ * @chinese 获取录音后处理能力。
+ * @return Stable provider for this activation or nil. 当前激活周期内的稳定实例或空。
+ */
+- (nullable id<TSAIRecordProcessingProvider>)recordProcessingProvider;
 
 /**
  * @brief Return native speech playback without synthesized-audio output

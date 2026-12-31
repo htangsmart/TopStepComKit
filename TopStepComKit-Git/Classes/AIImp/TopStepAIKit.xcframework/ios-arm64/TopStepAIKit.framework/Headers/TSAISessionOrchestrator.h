@@ -12,9 +12,58 @@
 
 @class TSAIStartEligibility;
 @class TSAIStartRequest;
-@protocol TSAIDeviceAISessionBridge;
+#import "TSAIServiceContract.h"
+@class TSAIContext;
 
 NS_ASSUME_NONNULL_BEGIN
+
+/**
+ * @brief Normalized reason for rejecting a device-origin AI start
+ * @chinese 拒绝设备发起 AI 请求的标准化原因
+ */
+typedef NS_ENUM(NSUInteger, TSAIDeviceAIStartRejectionReason) {
+    TSAIDeviceAIStartRejectionReasonUnsupported = 0,
+    TSAIDeviceAIStartRejectionReasonBusy,
+    TSAIDeviceAIStartRejectionReasonAuthenticationFailed,
+    TSAIDeviceAIStartRejectionReasonServiceFailed,
+    TSAIDeviceAIStartRejectionReasonInvalidRequest,
+    TSAIDeviceAIStartRejectionReasonTimeout,
+    TSAIDeviceAIStartRejectionReasonOther,
+};
+
+/**
+ * @brief Result of synchronizing one AI start with a device
+ * @chinese 一次 AI 启动与设备同步后的结果
+ */
+@interface TSAIDeviceAISessionStartResult : NSObject <NSCopying>
+
+/** @brief Whether both sides entered the requested coordination @chinese 双端是否已进入请求的协同状态 */
+@property (nonatomic, assign, readonly, getter=isSuccessful) BOOL successful;
+
+/** @brief Whether the device already ended because of its own exception @chinese 设备是否因自身异常已结束 */
+@property (nonatomic, assign, readonly) BOOL deviceSideExceptionOccurred;
+
+/** @brief Whether the transport retains a logical device coordination lease after success @chinese 成功后传输层是否仍保留设备逻辑协同占用 */
+@property (nonatomic, assign, readonly) BOOL coordinationRetained;
+
+/**
+ * @brief Create an immutable synchronization result
+ * @chinese 创建不可变的同步结果
+ */
++ (instancetype)resultWithSuccess:(BOOL)success
+      deviceSideExceptionOccurred:(BOOL)deviceSideExceptionOccurred
+             coordinationRetained:(BOOL)coordinationRetained;
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
+@end
+
+/** @brief Completion for device AI start synchronization @chinese 设备 AI 启动同步回调 */
+typedef void (^TSAIDeviceAISessionStartCompletion)(
+    TSAIDeviceAISessionStartResult * _Nullable result,
+    NSError * _Nullable error);
+
 
 /**
  * @brief Transaction states for one device-coordinated AI session
@@ -114,7 +163,14 @@ typedef void (^TSAISessionFinishHandler)(TSAIStartRequest *request);
  * [CN]: 资格校验、占位与状态迁移均在同一私有串行队列执行。Handler 与 completion
  *       也在该队列回调；调用方负责本地资源准备和回滚，且不得直接执行 UI 操作。
  */
-@interface TSAISessionOrchestrator : NSObject
+@interface TSAISessionOrchestrator : NSObject <TSAIRequestCoordinating>
+
+/**
+ * @brief Read the current idle flag without waiting for the transaction queue.
+ * @chinese 设备桥预检录音时只读空闲快照，实际占位仍须进入事务队列。
+ * @return YES when no transaction is reserved. / 当前没有事务占位时返回 YES。
+ */
+- (BOOL)isIdleForRecordingAdmission;
 
 /**
  * @brief Internal final-finish observer, including a successful background retry
@@ -198,9 +254,7 @@ typedef void (^TSAISessionFinishHandler)(TSAIStartRequest *request);
  * @brief Create an orchestrator with its transport and live eligibility evaluator
  * @chinese 使用设备传输与实时资格校验器创建编排器
  *
- * @param deviceSessionBridge
- * EN: Direction-aware device session transport
- * CN: 带发起方向的设备会话传输
+ * @param context Original context / 原请求所属上下文
  *
  * @param eligibilityEvaluator
  * EN: Evaluator called before every reservation or pending-request consumption
@@ -210,7 +264,7 @@ typedef void (^TSAISessionFinishHandler)(TSAIStartRequest *request);
  * EN: Initialized orchestrator
  * CN: 初始化后的编排器
  */
-- (instancetype)initWithDeviceSessionBridge:(id<TSAIDeviceAISessionBridge>)deviceSessionBridge
+- (instancetype)initWithContext:(TSAIContext *)context
                        eligibilityEvaluator:(TSAISessionEligibilityEvaluator)eligibilityEvaluator
     NS_DESIGNATED_INITIALIZER;
 
@@ -229,29 +283,11 @@ typedef void (^TSAISessionFinishHandler)(TSAIStartRequest *request);
 - (void)receiveDeviceStartRequest:(TSAIStartRequest *)request
                preparationHandler:(TSAISessionDevicePreparationHandler)preparationHandler;
 
-/**
- * @brief Reserve an App proposal or consume its matching device pending request
- * @chinese 占位 App 提案，或消费与其匹配的设备 pending 请求
- *
- * @discussion
- * [EN]: The completion is always invoked synchronously before this method returns.
- *       An App-supplied AI/call recording without device coordination is reserved
- *       as an App-only transaction: it activates without device transport and ends
- *       without a device command, while still excluding device requests.
- * [CN]: completion 始终在本方法返回前同步调用。由 App 提供音频且不带设备协同的
- *       AI 录音/通话录音按纯 App 事务占位：激活不经设备传输、结束不发设备命令，
- *       但占位期间仍会以 Busy 排斥设备请求。
- *
- * @param request
- * EN: Proposed request; matching uses request identifier, use case and scene
- * CN: 提案请求；按请求标识、用例和场景匹配
- *
- * @param completion
- * EN: Effective reserved request or exact failure
- * CN: 实际占位请求或准确失败原因
+/** @brief Prepare a registered original request. @chinese 内部业务仅凭原对象领取，不按内容匹配。
+ * @param request Original / 原请求
+ * @param completion Result / 准备结果
  */
-- (void)prepareRequestFromAppCandidate:(TSAIStartRequest *)request
-                             completion:(TSAISessionRequestPreparationCompletion)completion;
+- (void)prepareRegisteredRequest:(TSAIStartRequest *)request completion:(TSAISessionRequestPreparationCompletion)completion;
 
 /**
  * @brief Synchronize a locally prepared request with the device

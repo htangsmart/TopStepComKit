@@ -6,10 +6,10 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <TopStepInterfaceKit/TSDeviceAICommand.h>
 
 #import "TSAIAudioRouteDefines.h"
 #import "TSAIAudioRoutingInterface.h"
-#import "TSAIDeviceBridge.h"
 
 @class TSAIAudioRouteConfiguration;
 @class TSAIDeviceEarbudsStatus;
@@ -30,15 +30,53 @@ NS_ASSUME_NONNULL_BEGIN
  * @param deviceBridge EN: Active device bridge. CN: 当前设备 Bridge。
  * @return EN: A route coordinator. CN: 音频路由协调器。
  */
-- (instancetype)initWithDeviceBridge:(id<TSAIDeviceBridge>)deviceBridge;
+- (instancetype)initWithDeviceBridge:(nullable id<TSDeviceAIScopedSession, TSDeviceAICapabilityProviding>)deviceBridge;
 
 /**
  * @brief Create a coordinator with system-audio capability discovery
  * @chinese 创建带系统音频能力发现的路由协调器
  */
-- (instancetype)initWithDeviceBridge:(id<TSAIDeviceBridge>)deviceBridge
+- (instancetype)initWithDeviceBridge:(nullable id<TSDeviceAIScopedSession, TSDeviceAICapabilityProviding>)deviceBridge
                    systemAudioDriver:(nullable id<TSAISystemAudioDriver>)systemAudioDriver
     NS_DESIGNATED_INITIALIZER;
+
+/** @brief Host-injected audio arbiter. @chinese Context 创建时注入，与本机查找共用。 */
+@property (atomic, strong) id<TSAudioResourceArbitrating> resourceArbiter;
+/** @brief Explicit authorized phone-only service, never inferred from a missing bridge.
+ *  @chinese 显式授权的纯手机服务，不以缺桥推断。
+ */
+@property (atomic, assign) BOOL serviceOnly;
+/** @brief Snapshot from the original connection. @chinese 原连接发布的能力快照。 */
+@property (atomic, strong, nullable) id<TSDeviceAICapabilitySnapshot> capabilitySnapshot;
+
+/** @brief Resolve the actual route without reserving or activating audio.
+ *  @chinese 复用正式路由解析，无占用、无开流、无权限弹窗。
+ *  @param feature Requested feature / 业务。
+ *  @param configuration Request route / 原路由。
+ *  @param ownerID Original operation / 原操作号。
+ *  @param error Resolution failure / 选路失败原因。
+ *  @return Request snapshot or nil / 本轮快照或空。
+ */
+- (nullable id<TSAudioResourceSnapshot>)preflightForFeature:(TSAIFeatureOptions)feature
+                                              configuration:(nullable TSAIAudioRouteConfiguration *)configuration
+                                                    ownerID:(NSUUID *)ownerID
+                                                      error:(NSError * _Nullable * _Nullable)error;
+
+/** @brief Validate microphone authorization immediately before capture.
+ *  @chinese 启动前核验最终路由所需的系统授权。
+ *  @param route Resolved route / 最终路由。
+ *  @param error Permission status or invalid input / 权限状态或无效输入。
+ *  @return Whether input may start / 能否采音。
+ */
++ (BOOL)validateMicrophonePermissionForRoute:(TSAIAudioRouteConfiguration *)route
+                                      error:(NSError * _Nullable * _Nullable)error;
+
+/** @brief Bind the original uptime deadline before synchronous route admission.
+ *  @chinese 同步申请路由前绑定原事务截止，申请成功或失败时均消费。
+ *  @param deadline Original absolute uptime in seconds / 原事务单调绝对秒。
+ *  @param identifier Original route session identifier / 原路由会话号。
+ */
+- (void)bindAudioDeadline:(NSTimeInterval)deadline forSessionIdentifier:(NSString *)identifier;
 
 /**
  * @brief Features whose Provider accepts phone-captured PCM (external PCM entry)
@@ -112,6 +150,10 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Explicit pairs advertised for new sessions only.
  * @chinese 厂商私有配对只参与新会话的显式请求。 */
 @property (atomic, copy, nullable) NSArray<TSAIAudioRouteConfiguration *> *streamingInterpreterRoutes;
+
+/** @brief Physical Bluetooth MAC for interpretation on the claimed connection.
+ * @chinese 本次认领设备的真实蓝牙 MAC，供同传预检与录放会话共同校验端口。 */
+@property (atomic, copy, nullable) NSString *interpretationBluetoothAddress;
 
 /**
  * @brief Additional Provider audio-activity query used by the public idle state
@@ -236,7 +278,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Complete AI audio channel currently declared by the connected device
  * @chinese 已连接设备当前声明的完整 AI 音频通道；未连接时为 Unknown
  */
-- (TSAIDeviceBridgeChatAudioChannel)deviceAudioChannel;
+- (nullable TSAIAudioRouteConfiguration *)deviceAudioChannel;
 
 /**
  * @brief Whether the phone can capture the companion earbuds microphone for a feature
@@ -351,7 +393,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @param audioChannel EN: Reported complete device channel. CN: 上报的完整设备通道。
  */
 - (void)updateReportedDeviceAudioChannel:
-    (TSAIDeviceBridgeChatAudioChannel)audioChannel;
+    (nullable TSAIAudioRouteConfiguration *)audioChannel;
 
 /** @brief Refresh route capabilities after device state changes @chinese 设备状态变化后刷新路由能力 */
 - (void)refreshCapabilities;

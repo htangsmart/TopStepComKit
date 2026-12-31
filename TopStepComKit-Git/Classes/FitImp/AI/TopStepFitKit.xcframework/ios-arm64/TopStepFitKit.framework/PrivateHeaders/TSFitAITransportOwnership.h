@@ -29,3 +29,31 @@ FOUNDATION_EXPORT void TSFitFenceWatchFaceConfirmations(NSUInteger generation);
 /** @brief Check whether a photo decision can be consumed. @chinese 判断连接上的预览决定能否安全消费。
  * @param generation Connection generation / 连接代次。 @return YES if safe / 可以归属时返回 YES。 */
 FOUNDATION_EXPORT BOOL TSFitAllowsWatchFaceConfirmations(NSUInteger generation);
+
+/** @brief Bind the only StarBurst receiver before the first send.
+ * @chinese 在首次下发前绑定独占的原生鉴权接收者。
+ * @param owner Original transport owner / 原传输持有者。
+ * @param generation Original ready generation / 原就绪代次。
+ * @param attempt Original identity object / 原尝试对象。
+ * @param handler Original receiver / 原接收者。
+ * @return YES only when there is no ambiguous previous stream. / 无旧流歧义时返回 YES。
+ */
+FOUNDATION_EXPORT BOOL TSFitBindAuthenticationReceiver(id owner, NSUInteger generation, id attempt,
+                                                      void (^handler)(NSData *packet));
+/** @brief Register a write before handing it to the vendor.
+ * @chinese 交给厂商之前先登记原通道的下行写入。
+ * @param attempt Original identity / 原尝试对象。
+ * @return Whether the attempt still owns the vendor callback. / 是否仍独占原通道。
+ */
+FOUNDATION_EXPORT BOOL TSFitBeginAuthenticationWrite(id attempt);
+/** @brief Detach the original receiver and retain any unresolved fence.
+ * @chinese 仅撤原接收者，缺厂商收干证据时保留隔离。
+ * @param attempt Original identity / 原尝试对象。
+ * @return YES if there is no unconfirmed write. / 没有未证实收干的下发时返回 YES。
+ */
+FOUNDATION_EXPORT BOOL TSFitRetireAuthenticationReceiver(id attempt);
+/** @brief Ingest raw bytes directly at the vendor callback.
+ * @chinese 在厂商回调入口直接接收，禁止按当前代理重绑。
+ * @param data Vendor packet / 原生数据。
+ */
+FOUNDATION_EXPORT void TSFitReceiveAuthenticationData(NSData *data);

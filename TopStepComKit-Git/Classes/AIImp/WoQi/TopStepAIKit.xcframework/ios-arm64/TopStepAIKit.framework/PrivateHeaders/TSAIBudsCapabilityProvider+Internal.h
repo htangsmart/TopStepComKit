@@ -13,15 +13,15 @@
 
 @class TSAIBudsSessionStore;
 @class TSAIBudsManager;
-@protocol TSAIDeviceBridge;
+@protocol TSAIServiceCapabilities;
 @protocol TSAINetworkStatusProvider;
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface TSAIBudsAssistantProvider (Internal)
 
-/** @brief Platform bridge used for audio-record capabilities and commands @chinese 用于录音能力与命令的平台 Bridge */
-@property (nonatomic, strong, nullable) id<TSAIDeviceBridge> supportDeviceBridge;
+/** @brief Authorized business capabilities @chinese 本次激活允许的业务能力 */
+@property (nonatomic, strong, nullable) id<TSAIServiceCapabilities> serviceCapabilities;
 
 /**
  * @brief Create an assistant provider with a Context-owned session store
@@ -41,8 +41,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TSAIBudsSpeechProvider (Internal)
 
-/** @brief Platform bridge used for support queries @chinese 用于查询支持度的平台 Bridge */
-@property (nonatomic, strong, nullable) id<TSAIDeviceBridge> supportDeviceBridge;
+/** @brief Authorized business capabilities @chinese 本次激活允许的业务能力 */
+@property (nonatomic, strong, nullable) id<TSAIServiceCapabilities> serviceCapabilities;
 
 /**
  * @brief Create a speech provider with a Context-owned session store
@@ -72,8 +72,8 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Context owning the translation vendor configuration @chinese 持有本次翻译厂商配置的 Context 管理器 */
 @property (nonatomic, weak, nullable) TSAIBudsManager *manager;
 
-/** @brief Platform bridge used for support queries @chinese 用于查询支持度的平台 Bridge */
-@property (nonatomic, strong, nullable) id<TSAIDeviceBridge> supportDeviceBridge;
+/** @brief Authorized business capabilities @chinese 本次激活允许的业务能力 */
+@property (nonatomic, strong, nullable) id<TSAIServiceCapabilities> serviceCapabilities;
 
 /**
  * @brief Create an interpreter provider with a Context-owned session store
@@ -105,13 +105,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TSAIBudsAudioRecordProvider (Internal)
 
+/** @brief Capture PCM without a cloud session or recovery.
+ * @chinese 仅采集 PCM，不启动云端会话或转写恢复。
+ */
+@property (nonatomic, assign) BOOL localRecordingOnly;
+
 /** @brief Manager used only to decide cloud eligibility @chinese 仅用于判断云端转写资格的管理器 */
 @property (nonatomic, weak, nullable) TSAIBudsManager *manager;
 /** @brief Context-owned network source @chinese Context 共用的网络状态源 */
 @property (nonatomic, strong, nullable) id<TSAINetworkStatusProvider> networkStatusProvider;
 
-/** @brief Platform bridge used for support queries @chinese 用于查询支持度的平台 Bridge */
-@property (nonatomic, strong, nullable) id<TSAIDeviceBridge> supportDeviceBridge;
+/** @brief Authorized business capabilities @chinese 本次激活允许的业务能力 */
+@property (nonatomic, strong, nullable) id<TSAIServiceCapabilities> serviceCapabilities;
 
 /**
  * @brief Create an audio record provider with a Context-owned session store
@@ -131,8 +136,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TSAIBudsTranslateProvider (Internal)
 
-/** @brief Platform bridge used for support queries @chinese 用于查询支持度的平台 Bridge */
-@property (nonatomic, strong, nullable) id<TSAIDeviceBridge> supportDeviceBridge;
+/** @brief Authorized business capabilities @chinese 本次激活允许的业务能力 */
+@property (nonatomic, strong, nullable) id<TSAIServiceCapabilities> serviceCapabilities;
 
 @end
 

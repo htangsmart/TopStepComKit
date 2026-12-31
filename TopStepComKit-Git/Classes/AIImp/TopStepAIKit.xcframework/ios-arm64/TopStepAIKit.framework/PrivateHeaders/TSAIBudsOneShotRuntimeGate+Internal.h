@@ -18,6 +18,8 @@ typedef NS_ENUM(NSInteger, TSAIBudsOneShotCapability) {
     TSAIBudsOneShotCapabilityRecognition,
     TSAIBudsOneShotCapabilityTranslation,
     TSAIBudsOneShotCapabilitySynthesis,
+    /// @brief Text summary and mind map share cancelSummary. @chinese 文本总结与导图共用全局取消入口。
+    TSAIBudsOneShotCapabilitySummary,
 };
 
 /**

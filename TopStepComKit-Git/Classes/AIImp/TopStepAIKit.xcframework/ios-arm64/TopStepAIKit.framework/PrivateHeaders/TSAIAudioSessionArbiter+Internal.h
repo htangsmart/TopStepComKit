@@ -82,6 +82,11 @@ typedef NS_ENUM(NSInteger, TSAIAudioSessionClaimPriority) {
 /** @brief Number of valid claims @chinese 当前有效持有数 */
 @property (nonatomic, assign, readonly) NSUInteger claimCount;
 
+/** @brief No capture or playback claim, including pending session restoration.
+ *  @chinese 既无录放持有，也没有待执行的系统会话恢复。
+ */
+@property (nonatomic, assign, readonly, getter=isIdle) BOOL idle;
+
 /** @brief Current earbuds-microphone holder @chinese 当前的耳机麦克风持有者 */
 @property (nonatomic, strong, readonly, nullable) TSAIAudioSessionClaim *earbudsMicrophoneClaim;
 

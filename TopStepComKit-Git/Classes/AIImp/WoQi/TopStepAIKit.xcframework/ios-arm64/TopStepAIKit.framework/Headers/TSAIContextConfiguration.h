@@ -6,6 +6,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <TopStepInterfaceKit/TSDeviceAIDefines.h>
 
 #import "TSAIContextDefines.h"
 
@@ -33,8 +34,8 @@ typedef NS_ENUM(NSInteger, TSAIAudioSessionPolicy) {
 @interface TSAIContextConfiguration : NSObject
 
 /**
- * @brief Optional platform key for legacy factory activation or explicit bridge validation.
- * @chinese 旧入口使用此标识查找工厂。显式传桥时，仅在已填写该值时核对平台。
+ * @brief Optional platform key for checking the explicitly supplied bridge.
+ * @chinese 已填写时核对显式传入的桥，不据此推断设备能力或照片保存要求。
  */
 @property (nonatomic, copy, readonly, nullable) NSString *platformIdentifier;
 
@@ -72,6 +73,17 @@ typedef NS_ENUM(NSInteger, TSAIAudioSessionPolicy) {
  *     AppManaged：SDK 不为耳机拾音改类别或激活会话，相关路由显示不可用。
  */
 @property (nonatomic, assign) TSAIAudioSessionPolicy audioSessionPolicy;
+
+/**
+ * @brief Host requirement to transfer and save a photo from this connection attempt.
+ * @chinese 宿主根据本次连接的产品资料指定是否要求传图并保存照片。
+ * @discussion
+ * EN: Supported requires transfer, unsupported does not, and unknown (the default) blocks photo preflight.
+ *     This value grants no permissions. Verify device support on the original bridge.
+ * CN: Supported 要求传图，Unsupported 不要求，默认 Unknown 时拒绝拍照预检。
+ *     该值不授予设备权限，设备能力仍由原桥验证。
+ */
+@property (nonatomic, assign) TSDeviceAISupport photoTransferRequired;
 
 /**
  * @brief Create a Context configuration

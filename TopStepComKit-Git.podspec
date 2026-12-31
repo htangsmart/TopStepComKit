@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
     s.name             = 'TopStepComKit-Git'
-    s.version          = '1.0.0-33'
+    s.version          = '1.0.0-39'
     s.summary          = 'TopStepComKit SDK for iOS development'
     
     # This description is used to generate tags and improve search results.
@@ -120,8 +120,6 @@ Pod::Spec.new do |s|
             'TopStepComKit-Git/Classes/Foundation/MagicHelper/MagicHelper.xcframework',
             'TopStepComKit-Git/Classes/Foundation/MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework'
         ]
-        # 头文件模块与 vendored xcframework 同目录，复用 CocoaPods 自动生成的搜索路径。
-        magic_helper.preserve_paths = 'TopStepComKit-Git/Classes/Foundation/MagicHelper/*.framework'
         magic_helper.dependency 'SocketRocket', '~> 0.7.1'
     end
 
@@ -229,13 +227,20 @@ Pod::Spec.new do |s|
         fitai.dependency 'MJExtension'
     end
     
-    # FitCloudKit 在运行时发现 WhatsApp 插件，宿主可搭配任一 Fit 变体。
+    # 两个可选平台共享同一个静态插件，宿主仍可任选 FitCoreImp 或 FitAIImp。
+    s.subspec 'FitChatCore' do |chat|
+        chat.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework'
+        chat.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) -ObjC' }
+    end
+
     s.subspec 'FitWhatsApp' do |whatsapp|
-        whatsapp.vendored_frameworks = [
-            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/FitCloudWhatsApp.xcframework',
-            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework',
-            'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/TdJson.xcframework'
-        ]
+        whatsapp.dependency 'TopStepComKit-Git/FitChatCore'
+        whatsapp.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/Whatsappcore.xcframework'
+    end
+
+    s.subspec 'FitTelegram' do |telegram|
+        telegram.dependency 'TopStepComKit-Git/FitChatCore'
+        telegram.vendored_frameworks = 'TopStepComKit-Git/Classes/FitImp/Base/WhatsApp/TdJson.xcframework'
     end
 
     # 普通版与沃奇版各自提供一个 TopStepAIKit，按需二选一。

@@ -12,6 +12,10 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief TP upload error domain. @chinese TP 文件上传错误域。 */
 FOUNDATION_EXPORT NSErrorDomain const TSMetaFileUploadErrorDomain;
 
+/** @brief Game upload failure userInfo flag. NO confirms no END bytes were submitted. YES means submission is possible. Absence gives no evidence.
+ *  @chinese 游戏上传失败的 userInfo 标记。NO 确认 END 未提交任何字节，YES 表示可能已提交，缺失时无法据此判断。 */
+static NSErrorUserInfoKey const TSMetaGameEndMayHaveBeenSubmittedKey = @"TSMetaGameEndMayHaveBeenSubmitted";
+
 /** @brief Upload lifecycle errors. @chinese 上传生命周期错误。 */
 typedef NS_ENUM(NSInteger, TSMetaFileUploadErrorCode) {
     TSMetaFileUploadErrorInvalidState = 41001,
@@ -51,6 +55,15 @@ typedef void (^TSMetaFileUploadCompletionBlock)(TSMetaFileTransferStatus status,
  * @param operation Reserved upload / 预留登记。
  * @param generation Original connection generation / 原连接代次。 */
 + (void)releaseUploadReservation:(NSUUID *)operation generation:(NSUInteger)generation;
+
+/**
+ * @brief Cancel a TP upload handed off by a realtime owner, or wait for a submitted END.
+ * @chinese 精确撤销实时会话移交的 TP 上传。END 已提交时等原任务完成。
+ * @param identifier Original handoff identifier / 原文件交接标识。
+ * @param completion Reports confirmed device cleanup after local release / 本地释放后回报设备清场是否已确认。
+ * @return YES when this handoff was recognized / 匹配当前或刚结束的 TP 交接时返回 YES。
+ */
++ (BOOL)cancelReservedUploadOperation:(nullable NSUUID *)identifier completion:(void (^)(BOOL clean))completion;
 
 /** @brief Current connected peripheral identity. @chinese 当前已连接设备标识。
  *  @return Identifier, or nil when disconnected. / 已断连时返回 nil。 */

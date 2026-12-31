@@ -9,19 +9,20 @@
 
 #import "TSAIAudioRouteDefines.h"
 #import "TSAIContractDefines.h"
+#import "TSAIActivationConfiguration.h"
 
 @class TSAIContext;
-@class TSAIContextConfiguration;
-
-@protocol TSAIBridgeInterface;
 
 NS_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Unified AI SDK Context facade
  * @chinese 统一的 AI SDK Context 门面
+ * @discussion
+ * EN: Activate with the original bridge and matching snapshot or select an explicit service-only session.
+ * CN: 通过 TSAIActivating 传入原桥与同代快照，或显式选择纯服务。设备路径失败时不能自动转纯服务。
  */
-@interface TSAIKit : NSObject
+@interface TSAIKit : NSObject <TSAIActivating>
 
 /**
  * @brief Currently active AI Context
@@ -38,29 +39,6 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 进程内共享的 AI SDK 门面
  */
 + (instancetype)sharedInstance;
-
-/**
- * @brief Activate a Context using a registered device bridge factory, such as Fw.
- * @chinese 通过已注册的设备桥工厂（如 Fw）激活 Context。Fit、NPK、Buds 请使用传入 aiBridge 的重载。
- *
- * @param configuration
- * EN: Context configuration
- * CN: Context 配置
- *
- * @param completion
- * EN: Completion called after activation finishes
- * CN: 激活完成后的回调
- */
-- (void)activateContextWithConfiguration:(TSAIContextConfiguration *)configuration
-                              completion:(nullable TSAICompletionBlock)completion;
-
-/** @brief Activate the selected service with an existing device bridge. @chinese 使用宿主传入的设备桥激活官方服务。
- * @param configuration AI service settings / AI 服务配置。 @param aiBridge Current ready device bridge / 当前就绪设备桥，必传。
- * @param completion Activation result / 激活结果。
- */
-- (void)activateContextWithConfiguration:(TSAIContextConfiguration *)configuration
-                                aiBridge:(id<TSAIBridgeInterface>)aiBridge
-                              completion:(nullable TSAICompletionBlock)completion;
 
 /**
  * @brief Deactivate the currently active Context

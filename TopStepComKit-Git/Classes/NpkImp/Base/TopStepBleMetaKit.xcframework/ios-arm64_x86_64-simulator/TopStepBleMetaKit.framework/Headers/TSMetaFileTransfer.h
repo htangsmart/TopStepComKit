@@ -121,8 +121,18 @@ NS_ASSUME_NONNULL_BEGIN
  * @note
  * EN: If no transfer operation is currently active, this method will return success immediately
  * CN: 如果当前没有活跃的传输操作，此方法将立即返回成功
+ * EN: A reserved PB transfer requires its original preparation token. An ongoing cancellation can be observed.
+ * CN: PB 预留事务只接受原令牌的取消。已在清场时可共用原取消结果。
  */
 + (void)cancelFileTransferWithCompletion:(TSMetaCompletionBlock)completion;
+
+/**
+ * @brief Check whether a timed out PB or TP reservation is awaiting or just received its terminal acknowledgement.
+ * @chinese 判断指定 PB 或 TP 预留事务超时后是否正在等待或刚收到清场确认。
+ * @param operationIdentifier Original file operation / 原文件事务标识。
+ * @return YES only for the matching pending or acknowledged operation / 仅匹配待取消或已确认的事务时返回 YES。
+ */
++ (BOOL)isRecoveringFromTimeoutForOperation:(nullable NSUUID *)operationIdentifier;
 
 /** @brief Start PB upload and return its preparation identity for scoped cancellation.
  * @chinese 开始 PB 上传并返回准备身份，仅用于所属任务取消；沿用原电量、空间和协议流程。

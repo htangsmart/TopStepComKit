@@ -163,6 +163,31 @@ typedef void (^TSCompanionWorkoutPeriodicReportBlock)(TSCompanionWorkoutDeviceRe
  */
 - (void)registerPeriodicReportDataDidChanged:(nullable TSCompanionWorkoutPeriodicReportBlock)reportBlock;
 
+@optional
+
+/**
+ * @brief Read the maximum duration of a companion workout.
+ * @chinese 读取单次互联运动时长上限。
+ * @return Maximum minutes, defaulting to 360 when missing or zero.
+ *         单位为分钟，设备未上报或上报为零时返回 360。
+ * @discussion Check isSupport and selector availability before calling.
+ *             调用前请确认支持互联运动且实现了此方法。
+ */
+- (NSInteger)sportLinkMaxMinutes;
+
+/**
+ * @brief Query the ordered display item IDs for a companion workout.
+ * @chinese 按运动类型查询互联运动的实时显示项，保留设备返回的顺序和重复项。
+ * @param workoutType Unified sport type. 统一运动类型。
+ * @param completion Called once on the main thread with one byte per ID. Empty data
+ *        means no items. Unsupported queries and failures return nil and an error.
+ *        主线程回调一次，每字节一个显示项 ID。空数据表示没有显示项，
+ *        设备不支持查询或查询失败时返回 nil 和错误。
+ */
+- (void)fetchDisplayConfigsForWorkoutType:(TSSportTypeEnum)workoutType
+                              completion:(void (^)(NSData * _Nullable displayConfigs, NSError * _Nullable error))completion
+    NS_SWIFT_NAME(fetchDisplayConfigs(for:completion:));
+
 @end
 
 NS_ASSUME_NONNULL_END

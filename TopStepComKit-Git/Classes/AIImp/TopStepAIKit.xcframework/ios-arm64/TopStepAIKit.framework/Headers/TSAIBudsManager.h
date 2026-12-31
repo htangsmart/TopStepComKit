@@ -13,11 +13,11 @@
 #import "TSAIContractDefines.h"
 
 @class AIBudsAIDeviceInfoModel;
-@protocol TSAIDeviceBridge;
+@class TSAIProviderValues;
+@protocol TSAIProviderAuthenticationIO;
 
 NS_ASSUME_NONNULL_BEGIN
 
-typedef void(^TSAIBudsDataReceiver)(NSData *data);
 typedef void(^TSAIBudsAuthorizationStateDidChangeHandler)(TSAIAuthorizationState state);
 
 /**
@@ -52,12 +52,6 @@ typedef void(^TSAIBudsAuthorizationStateDidChangeHandler)(TSAIAuthorizationState
 @property (atomic, strong, readonly, nullable) TSAIBudsConfiguration *configuration;
 
 /**
- * @brief Device bridge bound to this manager
- * @chinese 当前管理器绑定的设备桥接器
- */
-@property (nonatomic, weak, readonly, nullable) id<TSAIDeviceBridge> deviceBridge;
-
-/**
  * @brief Whether the AI manager has been configured
  * @chinese AI 管理器是否已完成配置
  */
@@ -74,12 +68,6 @@ typedef void(^TSAIBudsAuthorizationStateDidChangeHandler)(TSAIAuthorizationState
  * @chinese 当前 Provider 鉴权状态
  */
 @property (nonatomic, assign, readonly) TSAIAuthorizationState authorizationState;
-
-/**
- * @brief Callback for sending StarBurst bridge data
- * @chinese 发送 StarBurst 桥接数据的回调
- */
-@property (nonatomic, copy, nullable) TSAIBudsDataReceiver dataReceiver;
 
 /**
  * @brief Callback invoked when authorization state changes
@@ -103,13 +91,13 @@ typedef void(^TSAIBudsAuthorizationStateDidChangeHandler)(TSAIAuthorizationState
  * @chinese 将一个 Context 接入进程级 AIBuds Runtime
  *
  * @param configuration EN: AIBuds configuration. CN: AIBuds 配置。
- * @param deviceBridge
- * EN: Context-owned device bridge, held weakly.
- * CN: Context 持有的设备桥接器，本类弱引用。
+ * @param providerValues Authorized values for the current activation / 原激活授权值
+ * @param businessIO Restricted authorization service / 受限鉴权通道
  * @param completion EN: Runtime attachment completion. CN: Runtime 接入完成回调。
  */
 - (void)initializeWithConfiguration:(TSAIBudsConfiguration *)configuration
-                       deviceBridge:(id<TSAIDeviceBridge>)deviceBridge
+                     providerValues:(TSAIProviderValues *)providerValues
+                         businessIO:(id<TSAIProviderAuthenticationIO>)businessIO
                          completion:(TSAICompletionBlock)completion;
 
 /**
@@ -148,10 +136,8 @@ typedef void(^TSAIBudsAuthorizationStateDidChangeHandler)(TSAIAuthorizationState
  * @chinese 准备设备侧鉴权
  *
  * @param identifier EN: Current device identifier. CN: 当前设备标识。
- * @param dataReceiver EN: Optional bridge data receiver. CN: 可选的桥接数据接收回调。
  */
-- (void)prepareAIAuthWithIdentifier:(NSString *)identifier
-                       dataReceiver:(nullable TSAIBudsDataReceiver)dataReceiver;
+- (void)prepareAIAuthWithIdentifier:(NSString *)identifier;
 
 /**
  * @brief Forward authentication data received from the device
@@ -159,19 +145,20 @@ typedef void(^TSAIBudsAuthorizationStateDidChangeHandler)(TSAIAuthorizationState
  *
  * @param data EN: Raw authentication data. CN: 原始鉴权数据。
  */
-- (void)sendDeviceData:(NSData *)data;
+- (void)receiveAuthenticationPayload:(NSData *)data;
 
 /**
- * @brief Notify the vendor SDK that the current device connected
- * @chinese 通知厂商 SDK 当前设备已连接
+ * @brief Activate business authentication for the current binding.
+ * @chinese 激活当前绑定的业务鉴权。
+ * @param identifier Current binding identifier / 当前绑定标识。
  */
-- (void)sendDeviceConnect;
+- (void)activateAuthenticationBindingWithIdentifier:(NSString *)identifier;
 
 /**
- * @brief Notify the vendor SDK that the current device disconnected
- * @chinese 通知厂商 SDK 当前设备已断开
+ * @brief Release this service binding without disconnecting a managed device.
+ * @chinese 解除本服务绑定，保留托管设备的物理连接。
  */
-- (void)sendDeviceDisconnect;
+- (void)deactivateAuthenticationBinding;
 
 /**
  * @brief Update the user's current location in the vendor SDK context

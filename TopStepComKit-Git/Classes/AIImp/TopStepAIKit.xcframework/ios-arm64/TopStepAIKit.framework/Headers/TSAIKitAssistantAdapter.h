@@ -6,6 +6,7 @@
 //
 
 #import "TSAIAssistantInterface.h"
+#import "TSAITaskContract.h"
 
 @class TSAIContext;
 @class TSAIStartRequest;
@@ -17,7 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Unified AI assistant facade
  * @chinese 统一 AI 助手门面
  */
-@interface TSAIKitAssistantAdapter : NSObject <TSAIAssistantInterface>
+@interface TSAIKitAssistantAdapter : NSObject <TSAIAssistantInterface, TSAIChatTransactionService>
 
 /**
  * @brief Create an assistant adapter bound to one Context

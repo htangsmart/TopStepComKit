@@ -4299,21 +4299,21 @@
       "kind": "StringLiteral",
       "offset": 257,
       "length": 15,
-      "value": "\"1.0.1-beta.37\""
+      "value": "\"1.0.1-beta.38\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 388,
       "length": 13,
-      "value": "\"20261218001\""
+      "value": "\"20261223001\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/SDKBuildInfo\/SDK_Build_Info.swift",
       "kind": "StringLiteral",
       "offset": 503,
       "length": 12,
-      "value": "\"2026-12-18\""
+      "value": "\"2026-12-23\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/AIBudsStarBurst.swift",
@@ -5557,14 +5557,14 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIAudioRecordingService.swift",
       "kind": "BooleanLiteral",
-      "offset": 39166,
+      "offset": 39196,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstAIAudioRecordingService.swift",
       "kind": "BooleanLiteral",
-      "offset": 51212,
+      "offset": 51242,
       "length": 5,
       "value": "false"
     },
@@ -5886,154 +5886,154 @@
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 5924,
+      "offset": 6325,
       "length": 60,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 5949,
+      "offset": 6350,
       "length": 1,
       "value": "\".simultaneous_interpretation.queue\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 6273,
+      "offset": 6674,
       "length": 78,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 6298,
+      "offset": 6699,
       "length": 1,
       "value": "\".simultaneous_interpretation.callback.dispatch.queue\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 6506,
+      "offset": 6907,
       "length": 75,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 6531,
+      "offset": 6932,
       "length": 1,
       "value": "\".simultaneous_interpretation.event.dispatch.queue\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 6734,
+      "offset": 7135,
       "length": 74,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 6759,
+      "offset": 7160,
       "length": 1,
       "value": "\".simultaneous_interpretation.stream_player.queue\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 7025,
+      "offset": 7426,
       "length": 21,
       "value": "\"yyyy-MM-dd_HH-mm-ss\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 7093,
+      "offset": 7494,
       "length": 13,
       "value": "\"en_US_POSIX\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 7365,
+      "offset": 7766,
       "length": 37,
       "value": "\"\/audios\/simultaneous_interpretation\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 7504,
+      "offset": 7905,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 7530,
+      "offset": 7931,
       "length": 2,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 7852,
+      "offset": 8253,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 7941,
+      "offset": 8342,
       "length": 75,
       "value": "\"Error creating simultaneous interpretation audio root directory: \""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "StringLiteral",
-      "offset": 8015,
+      "offset": 8416,
       "length": 3,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 8709,
+      "offset": 9110,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "IntegerLiteral",
-      "offset": 9567,
+      "offset": 9968,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 9949,
+      "offset": 10350,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 10084,
+      "offset": 10485,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 15211,
+      "offset": 15612,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/Shared\/catalina\/mygithub\/AIBudsSDK\/AIBudsStarBurst\/StarBurstSimultaneousInterpretationService.swift",
       "kind": "BooleanLiteral",
-      "offset": 15290,
+      "offset": 15691,
       "length": 4,
       "value": "true"
     },

@@ -7,7 +7,8 @@
 
 #import <Foundation/Foundation.h>
 
-#import "TSAIDeviceBridge.h"
+#import <TopStepInterfaceKit/TSDeviceAIScopedSession.h>
+#import "TSAIContractDefines.h"
 
 @class TSAIInterpreterUtterance;
 
@@ -59,7 +60,7 @@ typedef NS_ENUM(NSInteger, TSAIDeviceVoiceTranslationSnapshotMode) {
  * @brief Create a sender bound to one bridge
  * @chinese 创建绑定到指定 Bridge 的下发组件
  */
-- (instancetype)initWithBridge:(id<TSAIDeviceVoiceTranslationBridge>)bridge NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithBridge:(id<TSDeviceAIScopedSession>)bridge claimID:(NSUUID *)claimID sessionID:(NSString *)sessionID NS_DESIGNATED_INITIALIZER;
 
 /** @brief Snapshot assembly; default Cumulative @chinese 快照组装方式；默认累计 */
 @property (atomic, assign) TSAIDeviceVoiceTranslationSnapshotMode snapshotMode;
@@ -93,7 +94,7 @@ typedef NS_ENUM(NSInteger, TSAIDeviceVoiceTranslationSnapshotMode) {
 - (void)acceptText:(NSString *)text
     utteranceIndex:(NSInteger)utteranceIndex
            isFinal:(BOOL)isFinal
-          textType:(TSAIDeviceVoiceTranslationTextType)textType;
+          textType:(TSDeviceAITextKind)textType;
 
 /**
  * @brief Fill utterances the stream missed, from the final report

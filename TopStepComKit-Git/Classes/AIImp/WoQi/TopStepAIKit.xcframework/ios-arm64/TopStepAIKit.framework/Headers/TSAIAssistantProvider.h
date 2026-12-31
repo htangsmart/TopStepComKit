@@ -13,7 +13,7 @@
 #import "TSAIChatContent.h"
 #import "TSAIChatEvent.h"
 #import "TSAIChatReport.h"
-#import "TSAIDeviceBridge.h"
+#import "TSAIAudioRouteConfiguration.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -444,11 +444,11 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 标准化对话事件
  *
  * @param audioChannel
- * EN: Audio channel selected by the device
- * CN: 设备选择的音频通道
+ * EN: Validated input and output channels from the original request
+ * CN: 原请求已校验的输入和输出通道，按两个方向分别处理
  */
 - (void)handleDeviceChatSessionEvent:(TSAIChatDeviceEvent)event
-                        audioChannel:(TSAIDeviceBridgeChatAudioChannel)audioChannel;
+                        audioChannel:(TSAIAudioRouteConfiguration *)audioChannel;
 
 /**
  * @brief Handle incremental device chat audio

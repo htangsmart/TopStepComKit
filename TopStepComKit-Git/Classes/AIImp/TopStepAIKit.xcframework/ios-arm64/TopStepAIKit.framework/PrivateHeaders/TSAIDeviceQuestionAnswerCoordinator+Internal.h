@@ -7,8 +7,8 @@
 
 #import <Foundation/Foundation.h>
 
-#import "TSAIDeviceBridge.h"
-#import "TSAIDeviceQuestionAnswerOutputSink.h"
+#import "TSAIDeviceQuestionResultTypes.h"
+@class TSAIContext;
 #import "TSAIQuestionAnswerProvider.h"
 #import "TSAIQuestionAnswerDefines.h"
 #import "TSAISpeechProvider.h"
@@ -27,11 +27,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSAIDeviceQuestionAnswerCoordinator : NSObject
 
-/**
- * @brief App-side complete-audio playback sink
- * @chinese App 侧完整音频播放输出对象
- */
-@property (nonatomic, weak, nullable) id<TSAIDeviceQuestionAnswerOutputSink> outputSink;
+/** @brief Original transaction owner. @chinese 原事务所有者。 */
+@property (nonatomic, weak, readonly) TSAIContext *context;
+/** @brief Original prepared request. @chinese 已准备的原请求。 */
+@property (nonatomic, strong, readonly, nullable) TSAIStartRequest *preparedRequest;
 
 /**
  * @brief Provider system-audio driver used by explicit system routes
@@ -62,12 +61,12 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 创建绑定 AI Provider 与设备 Bridge 的编排器
  * @param speechProvider EN: Provider for PCM ASR and TTS. CN: PCM ASR 与 TTS Provider。
  * @param questionAnswerProvider EN: Provider for streaming question answering. CN: 流式问答 Provider。
- * @param deviceBridge EN: Device question-answer transport. CN: 设备问答传输 Bridge。
+ * @param context Original activation / 原激活
  * @return EN: A coordinator instance. CN: 编排器实例。
  */
 - (instancetype)initWithSpeechProvider:(id<TSAISpeechProvider>)speechProvider
                 questionAnswerProvider:(id<TSAIQuestionAnswerProvider>)questionAnswerProvider
-                          deviceBridge:(id<TSAIDeviceQuestionAnswerBridge>)deviceBridge
+                               context:(TSAIContext *)context
     NS_DESIGNATED_INITIALIZER;
 
 /**

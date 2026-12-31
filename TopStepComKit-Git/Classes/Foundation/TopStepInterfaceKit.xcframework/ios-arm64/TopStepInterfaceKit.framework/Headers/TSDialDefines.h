@@ -180,7 +180,9 @@ typedef NS_ENUM(NSInteger, TSDialErrorCode) {
     /// Prepared video exceeds the allowed duration / 成品视频超过允许时长
     TSDialErrorVideoDurationExceeded = 31026,
     /// Prepared video contains unsupported audio / 成品视频包含当前合同不支持的音轨
-    TSDialErrorVideoAudioNotSupported = 31027
+    TSDialErrorVideoAudioNotSupported = 31027,
+    /// Unsupported time position for an AI watch face / AI 表盘时间位置不受支持
+    TSDialErrorInvalidTimePosition = 31028
 };
 
 /** @brief Optional encoding quality. Default uses the quality appropriate for the device.

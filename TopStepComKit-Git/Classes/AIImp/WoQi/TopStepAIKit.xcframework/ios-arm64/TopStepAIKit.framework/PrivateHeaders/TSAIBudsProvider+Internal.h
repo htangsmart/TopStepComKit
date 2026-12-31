@@ -10,6 +10,7 @@
 @class AIBudsAIDeviceInfoModel;
 @class TSAIBudsManager;
 @class TSAIBudsSessionStore;
+@protocol TSAIServiceCapabilities;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -31,11 +32,8 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, strong, readonly) TSAIBudsSessionStore *sessionStore;
 
-/**
- * @brief Device bridge owned by this root Provider during its lifecycle
- * @chinese 当前根 Provider 生命周期内持有的设备桥接器
- */
-@property (nonatomic, strong, readonly, nullable) id<TSAIDeviceBridge> deviceBridge;
+/** @brief Authorized capabilities of this service @chinese 当前服务的授权能力 */
+@property (nonatomic, strong, readonly, nullable) id<TSAIServiceCapabilities> serviceCapabilities;
 
 /**
  * @brief Create a root Provider with isolated dependencies

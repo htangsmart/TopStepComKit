@@ -21,6 +21,17 @@ typedef NS_ENUM(NSInteger, TSMetaMeasureAction) {
     eTSMetaMeasureActionStart = 1
 };
 
+/**
+ * @brief Device-reported reason for stopping a real-time measurement.
+ * @chinese 设备上报的实时测量停止原因，仅在停止动作中有效。
+ */
+typedef NS_ENUM(int32_t, TSMetaMeasureStopReason) {
+    /// Normal end or omitted reason / 正常结束或未携带原因
+    TSMetaMeasureStopReasonNormal = 0,
+    /// Device not worn / 设备未佩戴
+    TSMetaMeasureStopReasonNotWorn = 1
+};
+
 @interface TSMetaMeasure : TSBusinessBase
 
 /**
@@ -57,22 +68,16 @@ typedef NS_ENUM(NSInteger, TSMetaMeasureAction) {
  * @chinese 停止健康测量
  *
  * @param measureModel
- * [EN]: Measurement parameters including type and action (will be set to stop)
- * [CN]: 测量参数，包括类型和动作（将被设置为停止）
+ * [EN]: Set the active measurement type and action to eTSMetaMeasureActionStop.
+ * [CN]: 指定当前测量类型，并将 action 设为 eTSMetaMeasureActionStop。
  *
  * @param completion
  * [EN]: Completion callback that indicates the success or failure of stopping measurement
  * [CN]: 完成回调，指示停止测量的成功或失败
  *
  * @discussion
- * [EN]: Stops the currently active health measurement session.
- *     The measureModel.type should specify which measurement type to stop.
- *     The action will be automatically set to 0 (stop) and duration will be ignored.
- *     All ongoing data collection will be terminated immediately.
- * [CN]: 停止当前活跃的健康测量会话。
- *     measureModel.type 应指定要停止的测量类型。
- *     action 将自动设置为 0（停止），duration 将被忽略。
- *     所有正在进行的数据收集将立即终止。
+ * [EN]: Both start and stop commands send only type, action and duration.
+ * [CN]: 开始和停止指令均只发送 type、action、duration，忽略设备上报专用的 reason。
  *
  * @note
  * [EN]: If no measurement is currently active, this method will return success.
@@ -131,47 +136,34 @@ typedef NS_ENUM(NSInteger, TSMetaMeasureAction) {
 + (void)registerMeasurementDataDidChanged:(void (^ _Nullable)(TSMetaRealtimeData * _Nullable realtimeData, NSError * _Nullable error))observer;
 
 /**
- * @brief Register measurement end notification
- * @chinese 注册测量结束通知
+ * @brief Register the callback for real-time measurement end notifications.
+ * @chinese 注册实时测量结束通知回调。
  *
  * @param didFinished
- * EN: Callback block invoked when measurement ends
- *     - success: Whether the measurement ended normally (YES) or was interrupted (NO)
- *     - error: Error information if measurement ended abnormally, nil if normal end
- * CN: 当测量结束时触发的回调块
- *     - success: 测量是否正常结束（YES）或被中断（NO）
- *     - error: 异常结束时的错误信息，正常结束时为nil
+ * EN: The four measurement types share one callback on the main queue. Normal completion
+ *     delivers YES and nil. Failure delivers NO and an error. Pass nil to remove only this listener.
+ * CN: 四种测量共用一个主队列回调。正常结束返回 YES 和 nil，失败返回 NO 和错误。
+ *     传 nil 仅注销结束监听，不影响实时数据监听。
  *
  * @discussion
- * EN: This method registers a notification listener for measurement end events.
- *     The observer will be called when:
- *     1. Measurement completes successfully
- *     2. Measurement is interrupted by user
- *     3. Measurement fails due to device error
- *     4. Measurement times out
- *     
- *     The observer will be called on the main thread and provides information
- *     about how the measurement ended.
- * CN: 此方法注册测量结束事件的通知监听器。
- *     观察者将在以下情况下被调用：
- *     1. 测量成功完成
- *     2. 测量被用户中断
- *     3. 测量因设备错误失败
- *     4. 测量超时
- *     
- *     观察者将在主线程中被调用，并提供测量如何结束的信息。
+ * [EN]: For stops (action = 0) of types 1–4, a missing or zero reason means normal completion.
+ *       Reason 1 reports TSErrorDeviceNotWorn (2008). Other nonzero reasons report
+ *       eTSErrorTaskExecutionFailed (5002). Successfully received empty notifications and
+ *       legacy stops with type 0 and reason 0 also succeed. Non-stop actions and other
+ *       invalid type combinations are ignored.
+ * [CN]: 对于类型 1 至 4 的停止通知（action = 0），reason 缺省或为 0 表示正常结束。
+ *       reason 为 1 返回设备未佩戴 TSErrorDeviceNotWorn（2008），其他非零原因返回
+ *       eTSErrorTaskExecutionFailed（5002）。成功收到的空通知，以及 type 和 reason
+ *       均为 0 的旧版停止通知，也按正常结束处理。忽略非停止动作及其他非法类型组合。
  *
  * @note
- * EN: 1. Multiple observers can be registered simultaneously
- *     2. The observer callback will be called on the main thread
- *     3. It's recommended to register the observer before starting the measurement
- *     4. The observer will be called for all measurement types
- *     5. The observer will be called even if no measurement was active
- * CN: 1. 可以同时注册多个观察者
- *     2. 观察者回调将在主线程中调用
- *     3. 建议在开始测量之前注册观察者
- *     4. 观察者将接收所有测量类型的结束事件
- *     5. 即使没有活跃的测量，观察者也会被调用
+ * [EN]: Decoding failures and invalid wire types for type, action or reason in a stop
+ *       report eTSErrorDataFormatError (4003). Errors delivered to this listener are preserved.
+ *       A reported receive failure without an error yields eTSErrorTransmissionInterrupted (6002).
+ *       Frames discarded before delivery do not trigger this callback.
+ * [CN]: 解码失败或停止通知中 type、action、reason 的编码类型错误，返回数据格式错误（4003）。
+ *       透传通知层交付的错误。通知层报告接收失败但未提供错误时，返回传输中断（6002）。
+ *       在分派前已丢弃的帧不会触发本回调。
  */
 + (void)registerActivityMeasureDidFinished:(void (^ _Nullable)(BOOL success, NSError * _Nullable error))didFinished;
 

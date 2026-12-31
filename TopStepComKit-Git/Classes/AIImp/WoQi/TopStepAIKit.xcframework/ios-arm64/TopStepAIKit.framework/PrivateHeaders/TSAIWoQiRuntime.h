@@ -434,26 +434,14 @@ typedef NS_ENUM(NSInteger, TSAIWoQiErrorCode) {
  * CN: 包含说明的错误。
  */
 /**
- * @brief Mask an identifier for logs
- * @chinese 日志中脱敏显示标识
- * @param value
- * EN: MAC or other identifier.
- * CN: MAC 或其他标识。
- * @return
- * EN: Only the trailing characters, or "<empty>".
- * CN: 仅保留尾部字符；空值返回 "<empty>"。
- */
-+ (NSString *)maskedLogValue:(nullable NSString *)value;
-
-/**
- * @brief Shorten a task identifier for logs
- * @chinese 日志中缩短任务标识
+ * @brief Format a complete task identifier for logs
+ * @chinese 在日志中显示完整任务标识
  * @param identifier
  * EN: UUID-like identifier.
  * CN: 类 UUID 标识。
  * @return
- * EN: The first eight characters, or "<nil>".
- * CN: 前 8 个字符；空值返回 "<nil>"。
+ * EN: The complete identifier, or "<nil>".
+ * CN: 完整标识，空值返回 "<nil>"。
  */
 + (NSString *)shortLogIdentifier:(nullable NSString *)identifier;
 

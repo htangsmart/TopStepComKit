@@ -6,14 +6,132 @@
 //
 
 #import "TSNpkBleConnect.h"
+#import "TSNpkReconnectCoordinator.h"
 
 @class CBPeripheral;
 @class TSMetaPeripheralInfo;
 
 NS_ASSUME_NONNULL_BEGIN
 
+/** @brief Internal entry for history-driven connections.
+ *  @chinese 标记由历史记录触发的连接，避免自动请求解除本轮绑定失败的限制。 */
+@protocol TSNpkHistoryConnecting <NSObject>
+/** @brief Submit a saved connection.
+ *  @chinese 提交历史连接请求。
+ *  @param peripheral Saved target / 历史目标
+ *  @param param Saved parameters / 历史参数
+ *  @param identifier Saved system UUID for policy checks only / 仅用于重连策略校验的历史系统 UUID
+ *  @param completion Result / 连接结果 */
+- (void)connectFromHistory:(TSPeripheral *)peripheral param:(TSPeripheralConnectParam *)param
+                identifier:(nullable NSUUID *)identifier completion:(TSCompletionBlock)completion;
+@end
+
+/** @brief Process-local policy after watch cancellation or a binding confirmation timeout.
+ *  @chinese 手表取消或绑定确认等待超时后的进程内重连策略。 */
+@interface TSNpkReconnectCoordinator ()
+/** @brief Suspend automatic attempts for this process.
+ *  @chinese 在本进程暂停对应历史记录的自动连接。
+ *  @param userId User / 用户
+ *  @param macAddress Device address / 设备地址 */
+- (void)suppressReconnectForUser:(NSString *)userId macAddress:(NSString *)macAddress;
+
+/** @brief Read the active restriction for this target.
+ *  @chinese 读取该目标当前的重连限制。
+ *  @param userId User / 用户
+ *  @param macAddress Device address / 设备地址
+ *  @return Version or nil / 限制版本，无限制时为空 */
+- (nullable NSUUID *)cancellationForUser:(NSString *)userId macAddress:(NSString *)macAddress;
+
+/** @brief Remove a matching restriction after explicit admission.
+ *  @chinese 显式连接被接纳后仅解除对应版本的限制。
+ *  @param userId User / 用户
+ *  @param macAddress Device address / 设备地址
+ *  @param version Original restriction / 请求开始时的限制版本 */
+- (void)resumeReconnectForUser:(NSString *)userId macAddress:(NSString *)macAddress
+                    ifMatching:(NSUUID *)version;
+
+/** @brief Remember the identity that confirmed cancellation.
+ *  @chinese 记录正式取消时已确认的设备身份。
+ *  @param userId User / 用户
+ *  @param macAddress Device address if known / 已知的设备地址
+ *  @param identifier Verified system UUID / 已核验的系统 UUID */
+- (void)suppressReconnectForUser:(NSString *)userId macAddress:(nullable NSString *)macAddress
+                      identifier:(nullable NSUUID *)identifier;
+
+/** @brief Record a new restriction while claiming the original binding failure.
+ *  @chinese 认领原绑定失败时记录对应原因和新版本。
+ *  @param userId User / 用户
+ *  @param macAddress Device address if known / 已知的设备地址
+ *  @param identifier Verified system UUID / 已核验的系统 UUID
+ *  @param reason Binding failure reason / 绑定失败原因
+ *  @return Whether a target could be identified / 是否已识别目标并记录限制 */
+- (BOOL)recordReconnectRestrictionForUser:(NSString *)userId macAddress:(nullable NSString *)macAddress
+                              identifier:(nullable NSUUID *)identifier reason:(NSString *)reason;
+
+/** @brief Read the reason for blocking an automatic connection.
+ *  @chinese 读取阻止自动连接的原因。
+ *  @param userId User / 用户
+ *  @param macAddress Device address if known / 已知的设备地址
+ *  @param identifier System UUID if known / 已知的系统 UUID
+ *  @return Reason or nil if unrestricted / 限制原因，无限制时为空 */
+- (nullable NSString *)reconnectRestrictionReasonForUser:(NSString *)userId macAddress:(nullable NSString *)macAddress
+                                            identifier:(nullable NSUUID *)identifier;
+
+/** @brief Check an address, falling back to the system UUID if an address is missing.
+ *  @chinese 双方地址齐全时匹配地址，否则按同一系统 UUID 匹配。
+ *  @param userId User / 用户
+ *  @param macAddress Device address if known / 已知的设备地址
+ *  @param identifier System UUID if known / 已知的系统 UUID
+ *  @return Matching version or nil / 匹配的版本，无限制时为空 */
+- (nullable NSUUID *)cancellationForUser:(NSString *)userId macAddress:(nullable NSString *)macAddress
+                              identifier:(nullable NSUUID *)identifier;
+
+/** @brief Capture restrictions before the target lookup.
+ *  @chinese 在查找外设前冻结该用户已有的限制版本。
+ *  @param userId User / 用户
+ *  @return Versions present at submission / 提交时的版本集合 */
+- (NSSet<NSUUID *> *)cancellationVersionsForUser:(NSString *)userId;
+
+/** @brief Resume the resolved device only for versions seen at submission.
+ *  @chinese 显式接纳后仅解除当前目标在提交时已有的限制。
+ *  @param userId User / 用户
+ *  @param macAddress Resolved device address / 已解析的设备地址
+ *  @param identifier Admitted system UUID / 已接纳的系统 UUID
+ *  @param versions Versions captured at submission / 提交时捕获的版本 */
+- (void)resumeReconnectForUser:(NSString *)userId macAddress:(nullable NSString *)macAddress
+                    identifier:(nullable NSUUID *)identifier ifMatchingVersions:(NSSet<NSUUID *> *)versions;
+
+/** @brief Recheck the admitted owner before removing matching restrictions.
+ *  @chinese 在解除匹配版本的限制前同步复核实际接纳的连接归属。
+ *  @param userId User / 用户
+ *  @param macAddress Resolved device address / 已解析的设备地址
+ *  @param identifier Admitted system UUID / 已接纳的系统 UUID
+ *  @param versions Versions captured at submission / 提交时捕获的版本
+ *  @param ownerValidator Read-only check of the original owner / 原连接归属的只读校验 */
+- (void)resumeReconnectForUser:(NSString *)userId macAddress:(nullable NSString *)macAddress
+                    identifier:(nullable NSUUID *)identifier ifMatchingVersions:(NSSet<NSUUID *> *)versions
+                ownerValidator:(BOOL (^ _Nullable)(void))ownerValidator;
+@end
+
 /** @brief Published after an authenticated log binding is invalidated. @chinese 已认证的日志归属失效通知。 */
 FOUNDATION_EXPORT NSNotificationName const TSNpkRealtimeLogBindingDidInvalidateNotification;
+
+/**
+ * @brief Continue the unbind attempt once its original connection has drained.
+ * @chinese 原连接排空后继续本次解绑。
+ * @param finished Optional main-queue callback on completion or invalidation / 解绑结束或失效时在主线程解除本次保护。
+ */
+typedef void (^TSNpkUnbindContinuation)(dispatch_block_t _Nullable finished);
+
+/**
+ * @brief Prepare the original connection for unbinding without coupling Core to optional services.
+ * @chinese 可选业务在解绑前按原连接收尾，Core 不依赖具体业务模块。
+ * @param peripheral Original physical target / 原物理外设。
+ * @param generation Original connection generation / 原连接代次。
+ * @param proceed Call once after preparation, from any queue / 准备完毕后从任意队列调用一次。
+ */
+typedef void (^TSNpkUnbindPreparationHandler)(CBPeripheral *peripheral, NSUInteger generation,
+                                             TSNpkUnbindContinuation proceed);
 
 /**
  * @brief Immutable information authenticated for one physical connection
@@ -103,6 +221,9 @@ FOUNDATION_EXPORT NSNotificationName const TSNpkRealtimeLogBindingDidInvalidateN
  * [CN]: 所有连接器实例共享，不依赖 AI，也不替换公开连接回调。
  */
 @interface TSNpkBleConnect (Internal)
+
+/** @brief Optional preparation shared by connector instances. @chinese 连接器共享的可选解绑准备回调。 */
+@property (class, nonatomic, copy, nullable) TSNpkUnbindPreparationHandler unbindPreparationHandler;
 
 /**
  * @brief Publish readiness at the authenticated Connected transition.

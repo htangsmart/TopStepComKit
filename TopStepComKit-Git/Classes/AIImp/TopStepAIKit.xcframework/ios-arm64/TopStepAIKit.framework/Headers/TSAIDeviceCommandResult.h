@@ -97,12 +97,14 @@ typedef NS_ENUM(NSInteger, TSAIDeviceCommandStatus) {
 
 @end
 
-/** @brief Execute after validating immediately before each write.
- *  @chinese 执行设备指令，每次实际写入前须复核授权，回执后完成。
- *  @param request Frozen source identity and parameters. @param validation Check before writing.
- *  @param completion Finish once with the actual outcome. */
-typedef void (^TSAIDeviceCommandExecution)(TSAIDeviceCommandRequest *request,
-                                           BOOL (^validation)(void),
-                                           void (^completion)(TSAIDeviceCommandResult *result));
+/**
+ * @brief Map a schedule write receipt to the original command.
+ * @chinese 将日程写入回执映射到原指令，保留未确认状态与底层错误。
+ * @param request Original command / 原指令
+ * @param error Device error, if any / 原设备错误
+ * @return A snapshot of the execution result / 执行结果快照
+ */
+FOUNDATION_EXPORT TSAIDeviceCommandResult *TSAIResultForScheduleWrite(TSAIDeviceCommandRequest *request,
+                                                                     NSError * _Nullable error);
 
 NS_ASSUME_NONNULL_END

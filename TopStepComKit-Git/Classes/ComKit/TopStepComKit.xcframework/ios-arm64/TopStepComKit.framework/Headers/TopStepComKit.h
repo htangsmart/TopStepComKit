@@ -28,7 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
  * [EN]: This class follows the singleton pattern and should be accessed via sharedInstance.
  * [CN]: 此类遵循单例模式，应通过sharedInstance方法访问。
  */
-@interface TopStepComKit : NSObject<NSCopying, NSMutableCopying, TSKitBaseInterface, TSComKitInterface>
+@interface TopStepComKit : NSObject<NSCopying, NSMutableCopying, TSKitBaseInterface, TSComKitInterface, TSDeviceAIConnectionProviding>
 
 #pragma mark - Singleton Instance
 

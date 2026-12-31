@@ -1,5 +1,6 @@
 #import "TSBudsKitInit.h"
 #import <TopStepInterfaceKit/TSDeviceAICoordination.h>
+#import <TopStepInterfaceKit/TSDeviceAIDefines.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -17,12 +18,39 @@ typedef NS_ENUM(NSInteger, TSBudsAIBridgeErrorCode) {
     TSBudsAIBridgeErrorCodeTransportFailed = 2011,
     TSBudsAIBridgeErrorCodeAudioInterrupted = 2012,
     TSBudsAIBridgeErrorCodeGlassesAuthorizationTimeout = 2013,
+    TSBudsAIBridgeErrorCodeWorkStateUnknown = 2014,
 };
 
 // 仅返回稳定错误，不携带原始授权载荷。
 static inline NSError *TSBudsAIBridgeError(TSBudsAIBridgeErrorCode code, NSString *description) {
     return [NSError errorWithDomain:@"TSBudsAIBridgeErrorDomain" code:code
                            userInfo:@{NSLocalizedDescriptionKey: description}];
+}
+
+/**
+ * @brief Read a defined work state from the original device.
+ * @chinese 原设备未声明接口、缺少读取方法或返回未定义值时保留未知。
+ * @param device Bound device / 原设备
+ * @return Known vendor state or Unknown / 厂商有效状态或未知
+ */
+static inline AIBudsWorkState TSBudsOriginalWorkState(id<AIBudsDeviceConvertible> device) {
+    if (![device conformsToProtocol:@protocol(AIBudsDeviceWorkStateAPI)] ||
+        ![device respondsToSelector:@selector(workState)]) { return AIBudsWorkStateUnknown; }
+    AIBudsWorkState state = [(id<AIBudsDeviceWorkStateAPI>)device workState];
+    return state >= AIBudsWorkStateInitializing && state <= AIBudsWorkStateEchoTesting ? state : AIBudsWorkStateUnknown;
+}
+
+/**
+ * @brief Check the call restriction for opening the on-site microphone.
+ * @chinese 仅对声明工作状态接口的原设备强制核对通话互斥，不限制关麦。
+ * @param device Bound device / 原设备
+ * @return Supported if unrestricted, Unknown while awaiting the state / 可启动、未知待刷新或通话中禁止启动
+ */
+static inline TSDeviceAISupport TSBudsOnSiteCallPermission(id<AIBudsDeviceConvertible> device) {
+    if (![device conformsToProtocol:@protocol(AIBudsDeviceWorkStateAPI)]) { return TSDeviceAISupportSupported; }
+    AIBudsWorkState state = TSBudsOriginalWorkState(device);
+    if (state == AIBudsWorkStateUnknown) { return TSDeviceAISupportUnknown; }
+    return state == AIBudsWorkStateCalling ? TSDeviceAISupportUnsupported : TSDeviceAISupportSupported;
 }
 
 typedef void (^TSBudsAICommandCompletion)(BOOL success, NSError * _Nullable error);
@@ -49,6 +77,10 @@ typedef void (^TSBudsAICommandCompletion)(BOOL success, NSError * _Nullable erro
 @property (nonatomic, copy, nullable) void (^pcmHandler)(NSData *pcm);
 /** @brief Whether the start command was submitted. @chinese 区分待接受请求与已发送启动命令。 */
 @property (nonatomic, assign) BOOL startSent;
+/** @brief Whether the native start receipt is outstanding. @chinese 是否仍在等待设备启动回执。 */
+@property (nonatomic, assign, readonly) BOOL startInFlight;
+/** @brief Whether a stop command is awaiting its native receipt. @chinese 是否仍在等待设备停止回执。 */
+@property (nonatomic, assign, readonly) BOOL stopInFlight;
 /** @brief Whether the request is closing. @chinese 进入关闭后禁止再次启动。 */
 @property (atomic, assign) BOOL ending;
 /** @brief Whether input frames must be dropped. @chinese 取消后立即封闭原请求音频。 */
@@ -59,8 +91,23 @@ typedef void (^TSBudsAICommandCompletion)(BOOL success, NSError * _Nullable erro
 @property (nonatomic, copy, nullable) dispatch_block_t recordingInputEndHandler;
 /** @brief Whether the device has already requested a recording stop. @chinese 原绑定是否已受理过设备停录请求。 */
 @property (nonatomic, assign) BOOL receivedRecordingStopRequest;
+/** @brief The device requested an acknowledgement to end its chat. @chinese 设备已请求结束对话，须由原绑定应答。 */
+@property (nonatomic, assign) BOOL receivedChatStopRequest;
+/** @brief Whether a recording close attempt failed or timed out. @chinese 原录音的关麦是否出现过失败或超时。 */
+@property (nonatomic, assign, readonly) BOOL recordingCloseFailed;
+/** @brief Check the original bridge subscription before retrying a late start.
+ * @chinese 开麦成功回执迟到时，核对原桥的订阅是否仍有效。
+ * @return YES if this binding can reclaim the microphone. / 原绑定仍可尝试重新占用麦克风时返回 YES。
+ */
+@property (nonatomic, copy, nullable) BOOL (^canRetryRecordingClose)(void);
+/** @brief Notify the original owner after a failed or timed-out close finally succeeds.
+ * @chinese 关麦失败或超时后，最终确认关闭时通知原会话一次。
+ */
+@property (nonatomic, copy, nullable) dispatch_block_t recordingDidClose;
 /** @brief Whether the native claim was released. @chinese 已确认物理占用可释放。 */
 @property (atomic, assign) BOOL closed;
+/** @brief Confirmed physical release or never opened. @chinese 已证实物理释放或从未启动。 */
+@property (nonatomic, assign, readonly) BOOL hardwareReleased;
 /** @brief Whether the end event was delivered. @chinese 防止重复通知业务终态。 */
 @property (nonatomic, assign) BOOL endEventDelivered;
 /** @brief Buffer Opus chat input from the device start event. @chinese 从设备唤醒事件开始暂存本轮 Opus 对话音频。
@@ -79,6 +126,29 @@ typedef void (^TSBudsAICommandCompletion)(BOOL success, NSError * _Nullable erro
  * @param completion Native receipt. / 设备回执。
  */
 - (void)finishMicrophoneWithCompletion:(TSBudsAICommandCompletion)completion;
+/** @brief Record an in-scope recording packet before filtering sealed or invalid PCM.
+ * @chinese 收到本次录音数据时，在过滤封闭或无效的音频前登记设备已开麦。
+ */
+- (void)noteRecordingAudioObserved;
+/** @brief Pin the first action to the original claim and transaction.
+ * @chinese 首次绑定后拒绝任何其他认领或事务。
+ * @param claimID Original claim / 原认领
+ * @param transactionID Original transaction / 原事务
+ * @return Whether this action belongs to the binding / 本动作是否归属原绑定
+ */
+- (BOOL)bindClaim:(NSUUID *)claimID transaction:(NSUUID *)transactionID;
+/** @brief Match a termination with the stop already sent by this binding.
+ * @chinese 只接受原动作已送达厂商之后入队的终止事件。
+ * @param sequence Ingress sequence / 原始入口序号
+ * @return Whether the stop is still awaiting evidence / 原停止动作是否仍在等证据
+ */
+- (BOOL)awaitsChatTerminationAtSequence:(NSUInteger)sequence;
+/** @brief Track live work state changes during device-initiated chat.
+ * @chinese 仅用原设备唤醒的本轮对话状态变化核对停聊。
+ * @param state Native work state / 设备实报工作态
+ * @param sequence Ingress sequence / 原始入口序号
+ */
+- (void)observeChatWorkState:(AIBudsWorkState)state sequence:(NSUInteger)sequence;
 /** @brief Consume the native termination event. @chinese 接收原生结束事件。
  */
 - (void)deviceDidEnd;

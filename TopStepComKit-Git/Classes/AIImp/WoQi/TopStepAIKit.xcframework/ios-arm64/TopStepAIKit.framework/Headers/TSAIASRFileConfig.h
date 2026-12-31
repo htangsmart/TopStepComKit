@@ -11,8 +11,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * @brief Streaming ASR request configuration for a local audio file
- * @chinese 文件流式语音识别请求配置
+ * @brief ASR request configuration for a local audio file
+ * @chinese 文件语音识别请求配置
  *
  * @discussion
  * [EN]: Configuration for recognizing a local audio file via

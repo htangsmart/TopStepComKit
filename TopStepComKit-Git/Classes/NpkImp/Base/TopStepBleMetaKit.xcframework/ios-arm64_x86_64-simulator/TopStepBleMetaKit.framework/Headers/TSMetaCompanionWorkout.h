@@ -16,7 +16,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSMetaSportStatus : NSObject
 
-/** @brief Sport record type, zero when idle. @chinese 运动记录类型，空闲时为零。 */
+/** @brief PB sport index, zero for outdoor cycling or an idle query. @chinese PB 运动编号，户外骑行和空闲查询均为零，按状态区分。 */
 @property (nonatomic, assign) int32_t sportType;
 /** @brief Maps to _SportStatus.linkId (field 2). @chinese 映射协议 linkId，App 发起时为 Unix 秒，本地运动或空闲为零。 */
 @property (nonatomic, assign) int64_t workoutID;
@@ -31,7 +31,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface TSMetaSportLinkData : NSObject
 
-/** @brief Sport record type. @chinese 运动记录类型。 */
+/** @brief PB sport index, zero for outdoor cycling. @chinese PB 运动编号，零表示户外骑行。 */
 @property (nonatomic, assign) int32_t sportType;
 /** @brief Maps to _SportLinkData.linkId (field 2). @chinese 映射协议 linkId，沿用 App 发起时的 Unix 秒。 */
 @property (nonatomic, assign) int64_t workoutID;
@@ -101,7 +101,7 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Query ordered live display item IDs for a sport.
  * @chinese 按运动类型查询有序的实时显示项 ID 列表。
- * @param sportType Positive sport record type. 正数运动记录类型。
+ * @param sportType Zero-based PB sport index. 从零开始的 PB 运动编号。
  * @param completion Up to 48 bytes of IDs or an error. 最多 48 字节的 ID 列表或错误。
  * @return No return value. 无返回值。
  */
@@ -111,7 +111,7 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Read live display items on the original connection.
  * @chinese 在原连接上获取实时显示项。
- * @param sportType Sport record type. 运动记录类型。
+ * @param sportType Zero-based PB sport index. 从零开始的 PB 运动编号。
  * @param context Original connection, or nil to bind at enqueue. 原连接，传 nil 时在入队时绑定。
  * @param completion Ordered display IDs or error. 有序显示项 ID 或错误。
  * @return No return value. 无返回值。

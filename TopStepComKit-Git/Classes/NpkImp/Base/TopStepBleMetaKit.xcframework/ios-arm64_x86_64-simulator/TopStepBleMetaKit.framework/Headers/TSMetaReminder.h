@@ -27,6 +27,22 @@ typedef void(^TSRemindersCompletionBlock)(TSMetaRemindList * _Nullable reminderL
 @interface TSMetaReminder : TSBusinessBase
 
 /**
+ * @brief Replace the time points of a reminder without changing its mode.
+ * @chinese 替换提醒的时间点，不改变提醒模式。
+ * @param timePoints Ordered minutes since midnight. Nil or empty clears the list. 按顺序排列的零点起分钟数，传 nil 或空数组清空。
+ * @param item Reminder to update. 待更新的提醒项。
+ */
++ (void)setTimePoints:(nullable NSArray<NSNumber *> *)timePoints forItem:(TSMetaRemindItem *)item;
+
+/**
+ * @brief Read the time points in device order.
+ * @chinese 按设备返回的顺序读取提醒时间点。
+ * @param item Reminder to read. 待读取的提醒项。
+ * @return Minutes since midnight, including duplicates. 零点起的分钟数，保留重复值。
+ */
++ (NSArray<NSNumber *> *)timePointsForItem:(TSMetaRemindItem *)item;
+
+/**
  * @brief 获取提醒列表
  * @chinese 从设备获取当前设置的提醒列表
  *

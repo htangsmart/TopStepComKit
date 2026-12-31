@@ -40,14 +40,22 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-33',
+      :tag => '1.0.0-39',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```
 
 `ComKit` 自动引入接口和工具。Fit 手表需要 AI 功能时，将 `FitCoreImp` 换为 `FitAIImp`。NPK 手表按需选择 `NpkCoreImp` 或 `NpkAIImp`。
 
-需要 Fit 手表的 WhatsApp 功能时，在所选 Fit 变体旁加上 `FitWhatsApp`，例如 `:subspecs => %w[ComKit FitCoreImp FitWhatsApp]`。该子模块引入 `FitCloudWhatsApp`、`Whatsappcore` 和 `TdJson`。
+在所选 Fit 变体旁按需添加 `FitWhatsApp` 或 `FitTelegram`。两者会自动引入共享的 `FitChatCore`。从旧版升级时，使用 Telegram 的应用需显式添加 `FitTelegram`。
+
+| 功能 | Podfile 中的 `:subspecs` 示例 |
+|---|---|
+| WhatsApp | `%w[ComKit FitCoreImp FitWhatsApp]` |
+| Telegram | `%w[ComKit FitCoreImp FitTelegram]` |
+| 同时启用两者 | `%w[ComKit FitCoreImp FitWhatsApp FitTelegram]` |
+
+接入 Telegram 时，在 SDK 初始化前设置 `TSKitConfigOptions.telegramAPIID` 和 `telegramAPIHash`。使用沃奇服务时，保留 `AIWoQiImp` 与 `FitDeviceAIImp` 的组合，按需追加聊天子模块。
 
 `FitCoreImp` 和 `FitAIImp` 都包含 `TopStepFitKit.framework`，不能同时安装；
 `NpkCoreImp` 和 `NpkAIImp` 同理，都包含 `TopStepNewPlatformKit.framework`，不能同时安装。

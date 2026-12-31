@@ -36,6 +36,10 @@ NS_ASSUME_NONNULL_BEGIN
  *  @chinese 当前绑定的眼镜是否已报告火山服务授权 */
 @property (nonatomic, readonly) BOOL glassesHaveStarBurstAuthorization;
 
+/** @brief Whether a failed glasses snapshot still belongs to the initial recovery.
+ *  @chinese 眼镜首轮失败尚可恢复，或重试中收到首轮失败快照。 */
+@property (nonatomic, readonly) BOOL awaitingStarBurstRecovery;
+
 /**
  * @brief Request native authentication on the bound device
  * @chinese 在绑定设备上请求原生认证
@@ -51,11 +55,12 @@ NS_ASSUME_NONNULL_BEGIN
                         completion:(AIBudsCompletionHandler)completion;
 
 /**
- * @brief Release the physical request only after its native terminal event
- * @chinese 仅在原生终态事件到达后释放物理请求
+ * @brief Record a native result for the current physical connection
+ * @chinese 记录当前物理连接的原生鉴权结果
  * @param identifier EN: Service reporting a final result. CN: 上报最终结果的服务。
+ * @param success EN: Whether the device was authorized. CN: 设备是否授权成功。
  */
-- (void)didCompleteAuthenticationService:(NSString *)identifier;
+- (void)didCompleteAuthenticationService:(NSString *)identifier success:(BOOL)success;
 
 /**
  * @brief Report externally authenticated AI service readiness to the bound device

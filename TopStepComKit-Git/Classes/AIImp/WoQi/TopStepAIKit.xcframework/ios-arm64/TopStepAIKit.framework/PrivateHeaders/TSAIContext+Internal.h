@@ -10,7 +10,12 @@
 #import "TSAIAssistantProvider.h"
 #import "TSAIAudioRecordProvider.h"
 #import "TSAIAudioRouteDefines.h"
-#import "TSAIDeviceBridge.h"
+#import "TSAITransactionStore.h"
+#import "TSAIActivationConfiguration.h"
+#import "TSAISessionOrchestrator.h"
+#import <TopStepInterfaceKit/TSDeviceAIIndependent.h>
+#import <TopStepInterfaceKit/TSDeviceAIBridgeIntegration.h>
+@class TSAIDeviceCommandCoordinator, TSAIConnectionState, TSAIPublicBridgeMediaCoordinator, TSAIDeviceInterpreterCoordinator;
 #import "TSAIProvider.h"
 #import "TSAIQuestionAnswerProvider.h"
 #import "TSAISystemAudioDriver+Internal.h"
@@ -227,7 +232,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Activation token accepted by this Context
  * @chinese 当前 Context 接受的激活标识
  */
-@property (nonatomic, copy, readonly, nullable) NSString *activationToken;
+@property (atomic, copy, readonly, nullable) NSString *activationToken;
 
 /**
  * @brief Root Provider bound to this Context
@@ -239,21 +244,83 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief DeviceBridge bound to this Context
  * @chinese 绑定到当前 Context 的 DeviceBridge
  */
-@property (nonatomic, strong, readonly, nullable) id<TSAIDeviceBridge> deviceBridge;
-
-/**
- * @brief Device voice-translation bridge used by the internal coordinator
- * @chinese 内部编排器使用的设备语音翻译 Bridge
+@property (atomic, strong, readonly, nullable) id<TSDeviceAIScopedSession, TSDeviceAICapabilityProviding> deviceBridge;
+/// @brief Interpreter for this activation. @chinese 本次翻译协调器。
+@property (atomic, strong, readonly, nullable) TSAIDeviceInterpreterCoordinator *deviceInterpreterCoordinator;
+/// @brief Claim media. @chinese 本次认领的媒体业务。
+@property (nonatomic, strong, readonly, nullable) TSAIPublicBridgeMediaCoordinator *tsai_mediaCoordinator;
+/// @brief Start device translation. @chinese 原设备发起翻译。 @param request Original / 原请求
+- (void)tsai_beginTranslationForRequest:(TSAIStartRequest *)request;
+/// @brief Translation input. @chinese 原翻译流输入。 @param pcm PCM / 音频 @param source Source / 源语言 @param target Target / 目标语言 @param request Original / 原请求
+- (void)tsai_receiveTranslationPCM:(NSData *)pcm source:(TSAILanguage)source target:(TSAILanguage)target request:(TSAIStartRequest *)request;
+/// @brief Finish translation input. @chinese 结束原翻译流。 @param source Source / 源语言 @param target Target / 目标语言 @param request Original / 原请求
+- (void)tsai_finishTranslationFrom:(TSAILanguage)source to:(TSAILanguage)target request:(TSAIStartRequest *)request;
+/// @brief Revoke admissions. @chinese 撤销新请求准入。
+- (void)tsai_freeze;
+/** @brief Check the original command admission. @chinese 校验原激活是否仍可接收设备命令。
+ * @param claim Original claim / 原认领
+ * @return Whether admission is still open / 是否仍可接收
  */
-@property (nonatomic, strong, readonly, nullable)
-    id<TSAIDeviceVoiceTranslationBridge> deviceVoiceTranslationBridge;
-
-/**
- * @brief Device question-answer bridge used by the internal coordinator
- * @chinese 内部编排器使用的设备 AI 问答 Bridge
- */
-@property (nonatomic, strong, readonly, nullable)
-    id<TSAIDeviceQuestionAnswerBridge> deviceQuestionAnswerBridge;
+- (BOOL)tsai_acceptsCommandsForClaim:(NSUUID *)claim;
+/// @brief Update handler state. @chinese 更新业务监听状态。 @param ready Ready / 已就绪
+- (void)tsai_setReady:(BOOL)ready;
+/// @brief Subscribe to authorization. @chinese 订阅源端授权。 @param owner Owner / 所有者 @param handler Handler / 变化接收方 @return Subscription / 订阅
+- (nullable id<TSDeviceAISubscription>)tsai_observeOwner:(NSUUID *)owner handler:(void (^)(TSAIAuthorizationState, NSUInteger, NSUInteger))handler;
+/// @brief Subscribe to original audio. @chinese 订阅原问答音频。 @param operation Original / 原操作 @param handler Receiver / 接收方 @return Subscription / 订阅
+- (nullable id<TSDeviceAISubscription>)tsai_observeQuestion:(id<TSAITransaction>)operation handler:(TSAIServiceFrameHandler)handler;
+/// @brief Confirm question playback. @chinese 确认问答播放。 @param operation Original / 原操作 @param evidence Proof / 证据 @return Accepted / 是否接受
+- (BOOL)tsai_confirmQuestion:(id<TSAITransaction>)operation evidence:(TSDeviceAIEvidence)evidence;
+/// @brief Check current output. @chinese 是否有本次输出订阅。 @param request Original / 原请求 @return Available / 可用
+- (BOOL)tsai_hasQuestionOutput:(TSAIStartRequest *)request;
+/// @brief Send question audio. @chinese 交付问答音频。 @param pcm Audio / 音频 @param request Original / 原请求 @param final End / 尾帧 @param completion Receipt / 播放回执
+- (void)tsai_sendQuestionPCM:(nullable NSData *)pcm request:(TSAIStartRequest *)request final:(BOOL)final completion:(nullable TSAICompletionBlock)completion;
+/// @brief Cancel original output. @chinese 撤销原输出。 @param request Original / 原请求
+- (void)tsai_cancelQuestionOutput:(TSAIStartRequest *)request;
+/// @brief Original claim. @chinese 本次认领。
+@property (atomic, copy, nullable) NSUUID *claimID;
+/// @brief Original capability snapshot. @chinese 原连接的当前快照。
+@property (atomic, strong, nullable) id<TSDeviceAICapabilitySnapshot> capabilitySnapshot;
+/// @brief Context transaction registry. @chinese 本代操作账本。
+@property (atomic, strong) TSAITransactionStore *transactionStore;
+/// @brief Audio arbiter. @chinese 同一音频仲裁实例。
+@property (nonatomic, strong, readonly) id<TSAudioResourceArbitrating> audioArbiter;
+/// @brief Command coordinator. @chinese 命令协调器。
+@property (nonatomic, strong, readonly, nullable) TSAIDeviceCommandCoordinator *deviceCommandCoordinator;
+/// @brief Activation settings. @chinese 装配设置。
+@property (nonatomic, strong, readonly) TSAIActivationConfiguration *activationInput;
+/// @brief Claim-local state. @chinese 随本次认领释放的状态。
+@property (nonatomic, strong, nullable) TSAIConnectionState *connectionState;
+/// @brief Provider values. @chinese 供应商值。
+@property (nonatomic, strong, readonly) TSAIProviderValues *providerValues;
+/// @brief Service facts. @chinese 业务能力。
+@property (nonatomic, strong, readonly) id<TSAIServiceCapabilities> serviceCapabilities;
+/// @brief Restricted channel. @chinese 受限业务通道。
+@property (nonatomic, strong, readonly) id<TSAIBusinessIO> businessIO;
+/// @brief Claim the original session. @chinese 认领原会话。 @param completion Result / 结果
+- (void)tsai_claimConnection:(TSDeviceAICompletionBlock)completion;
+/// @brief Release only our claim. @chinese 仅释放原认领。 @param completion Result / 结果
+- (void)tsai_releaseConnection:(TSDeviceAICompletionBlock)completion;
+/// @brief Publish authorization. @chinese 投递源端授权变化。
+- (void)tsai_publishAuthorization;
+/// @brief Claim readiness. @chinese 核对本次激活就绪。
+- (void)tsai_updateReadiness;
+/// @brief Session lookup. @chinese 仅按原对象查询。 @param request Original / 原请求 @return ID / 会话号
+- (nullable NSString *)identifierForRequest:(TSAIStartRequest *)request;
+/// @brief Start on original bridge. @chinese 经本次认领启动。 @param request Original / 原请求 @param completion Result / 结果
+- (void)startDeviceAISessionWithRequest:(TSAIStartRequest *)request completion:(TSAIDeviceAISessionStartCompletion)completion;
+/// @brief Accept on original bridge. @chinese 经本次认领接受。 @param request Original / 原请求 @param completion Result / 结果
+- (void)acceptDeviceAISessionStartRequest:(TSAIStartRequest *)request completion:(TSAIDeviceAISessionStartCompletion)completion;
+/// @brief End on original bridge. @chinese 经本次认领收尾。 @param request Original / 原请求 @param completion Result / 结果
+- (void)endDeviceAISessionWithRequest:(TSAIStartRequest *)request completion:(nullable TSAICompletionBlock)completion;
+/// @brief Reject the original request. @chinese 拒绝原请求。 @param request Original / 原请求 @param reason Reason / 原因
+/// @param completion First result / 首次结果 @param confirmed Released / 已确认 @param terminated Ended / 设备结束
+- (void)rejectDeviceAISessionStartRequest:(TSAIStartRequest *)request reason:(TSAIDeviceAIStartRejectionReason)reason
+    completion:(nullable TSAICompletionBlock)completion rejectionConfirmed:(nullable dispatch_block_t)confirmed
+    deviceTerminated:(nullable dispatch_block_t)terminated;
+/// @brief Retire preview. @chinese 收尾原预览。 @param preview Original / 原预览 @param request App request / 新请求 @return Accepted / 是否受理
+- (BOOL)retireWatchFacePreview:(TSAIStartRequest *)preview forAppRequest:(TSAIStartRequest *)request;
+/// @brief Withdraw pending preview. @chinese 撤销预览。 @param request Original / 原请求
+- (void)cancelPendingWatchFaceReplacementForRequest:(TSAIStartRequest *)request;
 
 /**
  * @brief Assistant Provider used by internal device events
@@ -272,7 +339,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Audio recording Provider used by internal device events
  * @chinese 内部设备事件使用的 AI 录音 Provider
  */
-@property (nonatomic, strong, readonly, nullable) id<TSAIAudioRecordProvider> audioRecordProvider;
+@property (atomic, strong, readonly, nullable) id<TSAIAudioRecordProvider> audioRecordProvider;
 
 /**
  * @brief Prepare the internal dependencies for one activation
@@ -292,7 +359,8 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)tsai_prepareWithActivationToken:(NSString *)activationToken
                                provider:(id<TSAIProvider>)provider
-                           deviceBridge:(id<TSAIDeviceBridge>)deviceBridge;
+                           deviceBridge:(nullable id<TSDeviceAIScopedSession, TSDeviceAICapabilityProviding>)deviceBridge
+                                  input:(TSAIActivationConfiguration *)input snapshot:(nullable id<TSDeviceAICapabilitySnapshot>)snapshot;
 
 /**
  * @brief Start routing connection and authentication events to the initialized Provider
@@ -340,7 +408,7 @@ NS_ASSUME_NONNULL_BEGIN
  * EN: Active DeviceBridge, or nil when inactive
  * CN: 激活中的 DeviceBridge；未激活时返回 nil
  */
-- (nullable id<TSAIDeviceBridge>)tsai_activeDeviceBridge;
+- (nullable id<TSDeviceAIScopedSession, TSDeviceAICapabilityProviding>)tsai_activeDeviceBridge;
 
 /**
  * @brief Audio driver for one session, chosen by its effective route

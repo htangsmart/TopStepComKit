@@ -11,6 +11,7 @@
 #endif
 
 #import "TopStepComKit.h"
+#import "TSDeviceAIConnectionPublisher.h"
 #import "TSLicense.h"
 
 FOUNDATION_EXPORT double TopStepComKitVersionNumber;

@@ -221,7 +221,8 @@ typedef NS_ENUM(NSInteger, TSAIEarbudsAudioEngineState) {
  *       启动中 stop 回调 1008。等待路由期间已上送静音帧。
  *     - 运行期：耳机断开或入仓进入 Recovering，宽限期内每 0.5 秒重选；系统打断进入 Interrupted，
  *       结束且 shouldResume 时恢复；HFP 仍在但路由被切走时只重选一次，短时间内再被切走即以 1023 结束；
- *       会话被进程内其他组件改写时有限次重新声明。Recovering / Interrupted 期间每 100 ms 上送一帧静音，
+ *       会话被进程内其他组件改写或停用时重新声明 / 重新激活；恢复后未连续采集满 stableCaptureInterval
+ *       就再次发生的才计数，10 秒内各超过 3 次即以 1023 结束。Recovering / Interrupted 期间每 100 ms 上送一帧静音，
  *       输入离开耳机后采到的数据一律丢弃。
  *     公开方法可在任意线程调用、立即返回；start 回调与事件在主线程，播放回调在引擎队列。
  *     线程（P1b）：引擎直接使用进程级音频会话执行器的队列，会话写操作与音频图启停都在执行器上，
@@ -256,6 +257,13 @@ typedef NS_ENUM(NSInteger, TSAIEarbudsAudioEngineState) {
 
 /** @brief Second route switch within this window ends the session, default 10 s @chinese 在该时间窗内第二次被切走路由即结束，默认 10 秒 */
 @property (nonatomic, assign) NSTimeInterval userRouteChangeWindow;
+
+/**
+ * @brief Capturing this long after Ready means the last recovery held: session rewrites and
+ *        deactivations before it no longer count toward the limit, default 0.5 s (tests shorten it)
+ * @chinese 就绪后连续采集达到该时长即视为上次恢复已站稳，此前的会话改写与停用不再计入上限，默认 0.5 秒（单测可缩短）
+ */
+@property (nonatomic, assign) NSTimeInterval stableCaptureInterval;
 
 /**
  * @brief Engine over the shared session and arbiter

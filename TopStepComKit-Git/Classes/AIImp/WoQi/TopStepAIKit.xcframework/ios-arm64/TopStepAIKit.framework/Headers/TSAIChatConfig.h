@@ -8,6 +8,7 @@
 #import <Foundation/Foundation.h>
 
 #import "TSAIDefines.h"
+#import "TSAITransaction.h"
 
 @class TSAIAudioRouteConfiguration;
 
@@ -74,10 +75,28 @@ typedef NS_ENUM(NSInteger, TSAIChatVoiceOutputMode) {
 @property (nonatomic, copy, nullable) TSAIAudioRouteConfiguration *audioRouteConfiguration;
 
 /**
- * @brief Exact device request expected by this start, or nil for the legacy App entry
- * @chinese 本次启动必须接受的设备请求标识；nil 保留原有 App 入口。标识过期或不匹配时失败，不改为 App 主动启动。
+ * @brief Explicit start origin. The unset value is invalid.
+ * @chinese 显式指定发起方。未设置时拒绝启动，不自动领取设备请求。
+ */
+@property (nonatomic, assign) TSAIStartOriginPolicy startOriginPolicy;
+
+/**
+ * @brief Original operation returned by the chat service before submission.
+ * @chinese 提交前绑定对话服务签发的原操作。复制配置保留该实例和原截止时间。
+ */
+@property (nonatomic, strong, nullable) id<TSAITransaction> startOperation;
+
+/**
+ * @brief Original request identifier for device starts. Leave nil for App starts.
+ * @chinese 设备发起须指定原请求号，App 发起留空。已过期或被替换的请求不能转为 App 发起。
  */
 @property (nonatomic, copy, nullable) NSString *expectedDeviceRequestIdentifier;
+
+/**
+ * @brief Original one-use token paired with the device request identifier.
+ * @chinese 与原设备请求号配对的一次性令牌，App 主动发起时留空。
+ */
+@property (nonatomic, copy, nullable) NSString *expectedDeviceRequestToken;
 
 /**
  * @brief Speech-input language hint (BCP-47)

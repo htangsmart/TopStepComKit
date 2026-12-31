@@ -1,4 +1,4 @@
-#import <TopStepInterfaceKit/TSDeviceAIDefines.h>
+#import <TopStepInterfaceKit/TSDeviceAIIndependent.h>
 #import "TSBudsAITransport.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -16,6 +16,14 @@ NS_ASSUME_NONNULL_BEGIN
  * @return Handler / 处理器。
  */
 - (instancetype)initWithTransport:(TSBudsAITransport *)transport current:(BOOL (^)(void))current;
+/** @brief Final or recoverable state of the selected service. @chinese 只通知当前认领已选择的服务状态。 */
+@property (nonatomic, copy, nullable) void (^statusDidChange)(NSString *service, TSDeviceAIAuthState status);
+/** @brief Select the unique native service before delivering its initial snapshot.
+ * @chinese 发布初值前选定唯一原生服务，预授权也必须绑定。
+ * @param service Service identifier / 服务标识
+ * @return Current authorization state / 当前授权状态
+ */
+- (TSDeviceAIAuthState)selectManagedService:(NSString *)service;
 /** @brief Report service readiness. @chinese 向设备报告就绪。 @param completion Native result / 实际回执。 */
 - (void)reportReady:(TSDeviceAICompletionBlock)completion;
 /** @brief Authenticate through the native service. @chinese 请求原生鉴权。

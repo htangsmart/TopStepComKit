@@ -185,6 +185,7 @@
 #import <TopStepInterfaceKit/TSComposePreviewInput.h>
 #import <TopStepInterfaceKit/TSDialTime.h>
 #import <TopStepInterfaceKit/TSDialDraft.h>
+#import <TopStepInterfaceKit/TSDialTemplateResource.h>
 #import <TopStepInterfaceKit/TSDialDraftItem.h>
 #import <TopStepInterfaceKit/TSDialVideoRequirements.h>
 #import <TopStepInterfaceKit/TSDialDanMuItem.h>
@@ -277,6 +278,12 @@
 
 // 设备 AI 交互的公开协议与模型
 #import <TopStepInterfaceKit/TSAIBridgeInterface.h>
+#import <TopStepInterfaceKit/TSDeviceAIScopedSession.h>
+#import <TopStepInterfaceKit/TSDeviceAIConnection.h>
+#import <TopStepInterfaceKit/TSDeviceAIIndependent.h>
+#import <TopStepInterfaceKit/TSDeviceAICommand.h>
+#import <TopStepInterfaceKit/TSAudioResourceArbiter.h>
+#import <TopStepInterfaceKit/TSDeviceAIBridgeIntegration.h>
 
 // 接口透传
 #import <TopStepInterfaceKit/TSRequestTransferInterface.h>

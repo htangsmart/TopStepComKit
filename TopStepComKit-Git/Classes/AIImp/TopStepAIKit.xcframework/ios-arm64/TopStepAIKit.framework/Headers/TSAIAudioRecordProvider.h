@@ -9,35 +9,19 @@
 #import "TSAudioRecordBlocks.h"
 #import "TSAudioRecordDefines.h"
 #import "TSAIAudioRecordSessionResult.h"
-#import "TSAIAudioRecordDeviceRequest.h"
 
 @class TSAIAudioRecordConfig;
+@class TSAIAudioRecordInputReadiness;
 
 NS_ASSUME_NONNULL_BEGIN
-
-/**
- * @brief How a device pause/resume request should be handled
- * @chinese 设备暂停/继续请求的处置方式
- */
-typedef NS_ENUM(NSInteger, TSAIAudioRecordDeviceRequestDisposition) {
-    /// EN: Forward to the App so it decides and performs the change. CN: 转发 App，由 App 决定并执行。
-    TSAIAudioRecordDeviceRequestDispositionForward = 0,
-    /// EN: Already in the requested state; answer the device with the current state and position, App not involved.
-    /// CN: 已处于请求的状态；用当前状态与位置应答设备，不打扰 App。
-    TSAIAudioRecordDeviceRequestDispositionAcknowledgeOnly = 1,
-    /// EN: Recording is finishing or absent; drop the request, the stop command settles the device.
-    /// CN: 录音收尾中或不存在；丢弃请求，由停止指令收场。
-    TSAIAudioRecordDeviceRequestDispositionIgnore = 2,
-};
 
 /**
  * @brief Audio recording provider
  * @chinese 录音功能接口
  *
  * @discussion
- * [EN]: This protocol contains legacy normal recording APIs and AI recording APIs. AI recording supports both
- * app-initiated commands and device-initiated request callbacks.
- * [CN]: 该协议包含历史普通录音接口和 AI 录音接口。AI 录音同时支持 App 主动控制与设备主动请求回调。
+ * [EN]: Provides local audio processing. The transaction service owns device requests and acknowledgements.
+ * [CN]: Provider 负责本地音频处理，设备请求和应答归录音事务服务管理。
  */
 @protocol TSAIAudioRecordProvider <NSObject>
 
@@ -164,122 +148,6 @@ typedef NS_ENUM(NSInteger, TSAIAudioRecordDeviceRequestDisposition) {
 - (void)stopAIAudioRecording:(TSAICompletionBlock)completion;
 
 /**
- * @brief Report that AI audio recording has started successfully
- * @chinese 回报 AI 录音已成功开始
- *
- * @param scene
- * EN: Recording scene requested by device
- * CN: 设备请求的录音场景
- *
- * @param completion
- * EN: Callback invoked when the report command finishes
- * CN: 回报命令完成时回调
- */
-- (void)reportAIAudioRecordingStartSuccessWithScene:(TSAIAudioRecordScene)scene
-                                         completion:(nullable TSAICompletionBlock)completion;
-
-/**
- * @brief Report that AI audio recording has stopped
- * @chinese 回报 AI 录音已停止
- *
- * @param completion
- * EN: Callback invoked when the report command finishes
- * CN: 回报命令完成时回调
- */
-- (void)reportAIAudioRecordingStoppedWithCompletion:(nullable TSAICompletionBlock)completion;
-
-/**
- * @brief Register device request to start AI audio recording
- * @chinese 注册设备请求开始 AI 录音回调
- *
- * @param block
- * EN: Callback invoked when device requests to start AI audio recording
- * CN: 设备请求开始 AI 录音时触发的回调
- */
-- (void)registerOnRequestStartAIAudioRecording:(nullable TSAIAudioRecordRequestStartBlock)block;
-
-/**
- * @brief Register device request to stop AI audio recording
- * @chinese 注册设备请求停止 AI 录音回调
- *
- * @param block
- * EN: Callback invoked when device requests to stop AI audio recording
- * CN: 设备请求停止 AI 录音时触发的回调
- */
-- (void)registerOnRequestStopAIAudioRecording:(nullable dispatch_block_t)block;
-
-/**
- * @brief Register AI audio recording interrupt callback
- * @chinese 注册 AI 录音中断回调
- *
- * @param block
- * EN: Callback invoked when device reports that recording is interrupted
- * CN: 设备上报录音中断时触发的回调
- */
-- (void)registerAIAudioRecordingDidInterrupt:(nullable TSAIAudioRecordInterruptBlock)block;
-
-/**
- * @brief Register AI audio recording voice data callback
- * @chinese 注册 AI 录音语音数据回调
- *
- * @param block
- * EN: Callback invoked when device reports incremental Opus or PCM voice data
- * CN: 设备上报增量 Opus 或 PCM 语音数据时触发的回调
- */
-- (void)registerOnAIAudioRecordingVoiceDataReceived:(nullable TSAudioRecordVoiceDataReceivedBlock)block;
-
-/**
- * @brief Register AI audio recording state callback
- * @chinese 注册 AI 录音状态回调
- *
- * @param block
- * EN: Callback invoked when SDK-side AI recording state changes
- * CN: SDK 侧 AI 录音状态变化时触发的回调
- */
-- (void)registerAIAudioRecordingStateDidChanged:(nullable TSAIAudioRecordStateBlock)block;
-
-/**
- * @brief Handle a device request to start AI recording
- * @chinese 处理设备请求开始 AI 录音事件
- *
- * @param scene
- * EN: Requested recording scene
- * CN: 请求的录音场景
- */
-- (void)handleDeviceRequestToStartAudioRecordingWithScene:(TSAIAudioRecordScene)scene;
-
-/**
- * @brief Handle a device request to stop AI recording
- * @chinese 处理设备请求停止 AI 录音事件
- */
-- (void)handleDeviceRequestToStopAudioRecording;
-
-/**
- * @brief Handle a device-side AI recording interruption
- * @chinese 处理设备侧 AI 录音中断事件
- *
- * @param reason
- * EN: Normalized interruption reason
- * CN: 标准化中断原因
- */
-- (void)handleDeviceAudioRecordingInterruptionWithReason:(TSAIAudioRecordInterruptReason)reason;
-
-/**
- * @brief Handle incremental device recording audio
- * @chinese 处理设备侧增量录音音频
- *
- * @param opusData
- * EN: Opus audio data, when available
- * CN: 可用时的 Opus 音频数据
- *
- * @param pcmData
- * EN: PCM audio data, when available
- * CN: 可用时的 PCM 音频数据
- */
-- (void)handleDeviceAudioRecordingDataWithOpusData:(nullable NSData *)opusData
-                                           pcmData:(nullable NSData *)pcmData;
-
-/**
  * @brief Cancel every task owned by this capability Provider
  * @chinese 取消当前能力 Provider 持有的全部任务
  */
@@ -302,20 +170,23 @@ typedef NS_ENUM(NSInteger, TSAIAudioRecordDeviceRequestDisposition) {
                                 error:(NSError * _Nullable * _Nullable)error;
 
 /**
+ * @brief Queue PCM only for the original local recording input.
+ * @chinese 只向原录音输入排队提交 PCM。
+ * @param pcmData 16 kHz mono Int16LE PCM / 16 kHz 单声道 Int16LE 音频。
+ * @param inputReadiness Original input token, nil for provider-only capture / 原输入凭据，仅独立本地采集可为空。
+ * @param error Rejection reason / 拒绝原因。
+ * @return YES if accepted by the original input / 原输入接受时返回 YES。
+ */
+- (BOOL)appendAIAudioRecordingPCMData:(NSData *)pcmData
+                       inputReadiness:(nullable TSAIAudioRecordInputReadiness *)inputReadiness
+                                error:(NSError * _Nullable * _Nullable)error;
+
+/**
  * @brief Pause the active AI recording locally
  * @chinese 在本地暂停当前 AI 录音
  * @param completion EN: Fails when nothing is recording or already paused. CN: 无录音或已暂停时失败。
  */
 - (void)pauseAIAudioRecording:(TSAICompletionBlock)completion;
-
-/**
- * @brief Decide how to handle a device pause/resume request
- * @chinese 决定设备暂停/继续请求的处置方式
- * @param paused EN: YES for a pause request, NO for resume. CN: 暂停请求为 YES，继续为 NO。
- * @return EN: Forward when actionable, AcknowledgeOnly when already in that state, Ignore when finishing or idle.
- *         CN: 可执行时转发；已处于该状态时仅应答；收尾中或无录音时忽略。
- */
-- (TSAIAudioRecordDeviceRequestDisposition)dispositionForDeviceRequestToChangePauseState:(BOOL)paused;
 
 /**
  * @brief Effective recording position of the active AI recording
@@ -339,47 +210,18 @@ typedef NS_ENUM(NSInteger, TSAIAudioRecordDeviceRequestDisposition) {
 - (void)resumeAIAudioRecording:(TSAICompletionBlock)completion;
 
 /**
- * @brief Register device start request callback carrying request details
- * @chinese 注册携带请求详情的设备开始录音回调
- * @param block EN: Callback with scene, input channel and identifier. CN: 携带场景、输入通道与标识的回调。
+ * @brief Handle a local recording interruption.
+ * @chinese 处理本地录音中断。
+ * @param reason Interruption reason / 中断原因
  */
-- (void)registerOnDeviceRequestStartAIAudioRecording:(nullable TSAIAudioRecordDeviceRequestBlock)block;
+- (void)handleDeviceAudioRecordingInterruptionWithReason:(TSAIAudioRecordInterruptReason)reason;
 
 /**
- * @brief Register device request to pause AI recording
- * @chinese 注册设备请求暂停 AI 录音回调
- * @param block EN: Callback invoked on the main thread. CN: 主线程触发的回调。
+ * @brief Handle the original device error.
+ * @chinese 保留设备中断的原始错误。
+ * @param reason Interruption reason / 中断原因
+ * @param error Original device error / 设备原始错误
  */
-- (void)registerOnRequestPauseAIAudioRecording:(nullable dispatch_block_t)block;
-
-/**
- * @brief Register device request to resume AI recording
- * @chinese 注册设备请求继续 AI 录音回调
- * @param block EN: Callback invoked on the main thread. CN: 主线程触发的回调。
- */
-- (void)registerOnRequestResumeAIAudioRecording:(nullable dispatch_block_t)block;
-
-/**
- * @brief Handle a device start request with full request details
- * @chinese 处理携带完整请求详情的设备开始录音事件
- * @param request EN: Scene, input channel and identifier. CN: 场景、输入通道与标识。
- */
-- (void)handleDeviceRequestToStartAudioRecording:(TSAIAudioRecordDeviceRequest *)request;
-
-/**
- * @brief Handle a device request to pause AI recording
- * @chinese 处理设备请求暂停 AI 录音事件
- */
-- (void)handleDeviceRequestToPauseAudioRecording;
-
-/**
- * @brief Handle a device request to resume AI recording
- * @chinese 处理设备请求继续 AI 录音事件
- */
-- (void)handleDeviceRequestToResumeAudioRecording;
-
-@optional
-/** 保留设备中断的结构化错误，兼容旧枚举入口。 */
 - (void)handleDeviceAudioRecordingInterruptionWithReason:(TSAIAudioRecordInterruptReason)reason
                                                   error:(nullable NSError *)error;
 

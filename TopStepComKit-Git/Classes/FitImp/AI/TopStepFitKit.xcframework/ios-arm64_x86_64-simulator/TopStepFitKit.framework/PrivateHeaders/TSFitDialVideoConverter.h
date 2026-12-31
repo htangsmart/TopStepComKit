@@ -118,8 +118,8 @@ typedef NS_ENUM(NSInteger, TSFitDialVideoErrorCode) {
 /** @brief Use initWithExecutor:. @chinese 请使用 initWithExecutor:。 */
 - (instancetype)init NS_UNAVAILABLE;
 /**
- * @brief Compute integer dimensions with Android's area/side/minimum rules.
- * @chinese 按 Android 面积、边长与最小边规则计算整数尺寸，不额外进行偶数取整。
+ * @brief Compute integer dimensions with Android's area/side/minimum and 4-pixel alignment rules.
+ * @chinese 按 Android 面积、边长、最小边与 4 像素向下对齐规则计算整数尺寸。
  * @param shapeSize EN: Positive integer device dimensions. CN: 正整数设备尺寸。
  * @param error EN: Optional invalid-input error. CN: 可选参数错误。
  * @return EN: Logical encode size, or CGSizeZero on error. CN: 逻辑编码尺寸，错误时为 CGSizeZero。
@@ -144,8 +144,8 @@ typedef NS_ENUM(NSInteger, TSFitDialVideoErrorCode) {
 /**
  * @brief Fit AVI bytes into the budget after preview and fixed package overhead.
  * @chinese 在预览及包固定开销已扣除的预算内重新压缩 AVI。
- * @discussion Starts retries at q:v=5, then 6...15, scale 0.85, duration 0.8 down to 1000ms.
- * 重试从 q:v=5 开始，依次 6...15、尺寸乘 0.85、时长乘 0.8（最少 1000ms）；不重置质量，不重建封面。
+ * @discussion Reuses initial q:v=5 byte count and jumps q:v (up to 15), dimensions (4-pixel aligned down to 32), and duration (down to 1000ms) proportionally by overRatio in at most 8 transcode attempts, without resetting quality or regenerating the cover.
+ * 复用首轮 q:v=5 字节数并按 overRatio 比例跳档 q:v（至 15）、尺寸（4 像素对齐至最小边 32）与时长（最少 1000ms），最多重编码 8 轮；不重置质量，不重建封面。
  * @param result EN: Original startVideoWithRequest: output. CN: startVideoWithRequest: 的原始产物。
  * @param maxBytes EN: AVI-only positive byte budget, before four-byte alignment. CN: 正数 AVI 字节预算，不预扣四字节对齐。
  * @param error EN: Optional execution or exhausted-budget error. CN: 可选执行错误或限容失败。

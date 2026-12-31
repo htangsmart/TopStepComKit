@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 
 @class TSAIContext, TSAIStartRequest, TSDeviceAIWatchFaceImageRequest;
-@protocol TSAIBridgeInterface;
+@protocol TSDeviceAIScopedSession;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -12,8 +12,9 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief Register SDK-owned device business routes. @chinese 注册本次激活的设备业务。
  * @param context Owning official Context / 当前官方上下文。
  * @param bridge Device bridge used for this activation / 本次激活的设备桥。
+ * @param claimID Original claim / 原认领凭证
  * @return Coordinator retained by the adapter / 由适配器持有的协调器。 */
-- (instancetype)initWithContext:(TSAIContext *)context bridge:(id<TSAIBridgeInterface>)bridge;
+- (instancetype)initWithContext:(TSAIContext *)context bridge:(id<TSDeviceAIScopedSession>)bridge claimID:(NSUUID *)claimID;
 
 /** @brief Associate a public admission ID with the original request. @chinese 登记受理时返回的原设备 ID。
  * @param request Original Context request / 原始请求。
@@ -40,9 +41,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /** @brief Update confirmed translation languages. @chinese 记录设备确认的翻译方向。
  * @param source Source language tag / 源语言。
+ * @param request Exact request / 原始请求
  * @param target Target language tag / 目标语言。
  * @param sessionID Originating bridge ID / 原设备 ID。 */
-- (void)receiveTranslationFrom:(NSString *)source to:(NSString *)target sessionID:(NSString *)sessionID;
+- (void)receiveTranslationFrom:(NSString *)source to:(NSString *)target request:(TSAIStartRequest *)request sessionID:(NSString *)sessionID;
 
 /** @brief Generate a preview for an exact device revision. @chinese 为设备指定的原版本生成预览。
  * @param preview Requested dimensions, prompt and revision / 设备尺寸、提示词和版本。
@@ -50,9 +52,16 @@ NS_ASSUME_NONNULL_BEGIN
  * @param sessionID Originating bridge ID / 原设备 ID。 */
 - (void)receivePreview:(TSDeviceAIWatchFaceImageRequest *)preview request:(TSAIStartRequest *)request sessionID:(NSString *)sessionID;
 
+/** @brief Read the last delivered preview without waiting on the media queue.
+ * @chinese 同步读取原表盘请求的已交付版本，不等待媒体队列。
+ * @param request Exact device request / 设备发起的原请求。
+ * @return The delivered revision, or zero if unavailable / 当前已交付的版本，尚未交付时为零。
+ */
+- (NSUInteger)deliveredWatchFaceRevisionForRequest:(TSAIStartRequest *)request;
+
 /** @brief Cancel jobs owned by an interaction after device termination. @chinese 设备终止后取消原任务。
  * @param sessionID Originating bridge ID / 原设备 ID。 */
-- (void)endSessionWithID:(NSString *)sessionID;
+- (void)endSessionWithID:(NSString *)sessionID request:(TSAIStartRequest *)request;
 
 /** @brief Remove this activation's handlers and cancel outstanding work. @chinese 注销本次激活的路由并取消任务。 */
 - (void)invalidate;

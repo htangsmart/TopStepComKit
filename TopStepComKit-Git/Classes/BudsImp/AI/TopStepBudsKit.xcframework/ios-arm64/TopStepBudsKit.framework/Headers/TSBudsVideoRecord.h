@@ -29,6 +29,13 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TSBudsVideoRecord : TSBudsKitBase<TSVideoRecordInterface>
 
 /**
+ * @brief Check whether the current stream receiver can accept a new device recording.
+ * @chinese 检查本连接的录像接收方是否已绑定且没有在途录像。仅在主线程调用。
+ * @return YES when the first packet can be received / 可接收新录像首包时返回 YES。
+ */
+- (BOOL)canReceiveDeviceRecordingStream;
+
+/**
  * @brief Capture the local AI photo owner when a Core event is received.
  * @chinese 在接收 Core 事件时捕获本地 AI 拍照归属。
  *
@@ -52,8 +59,8 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: SDK 上报的来源设备，可在任意队列调用。
  *
  * @return
- * EN: Local request identifier, or nil if the device has no pending instant capture.
- * CN: 该设备当前即时拍照请求的本地标识，没有待回传请求时为 nil。
+ * EN: Local identifier for the first result of a pending instant capture. Returns nil if absent or already queued.
+ * CN: 当前即时拍照首次回图的本地标识。没有待回传请求或成片已入队时返回 nil。
  */
 + (nullable NSUUID *)instantPhotoRequestIdentifierForDevice:(id<AIBudsDeviceConvertible>)device;
 

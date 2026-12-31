@@ -21,6 +21,7 @@
 #import "TSAIQuestionAnswerInterface.h"
 #import "TSAIAudioRoutingInterface.h"
 #import "TSAISpeechInterface.h"
+#import "TSAITTSConfig.h"
 #import "TSAITranslateInterface.h"
 #import "TSAudioRecordInterface.h"
 #import "TSAIVoiceTranslationInterface.h"
@@ -28,13 +29,13 @@
 #import "TSAIMeetingMinutesInterface.h"
 #import "TSAICloudHistoryInterface.h"
 #import "TSAIMeetingCreationInterface.h"
+#import "TSAIRecordProcessingInterface.h"
 #import "TSAINativeSpeechPlaybackInterface.h"
 #import "TSAIMultimodalInterface.h"
 #import "TSAIDeviceIdentitySnapshot.h"
 #import "TSAIDeviceCommandResult.h"
+#import "TSAITaskContract.h"
 
-@protocol TSAIDeviceVoiceTranslationOutputSink;
-@protocol TSAIDeviceQuestionAnswerOutputSink;
 @class TSAIChatContent;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -42,9 +43,14 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief Runtime scope for one platform and one AI provider
  * @chinese 一个平台与一个 AI Provider 对应的运行时作用域
+ * @discussion EN: Observe question-answer and translation audio through the original media operation.
+ *             CN: 按原媒体操作订阅问答及翻译输出，撤订不能代替播放完成确认。
  */
 @interface TSAIContext : NSObject <TSAIFeatureInterface,
 TSAICapabilityInterface,
+TSAIActivatedService,
+TSAIRequestCoordinating,
+TSAIMediaTransactionService,
 TSAIDeviceAISessionInterface>
 
 /**
@@ -52,6 +58,47 @@ TSAIDeviceAISessionInterface>
  * @chinese 当前 Context 实例的唯一标识
  */
 @property (nonatomic, copy, readonly) NSString *contextIdentifier;
+
+/** @brief Account or guest generation fixed at activation. @chinese 激活时绑定的账号或游客代次。 */
+@property (nonatomic, copy, readonly) NSUUID *accountEpoch;
+
+/** @brief Selected provider generation fixed at activation. @chinese 激活时绑定的服务代次。 */
+@property (nonatomic, copy, readonly) NSUUID *providerEpoch;
+
+/**
+ * @brief Reserve a media operation on the current service without starting capture.
+ * @chinese 为当前服务预登记原媒体操作，不开麦。进入异步选声、授权或提交前调用。
+ * @param deadline Absolute monotonic deadline in seconds / 单调时钟的绝对截止秒
+ * @return Original operation, or nil if unavailable, frozen or expired / 原操作，不可用、已冻结或到期时返回空
+ */
+- (nullable id<TSAITransaction>)prepareMediaOperationWithDeadline:(NSTimeInterval)deadline
+    NS_SWIFT_NAME(prepareMediaOperation(deadline:));
+
+/**
+ * @brief Submit translated text after observing the original operation's media output.
+ * @chinese 先订阅原操作的媒体输出，再提交译文进行语音合成。
+ * @param text Translated text / 待合成的译文
+ * @param configuration Speech settings for this operation / 本次操作使用的语音配置
+ * @param operation Original operation from this Context / 当前上下文签发的原媒体操作
+ * @param completion One submission result, independent of playback release / 单次提交结果，播放释放另行确认
+ */
+- (void)synthesizeTranslation:(NSString *)text
+                configuration:(TSAITTSConfig *)configuration
+                    operation:(id<TSAITransaction>)operation
+                   completion:(TSDeviceAICompletionBlock)completion
+    NS_SWIFT_NAME(synthesizeTranslation(_:configuration:operation:completion:));
+
+/**
+ * @brief Record the terminal cause of the original media operation.
+ * @chinese 登记原媒体操作的终因，保留首次终因，播放与物理释放另行确认。
+ * @param operation Operation issued by this Context / 当前上下文签发的原媒体操作
+ * @param source Terminal cause / 终止来源
+ * @param error Original failure, if any / 原始错误，正常结束时为空
+ */
+- (void)finishMediaOperation:(id<TSAITransaction>)operation
+                      source:(TSAITerminalSource)source
+                       error:(nullable NSError *)error
+    NS_SWIFT_NAME(finishMediaOperation(_:source:error:));
 
 /**
  * @brief Platform identifier configured for this Context
@@ -78,6 +125,30 @@ TSAIDeviceAISessionInterface>
  * @chinese 当前 Provider 鉴权状态
  */
 @property (atomic, assign, readonly) TSAIAuthorizationState authorizationState;
+
+/**
+ * @brief Observe the current authorization snapshot and subsequent revisions atomically.
+ * @chinese 按所有者原子订阅鉴权快照与后续变更，回调包含原尝试号和源端版本。
+ * @param ownerID Subscription owner / 订阅所有者
+ * @param handler State, authorization attempt and revision / 状态、鉴权尝试号和版本号
+ * @return Installed subscription, or nil on rejection / 已安装的订阅，拒绝时为空
+ */
+- (nullable id<TSDeviceAISubscription>)observeAuthorizationForOwner:(NSUUID *)ownerID
+    handler:(void (^)(TSAIAuthorizationState state, NSUInteger attempt, NSUInteger revision))handler
+    NS_SWIFT_NAME(observeAuthorization(forOwner:handler:));
+
+/**
+ * @brief Publish handler readiness after event and detail registration completes.
+ * @chinese 完成事件与详情注册后更新接收能力。连接和授权仍由原 Context 复核。
+ * @param ready Whether the original handlers can accept events / 原处理器能否接收事件
+ */
+- (void)setDeviceHandlersReady:(BOOL)ready NS_SWIFT_NAME(setDeviceHandlersReady(_:));
+
+/**
+ * @brief Stop admitting new device requests while preserving existing drain operations.
+ * @chinese 冻结本上下文的新设备请求，保留原任务清退所需的受限操作。
+ */
+- (void)freezeDeviceAdmissions NS_SWIFT_NAME(freezeDeviceAdmissions());
 
 /**
  * @brief Fetch the languages supported for a business scenario using the active context.
@@ -259,6 +330,23 @@ id<TSAIConversationTranslationInterface> conversationTranslation;
 @property (atomic, strong, readonly, nullable) id<TSAIMeetingCreationInterface> meetingCreation;
 
 /**
+ * @brief Structured summaries and mind maps for recordings. Nil when unavailable.
+ * @chinese 生成录音结构化摘要和思维导图。按当前能力传入转写原文或音频，未提供该服务时为空。
+ */
+@property (atomic, strong, readonly, nullable) id<TSAIRecordProcessingInterface> recordProcessing;
+
+/**
+ * @brief Recording post-processing capabilities of the current activation. Never nil.
+ * @chinese 当前激活周期的录音后处理能力（文件转写、摘要模板、思维导图），始终非空。
+ * @discussion
+ * [EN]: Each flag uses the same checks as starting that request, so a supported flag can be started.
+ *       Read it after activation and authorization, and read it again when needed instead of caching.
+ * [CN]: 每一项与发起对应请求使用同一套准入判断，显示支持即可发起。
+ *       请在激活并授权完成后读取；需要时重新读取，不要缓存。
+ */
+@property (nonatomic, strong, readonly) TSAIRecordProcessingCapabilities *recordProcessingCapabilities;
+
+/**
  * @brief Provider-owned speech playback bound to this Context
  * @chinese 绑定到当前Context的Provider原生播报
  * @discussion
@@ -309,21 +397,17 @@ NS_SWIFT_NAME(prepareDeviceCommand(_:for:));
  *  @return Whether the source still authorizes this intent / 来源是否仍授权此意图。 */
 - (BOOL)canHandleFindPhoneForContent:(TSAIChatContent *)content NS_SWIFT_NAME(canHandleFindPhone(_:));
 
-/** @brief Preserve an admitted recording start across its own chat stop.
- *  @chinese 在本次录制主动停聊时保留已受理的录音或录像收据。
- *  @param request Original receipt / 原始收据。
- *  @return Whether this exact handoff was armed / 是否已登记该原始交接。 */
-- (BOOL)prepareRecordingHandoff:(TSAIDeviceCommandRequest *)request NS_SWIFT_NAME(prepareRecordingHandoff(_:));
-
-/** @brief Run one claimed command through this activation's command coordinator.
- *  @chinese 通过当前激活代次的命令协调器执行已领取的指令。
- *  @param request Prepared receipt / 已准备的收据。 @param validation Host ownership check / 宿主归属校验。
- *  @param execute Device transport / 设备执行。 @param completion Main-thread outcome / 主线程结果。 */
-- (void)executeClaimedDeviceCommand:(TSAIDeviceCommandRequest *)request
-                         validation:(BOOL (^)(void))validation
-                            execute:(TSAIDeviceCommandExecution)execute
-                         completion:(void (^)(TSAIDeviceCommandResult *result))completion
-NS_SWIFT_NAME(executeClaimedDeviceCommand(_:validation:execute:completion:));
+/**
+ * @brief Submit a host decision for one command claimed by this activation.
+ * @chinese 针对当前激活已领取的命令提交宿主决定，交接和设备动作由 SDK 负责。
+ * @param executionID Exact command identifier / 原命令的执行标识
+ * @param decision Permission or confirmation decision / 权限或确认结果
+ * @param completion One outcome for the original command / 原指令的一次结算结果
+ */
+- (void)executeClaimedDeviceCommand:(NSUUID *)executionID
+                          decision:(TSAICommandDecision)decision
+                        completion:(TSAITransactionReply)completion
+    NS_SWIFT_NAME(executeClaimedDeviceCommand(_:decision:completion:));
 
 /**
  * @brief Create an inactive Context from configuration
@@ -382,29 +466,6 @@ NS_SWIFT_NAME(executeClaimedDeviceCommand(_:validation:execute:completion:));
  */
 - (void)registerAuthorizationStateDidChange:
 (nullable void (^)(TSAIAuthorizationState state))stateBlock;
-
-/**
- * @brief Register the App-side PCM output for device-initiated translation
- * @chinese 注册设备发起翻译的 App 侧 PCM 输出对象
- *
- * @param outputSink
- * EN: Weakly held native output sink; nil unregisters it
- * CN: 弱引用保存的原生输出对象；传 nil 表示注销
- */
-- (void)registerDeviceVoiceTranslationOutputSink:
-(nullable id<TSAIDeviceVoiceTranslationOutputSink>)outputSink;
-
-/**
- * @brief Register the App-side player for device-initiated question answering
- * @chinese 注册设备发起 AI 问答的 App 侧播放器
- *
- * @param outputSink
- * EN: Weakly held native playback sink; nil unregisters it
- * CN: 弱引用保存的原生播放对象；传 nil 表示注销
- */
-- (void)registerQuestionAnswerOutputSink:
-(nullable id<TSAIDeviceQuestionAnswerOutputSink>)outputSink
-NS_SWIFT_NAME(registerQuestionAnswerOutputSink(_:));
 
 /**
  * @brief Update the user's current location for location-dependent AI features

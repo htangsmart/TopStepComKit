@@ -67,16 +67,16 @@ NS_ASSUME_NONNULL_BEGIN
  *  @return Source authorization / 来源授权状态。 */
 - (BOOL)authorizesDeviceCommandReceipt:(TSAIDeviceCommandRequest *)request accepted:(BOOL)accepted;
 @optional
+/** @brief Pause or resume normal chat timers for an admitted shutter command.
+ *  @chinese 普通拍照获准执行或结算时，暂停或恢复原轮的常规对话计时。
+ *  @param pending Whether the command is in flight / 设备命令是否正在执行。
+ *  @param receipt Original provider receipt / 提供方签发的原始收据。 */
+- (void)setPhotoCapturePending:(BOOL)pending forReceipt:(TSAIDeviceCommandRequest *)receipt;
 /** @brief Allow a provider-issued receipt without a vendor question ID for a specific action.
  *  @chinese 指定动作可使用来源已登记但缺少题号的收据，默认仍要求题号。
  *  @param type Device action / 设备动作。
  *  @return Whether this source supports such receipts / 来源是否支持该类收据。 */
 - (BOOL)supportsDeviceCommandWithoutQuestionIdentifier:(TSAIDeviceCommandType)type;
-/** @brief Preserve an admitted recording start across its own chat stop.
- *  @chinese 在本次录制主动停聊时保留已受理的录音或录像收据。
- *  @param request Original receipt / 原始收据。
- *  @return Whether this exact handoff was armed / 是否已登记该原始交接。 */
-- (BOOL)prepareRecordingHandoff:(TSAIDeviceCommandRequest *)request;
 @end
 
 NS_ASSUME_NONNULL_END

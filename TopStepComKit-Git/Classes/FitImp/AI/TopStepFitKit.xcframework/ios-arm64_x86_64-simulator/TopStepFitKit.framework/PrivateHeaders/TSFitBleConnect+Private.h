@@ -72,6 +72,8 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 @property (nonatomic, assign) BOOL isUserUnbinding;
 /** @brief User disconnect completion. @chinese 主动断开完成回调。 */
 @property (nonatomic, copy, nullable) TSCompletionBlock userDisconnectCompletionBlock;
+/** @brief Cleanup watchdog timer. @chinese 断开收尾超时复查定时器，保证同一时刻仅有一个活跃检查。 */
+@property (nonatomic, strong, nullable) NSTimer *disconnectCleanupTimer;
 
 /** @brief Bluetooth readiness intent. @chinese 等待蓝牙就绪的意图，可独立于 timer 存在。 */
 @property (nonatomic, assign) BOOL waitingForBluetoothReady;
@@ -123,6 +125,10 @@ typedef NS_ENUM(NSUInteger, TSFitBleDisconnectPhase) {
 - (void)handleBluetoothStateChange;
 /** @brief Route physical disconnection. @chinese 按当前收尾状态和用户意图处理物理断开。 */
 - (void)handlePhysicalDisconnect;
+/** @brief Disconnect late physical connection during cleanup or switch. @chinese 断开收尾或内部切换期间迟到建立的物理连接。 @param peripheral Connected peripheral / 迟到连上的系统外设。 */
+- (void)handleDroppedPhysicalConnection:(nullable CBPeripheral *)peripheral;
+/** @brief Complete pending disconnect when in-flight attempt fails. @chinese 在途连接尝试失败且底层已空闲时完成待定断开收尾。 */
+- (void)handleDisconnectPhaseAfterConnectionFailure;
 /** @brief Advance binding result. @chinese 根据绑定结果推进恢复或失败。 @param success Success / 是否成功。 @param error Error / 底层错误。 */
 - (void)handleBindingResult:(BOOL)success error:(nullable NSError *)error;
 /** @brief Resolve central state error. @chinese 映射蓝牙中心错误。 @param state State / 中心状态。 @return Mapped error / 统一错误。 */

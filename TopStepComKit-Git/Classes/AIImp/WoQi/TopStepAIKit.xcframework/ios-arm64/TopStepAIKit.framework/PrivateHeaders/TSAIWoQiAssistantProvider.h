@@ -4,6 +4,7 @@
 #import "TSAIDeviceCommandSource.h"
 
 @class TSAIWoQiRuntime;
+@protocol TSAIServiceCapabilities;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -20,11 +21,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @param runtime
  * EN: Initialized runtime owner.
  * CN: 初始化后的 Runtime 所有者。
- * @param deviceBridge
- * EN: Bound device bridge.
- * CN: 当前设备桥接器。
+ * @param capabilities
+ * EN: Scoped service capabilities.
+ * CN: 本次授权的业务能力。
  */
-- (void)configureWithRuntime:(TSAIWoQiRuntime *)runtime deviceBridge:(id<TSAIDeviceBridge>)deviceBridge;
+- (void)configureWithRuntime:(TSAIWoQiRuntime *)runtime capabilities:(id<TSAIServiceCapabilities>)capabilities;
 
 /**
  * @brief Check whether the command source task remains active

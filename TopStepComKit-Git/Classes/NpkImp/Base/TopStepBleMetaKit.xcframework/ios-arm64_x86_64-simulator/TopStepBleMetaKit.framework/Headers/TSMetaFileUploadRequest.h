@@ -44,7 +44,9 @@ typedef NS_ENUM(NSUInteger, TSMetaDialWriteMode) {
  */
 - (instancetype)requestWithMinimumBatteryPercent:(NSInteger)minimum;
 
-/** @brief Background DATA write policy derived from the request type. @chinese 由请求用途决定的后台 DATA 写入策略。 */
+/** @brief Watchface-specific mode. All TP uploads allow bounded background DATA writes regardless of this mode.
+ * @chinese 表盘专用模式。所有 TP 上传均支持后台 DATA 受限试写，不受此模式影响。
+ */
 @property (nonatomic, assign, readonly) TSMetaDialWriteMode dialWriteMode;
 
 /**

@@ -18,6 +18,8 @@
 #import "TSAIEarbudsMicrophoneUI.h"
 #import "TSDeviceCoordinator.h"
 
+#define TS_AI_HAS_RECORDING_TRANSACTIONS __has_include(<TopStepAIKit/TSAITaskContract.h>)
+
 NSNotificationName const TSAIAudioRecordSessionDidRequestPresentationNotification =
     @"TSAIAudioRecordSessionDidRequestPresentationNotification";
 NSNotificationName const TSAIAudioRecordSessionDidChangeNotification =
@@ -53,8 +55,19 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
 @property (nonatomic, strong, nullable, readwrite) NSError *lastError;
 // 当前绑定的 AI Context
 @property (nonatomic, strong, nullable) TSAIContext *context;
-// 当前录音接口
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+// 新版录音接口同时负责登记操作与订阅原设备请求。
+@property (nonatomic, strong, nullable) id<TSAudioRecordInterface, TSAIRecordingTransactionService> audioRecord;
+// 暂停、继续、停止和采集回调只能使用本次录音的原操作。
+@property (nonatomic, strong, nullable) id<TSAITransaction> recordingOperation;
+// 先订阅终止事件，再允许设备请求回放。
+@property (nonatomic, strong, nullable) id<TSDeviceAISubscription> recordingEvents;
+// 当前上下文的设备录音请求订阅。
+@property (nonatomic, strong, nullable) id<TSDeviceAISubscription> recordingDetails;
+#else
+// 发布版录音接口
 @property (nonatomic, strong, nullable) id<TSAudioRecordInterface> audioRecord;
+#endif
 // Demo 草稿存储
 @property (nonatomic, strong) TSAIAudioRecordDraftStore *draftStore;
 // 文件保存串行队列
@@ -128,12 +141,21 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
             TSLog(@"[TSAIAudioRecordSessionCoordinator] bind ignored: context unavailable");
             return;
         }
-        if (self.audioRecord && self.audioRecord != context.audioRecord) {
+        id<TSAudioRecordInterface> recorder = context.audioRecord;
+        if (self.audioRecord && (self.audioRecord != recorder || self.context != context)) {
             [self unregisterAudioRecordCallbacks];
             [self finishDisconnectedSessionIfNeeded];
         }
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+        if (![recorder conformsToProtocol:@protocol(TSAIRecordingTransactionService)]) {
+            self.context = nil;
+            self.audioRecord = nil;
+            TSLogError(@"[TSAIAudioRecordSessionCoordinator] 当前录音接口不支持按操作控制");
+            return;
+        }
+#endif
         self.context = context;
-        self.audioRecord = context.audioRecord;
+        self.audioRecord = (id)recorder;
         [self registerAudioRecordCallbacks];
         TSLog(@"[TSAIAudioRecordSessionCoordinator] device callbacks registered: authorizationState=%ld",
               (long)context.authorizationState);
@@ -303,6 +325,47 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
 /** 注册所有设备侧录音回调 */
 - (void)registerAudioRecordCallbacks {
     __weak typeof(self) weakSelf = self;
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+    if (self.recordingDetails) { return; }
+    NSUUID *contextID = self.context.contextID;
+    if (!self.recordingEvents) {
+        self.recordingEvents = [self.audioRecord observeRecordingEventsForScope:contextID
+            handler:^(id<TSAITransactionReport> report, NSError *error) {
+                [weakSelf performOnMainThread:^{
+                    __strong typeof(weakSelf) strongSelf = weakSelf;
+                    if (!report.operation || report.operation != strongSelf.recordingOperation ||
+                        report.stage == TSAIClaimStageRolledBack ||
+                        ![strongSelf.context.contextID isEqual:contextID] || strongSelf.sessionState.hasAudioStreamFinished) {
+                        return;
+                    }
+                    if (report.signal == TSAIBusinessSignalStopIntent) {
+                        [strongSelf requestStopForGeneration:strongSelf.sessionState.generation];
+                    } else if (report.signal == TSAIBusinessSignalInterruption ||
+                               report.signal == TSAIBusinessSignalInvalidation) {
+                        [strongSelf handleInterruption:TSAIAudioRecordInterruptReasonOther];
+#if defined(TSAI_HAS_RECORDING_PAUSE_EVENTS)
+                    } else if (!error && !report.error && report.stage == TSAIClaimStageActive) {
+                        // SDK 已执行按键指令，只同步本次录音的确认结果。
+                        if (report.signal == TSAIBusinessSignalRecordingPaused) {
+                            [strongSelf handleSDKState:TSAIAudioRecordStatePaused];
+                        } else if (report.signal == TSAIBusinessSignalRecordingResumed) {
+                            [strongSelf handleSDKState:TSAIAudioRecordStateRecording];
+                        }
+#endif
+                    }
+                }];
+            }];
+    }
+    if (!self.recordingEvents) { return; }
+    self.recordingDetails = [self.audioRecord observeRecordingDetailsForScope:contextID
+        handler:^(id<TSAITransaction> operation, NSError *error) {
+            [weakSelf performOnMainThread:^{
+                if (!error && [operation.contextID isEqual:contextID]) {
+                    [weakSelf handleDeviceRecordingOperation:operation];
+                }
+            }];
+        }];
+#else
     // 使用携带输入通道与请求标识的回调；仅带场景的旧回调不再注册，避免同一请求触发两次
     [self.audioRecord registerOnDeviceRequestStartAIAudioRecording:^(TSAIAudioRecordDeviceRequest *request) {
         [weakSelf performOnMainThread:^{
@@ -334,18 +397,62 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
             [weakSelf handleSDKState:state];
         }];
     }];
+#endif
 }
 
 /** 清空设备侧录音回调 */
 - (void)unregisterAudioRecordCallbacks {
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+    TSDeviceAICompletionBlock cancelled = ^(NSError *error) {
+        if (error) { TSLogError(@"[TSAIAudioRecordSessionCoordinator] 取消录音订阅失败: %@", error.localizedDescription); }
+    };
+    [self.recordingDetails cancelWithCompletion:cancelled];
+    [self.recordingEvents cancelWithCompletion:cancelled];
+    self.recordingDetails = nil;
+    self.recordingEvents = nil;
+    self.recordingOperation = nil;
+#else
     [self.audioRecord registerOnDeviceRequestStartAIAudioRecording:nil];
     [self.audioRecord registerOnRequestPauseAIAudioRecording:nil];
     [self.audioRecord registerOnRequestResumeAIAudioRecording:nil];
     [self.audioRecord registerOnRequestStopAIAudioRecording:nil];
     [self.audioRecord registerAIAudioRecordingDidInterrupt:nil];
     [self.audioRecord registerAIAudioRecordingStateDidChanged:nil];
+#endif
 }
 
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+// 仅处理当前订阅交付的设备请求，上一段录音尚在收尾时归还新请求。
+- (void)handleDeviceRecordingOperation:(id<TSAITransaction>)operation {
+    if (!self.recordingDetails || ![self.context.contextID isEqual:operation.contextID] ||
+        operation == self.recordingOperation) {
+        return;
+    }
+    if (self.sessionState.isActive || !operation.sourceRequest) {
+        [self withdrawRecordingOperation:operation];
+        return;
+    }
+    TSAIAudioRecordDeviceRequest *request = [TSAIAudioRecordDeviceRequest requestWithStartRequest:operation.sourceRequest];
+    TSAIAudioRecordConfig *config = [self.preferredConfig copy];
+    config.recordingScene = request.scene;
+    config.inputSource = TSAIAudioRecordInputSourceDevice;
+    config.audioRouteConfiguration = operation.coordination.audioRouteConfiguration;
+    config.startOperation = operation;
+    [self beginRecordingWithConfig:config
+                            source:TSAIAudioRecordSessionSourceDevice
+                      pickupSource:[self pickupSourceForInputChannel:request.inputChannel]
+                        completion:nil];
+}
+
+// 无法开录时只撤回原操作，避免待领取的设备请求占用通道直至超时。
+- (void)withdrawRecordingOperation:(id<TSAITransaction>)operation {
+    [self.audioRecord stopRecordingForOperation:operation completion:^(id<TSAITransactionReport> report, NSError *error) {
+        if (error) {
+            TSLogError(@"[TSAIAudioRecordSessionCoordinator] 撤回录音失败: %@", error.localizedDescription);
+        }
+    }];
+}
+#else
 /** 处理已通过 TopStepAIKit 精确门禁的设备录音开始请求，拾音方式取自设备选择的输入通道 */
 - (void)handleDeviceStartRequest:(TSAIAudioRecordDeviceRequest *)request {
     if ([self.sessionState isActive]) {
@@ -367,6 +474,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
                       pickupSource:pickupSource
                         completion:nil];
 }
+#endif
 
 /** 将设备选择的输入通道映射为 Demo 拾音方式：SCO=耳机，Opus=充电仓，BuiltInMic=手机 */
 - (TSAIAudioRecordPickupSource)pickupSourceForInputChannel:(TSAIAudioInputChannel)inputChannel {
@@ -415,6 +523,15 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     self.persistingGeneration = 0;
     self.sessionEndDate = nil;
     self.lastError = nil;
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+    // 设备只能领取刚交付的原操作，App 主动开录不得消费待处理的设备请求。
+    BOOL fromDevice = source == TSAIAudioRecordSessionSourceDevice;
+    id<TSAITransaction> request = fromDevice ? effectiveConfig.startOperation : nil;
+    effectiveConfig.startOperation = nil;
+    effectiveConfig.startOriginPolicy = TSAIStartOriginPolicyInvalid;
+    effectiveConfig.expectedDeviceRequest = nil;
+    effectiveConfig.expectedDeviceRequestIdentifier = nil;
+#endif
     self.preferredConfig = [effectiveConfig copy];
     self.currentDraft = [TSAIAudioRecordDraft draftWithScene:effectiveConfig.recordingScene
                                                     language:effectiveConfig.language
@@ -424,6 +541,22 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     self.pcmFileWriter = [[TSAIAudioRecordPCMFileWriter alloc]
         initWithRecordIdentifier:self.currentDraft.recordIdentifier];
     self.currentPickupSource = pickupSource;
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+    NSError *preparationError = nil;
+    if (!fromDevice || request.sourceRequest) {
+        self.recordingOperation = [self.audioRecord prepareRecordingOperationForScope:self.context.contextID
+                                                                              request:request
+                                                                                error:&preparationError];
+    }
+    if (!self.recordingOperation || (fromDevice && self.recordingOperation != request)) {
+        [self handleStartCompletionSuccess:NO error:preparationError generation:generation completion:completion];
+        return;
+    }
+    effectiveConfig.startOriginPolicy = fromDevice ? TSAIStartOriginPolicyMatchingDeviceRequest
+                                                   : TSAIStartOriginPolicyAppInitiatedOnly;
+    effectiveConfig.startOperation = self.recordingOperation;
+    effectiveConfig.expectedDeviceRequest = request.sourceRequest;
+#endif
     [self postSessionDidChangeWithAudioLevel:nil];
 
     // App 发起且用手机拾音时由 App 采集（App 提供 PCM）；耳机由 SDK 采集；设备发起时 SDK 按设备通道采集
@@ -483,6 +616,11 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
         return;
     }
     if (!success) {
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+        id<TSAITransaction> operation = self.recordingOperation;
+        self.recordingOperation = nil;
+        if (operation) { [self withdrawRecordingOperation:operation]; }
+#endif
         [self stopAppCapture];
         self.lastError = error ?: [self errorWithCode:TSAIErrorCodeTaskFailed
                                           description:@"Failed to start AI audio recording."];
@@ -537,6 +675,11 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
             [self completeStart:completion success:NO error:captureError];
             return;
         }
+        // 新版按同一订阅的顺序同步 App 和设备操作，迟到的完成回调不能覆盖后续按键。
+        BOOL observesPauseEvents = NO;
+#if defined(TSAI_HAS_RECORDING_PAUSE_EVENTS)
+        observesPauseEvents = self.recordingEvents != nil;
+#endif
         __weak typeof(self) weakSelf = self;
         void (^handleResult)(BOOL, NSError *) = ^(BOOL success, NSError *error) {
             [weakSelf performOnMainThread:^{
@@ -557,21 +700,25 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
                     [strongSelf completeStart:completion success:NO error:error];
                     return;
                 }
-                if (paused) {
-                    [strongSelf.sessionState markPausedForGeneration:generation];
-                } else {
-                    [strongSelf.sessionState markResumedForGeneration:generation];
+                if (!observesPauseEvents) {
+                    [strongSelf handleSDKState:paused ? TSAIAudioRecordStatePaused : TSAIAudioRecordStateRecording];
                 }
-                strongSelf.appCapture.isPaused = paused;
-                [strongSelf postSessionDidChangeWithAudioLevel:nil];
                 [strongSelf completeStart:completion success:YES error:nil];
             }];
         };
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+        if (paused) {
+            [self.audioRecord pauseRecordingForOperation:self.recordingOperation completion:handleResult];
+        } else {
+            [self.audioRecord resumeRecordingForOperation:self.recordingOperation completion:handleResult];
+        }
+#else
         if (paused) {
             [self.audioRecord pauseAIAudioRecording:handleResult];
         } else {
             [self.audioRecord resumeAIAudioRecording:handleResult];
         }
+#endif
     }];
 }
 
@@ -591,7 +738,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     // 先停止 App 采集，SDK 停止时会排空已接收的数据
     [self stopAppCapture];
     __weak typeof(self) weakSelf = self;
-    [self.audioRecord stopAIAudioRecording:^(BOOL success, NSError *error) {
+    TSAICompletionBlock stopped = ^(BOOL success, NSError *error) {
         [weakSelf performOnMainThread:^{
             if (generation != weakSelf.sessionState.generation) {
                 return;
@@ -606,7 +753,16 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
             [weakSelf postSessionDidChangeWithAudioLevel:nil];
             [weakSelf scheduleFinalResultTimeoutForGeneration:generation];
         }];
+    };
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+    id<TSAITransaction> operation = self.recordingOperation;
+    [self.audioRecord stopRecordingForOperation:operation completion:^(id<TSAITransactionReport> report, NSError *error) {
+        NSError *failure = error ?: report.error;
+        stopped(report.operation == operation && !failure, failure);
     }];
+#else
+    [self.audioRecord stopAIAudioRecording:stopped];
+#endif
 }
 
 /** 处理中断并进入结果收尾 */
@@ -811,6 +967,9 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
         return;
     }
     self.persistingGeneration = generation;
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+    self.recordingOperation = nil;
+#endif
     // 时长与页面计时共用状态机的起点与终点，且不含暂停
     NSTimeInterval duration = [self.sessionState activeDuration];
     self.currentDraft.durationMilliseconds = MAX(0, (NSInteger)llround(duration * 1000.0));
@@ -896,10 +1055,18 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     [self stopAppCapture];
     TSAIAudioRecordAppCapture *capture = [[TSAIAudioRecordAppCapture alloc] init];
     id<TSAudioRecordInterface> audioRecord = self.audioRecord;
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+    // 将采集闭包固定到原操作，防止迟到的 PCM 进入下一次录音。
+    id<TSAITransaction> operation = self.recordingOperation;
+#endif
     __weak typeof(self) weakSelf = self;
     BOOL started = [capture startWithPCMHandler:^(NSData *pcmData) {
         // 采集线程直接推送；SDK 本地会话就绪前会返回 NO 并丢弃数据
+#if TS_AI_HAS_RECORDING_TRANSACTIONS
+        [audioRecord appendRecordingPCMData:pcmData forOperation:operation error:nil];
+#else
         [audioRecord appendAIAudioRecordingPCMData:pcmData error:nil];
+#endif
     } errorHandler:^(NSError *captureError) {
         [weakSelf handleAppCaptureError:captureError generation:generation];
     } error:error];
@@ -953,7 +1120,7 @@ static TSAIAudioRecordSessionCoordinator *gTSAIAudioRecordSessionCoordinator = n
     if (![self startAppCaptureWithPickupSource:self.currentPickupSource generation:generation error:error]) {
         return NO;
     }
-    // SDK 确认继续后由 changePauseState 放开投递
+    // SDK 确认继续后由状态回调放开投递
     self.appCapture.isPaused = YES;
     return YES;
 }

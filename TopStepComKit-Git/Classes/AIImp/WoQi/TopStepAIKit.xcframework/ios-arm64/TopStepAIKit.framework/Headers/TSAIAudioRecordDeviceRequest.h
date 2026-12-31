@@ -19,16 +19,11 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 设备发起的 AI 录音启动请求
  *
  * @discussion
- * [EN]: Delivered to the App through `registerOnDeviceRequestStartAIAudioRecording:`.
- *       `inputChannel` tells which microphone the device selected: SCO means the
- *       earbuds microphone, Opus means the device microphone (AIBuds charging case) and BuiltInMic
- *       means the phone microphone. Exact transports provide sourceRequest;
- *       pass it through TSAIAudioRecordConfig.expectedDeviceRequest. Legacy callers
- *       keep using expectedDeviceRequestIdentifier.
- * [CN]: 通过 `registerOnDeviceRequestStartAIAudioRecording:` 送达 App。
- *       `inputChannel` 表示设备选择的麦克风：SCO 为耳机麦克风，Opus 为设备麦克风（AIBuds充电仓），
- *       BuiltInMic 为手机麦克风。精确传输启动时将sourceRequest填入
- *       TSAIAudioRecordConfig.expectedDeviceRequest；旧调用方保留expectedDeviceRequestIdentifier。
+ * [EN]: The input channel identifies the selected microphone. The recording
+ *       transaction service delivers the operation used to accept this request.
+ *       Exact transports require its immutable sourceRequest.
+ * [CN]: inputChannel 表示设备选择的麦克风。通过录音事务服务接收原操作。
+ *       精确传输须使用该操作携带的不可变 sourceRequest。
  */
 @interface TSAIAudioRecordDeviceRequest : NSObject <NSCopying>
 
@@ -46,11 +41,8 @@ NS_ASSUME_NONNULL_BEGIN
  * [EN]: Use this object as TSAIAudioRecordConfig.expectedDeviceRequest when accepting the request.
  * [CN]: 接受请求时将此对象传入TSAIAudioRecordConfig.expectedDeviceRequest。
  *
- * @note
- * [EN]: Nil for the legacy identifier-only factory; copies preserve the original object.
- * [CN]: 旧的仅标识工厂返回nil；复制时保留原对象。
  */
-@property (nonatomic, strong, readonly, nullable) TSAIStartRequest *sourceRequest;
+@property (nonatomic, strong, readonly) TSAIStartRequest *sourceRequest;
 
 /**
  * @brief Recording scene requested by the device
@@ -67,30 +59,6 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN]: SCO = 耳机麦克风，Opus = 设备麦克风（AIBuds充电仓），BuiltInMic = 手机麦克风。
  */
 @property (nonatomic, assign, readonly) TSAIAudioInputChannel inputChannel;
-
-/**
- * @brief Create a device start request
- * @chinese 创建设备启动请求
- *
- * @param requestIdentifier
- * EN: Identifier of the pending device request
- * CN: 待处理设备请求的标识
- *
- * @param scene
- * EN: Requested recording scene
- * CN: 请求的录音场景
- *
- * @param inputChannel
- * EN: Input channel selected by the device
- * CN: 设备选择的输入通道
- *
- * @return
- * EN: Immutable request instance
- * CN: 不可变的请求对象
- */
-+ (instancetype)requestWithIdentifier:(NSString *)requestIdentifier
-                                scene:(TSAIAudioRecordScene)scene
-                         inputChannel:(TSAIAudioInputChannel)inputChannel;
 
 /**
  * @brief Create device details retaining the original immutable start request

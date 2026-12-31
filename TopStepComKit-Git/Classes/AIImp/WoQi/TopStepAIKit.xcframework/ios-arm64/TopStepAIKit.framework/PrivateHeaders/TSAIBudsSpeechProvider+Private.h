@@ -125,6 +125,15 @@ FOUNDATION_EXTERN NSString *const TSAIBudsSpeechErrorDomain;
 /** @brief Current PCM recognition task identifier
  * @chinese 当前 PCM 识别任务标识 */
 @property (atomic, copy, nullable) NSString *currentASRPCMTaskId;
+/** @brief PCM task waiting for a cancelled task to release the slot
+ * @chinese 等待已取消任务释放任务槽的 PCM 识别任务 */
+@property (nonatomic, strong, nullable) TSAIBudsPCMRecognitionTask *pendingPCMRecognitionTask;
+/** @brief Identifier of the waiting PCM recognition task
+ * @chinese 等待中的 PCM 识别任务标识 */
+@property (atomic, copy, nullable) NSString *pendingASRPCMTaskId;
+/** @brief Longest wait for a cancelled PCM task to release the slot
+ * @chinese 等待已取消 PCM 任务释放任务槽的最长时间 */
+@property (nonatomic, assign) NSTimeInterval pcmSlotWaitTimeout;
 /** @brief Serialized PCM recognition state
  * @chinese PCM 识别状态串行队列 */
 @property (nonatomic, strong) dispatch_queue_t pcmStateQueue;
