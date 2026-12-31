@@ -38,6 +38,23 @@ typedef NS_OPTIONS(NSUInteger, TSAIBudsVendorType) {
 @interface TSAIBudsConfiguration : NSObject <NSCopying>
 
 /**
+ * @brief Whether this configuration provides local recording without a cloud vendor.
+ * @chinese 是否仅提供本地录音，不使用云端厂商。
+ */
+@property (nonatomic, assign, readonly, getter=isLocalRecordingOnly) BOOL localRecordingOnly;
+
+/**
+ * @brief Expiration of optional cloud transcription during local-first recording.
+ * @chinese 本地优先录音附加的云转写授权截止时间。
+ *
+ * @discussion
+ * [EN]: At expiry, transcription stops for this recording. Local PCM continues.
+ *       Defaults to nil, which imposes no additional deadline.
+ * [CN]: 到期后本段录音停止转写且不再恢复，本地 PCM 继续交付。默认 nil，不额外限制有效期。
+ */
+@property (nonatomic, copy, nullable) NSDate *recordingAuthorizationExpiresAt;
+
+/**
  * @brief StarBurst authentication SDK mode
  * @chinese StarBurst 鉴权模式
  *
@@ -112,10 +129,10 @@ typedef NS_OPTIONS(NSUInteger, TSAIBudsVendorType) {
  * @chinese 当前 Context 的目标 AI 厂商
  *
  * @discussion
- * [EN]: Specify exactly one vendor for a Context. The process-wide runtime
+ * [EN]: Specify exactly one vendor for a cloud Context. The process-wide runtime
  *       registers every linked vendor once and routes this Context to the
  *       selected vendor.
- * [CN]: 每个 Context 只指定一个目标厂商。进程级 Runtime 会一次性注册
+ * [CN]: 每个云服务 Context 只指定一个目标厂商。进程级 Runtime 会一次性注册
  *       所有已链接厂商，再将当前 Context 路由到这里指定的厂商。
  */
 @property (nonatomic, assign) TSAIBudsVendorType preferredVendor;
@@ -145,6 +162,14 @@ typedef NS_OPTIONS(NSUInteger, TSAIBudsVendorType) {
  * @chinese 额外的厂商自定义配置
  */
 @property (nonatomic, copy) NSDictionary<NSString *, id> *vendorOptions;
+
+/**
+ * @brief Create a recording-only Context configuration without cloud authentication or transcription.
+ * @chinese 创建仅提供现场录音的配置，不鉴权、不上传音频、不启用云端转写。
+ * @return EN: A local configuration. Keep preferredVendor set to None and save PCM in the host.
+ *         CN: 纯本地配置。保留 preferredVendor 为 None，由宿主保存回调的 PCM。
+ */
++ (instancetype)localRecordingConfiguration NS_SWIFT_NAME(localRecordingConfiguration());
 
 /**
  * @brief Create an AIBuds configuration for one target vendor

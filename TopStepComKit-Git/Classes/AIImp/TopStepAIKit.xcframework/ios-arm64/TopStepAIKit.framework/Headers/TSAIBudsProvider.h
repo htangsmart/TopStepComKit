@@ -21,6 +21,8 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @brief AIBuds-backed AI provider
  * @chinese 基于 AIBuds 的 AI Provider
+ * @discussion EN: Recording-only configurations expose just the audio recording provider.
+ *             CN: 纯本地录音配置仅提供录音能力，其他业务接口返回 nil。
  */
 @interface TSAIBudsProvider : NSObject <TSAIProvider, TSAIServiceCapabilityProviding>
 
@@ -41,35 +43,35 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 返回翻译能力 Provider
  * @return EN: Translation provider. CN: 翻译能力 Provider。
  */
-- (id<TSAITranslateProvider>)translateProvider;
+- (nullable id<TSAITranslateProvider>)translateProvider;
 
 /**
  * @brief Return the speech capability provider
  * @chinese 返回语音能力 Provider
  * @return EN: Speech provider. CN: 语音能力 Provider。
  */
-- (id<TSAISpeechProvider>)speechProvider;
+- (nullable id<TSAISpeechProvider>)speechProvider;
 
 /**
  * @brief Return the assistant capability provider
  * @chinese 返回助手能力 Provider
  * @return EN: Assistant provider. CN: 助手能力 Provider。
  */
-- (id<TSAIAssistantProvider>)assistantProvider;
+- (nullable id<TSAIAssistantProvider>)assistantProvider;
 
 /**
  * @brief Return the question-answer capability provider
  * @chinese 返回问答能力 Provider
  * @return EN: Question-answer provider. CN: 问答能力 Provider。
  */
-- (id<TSAIQuestionAnswerProvider>)questionAnswerProvider;
+- (nullable id<TSAIQuestionAnswerProvider>)questionAnswerProvider;
 
 /**
  * @brief Return the interpretation capability provider
  * @chinese 返回同传能力 Provider
  * @return EN: Interpretation provider. CN: 同传能力 Provider。
  */
-- (id<TSAIInterpreterProvider>)interpreterProvider;
+- (nullable id<TSAIInterpreterProvider>)interpreterProvider;
 
 /**
  * @brief Return the audio recording capability provider
@@ -83,7 +85,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @chinese 返回图片生成能力 Provider
  * @return EN: Image generation provider. CN: 图片生成能力 Provider。
  */
-- (id<TSAIImageGenerationProvider>)imageGenerationProvider;
+- (nullable id<TSAIImageGenerationProvider>)imageGenerationProvider;
 
 @end
 

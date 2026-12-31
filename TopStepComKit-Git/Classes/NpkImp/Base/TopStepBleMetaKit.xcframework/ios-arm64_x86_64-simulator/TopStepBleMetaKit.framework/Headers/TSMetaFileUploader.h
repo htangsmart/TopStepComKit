@@ -12,6 +12,10 @@ NS_ASSUME_NONNULL_BEGIN
 /** @brief TP upload error domain. @chinese TP 文件上传错误域。 */
 FOUNDATION_EXPORT NSErrorDomain const TSMetaFileUploadErrorDomain;
 
+/** @brief Game upload failure userInfo flag. NO confirms no END bytes were submitted. YES means submission is possible. Absence gives no evidence.
+ *  @chinese 游戏上传失败的 userInfo 标记。NO 确认 END 未提交任何字节，YES 表示可能已提交，缺失时无法据此判断。 */
+static NSErrorUserInfoKey const TSMetaGameEndMayHaveBeenSubmittedKey = @"TSMetaGameEndMayHaveBeenSubmitted";
+
 /** @brief Upload lifecycle errors. @chinese 上传生命周期错误。 */
 typedef NS_ENUM(NSInteger, TSMetaFileUploadErrorCode) {
     TSMetaFileUploadErrorInvalidState = 41001,

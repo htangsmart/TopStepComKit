@@ -17,6 +17,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// QRS 幅度单位为毫伏，时长单位为毫秒。
 @property (nonatomic, strong, nullable) NSNumber *qrsAmplitude;
 @property (nonatomic, strong, nullable) NSNumber *qrsDuration;
+/// SDNN 和最近一次有效 RR 间期，单位均为毫秒。
+@property (nonatomic, strong, nullable) NSNumber *sdnn;
+@property (nonatomic, strong, nullable) NSNumber *hrv;
+/// QRS 主波方向。1 向上，2 向下，0 或 nil 表示未知。
+@property (nonatomic, strong, nullable) NSNumber *qrsDirection;
+/// ST 段振幅，单位为毫伏。保留正负号，0 是有效值。
+@property (nonatomic, strong, nullable) NSNumber *stAmplitude;
 @end
 
 NS_ASSUME_NONNULL_END

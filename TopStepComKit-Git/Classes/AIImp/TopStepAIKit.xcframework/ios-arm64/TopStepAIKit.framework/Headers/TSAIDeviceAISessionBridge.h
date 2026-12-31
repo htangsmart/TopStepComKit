@@ -125,6 +125,13 @@ typedef void (^TSAIDeviceAISessionStartCompletion)(
 @optional
 
     /**
+     * @brief Retry an unclaimed on-site request after listener registration.
+     * @chinese 录音监听就绪后重新检查同一连接尚未受理的现场请求。
+     * @param activationToken EN: Current activation. CN: 当前激活标识。
+     */
+    - (void)retryPendingDeviceAudioRecordingWithActivationToken:(NSString *)activationToken;
+
+    /**
      * @brief Release bridge state for a locally finished Chat without a device media lease
      * @chinese 清理已在本地结束且无需停止设备媒体的 AI 对话
      *

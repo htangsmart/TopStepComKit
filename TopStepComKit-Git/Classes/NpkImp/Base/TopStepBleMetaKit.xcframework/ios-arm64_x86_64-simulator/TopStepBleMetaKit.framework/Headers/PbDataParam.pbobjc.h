@@ -489,6 +489,7 @@ typedef GPB_ENUM(TSMetaRealtimeModel_FieldNumber) {
   TSMetaRealtimeModel_FieldNumber_Type = 1,
   TSMetaRealtimeModel_FieldNumber_Action = 2,
   TSMetaRealtimeModel_FieldNumber_Duration = 3,
+  TSMetaRealtimeModel_FieldNumber_Reason = 4,
 };
 
 /**
@@ -506,6 +507,12 @@ GPB_FINAL @interface TSMetaRealtimeModel : GPBMessage
 
 /** 持续时间（秒） */
 @property(nonatomic, readwrite) int32_t duration;
+
+/**
+ * \@brief Stop reason when action is 0. 0 = normal, 1 = not worn.
+ * \@chinese 停止原因，仅在 action 为 0 时有效。0 正常结束，1 未佩戴。
+ **/
+@property(nonatomic, readwrite) int32_t reason;
 
 @end
 

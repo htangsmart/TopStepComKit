@@ -66,6 +66,13 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)appendDevicePCMData:(NSData *)pcmData request:(TSAIStartRequest *)request;
 
 /**
+ * @brief Withdraw a pending recording or close the matching active microphone.
+ * @chinese 撤销待启动的录音，或关闭匹配的活动麦克风。
+ * @param request EN: Original device-coordinated request. CN: 原始设备协同请求。
+ */
+- (void)handleDeviceStopForRequest:(TSAIStartRequest *)request;
+
+/**
  * @brief Finish the original recording input after the last PCM
  * @chinese 最后一份PCM之后结束原录音输入
  *
@@ -74,6 +81,14 @@ NS_ASSUME_NONNULL_BEGIN
  * CN: 原请求；重复输入完成不能停止后来录音。
  */
 - (void)finishDeviceInputForRequest:(TSAIStartRequest *)request;
+
+/**
+ * @brief Interrupt damaged recording input while awaiting device closure.
+ * @chinese 中断异常录音输入，继续等待设备确认关闭。
+ * @param request EN: Original recording request. CN: 原录音请求。
+ * @param error EN: Input failure. CN: 输入失败原因。
+ */
+- (void)interruptDeviceRecordingForRequest:(TSAIStartRequest *)request error:(NSError *)error;
 
 /**
  * @brief End only the original device recording after device termination

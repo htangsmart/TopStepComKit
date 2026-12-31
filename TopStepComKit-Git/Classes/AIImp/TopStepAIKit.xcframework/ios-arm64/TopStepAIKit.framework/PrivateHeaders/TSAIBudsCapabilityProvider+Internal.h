@@ -102,6 +102,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TSAIBudsAudioRecordProvider (Internal)
 
+/** @brief Capture PCM without a cloud session or recovery.
+ * @chinese 仅采集 PCM，不启动云端会话或转写恢复。
+ */
+@property (nonatomic, assign) BOOL localRecordingOnly;
+
 /** @brief Manager used only to decide cloud eligibility @chinese 仅用于判断云端转写资格的管理器 */
 @property (nonatomic, weak, nullable) TSAIBudsManager *manager;
 /** @brief Context-owned network source @chinese Context 共用的网络状态源 */

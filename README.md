@@ -40,7 +40,7 @@ use_frameworks!
 target 'YourApp' do
   pod 'TopStepComKit-Git',
       :git => 'https://github.com/htangsmart/TopStepComKit.git',
-      :tag => '1.0.0-34',
+      :tag => '1.0.0-38',
       :subspecs => %w[ComKit FitCoreImp]
 end
 ```
@@ -68,7 +68,12 @@ end
 
 仅集成耳机时，上例的 `:subspecs` 填 `%w[ComKit BudsImp]`。使用 SDK 提供的耳机 AI 运行库时，填 `%w[ComKit BudsAIImp MagicHelper]`。
 
-`AIImp` 及依赖它的设备变体需要兼容的 MagicHelper 和微软语音动态库。选择 `MagicHelper` 子模块即可安装 SDK 配套的运行库、ONNX 声明和内置 VAD 模型。该 MagicHelper 支持 arm64 真机。`ToolsAll` 和默认安装已包含此子模块。宿主自行提供兼容运行库时，按需选择设备 AI 变体或 `AIImp`，工具入口使用 `ToolsCore`。
+使用 `AIImp` 或 AI 设备变体时，请开启 `use_frameworks!`。MagicHelper 2.15.2 仅支持 iOS arm64 真机，已内置 ONNX、Dscrow、QPlay 和 VAD 模型。两种接入方式任选一种。
+
+- **内置**。选择 `%w[ComKit NpkAIImp MagicHelper]`，由 SDK 提供 MagicHelper 和 Microsoft Speech 1.51.2。默认安装和 `ToolsAll` 已包含 `MagicHelper`。
+- **宿主提供**。选择 `%w[ComKit NpkAIImp]`，在 Podfile 加入 `pod 'MagicHelper', :path => './LocalPods/MagicHelper'`。将原厂 SDK 目录下的 `MagicHelper.podspec` 和 `MagicHelper.framework` 一起放到该路径。原厂 Pod 会安装 Microsoft Speech 1.51.2 和 SocketRocket 0.7.1。
+
+共享时请检查所有 Pod 的间接依赖，避免同时引入 `TopStepComKit-Git/MagicHelper` 和独立的 `MagicHelper`。其他业务 SDK 需动态链接同一份原厂库，已静态编入旧版本的 SDK 需重新链接。App 负责嵌入一份运行库，使用 CocoaPods 时无需手动重复添加。
 
 本仓库的 Example 通过 `:path => '..'` 加载同一份二进制 SDK。Fit 模块已随 SDK 提供 FitCloud、RTK 框架和配套资源，`iOSDFULibrary`、`zipzap` 等依赖由 CocoaPods 自动安装。从旧版升级时，请移除之前为 SDK 单独添加的四个 FitCloud Pod 声明，以免重复链接。
 
@@ -93,24 +98,20 @@ pod install
 
 ### 1. 初始化 SDK
 
-在 `AppDelegate.m` 中完成初始化：
+在宿主 App 的 `AppDelegate.m` 中初始化 SDK。使用 Telegram 时，选装 `FitTelegram`，并在每次启动首次初始化 SDK 前由宿主提供 API ID 和 API Hash。宿主需嵌入并签名 `TdJson.framework`。
 
 ```objc
 #import <TopStepComKit/TopStepComKit.h>
 
-TSKitConfigOptions *configs = [TSKitConfigOptions configOptionWithSDKType:TSSDKTypeFIT
-                                                                  license:@"your_license_key"];
-configs.isDebugMode = YES; // 发布时改为 NO
-
-__weak typeof(self) weakSelf = self;
-[[TopStepComKit sharedInstance] initSDKWithConfigOptions:configs
-                                             completion:^(BOOL isSuccess, NSError *error) {
-    if (isSuccess) {
-        [[[TopStepComKit sharedInstance] log] quickConfigureWithSaveEnabled:YES completion:nil];
-        [weakSelf autoConnect];
-    }
-}];
+TSKitConfigOptions *configs = [TSKitConfigOptions configOptionWithSDKType:eTSSDKTypeFIT
+                                                                 license:license];
+// 仅在启用 Telegram 时设置。apiID 和 apiHash 均由宿主提供。
+configs.telegramAPIID = apiID;     // NSInteger
+configs.telegramAPIHash = apiHash; // NSString *
+[[TopStepComKit sharedInstance] initSDKWithConfigOptions:configs completion:completion];
 ```
+
+API ID 范围为 1～2147483647，API Hash 须为 32 个十六进制字符。缺失或格式无效时，Telegram 保持关闭，不影响 SDK 初始化。初始化成功不代表 Telegram 已登录。更换凭据后下次启动生效。仅使用 WhatsApp 时省略两行 Telegram 配置。不要将真实凭据写入示例、版本库或日志。
 
 ### 2. 扫描设备
 
@@ -217,6 +218,34 @@ if ([hrInterface isFuncSupported]) {
 ---
 
 ## 版本历史
+
+### 1.0.0-34 (2026-12-22)
+
+#### ⚠️ 从 1.0.0-33 升级
+
+- **Fit 手表的 WhatsApp 和 Telegram 可独立安装**。只用 WhatsApp 时保留 `FitWhatsApp`，使用 Telegram 时需显式添加 `FitTelegram`。两者共用的 `FitChatCore` 由 CocoaPods 自动引入，详见[安装](#安装)。
+- 耳机项目若显式指定了 `BudsCoreImp`，请改用 `BudsImp`。
+- 本版不再提供 `FitDeviceAIImp`、`NpkDeviceAIImp`、`BudsDeviceAIImp`、`AIWoQiImp` 和 `AIBudsDependencies`。使用 SDK 内置 AI 服务时，按设备选择 `FitAIImp`、`NpkAIImp` 或 `BudsAIImp`。
+- **`TopStepComKit` 不再公开 `aiBridge`**。请在 `TSAIContextConfiguration` 中指定 `platformIdentifier`，改用 `activateContextWithConfiguration:completion:` 激活会话。
+- **语言查询** `fetchSupportedLanguagesForScenario:completion:` 的回调结果由 `TSAISupportedLanguage` 对象数组改为语言码数组 `NSArray<NSString *>`。本版移除了语音翻译和会议纪要两个语言查询场景，以及 `fetchSupportedVoicesForScenario:language:completion:` 音色查询接口。
+- 使用 **AI 对话、录音或翻译**时，请移除对 `TSAIChatEventTypeRoundFailed`、`TSAIChatIntent.finishHostAction`、`TSAIAudioRecordSessionResult.stopReason` 和 `TSAIBudsConfiguration.useStreamingTTS` 的引用。
+- **日志回调不再自动遮蔽设备标识符**。`TSLogDelegate` 会原样接收格式化后的正文。`TSKitConfigOptions` 的调试描述包含完整许可证密钥，请勿记录或上传该描述。
+
+#### ✨ 新增功能
+
+- **AI 表盘支持本地模板**。App 通过 `registerAIWatchFaceTemplateProvider:` 注册回调，仅在设备发起制作时提供 `TSDialTemplateResource`。未注册、返回 `nil` 或文件不可用时，SDK 继续下载模板。时间位置支持上、下、左、右，默认在上方，其他位置返回 `TSDialErrorInvalidTimePosition`（31028）。
+- **陪伴运动**接口 `TSCompanionWorkoutInterface` 新增两个可选方法。调用前请检查设备能力和方法是否可用。
+  - `sportLinkMaxMinutes` 读取单次运动时长上限。设备未上报或上报为 0 时，返回 360 分钟。
+  - `fetchDisplayConfigsForWorkoutType:completion:` 按运动类型查询实时显示项，每字节代表一个 ID，保留设备返回的顺序和重复项。
+
+#### 🔧 改进与修复
+
+- **NPK 运动互联**根据运动状态区分户外骑行和空闲，避免两者使用相同编号 0 时误判。
+- App 发起新 AI 会话时，**NPK** 可先结束设备上空闲的 AI 表盘预览。本版同时改进了 PB、TP 文件传输超时后的取消与恢复流程。
+- **示例工程**的陪伴运动页面在重新进入或设备重连后，先查询手表的运动状态再启用控制按钮，忽略旧连接的迟到回调。
+- 随包提供 FitCloudKit `1.3.3-beta.22`、ABMate `1.0.1-beta.37` 和 AIBudsJieliOTA `1.0.1-beta.37`。
+
+---
 
 ### 1.0.0-beta12 (2026-10-15)
 

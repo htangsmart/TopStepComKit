@@ -4,6 +4,7 @@ require 'cocoapods-core'
 require 'cfpropertylist'
 require 'digest'
 require 'fileutils'
+require 'open3'
 require 'set'
 require 'tmpdir'
 require 'fiddle/import'
@@ -59,10 +60,6 @@ def source_files
       paths.reject { |p| consumer.exclude_files.any? { |ex| File.fnmatch?(ex, p, GLOB_FLAGS) } }
            .each { |p| files.add("#{kit}/#{p}") }
     end
-    # MagicHelper 的公开模块还会导入这个只交付 Headers/Modules 的框架。
-    if name == 'TopStepToolKit/MagicHelper'
-      files.add("#{TOOLS}MagicHelper/Runtime/Headers/onnxruntime_objc.framework")
-    end
   end
   files
 end
@@ -93,10 +90,9 @@ def vendor_layout
       next
     elsif path.start_with?(PROVIDER) && (path.end_with?('.bundle') || path.match?(%r{/Dependencies/(Audio|AI)/}))
       target = 'AIImp/Providers/AIBuds/' + path.delete_prefix(PROVIDER)
-    elsif ["#{TOOLS}MagicHelper/Runtime/MagicHelper.xcframework", "#{TOOLS}MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework",
-           "#{TOOLS}MagicHelper/Runtime/Headers/onnxruntime_objc.framework"].include?(path)
+    elsif ["#{TOOLS}MagicHelper/Runtime/MagicHelper.xcframework",
+           "#{TOOLS}MagicHelper/MicrosoftCognitiveServicesSpeech.xcframework"].include?(path)
       target = "Foundation/MagicHelper/#{File.basename(path)}"
-      headers = path.end_with?('/onnxruntime_objc.framework')
     else
       raise "新增源码依赖缺少发布路径 #{path}"
     end
@@ -111,6 +107,8 @@ def vendor_layout
 end
 
 def check_podspec(entries)
+  legacy = File.join(CLASSES, 'Foundation/MagicHelper/onnxruntime_objc.framework')
+  raise "请移除旧版 ONNX 头模块 #{legacy}" if File.exist?(legacy) || File.symlink?(legacy)
   spec = Pod::Specification.from_file(File.join(ROOT, 'TopStepComKit-Git.podspec'))
   candidates = entries.keys + SDK_OUTPUTS.to_a
   declared = Set.new
@@ -141,15 +139,24 @@ def read_info(package)
   CFPropertyList.native_types(CFPropertyList::List.new(file: path).value)
 end
 
+def validate_magic_helper(src)
+  framework = File.join(src, 'ios-arm64/MagicHelper.framework')
+  version = read_info(framework)['CFBundleShortVersionString']
+  raise "MagicHelper 要求 2.15.2，实际 #{version} #{framework}" unless version == '2.15.2'
+  model = File.join(framework, 'MGBundle.bundle/silero_vad.onnx')
+  raise "缺少内置 VAD 模型 #{model}" unless File.file?(model) && File.size?(model)
+  identity, status = Open3.capture2('xcrun', 'otool', '-arch', 'arm64', '-D', File.join(framework, 'MagicHelper'))
+  unless status.success? && identity.lines.map(&:strip).include?('@rpath/MagicHelper.framework/MagicHelper')
+    raise "MagicHelper 必须是可共享的 arm64 动态库 #{framework}"
+  end
+end
+
 def validate_source(asset)
   src = asset.source
   if asset.headers_only
     raise "缺少头文件 #{src}" if Dir.glob(File.join(src, 'Headers', '**', '*.h')).empty?
   elsif src.end_with?('.xcframework')
-    if File.basename(src) == 'MagicHelper.xcframework'
-      model = File.join(src, 'ios-arm64/MagicHelper.framework/MGBundle.bundle/silero_vad.onnx')
-      raise "缺少内置 VAD 模型 #{model}" unless File.file?(model) && File.size?(model)
-    end
+    validate_magic_helper(src) if File.basename(src) == 'MagicHelper.xcframework'
     libs = read_info(src).fetch('AvailableLibraries')
     raise "XCFramework 缺少切片 #{src}" if libs.empty?
     libs.each do |lib|
